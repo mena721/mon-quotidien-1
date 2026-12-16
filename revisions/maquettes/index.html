@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Maquettes · nouvelle interface</title>
+<script src="../theme.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#0b0f22);--card:light-dark(#fff,#141a36);--ink:light-dark(#0e1330,#f2f3fa);--mute:light-dark(#646b8a,#a3a9cc);--line:light-dark(#e3e6f0,#252d55);--soft:light-dark(#eef0f8,#1a2146);--ok:#1f9d55;--warn:#f0a020}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+/* barre de choix */
+.pick{position:sticky;top:0;z-index:20;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.pick h1{font-size:15px;font-weight:700;color:var(--mute);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.pick h1 a{color:var(--hot);text-decoration:none;font-size:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:var(--soft)}
+.seg button{border:0;background:none;border-radius:10px;min-height:40px;font-weight:700;font-size:14px;opacity:.65}
+.seg button[aria-pressed=true]{background:var(--card);opacity:1;box-shadow:0 2px 10px -5px rgba(0,0,0,.35)}
+.seg.s2{margin-top:8px}
+.desc{padding:14px 18px 0;font-size:14px;color:var(--mute)}
+.desc b{color:var(--ink)}
+.stage{max-width:440px;margin:0 auto;padding:12px 0 60px}
+.screen{display:none;animation:in .35s cubic-bezier(.2,.8,.2,1)}
+.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.foot{text-align:center;font-size:13px;color:var(--mute);padding:0 20px 40px}
+
+/* ========== A · ÉPURÉ ========== */
+.A{padding:6px 20px 0}
+.A .hello{font-size:15px;color:var(--mute);margin-top:10px}
+.A h2{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:4px 0 18px}
+.A .big{display:flex;align-items:flex-end;gap:12px;margin-bottom:6px}
+.A .big b{font-size:64px;line-height:.9;letter-spacing:-.04em;font-weight:800}
+.A .big span{color:var(--mute);font-size:15px;padding-bottom:8px}
+.A .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:22px}
+.A .bar i{display:block;height:100%;width:34%;background:var(--ink);border-radius:9px}
+.A .resume{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px;border-radius:20px;background:var(--ink);color:var(--bg);margin-bottom:28px}
+.A .resume small{display:block;opacity:.65;font-size:13px}
+.A .resume b{font-size:18px}
+.A .resume .go{width:44px;height:44px;border-radius:50%;background:var(--hot);display:grid;place-items:center;color:#fff;font-size:20px;flex:none}
+.A h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 6px}
+.A .row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.A .row b{font-weight:600}
+.A .row small{color:var(--mute);font-size:13px}
+.A .row em{font-style:normal;font-weight:700;font-size:15px;grid-row:span 2}
+.A .row .mb{grid-column:1/-1;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
+.A .row .mb i{display:block;height:100%;background:var(--hot)}
+.A .sec{margin-bottom:24px}
+.A .tabbar{position:sticky;bottom:14px;margin:20px auto 0;width:max-content;display:flex;gap:4px;padding:6px;border-radius:99px;background:color-mix(in srgb,var(--card) 75%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}
+.A .tabbar span{padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;color:var(--mute)}
+.A .tabbar span.on{background:var(--ink);color:var(--bg)}
+.A .cardscr .top{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin:14px 0 10px}
+.A .fc{min-height:380px;border-radius:28px;background:var(--card);border:1px solid var(--line);padding:26px;display:flex;flex-direction:column;box-shadow:0 20px 40px -24px rgba(0,0,0,.3)}
+.A .fc .tag{font-size:13px;color:var(--mute)}
+.A .fc .q{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.01em;margin:auto 0}
+.A .fc .ans{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.A .fc .ans b{font-size:26px;color:var(--hot)}
+.A .fc .ans p{color:var(--mute);font-size:15px;margin-top:4px}
+.A .hint{text-align:center;color:var(--mute);font-size:13px;margin:14px 0}
+.A .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.A .two button{height:56px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
+.A .two button.y{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* ========== B · TUILES ========== */
+.B{padding:6px 14px 0}
+.B .hd{display:flex;justify-content:space-between;align-items:center;margin:10px 4px 14px}
+.B .hd h2{font-size:26px;letter-spacing:-.01em}
+.B .hd .av{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--c1),var(--c2));display:grid;place-items:center;color:#fff;font-weight:800}
+.B .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.B .t{border-radius:22px;padding:16px;background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden;min-height:118px;display:flex;flex-direction:column}
+.B .t small{color:var(--mute);font-size:13px;font-weight:600}
+.B .t b{font-size:28px;letter-spacing:-.02em;margin-top:auto}
+.B .t.hero{grid-column:1/-1;min-height:150px;background:linear-gradient(135deg,var(--c2),var(--c1) 65%,var(--c0));color:#fff;border:0;flex-direction:row;align-items:center;gap:16px}
+.B .t.hero small{color:rgba(255,255,255,.75)}
+.B .t.hero b{font-size:22px;margin:6px 0 10px;display:block;line-height:1.2}
+.B .t.hero .pill{display:inline-block;background:var(--hot);color:#fff;border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px}
+.B .ring{width:96px;height:96px;flex:none;position:relative}
+.B .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.B .ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:22px}
+.B .t.fire b::after{content:" 🔥"}
+.B .mini{height:6px;border-radius:6px;background:var(--line);margin-top:8px;overflow:hidden}
+.B .mini i{display:block;height:100%;background:var(--hot)}
+.B h3{margin:22px 4px 10px;font-size:18px}
+.B .g{border:0;text-align:left;color:#fff;min-height:132px}
+.B .g .ic{font-size:26px}
+.B .g b{font-size:18px;margin-top:auto}
+.B .g small{color:rgba(255,255,255,.8)}
+.B .g1{background:linear-gradient(150deg,#3b5bdb,#1c2c8c)}
+.B .g2{background:linear-gradient(150deg,#7048e8,#40208f)}
+.B .g3{background:linear-gradient(150deg,#e8590c,#a33a05)}
+.B .g4{background:linear-gradient(150deg,#0ca678,#066649)}
+.B .g .pc{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.22);border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700}
+.B .open{grid-column:1/-1;border-radius:22px;background:var(--card);border:1px solid var(--line);padding:6px 14px;display:none}
+.B .open.on{display:block;animation:in .3s}
+.B .open div{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.B .open div:last-child{border:0}
+.B .open em{font-style:normal;color:var(--mute);font-weight:600}
+.B .dock{position:sticky;bottom:12px;margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr);padding:8px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px -14px rgba(0,0,0,.4)}
+.B .dock span{text-align:center;font-size:12px;font-weight:600;color:var(--mute);padding:6px 0}
+.B .dock span i{display:block;font-style:normal;font-size:20px}
+.B .dock span.on{color:var(--hot)}
+.B .cardscr .prog{display:flex;gap:4px;margin:12px 4px 14px}
+.B .cardscr .prog i{flex:1;height:5px;border-radius:5px;background:var(--line)}
+.B .cardscr .prog i.d{background:var(--hot)}
+.B .fc{border-radius:26px;min-height:360px;padding:22px;color:#fff;background:linear-gradient(150deg,var(--c2),var(--c1) 60%,var(--c0));display:flex;flex-direction:column}
+.B .fc .tag{display:inline-block;align-self:flex-start;background:rgba(255,255,255,.18);border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600}
+.B .fc .q{font-size:25px;line-height:1.25;font-weight:700;margin:22px 0}
+.B .fc .ans{margin-top:auto;background:rgba(255,255,255,.12);border-radius:18px;padding:14px}
+.B .fc .ans b{font-size:22px}
+.B .fc .ans p{opacity:.8;font-size:14px}
+.B .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.B .three button{border:0;border-radius:18px;height:64px;font-weight:700;font-size:14px;color:#fff}
+.B .three small{display:block;font-weight:500;opacity:.8;font-size:11px}
+
+/* ========== C · CHEMIN ========== */
+.C{padding:6px 16px 0}
+.C .stat{display:flex;gap:8px;margin:10px 0 18px}
+.C .stat span{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center;font-weight:800;font-size:17px}
+.C .stat small{display:block;font-weight:600;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.C .unit{border-radius:20px;padding:14px 16px;color:#fff;margin:6px 0 10px;display:flex;justify-content:space-between;align-items:center}
+.C .unit b{font-size:17px;display:block}
+.C .unit small{opacity:.8}
+.C .unit .fiche{background:rgba(255,255,255,.2);border-radius:12px;padding:8px 12px;font-weight:700;font-size:13px}
+.C .path{position:relative;padding:8px 0 16px}
+.C .node{display:flex;flex-direction:column;align-items:center;width:max-content;margin:0 auto 14px;position:relative;transform:translateX(var(--x,0))}
+.C .dot{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:800;color:#fff;background:var(--line);box-shadow:0 6px 0 color-mix(in srgb,var(--line) 70%,#000);border:0}
+.C .dot.done{background:var(--ok);box-shadow:0 6px 0 #146b3a}
+.C .dot.cur{background:var(--hot);box-shadow:0 6px 0 color-mix(in srgb,var(--hot) 60%,#000);animation:pulse 1.8s infinite}
+.C .dot.lock{color:var(--mute)}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.C .node:has(.bub){margin-top:52px}
+.C .node small{margin-top:10px;font-size:13px;font-weight:700;max-width:150px;text-align:center;line-height:1.25}
+.C .node .bub{position:absolute;top:-38px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:800;font-size:13px;color:var(--hot);white-space:nowrap;box-shadow:0 6px 16px -8px rgba(0,0,0,.3)}
+.C .node .bub::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:var(--card);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.C .cardscr .top{display:flex;align-items:center;gap:10px;margin:12px 0 18px}
+.C .cardscr .top .x{width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.C .cardscr .top .pb{flex:1;height:14px;border-radius:9px;background:var(--line);overflow:hidden}
+.C .cardscr .top .pb i{display:block;height:100%;width:40%;background:var(--ok);border-radius:9px}
+.C .cardscr .top b{color:var(--warn)}
+.C .stack{position:relative;height:400px}
+.C .stack .bk{position:absolute;inset:0;border-radius:26px;background:var(--card);border:1px solid var(--line)}
+.C .stack .bk.b1{transform:translateY(16px) scale(.92);opacity:.5}
+.C .stack .bk.b2{transform:translateY(8px) scale(.96);opacity:.8}
+.C .stack .fc{position:absolute;inset:0;border-radius:26px;background:var(--card);border:2px solid var(--line);padding:24px;display:flex;flex-direction:column;box-shadow:0 18px 40px -20px rgba(0,0,0,.4);transform:rotate(-2deg)}
+.C .fc .tag{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--hot)}
+.C .fc .q{font-size:26px;line-height:1.2;font-weight:800;margin:auto 0}
+.C .fc .ans{background:var(--soft);border-radius:16px;padding:14px}
+.C .fc .ans b{font-size:22px}
+.C .fc .ans p{color:var(--mute);font-size:14px}
+.C .sw{display:flex;justify-content:space-between;align-items:center;margin-top:30px}
+.C .sw button{width:70px;height:70px;border-radius:50%;border:0;font-size:28px;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.C .sw span{color:var(--mute);font-size:13px;text-align:center}
+.C .bottom{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:16px -16px 0;background:var(--card);border-top:2px solid var(--line)}
+.C .bottom span{text-align:center;font-size:24px;opacity:.45}
+.C .bottom span.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="pick">
+  <h1><span>Maquettes · nouvelle interface</span><a href="../">← Retour à l'appli</a></h1>
+  <div class="seg" id="v">
+    <button data-v="A" aria-pressed="true">A · Épuré</button>
+    <button data-v="B" aria-pressed="false">B · Tuiles</button>
+    <button data-v="C" aria-pressed="false">C · Chemin</button>
+  </div>
+  <div class="seg s2" id="s">
+    <button data-s="home" aria-pressed="true">Accueil</button>
+    <button data-s="cards" aria-pressed="false">Cartes</button>
+  </div>
+</div>
+<p class="desc" id="desc"></p>
+
+<div class="stage">
+<!-- A accueil -->
+<section class="screen A" data-k="A-home">
+  <p class="hello">Mercredi · bonsoir</p>
+  <h2>English for<br>Future Engineers</h2>
+  <div class="big"><b>34%</b><span>prêt pour le test</span></div>
+  <div class="bar"><i></i></div>
+  <div class="resume"><div><small>Reprendre</small><b>Set 3 · False information</b></div><span class="go">→</span></div>
+  <div class="sec"><h3>Vocabulaire</h3>
+    <div class="row"><b>Set 1 · AI design</b><em>100%</em><small>Leçon 2 · 12 mots</small><div class="mb"><i style="width:100%"></i></div></div>
+    <div class="row"><b>Set 2 · Blood pressure</b><em>72%</em><small>Leçon 3 · 7 mots</small><div class="mb"><i style="width:72%"></i></div></div>
+    <div class="row"><b>Set 3 · False information</b><em>20%</em><small>Leçon 5 · 10 mots</small><div class="mb"><i style="width:20%"></i></div></div>
+    <div class="row"><b>Set 4 · Deepfakes</b><em>0%</em><small>Leçon 6 · 9 mots</small><div class="mb"><i style="width:0"></i></div></div>
+  </div>
+  <div class="sec"><h3>Grammaire</h3>
+    <div class="row"><b>Claim, evidence, opinion</b><em>55%</em><small>Leçon 1</small><div class="mb"><i style="width:55%"></i></div></div>
+    <div class="row"><b>Hedging</b><em>10%</em><small>Leçon 1</small><div class="mb"><i style="width:10%"></i></div></div>
+  </div>
+  <div class="tabbar"><span class="on">Parcours</span><span>Cartes</span><span>Test</span><span>IA</span></div>
+</section>
+<!-- A cartes -->
+<section class="screen A" data-k="A-cards"><div class="cardscr">
+  <div class="top"><span>Set 1 · AI design</span><span>6 / 20 aujourd'hui</span></div>
+  <div class="fc" data-flip><span class="tag">Quel est le mot ?</span><div class="q">Agreeing with a user too much in order to please them.</div>
+    <div class="ans" hidden><b>sycophancy</b><p>complaisance · The tool analyses traits such as empathy and sycophancy.</p></div></div>
+  <p class="hint">Touche la carte pour la retourner · glisse ← ou →</p>
+  <div class="two"><button>Pas su</button><button class="y">Su ✓</button></div>
+  <div class="tabbar"><span>Parcours</span><span class="on">Cartes</span><span>Test</span><span>IA</span></div>
+</div></section>
+
+<!-- B accueil -->
+<section class="screen B" data-k="B-home">
+  <div class="hd"><h2>Anglais</h2><span class="av">EN</span></div>
+  <div class="grid">
+    <div class="t hero"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,.2)" stroke-width="10" fill="none"/><circle cx="50" cy="50" r="42" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="90 264"/></svg><span>34%</span></div>
+      <div><small>Prochaine étape</small><b>Set 3 · False information</b><span class="pill">Continuer →</span></div></div>
+    <div class="t"><small>Cartes du jour</small><b>6 / 20</b><div class="mini"><i style="width:30%"></i></div></div>
+    <div class="t fire"><small>Série</small><b>3 jours</b></div>
+  </div>
+  <h3>Les notions du test</h3>
+  <div class="grid" id="bg">
+    <button class="t g g1" data-g="1"><span class="pc">62%</span><span class="ic">🔤</span><b>Vocabulaire</b><small>5 sets · 47 mots</small></button>
+    <button class="t g g2" data-g="2"><span class="pc">18%</span><span class="ic">🧩</span><b>Grammaire</b><small>7 notions</small></button>
+    <div class="open" data-o="1"><div><span>Set 1 · AI design</span><em>100%</em></div><div><span>Set 2 · Blood pressure</span><em>72%</em></div><div><span>Set 3 · False information</span><em>20%</em></div><div><span>Set 4 · Deepfakes</span><em>0%</em></div><div><span>Set 5 · Engineering failures</span><em>0%</em></div></div>
+    <div class="open" data-o="2"><div><span>Claim, evidence, opinion</span><em>55%</em></div><div><span>Hedging</span><em>10%</em></div><div><span>Reporting verbs</span><em>0%</em></div><div><span>Passive voice</span><em>0%</em></div><div><span>… et 3 autres</span><em></em></div></div>
+    <button class="t g g3" data-g="3"><span class="pc">0%</span><span class="ic">✍️</span><b>Rédaction</b><small>Paragraphe · éthique</small></button>
+    <button class="t g g4" data-g="4"><span class="pc">—</span><span class="ic">🎯</span><b>Test blanc</b><small>20 questions</small></button>
+    <div class="open" data-o="3"><div><span>Paragraphe technique</span><em>0%</em></div><div><span>Engineering ethics</span><em>0%</em></div></div>
+    <div class="open" data-o="4"><div><span>Meilleur score</span><em>—</em></div></div>
+  </div>
+  <div class="dock"><span class="on"><i>🏠</i>Accueil</span><span><i>🃏</i>Cartes</span><span><i>✅</i>Test</span><span><i>✨</i>IA</span></div>
+</section>
+<!-- B cartes -->
+<section class="screen B" data-k="B-cards"><div class="cardscr">
+  <div class="prog"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="fc" data-flip><span class="tag">Set 1 · AI design</span><div class="q">Agreeing with a user too much in order to please them.</div>
+    <div class="ans" hidden><b>sycophancy</b><p>complaisance · The tool analyses traits such as empathy and sycophancy.</p></div></div>
+  <div class="three"><button style="background:#e03131">Raté<small>revient vite</small></button><button style="background:#f08c00">Difficile<small>demain</small></button><button style="background:#2f9e44">Facile<small>dans 3 j</small></button></div>
+  <div class="dock"><span><i>🏠</i>Accueil</span><span class="on"><i>🃏</i>Cartes</span><span><i>✅</i>Test</span><span><i>✨</i>IA</span></div>
+</div></section>
+
+<!-- C accueil -->
+<section class="screen C" data-k="C-home">
+  <div class="stat"><span>34%<small>prêt</small></span><span>🔥 3<small>jours</small></span><span>6/20<small>cartes</small></span></div>
+  <div class="unit" style="background:linear-gradient(135deg,#3b5bdb,#1c2c8c)"><div><small>Partie 1</small><b>Vocabulaire</b></div><span class="fiche">📖 Fiche</span></div>
+  <div class="path">
+    <div class="node" style="--x:0"><button class="dot done">✓</button><small>Set 1 · AI design</small></div>
+    <div class="node" style="--x:-60px"><button class="dot done">✓</button><small>Set 2 · Blood pressure</small></div>
+    <div class="node" style="--x:-30px"><span class="bub">COMMENCER</span><button class="dot cur">3</button><small>Set 3 · False information</small></div>
+    <div class="node" style="--x:40px"><button class="dot lock">4</button><small>Set 4 · Deepfakes</small></div>
+    <div class="node" style="--x:60px"><button class="dot lock">5</button><small>Set 5 · Engineering failures</small></div>
+  </div>
+  <div class="unit" style="background:linear-gradient(135deg,#7048e8,#40208f)"><div><small>Partie 2</small><b>Grammaire</b></div><span class="fiche">📖 Fiche</span></div>
+  <div class="path">
+    <div class="node" style="--x:20px"><button class="dot lock">🧩</button><small>Claim, evidence, opinion</small></div>
+    <div class="node" style="--x:-40px"><button class="dot lock">🧩</button><small>Hedging</small></div>
+  </div>
+  <div class="bottom"><span class="on">🗺️</span><span>🃏</span><span>✨</span></div>
+</section>
+<!-- C cartes -->
+<section class="screen C" data-k="C-cards"><div class="cardscr">
+  <div class="top"><span class="x">✕</span><div class="pb"><i></i></div><b>🔥 3</b></div>
+  <div class="stack"><div class="bk b1"></div><div class="bk b2"></div>
+    <div class="fc" data-flip><span class="tag">Quel est le mot ?</span><div class="q">Agreeing with a user too much in order to please them.</div>
+      <div class="ans" hidden><b>sycophancy</b><p>complaisance · The tool analyses traits such as empathy and sycophancy.</p></div></div></div>
+  <div class="sw"><button style="background:#e03131">✕</button><span>Touche pour retourner<br>Glisse ← pas su · su →</span><button style="background:#2f9e44">✓</button></div>
+</div></section>
+</div>
+<p class="foot">Maquette pour choisir : ce n'est pas l'appli, rien n'est enregistré. Les couleurs suivent ton thème des Réglages.</p>
+
+<script>
+const D={A:'<b>Épuré</b> : style Apple, beaucoup de blanc (ou de noir), gros chiffres, une liste claire. Calme et lisible.',
+ B:'<b>Tuiles</b> : un tableau de bord coloré. Tout est visible d\'un coup d\'œil ; touche une tuile pour voir ses étapes. Cartes avec 3 niveaux (Raté / Difficile / Facile).',
+ C:'<b>Chemin</b> : les étapes forment un chemin à suivre, une par une, avec la prochaine qui clignote. Plus ludique, avec des cartes empilées à glisser.'};
+let v='A',s='home';
+const $$=q=>document.querySelectorAll(q);
+function show(){$$('.screen').forEach(e=>e.classList.toggle('on',e.dataset.k===v+'-'+s));
+  $$('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$$('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
+  document.getElementById('desc').innerHTML=D[v]}
+document.getElementById('v').onclick=e=>{const b=e.target.closest('[data-v]');if(b){v=b.dataset.v;show();scrollTo(0,0)}};
+document.getElementById('s').onclick=e=>{const b=e.target.closest('[data-s]');if(b){s=b.dataset.s;show();scrollTo(0,0)}};
+document.addEventListener('click',e=>{const f=e.target.closest('[data-flip]');if(f){const a=f.querySelector('.ans');a.hidden=!a.hidden}
+  const g=e.target.closest('[data-g]');if(g){const o=document.querySelector(`.open[data-o="${g.dataset.g}"]`);const was=o.classList.contains('on');$$('.open').forEach(x=>x.classList.remove('on'));if(!was)o.classList.add('on')}});
+show();
+</script>
+</body>
+</html>
