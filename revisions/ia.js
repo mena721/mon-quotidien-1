@@ -25,7 +25,7 @@ async function req(path,key,body){
 function rank(models){
   const ok=models.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,'')).filter(n=>/^gemini/.test(n)&&!/(image|tts|audio|live|embed|vision|robotics|computer|nano|thinking)/i.test(n));
   const score=n=>{const v=parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0);
-    return (/flash/.test(n)?1000:0)+(/lite/.test(n)?-150:0)+(/(preview|exp)/.test(n)?-500:0)+(/latest/.test(n)?-80:0)+(/-\d{3}$/.test(n)?-20:0)+v*10};
+    return (/flash/.test(n)?1000:0)+(/lite/.test(n)?60:0)+(/(preview|exp)/.test(n)?-500:0)+(/latest/.test(n)?-80:0)+(/-\d{3}$/.test(n)?-20:0)+v*10};
   return ok.sort((a,b)=>score(b)-score(a));
 }
 const LK='gemini-models';
@@ -38,26 +38,56 @@ async function findModel(key,force){
   try{localStorage.setItem(LK,JSON.stringify(all.slice(0,8)));localStorage.setItem(MK,all[0])}catch(e){}
   return all[0];
 }
-const busy=e=>e.status===429||e.status>=500||/high demand|overloaded|unavailable/i.test(e.raw||'');
+const busy=e=>e.status===429||e.status>=500||e.timeout||/high demand|overloaded|unavailable/i.test(e.raw||'');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function generate(body,key,onTry){
+/* réflexion désactivée = réponse beaucoup plus rapide */
+function tune(body,model){
+  const g={...(body.generationConfig||{})};
+  if(/2\.5-flash/.test(model))g.thinkingConfig={thinkingBudget:0};
+  else if(/gemini-3/.test(model))g.thinkingConfig={thinkingLevel:'low'};
+  return {...body,generationConfig:g};
+}
+async function stream(model,key,body,onText){
+  const ac=new AbortController();let first=false;
+  const t=setTimeout(()=>{if(!first)ac.abort()},15000);
+  let res;
+  try{res=await fetch(API+'models/'+model+':streamGenerateContent?alt=sse',{method:'POST',signal:ac.signal,headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(body)})}
+  catch(e){clearTimeout(t);const er=new Error(ac.signal.aborted?'Gemini met trop de temps à répondre.':navigator.onLine?'Impossible de joindre Gemini (connexion bloquée ou instable).':'Pas de connexion : l\'assistant a besoin d\'internet.');er.timeout=ac.signal.aborted;er.raw=String(e&&e.message||e);throw er}
+  if(!res.ok){clearTimeout(t);const j=await res.json().catch(()=>({}));const raw=(Array.isArray(j)?j[0]:j)?.error?.message||'';const er=new Error(explain(res.status,raw));er.status=res.status;er.raw=raw;throw er}
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',out='';
+  try{
+    for(;;){const {done,value}=await rd.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});let i;
+      while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+        if(!line.startsWith('data:'))continue;
+        let j;try{j=JSON.parse(line.slice(5))}catch(e){continue}
+        if(j.error){const er=new Error(explain(j.error.code||500,j.error.message));er.status=j.error.code;er.raw=j.error.message;throw er}
+        const txt=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+        if(txt){if(!first){first=true;clearTimeout(t)}out+=txt;onText(out)}
+      }}
+  }catch(e){clearTimeout(t);if(first){e.partial=out}if(ac.signal.aborted&&!first){const er=new Error('Gemini met trop de temps à répondre.');er.timeout=true;throw er}throw e}
+  clearTimeout(t);
+  return {candidates:[{content:{parts:[{text:out}]}}]};
+}
+async function generate(body,key,onText){
   key=key||getKey();if(!key)throw new Error('Aucune clé Gemini enregistrée.');
   let first=await findModel(key);
-  const order=[first,...list().filter(m=>m!==first)].slice(0,6);
+  let order=[first,...list().filter(m=>m!==first)].slice(0,6);
   let last;
   for(let round=0;round<2;round++){
     for(let i=0;i<order.length;i++){
-      const model=order[i];
-      try{const j=await req('models/'+model+':generateContent',key,body);
+      const model=order[i];const b=tune(body,model);
+      try{const j=onText?await stream(model,key,b,onText):await req('models/'+model+':generateContent',key,b);
         try{localStorage.setItem(MK,model)}catch(e){}
         return {model,j}}
       catch(e){last=e;
-        if(e.status===404||e.status===400&&/model/i.test(e.raw||'')){if(round===0&&i===0){await findModel(key,true)}continue}
+        if(e.partial)throw e;
+        if(e.status===400&&/thinking/i.test(e.raw||'')){try{const j=onText?await stream(model,key,body,onText):await req('models/'+model+':generateContent',key,body);localStorage.setItem(MK,model);return {model,j}}catch(e2){last=e2;if(!busy(e2))throw e2;continue}}
+        if(e.status===404||e.status===400&&/model/i.test(e.raw||'')){if(round===0&&i===0){await findModel(key,true);order=[...new Set([...order,...list()])].slice(0,6)}continue}
         if(!busy(e))throw e;
-        onTry&&onTry(model);
       }
     }
-    await wait(2500);
+    if(round===0)await wait(2000);
   }
   if(last&&busy(last))last.message='Gemini est surchargé en ce moment (tous les modèles essayés). Réessaie dans une minute.';
   throw last;

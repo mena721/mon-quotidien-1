@@ -735,15 +735,20 @@ function rMsgs(){
   box.scrollTop=box.scrollHeight;
 }
 async function ask(text){
-  text=text.trim();if(!text||aBusy)return;
+  text=text.trim();if(!text||aBusy||streaming)return;streaming=true;try{await ask2(text)}finally{streaming=false}}
+let streaming=false;
+async function ask2(text){
   if(!navigator.onLine){chat.push({role:'model',err:1,text:'Pas de connexion : l\'assistant a besoin d\'internet. Le reste de l\'app marche hors ligne.'});rMsgs();return}
   chat.push({role:'user',text});aBusy=true;rMsgs();
   const hist=chat.filter(m=>!m.err).slice(-14).map(m=>({role:m.role,parts:[{text:m.text}]}));
   try{
-    const {j}=await REVIA.generate({systemInstruction:{parts:[{text:SYS(ctx())}]},contents:hist,generationConfig:{temperature:.7,maxOutputTokens:2048}});
+    let live=null;
+    const {j}=await REVIA.generate({systemInstruction:{parts:[{text:SYS(ctx())}]},contents:hist,generationConfig:{temperature:.7,maxOutputTokens:1024}},null,t=>{
+      if(!live){live={role:'model',text:''};chat.push(live);aBusy=false}
+      live.text=t;rMsgs()});
     const out=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
-    chat.push({role:'model',text:out||'Je n\'ai pas pu répondre, reformule ta question.'});
-  }catch(e){chat.push({role:'model',err:1,text:(e.message||'Erreur inconnue')+(e.raw?'\n(Google : '+e.raw+')':'')})}
+    if(live)live.text=out||live.text;else chat.push({role:'model',text:out||'Je n\'ai pas pu répondre, reformule ta question.'});
+  }catch(e){if(e.partial){const l=chat[chat.length-1];l.text=e.partial+' …'}else chat.push({role:'model',err:1,text:(e.message||'Erreur inconnue')+(e.raw?'\n(Google : '+e.raw+')':'')})}
   aBusy=false;rMsgs();
 }
 let aLabel='';
