@@ -250,6 +250,10 @@ header.step{padding-top:calc(66px + env(safe-area-inset-top,0px))}
 .lq .nx{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .lq .nx button{border:0;border-radius:99px;padding:9px 14px;font-size:14px;font-weight:600;background:var(--hot);color:#fff;min-height:40px}
 .lq .nx button.g{background:none;border:1.5px solid var(--line);color:inherit}
+.beta{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:3px;margin-left:6px;padding:3px 7px;border-radius:99px;background:color-mix(in srgb,#f5a623 22%,transparent);color:light-dark(#a35f00,#f5b84a)}
+.wip{display:flex;gap:10px;align-items:flex-start;margin:12px 16px 0;padding:10px 12px;border-radius:14px;font-size:13.5px;line-height:1.4;background:color-mix(in srgb,#f5a623 14%,var(--bg));border:1px solid color-mix(in srgb,#f5a623 40%,transparent)}
+.wip b{display:block}
+.wip button{flex:none;margin-left:auto;border:0;background:none;color:inherit;opacity:.6;font-size:18px;line-height:1;padding:2px 4px}
 #qk{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 8px}
 #qk button{flex:none;border:1.5px solid var(--line);background:none;border-radius:99px;padding:8px 14px;font-size:15px;min-height:40px}
 #af{display:flex;gap:8px;padding:8px 12px 12px;border-top:1px solid var(--line)}
@@ -312,7 +316,7 @@ header.step{padding-top:calc(66px + env(safe-area-inset-top,0px))}
 <div id="toast" hidden><span id="tmsg"></span><button id="tundo">Annuler</button></div>
 <button id="fab" aria-label="Ouvrir l'assistant IA"><svg viewBox="0 0 24 24"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Assistant</button>
 <div id="ai" hidden><div class="sh" role="dialog" aria-label="Assistant IA">
-  <div class="hd"><span class="av"><svg viewBox="0 0 24 24"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg></span><span><b>Assistant IA</b><small id="actx">Gemini</small></span>
+  <div class="hd"><span class="av"><svg viewBox="0 0 24 24"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg></span><span><b>Assistant IA <em class="beta">Bêta</em></b><small id="actx">Gemini</small></span>
    <span class="sp"><button id="akey" aria-label="Réglages de la clé"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg></button><button id="aclose" aria-label="Fermer">×</button></span></div>
   <div id="abody"></div>
 </div></div>
@@ -731,14 +735,15 @@ Règles :
 - Utilise en priorité les définitions et les règles du cours ci-dessous. Si tu ajoutes quelque chose hors du cours, précise-le.
 - Pas de longs cours, pas de listes interminables.
 ${c.txt}`;
+const wipOff=()=>{try{return localStorage.getItem('ai-wip-hide')===VWIP}catch(e){return false}},VWIP='1';
 function rAI(){
   const key=getKey(),c=ctx();$('#actx').textContent='Gemini · '+c.label;
-  if(!key){$('#abody').innerHTML=`<div class="setup"><p><b>Pour activer l'assistant, il faut une clé Gemini gratuite</b> (à faire une seule fois) :</p>
+  if(!key){$('#abody').innerHTML=`${wipOff()?'':`<div class="wip"><span>🚧</span><span><b>Assistant en cours de développement</b>Il peut être lent, indisponible ou se tromper : vérifie toujours avec ton cours.</span><button id="wipx" aria-label="Masquer">×</button></div>`}<div class="setup"><p><b>Pour activer l'assistant, il faut une clé Gemini gratuite</b> (à faire une seule fois) :</p>
    <ol><li>Ouvre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> et connecte-toi avec ton compte Google.</li><li>Touche <b>« Create API key »</b>, puis copie la clé.</li><li>Colle-la ici :</li></ol>
    <input id="kin" type="password" placeholder="Colle ta clé ici (AIza…)" autocomplete="off" autocapitalize="none" spellcheck="false">
    <div class="row"><button class="go" id="ksave">Enregistrer</button></div>
    <p class="note">Tu peux aussi la gérer et la tester dans <a href="../reglages.html">Réglages</a>. La clé reste uniquement sur ce téléphone : elle n'est pas dans tes sauvegardes ni sur GitHub. Tes messages sont envoyés à Google (Gemini) pour obtenir les réponses. L'assistant a besoin d'internet.</p></div>`;return}
-  $('#abody').innerHTML=`<div id="msgs"></div><div id="qk">${['Pose-moi une question','Explique-moi simplement','Donne-moi un exemple','Corrige ma phrase :','Quels pièges au test ?'].map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  $('#abody').innerHTML=`${wipOff()?'':`<div class="wip"><span>🚧</span><span><b>Assistant en cours de développement</b>Il peut être lent, indisponible ou se tromper : vérifie toujours avec ton cours.</span><button id="wipx" aria-label="Masquer">×</button></div>`}<div id="msgs"></div><div id="qk">${['Pose-moi une question','Explique-moi simplement','Donne-moi un exemple','Corrige ma phrase :','Quels pièges au test ?'].map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
    <form id="af"><input id="ain" placeholder="Pose ta question…" autocomplete="off" enterkeyhint="send"><button id="asend" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>`;
   rMsgs();
 }
@@ -784,6 +789,7 @@ $('#aclose').onclick=()=>{$('#ai').hidden=true};
 $('#ai').onclick=e=>{if(e.target.id==='ai')$('#ai').hidden=true;
   const q=e.target.closest('[data-q]');if(q){const t=q.dataset.q;if(t==='Pose-moi une question'){chat.push({role:'user',text:t,loc:1});pushLQ()}else if(t.endsWith(':')){$('#ain').value=t+' ';$('#ain').focus()}else ask(t)}
   const lo=e.target.closest('[data-lo]');if(lo){const m=chat[+lo.closest('.lq').dataset.i];if(m&&m.pick==null){m.pick=+lo.dataset.lo;const ok=m.lq.o[m.pick]===m.lq.a;rMsgs();if(ok)burst([...document.querySelectorAll('#msgs .lq')].at(-1)?.querySelector('.ok'),10)}}
+  if(e.target.closest('#wipx')){try{localStorage.setItem('ai-wip-hide',VWIP)}catch(_){}$('.wip')?.remove()}
   if(e.target.closest('[data-nx]'))pushLQ();
   const w=e.target.closest('[data-why]');if(w){const m=chat[+w.closest('.lq').dataset.i];if(m){const q=m.lq;ask(`Question : ${q.q}\nChoix : ${q.o.join(' / ')}\nBonne réponse : ${q.a}. J'ai répondu : ${q.o[m.pick]}. Explique-moi pourquoi en 2-3 lignes.`,'Pourquoi « '+q.a+' » ?')}}
   if(e.target.closest('#ksave')){const v=$('#kin').value.trim().replace(/\s+/g,'');if(v.length<20){$('#kin').focus();return}REVIA.setKey(v);rAI()}};
