@@ -53,6 +53,10 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 .note.ver{margin-top:6px;text-align:center;font-weight:600;letter-spacing:.02em}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mq{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px;border-radius:20px;text-decoration:none;color:inherit;border:1.5px solid color-mix(in srgb,var(--hot) 45%,transparent);background:color-mix(in srgb,var(--hot) 10%,transparent)}
+.mq>span:first-child{font-size:28px}
+.mq b{display:block}.mq small{color:var(--mute)}
+.mq>span:last-child{margin-left:auto;font-size:20px;color:var(--hot);font-weight:700}
 #gear{z-index:2;position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.15);display:grid;place-items:center}
 #gear svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 </style>
@@ -70,6 +74,7 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
     <button class="s ma" data-soon="Maths"><span class="ic">π</span><span><b>Maths</b><small>Le contenu arrive bientôt</small></span><span class="soon">Bientôt</span></button>
     <button class="s add" data-soon="autre"><span class="ic">+</span><span><b>Autre matière</b><small>À ajouter plus tard</small></span><span></span></button>
   </div>
+  <a class="mq" href="maquettes/"><span>🎨</span><span><b>Nouvelle interface</b><small>Voir les 3 maquettes et choisir</small></span><span>→</span></a>
   <p id="msg" aria-live="polite"></p>
   <p class="note">Fonctionne sans internet. Tes progrès sont enregistrés sur ce téléphone.</p>
   <p class="note ver">Version <span id="ver"></span></p>
