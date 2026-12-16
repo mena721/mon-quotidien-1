@@ -22,8 +22,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .desc{padding:14px 18px 0;font-size:14px;color:var(--mute)}
 .desc b{color:var(--ink)}
 .stage{max-width:440px;margin:0 auto;padding:12px 0 60px}
-.screen{display:none;animation:in .35s cubic-bezier(.2,.8,.2,1)}
-.screen.on{display:block}
+.screen{display:block;margin-bottom:28px}
+.lbl{max-width:440px;margin:34px auto 10px;padding:0 16px;scroll-margin-top:120px}
+.lbl h2{font-size:24px;letter-spacing:-.01em}
+.lbl p{font-size:14px;color:var(--mute);margin-top:4px}
+.sub{max-width:440px;margin:18px auto 6px;padding:0 20px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--hot)}
+.frame{border:1px solid var(--line);border-radius:28px;margin:0 10px;overflow:hidden;background:var(--bg);padding-bottom:14px}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .foot{text-align:center;font-size:13px;color:var(--mute);padding:0 20px 40px}
 
@@ -48,7 +52,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .A .row .mb{grid-column:1/-1;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
 .A .row .mb i{display:block;height:100%;background:var(--hot)}
 .A .sec{margin-bottom:24px}
-.A .tabbar{position:sticky;bottom:14px;margin:20px auto 0;width:max-content;display:flex;gap:4px;padding:6px;border-radius:99px;background:color-mix(in srgb,var(--card) 75%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}
+.A .tabbar{position:static;margin:20px auto 0;width:max-content;display:flex;gap:4px;padding:6px;border-radius:99px;background:color-mix(in srgb,var(--card) 75%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}
 .A .tabbar span{padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;color:var(--mute)}
 .A .tabbar span.on{background:var(--ink);color:var(--bg)}
 .A .cardscr .top{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin:14px 0 10px}
@@ -97,7 +101,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .B .open div{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
 .B .open div:last-child{border:0}
 .B .open em{font-style:normal;color:var(--mute);font-weight:600}
-.B .dock{position:sticky;bottom:12px;margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr);padding:8px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px -14px rgba(0,0,0,.4)}
+.B .dock{position:static;margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr);padding:8px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px -14px rgba(0,0,0,.4)}
 .B .dock span{text-align:center;font-size:12px;font-weight:600;color:var(--mute);padding:6px 0}
 .B .dock span i{display:block;font-style:normal;font-size:20px}
 .B .dock span.on{color:var(--hot)}
@@ -152,7 +156,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .C .sw{display:flex;justify-content:space-between;align-items:center;margin-top:30px}
 .C .sw button{width:70px;height:70px;border-radius:50%;border:0;font-size:28px;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.25)}
 .C .sw span{color:var(--mute);font-size:13px;text-align:center}
-.C .bottom{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:16px -16px 0;background:var(--card);border-top:2px solid var(--line)}
+.C .bottom{position:static;display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:16px -16px 0;background:var(--card);border-top:2px solid var(--line)}
 .C .bottom span{text-align:center;font-size:24px;opacity:.45}
 .C .bottom span.on{opacity:1}
 </style>
@@ -165,12 +169,8 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button data-v="B" aria-pressed="false">B · Tuiles</button>
     <button data-v="C" aria-pressed="false">C · Chemin</button>
   </div>
-  <div class="seg s2" id="s">
-    <button data-s="home" aria-pressed="true">Accueil</button>
-    <button data-s="cards" aria-pressed="false">Cartes</button>
-  </div>
 </div>
-<p class="desc" id="desc"></p>
+<p class="desc">Fais défiler : les 3 interfaces sont l'une sous l'autre (Accueil puis Cartes). Les boutons A, B, C t'amènent directement à chacune.</p>
 
 <div class="stage">
 <!-- A accueil -->
@@ -263,19 +263,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 <p class="foot">Maquette pour choisir : ce n'est pas l'appli, rien n'est enregistré. Les couleurs suivent ton thème des Réglages.</p>
 
 <script>
-const D={A:'<b>Épuré</b> : style Apple, beaucoup de blanc (ou de noir), gros chiffres, une liste claire. Calme et lisible.',
- B:'<b>Tuiles</b> : un tableau de bord coloré. Tout est visible d\'un coup d\'œil ; touche une tuile pour voir ses étapes. Cartes avec 3 niveaux (Raté / Difficile / Facile).',
- C:'<b>Chemin</b> : les étapes forment un chemin à suivre, une par une, avec la prochaine qui clignote. Plus ludique, avec des cartes empilées à glisser.'};
-let v='A',s='home';
+const D={A:['Maquette A · Épuré','Style Apple : beaucoup de blanc (ou de noir), gros chiffres, une liste claire. Calme et lisible.'],
+ B:['Maquette B · Tuiles','Un tableau de bord coloré, tout visible d\'un coup d\'œil. Touche une tuile pour voir ses étapes. Cartes avec 3 niveaux.'],
+ C:['Maquette C · Chemin','Les étapes forment un chemin à suivre une par une. Plus ludique, avec des cartes empilées à glisser.']};
 const $$=q=>document.querySelectorAll(q);
-function show(){$$('.screen').forEach(e=>e.classList.toggle('on',e.dataset.k===v+'-'+s));
-  $$('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$$('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
-  document.getElementById('desc').innerHTML=D[v]}
-document.getElementById('v').onclick=e=>{const b=e.target.closest('[data-v]');if(b){v=b.dataset.v;show();scrollTo(0,0)}};
-document.getElementById('s').onclick=e=>{const b=e.target.closest('[data-s]');if(b){s=b.dataset.s;show();scrollTo(0,0)}};
+$$('.screen').forEach(sc=>{const [v,s]=sc.dataset.k.split('-');
+  const wrap=document.createElement('div');wrap.className='frame';sc.parentNode.insertBefore(wrap,sc);wrap.appendChild(sc);
+  const sub=document.createElement('p');sub.className='sub';sub.textContent=s==='home'?'Écran d\'accueil':'Écran des cartes';wrap.parentNode.insertBefore(sub,wrap);
+  if(s==='home'){const l=document.createElement('div');l.className='lbl';l.id='m'+v;l.innerHTML='<h2>'+D[v][0]+'</h2><p>'+D[v][1]+'</p>';sub.parentNode.insertBefore(l,sub)}});
+document.getElementById('v').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$$('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));document.getElementById('m'+b.dataset.v).scrollIntoView({behavior:'smooth'})};
+addEventListener('scroll',()=>{let cur='A';for(const v of 'ABC'){const el=document.getElementById('m'+v);if(el&&el.getBoundingClientRect().top<200)cur=v}$$('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===cur))},{passive:true});
 document.addEventListener('click',e=>{const f=e.target.closest('[data-flip]');if(f){const a=f.querySelector('.ans');a.hidden=!a.hidden}
   const g=e.target.closest('[data-g]');if(g){const o=document.querySelector(`.open[data-o="${g.dataset.g}"]`);const was=o.classList.contains('on');$$('.open').forEach(x=>x.classList.remove('on'));if(!was)o.classList.add('on')}});
-show();
 </script>
 </body>
 </html>
