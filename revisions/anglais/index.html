@@ -685,10 +685,10 @@ function rQuiz(){
     else{S.bp[qmode]=Math.max(S.bp[qmode]||0,p);if(qmode==='exam')back=`<button class="ghost" data-back="final">Retour au parcours</button>`}
     save();
     const msg=p>=90?'Excellent, tu es prêt !':p>=70?'Très bien, encore un petit effort.':p>=50?'Pas mal, revois les erreurs ci-dessous.':'Courage, refais les cartes et recommence.';
-    $('#quiz').innerHTML=`<div class="card enter" style="min-height:190px"><div class="tag">Résultat · ${mins} min${qmode.startsWith('n:')?' · '+esc(nameOf(qmode.slice(2))):''}</div><div class="q"><span class="score" id="sc">0</span> / ${T}</div><div class="h">${msg}</div></div>
+    $('#quiz').innerHTML=`<div class="card enter" style="min-height:190px"><div class="tag">Résultat · ${mins} min${qmode.startsWith('n:')?' · '+esc(nameOf(qmode.slice(2))):''}</div><div class="q"><span class="score" id="qscore">0</span> / ${T}</div><div class="h">${msg}</div></div>
      ${Q.miss.length?`<h2>À retravailler</h2><ul>${Q.miss.map(m=>`<li class="w" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(m.a)}</b><small>${esc(m.miss)}</small></div></li>`).join('')}</ul>`:''}
      <div class="row"><button class="go" id="qagain">Recommencer</button>${back}<button class="ghost" id="qback">Autre entraînement</button></div>`;
-    countUp($('#sc'),Q.score);if(p>=70)setTimeout(()=>confetti(p>=90?140:80),300);
+    countUp($('#qscore'),Q.score);if(p>=70)setTimeout(()=>confetti(p>=90?140:80),300);
     return}
   const x=Q.list[Q.i];
   $('#quiz').innerHTML=`<div class="bar"><i style="width:${Q.i/T*100}%"></i></div>

@@ -50,6 +50,7 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 .add .ic{border:2px dashed var(--line);font-size:30px;font-weight:400}
 #msg{min-height:24px;color:var(--mute);font-size:15px;margin:16px 4px 0}
 .note{font-size:13px;color:var(--mute);margin-top:26px}
+.note.ver{margin-top:6px;text-align:center;font-weight:600;letter-spacing:.02em}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #gear{z-index:2;position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.15);display:grid;place-items:center}
@@ -71,6 +72,8 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
   </div>
   <p id="msg" aria-live="polite"></p>
   <p class="note">Fonctionne sans internet. Tes progrès sont enregistrés sur ce téléphone.</p>
+  <p class="note ver">Version <span id="ver"></span></p>
+  <script>document.getElementById('ver').textContent=window.REV_VERSION</script>
 </main>
 <script>
 {

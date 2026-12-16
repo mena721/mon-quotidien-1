@@ -83,6 +83,7 @@ a{color:var(--hot);font-weight:700}
   <div class="card" id="ia"></div>
 
   <div class="btns" style="margin-top:28px"><button class="gh" id="rz">Revenir à l'apparence d'origine</button></div>
+  <p class="muted" style="text-align:center;margin-top:24px">Mes révisions · version <span id="ver"></span></p>
 </main>
 <script src="ia.js"></script>
 <script>
@@ -132,7 +133,7 @@ $('#ia').addEventListener('click',e=>{
   if(e.target.closest('#itest'))runTest();
   if(e.target.closest('#ichg')||e.target.closest('#idel')){REVIA.setKey('');status='';rIA()}
 });
-render();rIA();
+render();rIA();$('#ver').textContent=window.REV_VERSION;
 }
 </script>
 </body>
