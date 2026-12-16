@@ -255,6 +255,9 @@ header.step{padding-top:calc(66px + env(safe-area-inset-top,0px))}
 .wip{display:flex;gap:10px;align-items:flex-start;margin:12px 16px 0;padding:10px 12px;border-radius:14px;font-size:13.5px;line-height:1.4;background:color-mix(in srgb,#f5a623 14%,var(--bg));border:1px solid color-mix(in srgb,#f5a623 40%,transparent)}
 .wip b{display:block}
 .wip button{flex:none;margin-left:auto;border:0;background:none;color:inherit;opacity:.6;font-size:18px;line-height:1;padding:2px 4px}
+.amode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:12px 16px 0;padding:4px;border-radius:14px;background:var(--soft)}
+.amode button{border:0;background:none;color:inherit;border-radius:10px;min-height:38px;font-weight:700;font-size:14px;opacity:.7;transition:background .2s,opacity .2s}
+.amode button[aria-selected=true]{background:var(--bg);opacity:1;box-shadow:0 2px 8px -4px rgba(0,0,0,.3)}
 #qk{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 8px}
 #qk button{flex:none;border:1.5px solid var(--line);background:none;border-radius:99px;padding:8px 14px;font-size:15px;min-height:40px}
 #af{display:flex;gap:8px;padding:8px 12px 12px;border-top:1px solid var(--line)}
@@ -714,7 +717,7 @@ $('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='Touche e
   toast('Progression remise à zéro',()=>{S=old;save();refresh()})};
 
 /* ---------- assistant IA (Gemini) ---------- */
-let chat=[],aBusy=false;
+let aBusy=false;
 const getKey=REVIA.getKey;
 const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|\s)\*(\S.*?)\*(?=\s|$|[.,!?])/g,'$1<i>$2</i>').replace(/^\s*[-*]\s+/gm,'• ').replace(/\n/g,'<br>');
 function ctx(){
@@ -737,16 +740,21 @@ Règles :
 - Utilise en priorité les définitions et les règles du cours ci-dessous. Si tu ajoutes quelque chose hors du cours, précise-le.
 - Pas de longs cours, pas de listes interminables.
 ${c.txt}`;
+let aMode=(()=>{try{return localStorage.getItem('ai-mode')==='libre'?'libre':'en'}catch(e){return 'en'}})();
+const chats={en:[],libre:[]};
+Object.defineProperty(window,'chat',{get:()=>chats[aMode]});
+const SYSL=`Tu es un assistant sympa, clair et utile pour un étudiant ingénieur francophone. On est dans une discussion libre : tu peux parler de tout (maths, physique, code, organisation, culture, vie quotidienne…), pas forcément d'anglais. Réponds en français sauf si on te parle dans une autre langue. Va droit au but, avec des listes courtes si c'est utile. Pour les maths, écris les formules simplement en texte (ex. x^2 + 3x = 0).`;
+const MODES_AI=()=>`<div class="amode" role="tablist"><button data-am="en" aria-selected="${aMode==='en'}">📘 Anglais</button><button data-am="libre" aria-selected="${aMode==='libre'}">💬 Discussion libre</button></div>`;
 const wipOff=()=>{try{return localStorage.getItem('ai-wip-hide')===VWIP}catch(e){return false}},VWIP='1';
 function rAI(){
-  const key=getKey(),c=ctx();$('#actx').textContent='Gemini · '+c.label;
-  if(!key){$('#abody').innerHTML=`${wipOff()?'':`<div class="wip"><span>🚧</span><span><b>Assistant en cours de développement</b>Il peut être lent, indisponible ou se tromper : vérifie toujours avec ton cours.</span><button id="wipx" aria-label="Masquer">×</button></div>`}<div class="setup"><p><b>Pour activer l'assistant, il faut une clé Gemini gratuite</b> (à faire une seule fois) :</p>
+  const key=getKey(),c=ctx();$('#actx').textContent='Gemini · '+(aMode==='libre'?'Discussion libre':c.label);
+  if(!key){$('#abody').innerHTML=`${wipOff()?'':`<div class="wip"><span>🚧</span><span><b>Assistant en cours de développement</b>Il peut être lent, indisponible ou se tromper : vérifie toujours ce qu'il dit.</span><button id="wipx" aria-label="Masquer">×</button></div>`}<div class="setup"><p><b>Pour activer l'assistant, il faut une clé Gemini gratuite</b> (à faire une seule fois) :</p>
    <ol><li>Ouvre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> et connecte-toi avec ton compte Google.</li><li>Touche <b>« Create API key »</b>, puis copie la clé.</li><li>Colle-la ici :</li></ol>
    <input id="kin" type="password" placeholder="Colle ta clé ici (AIza…)" autocomplete="off" autocapitalize="none" spellcheck="false">
    <div class="row"><button class="go" id="ksave">Enregistrer</button></div>
    <p class="note">Tu peux aussi la gérer et la tester dans <a href="../reglages.html">Réglages</a>. La clé reste uniquement sur ce téléphone : elle n'est pas dans tes sauvegardes ni sur GitHub. Tes messages sont envoyés à Google (Gemini) pour obtenir les réponses. L'assistant a besoin d'internet.</p></div>`;return}
-  $('#abody').innerHTML=`${wipOff()?'':`<div class="wip"><span>🚧</span><span><b>Assistant en cours de développement</b>Il peut être lent, indisponible ou se tromper : vérifie toujours avec ton cours.</span><button id="wipx" aria-label="Masquer">×</button></div>`}<div id="msgs"></div><div id="qk">${['Pose-moi une question','Explique-moi simplement','Donne-moi un exemple','Corrige ma phrase :','Quels pièges au test ?'].map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-   <form id="af"><input id="ain" placeholder="Pose ta question…" autocomplete="off" enterkeyhint="send"><button id="asend" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>`;
+  $('#abody').innerHTML=`${wipOff()?'':`<div class="wip"><span>🚧</span><span><b>Assistant en cours de développement</b>Il peut être lent, indisponible ou se tromper : vérifie toujours ce qu'il dit.</span><button id="wipx" aria-label="Masquer">×</button></div>`}${MODES_AI()}<div id="msgs"></div><div id="qk">${(aMode==='libre'?['Explique-moi :','Aide-moi en maths :','Résume ce texte :','Aide-moi à m\'organiser']:['Pose-moi une question','Explique-moi simplement','Donne-moi un exemple','Corrige ma phrase :','Quels pièges au test ?']).map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+   <form id="af"><input id="ain" placeholder="${aMode==='libre'?'Écris ce que tu veux…':'Pose ta question…'}" autocomplete="off" enterkeyhint="send"><button id="asend" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>`;
   rMsgs();
 }
 function localQ(){
@@ -762,7 +770,7 @@ function lqHTML(m,i){const q=m.lq,d=m.pick!=null;
    (d?`<div class="fb">${q.o[m.pick]===q.a?'✅ Bravo !':'❌ Réponse : <b>'+esc(q.a)+'</b>'}${q.h?' · '+esc(q.h):''}</div><div class="nx"><button data-nx>Question suivante</button><button class="g" data-why>Pourquoi ? (IA)</button></div>`:'')+`</div>`}
 function rMsgs(){
   const box=$('#msgs');if(!box)return;
-  box.innerHTML=(chat.length?'':`<div class="m a">Salut ! Je connais ton cours. Je peux te poser des mini-questions sur <b>${esc(ctx().label)}</b>, t'expliquer une notion ou corriger tes phrases. Touche « Pose-moi une question » : les questions viennent de ton cours et s'affichent tout de suite.</div>`)+
+  box.innerHTML=(chat.length?'':aMode==='libre'?`<div class="m a">Discussion libre : ici on peut parler de tout, pas seulement d'anglais (maths, cours, organisation…). Pose ta question !</div>`:`<div class="m a">Salut ! Je connais ton cours. Je peux te poser des mini-questions sur <b>${esc(ctx().label)}</b>, t'expliquer une notion ou corriger tes phrases. Touche « Pose-moi une question » : les questions viennent de ton cours et s'affichent tout de suite.</div>`)+
    chat.map((m,i)=>m.lq?lqHTML(m,i):`<div class="m ${m.role==='user'?'u':m.err?'e':'a'}">${m.role==='user'?esc(m.show||m.text):fmt(m.text)}</div>`).join('')+(aBusy?'<div class="m a dots"><span></span><span></span><span></span></div>':'');
   box.scrollTop=box.scrollHeight;
 }
@@ -772,12 +780,13 @@ async function ask(text,show){
   streaming=true;try{await ask2(text,show)}finally{streaming=false}}
 let streaming=false;
 async function ask2(text,show){
+  const chat=chats[aMode],libre=aMode==='libre';
   if(!navigator.onLine){chat.push({role:'model',err:1,text:'Pas de connexion : l\'assistant a besoin d\'internet. Le reste de l\'app marche hors ligne.'});rMsgs();return}
   chat.push({role:'user',text,show});aBusy=true;rMsgs();
   const hist=chat.filter(m=>!m.err&&!m.lq&&!m.loc).slice(-14).map(m=>({role:m.role,parts:[{text:m.text}]}));
   try{
     let live=null;
-    const {j}=await REVIA.generate({systemInstruction:{parts:[{text:SYS(ctx())}]},contents:hist,generationConfig:{temperature:.7,maxOutputTokens:500}},null,t=>{
+    const {j}=await REVIA.generate({systemInstruction:{parts:[{text:libre?SYSL:SYS(ctx())}]},contents:hist,generationConfig:{temperature:.7,maxOutputTokens:libre?2048:1200}},null,t=>{
       if(!live){live={role:'model',text:''};chat.push(live);aBusy=false}
       live.text=t;rMsgs()});
     const out=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
@@ -786,11 +795,12 @@ async function ask2(text,show){
   aBusy=false;rMsgs();
 }
 let aLabel='';
-$('#fab').onclick=()=>{const l=ctx().label;if(l!==aLabel){chat=[];aLabel=l}$('#ai').hidden=false;rAI();setTimeout(()=>$('#ain')?.focus(),350)};
+$('#fab').onclick=()=>{const l=ctx().label;if(l!==aLabel){chats.en.length=0;aLabel=l}$('#ai').hidden=false;rAI();setTimeout(()=>$('#ain')?.focus(),350)};
 $('#aclose').onclick=()=>{$('#ai').hidden=true};
 $('#ai').onclick=e=>{if(e.target.id==='ai')$('#ai').hidden=true;
   const q=e.target.closest('[data-q]');if(q){const t=q.dataset.q;if(t==='Pose-moi une question'){chat.push({role:'user',text:t,loc:1});pushLQ()}else if(t.endsWith(':')){$('#ain').value=t+' ';$('#ain').focus()}else ask(t)}
   const lo=e.target.closest('[data-lo]');if(lo){const m=chat[+lo.closest('.lq').dataset.i];if(m&&m.pick==null){m.pick=+lo.dataset.lo;const ok=m.lq.o[m.pick]===m.lq.a;rMsgs();if(ok)burst([...document.querySelectorAll('#msgs .lq')].at(-1)?.querySelector('.ok'),10)}}
+  const am=e.target.closest('[data-am]');if(am&&am.dataset.am!==aMode){aMode=am.dataset.am;try{localStorage.setItem('ai-mode',aMode)}catch(_){}rAI();return}
   if(e.target.closest('#wipx')){try{localStorage.setItem('ai-wip-hide',VWIP)}catch(_){}$('.wip')?.remove()}
   if(e.target.closest('[data-nx]'))pushLQ();
   const w=e.target.closest('[data-why]');if(w){const m=chat[+w.closest('.lq').dataset.i];if(m){const q=m.lq;ask(`Question : ${q.q}\nChoix : ${q.o.join(' / ')}\nBonne réponse : ${q.a}. J'ai répondu : ${q.o[m.pick]}. Explique-moi pourquoi en 2-3 lignes.`,'Pourquoi « '+q.a+' » ?')}}

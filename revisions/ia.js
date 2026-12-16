@@ -43,8 +43,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* réflexion désactivée = réponse beaucoup plus rapide */
 function tune(body,model){
   const g={...(body.generationConfig||{})};
-  if(/2\.5-flash/.test(model))g.thinkingConfig={thinkingBudget:0};
-  else if(/gemini-3/.test(model))g.thinkingConfig={thinkingLevel:'low'};
+  if(/gemini-3/.test(model))g.thinkingConfig={thinkingLevel:'low'};
+  else if(/flash/.test(model))g.thinkingConfig={thinkingBudget:0};
   return {...body,generationConfig:g};
 }
 async function stream(model,key,body,onText){
@@ -56,14 +56,15 @@ async function stream(model,key,body,onText){
   if(!res.ok){clearTimeout(t);const j=await res.json().catch(()=>({}));const raw=(Array.isArray(j)?j[0]:j)?.error?.message||'';const er=new Error(explain(res.status,raw));er.status=res.status;er.raw=raw;throw er}
   const rd=res.body.getReader(),dec=new TextDecoder();let buf='',out='';
   try{
-    for(;;){const {done,value}=await rd.read();if(done)break;
-      buf+=dec.decode(value,{stream:true});let i;
+    for(let end=false;!end;){const {done,value}=await rd.read();if(done){end=true;buf+='\n'}
+      else buf+=dec.decode(value,{stream:true});let i;
       while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
         if(!line.startsWith('data:'))continue;
         let j;try{j=JSON.parse(line.slice(5))}catch(e){continue}
         if(j.error){const er=new Error(explain(j.error.code||500,j.error.message));er.status=j.error.code;er.raw=j.error.message;throw er}
         const txt=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
         if(txt){if(!first){first=true;clearTimeout(t)}out+=txt;onText(out)}
+        if(j.candidates?.[0]?.finishReason==='MAX_TOKENS'){out+=' …';onText(out)}
       }}
   }catch(e){clearTimeout(t);if(first){e.partial=out}if(ac.signal.aborted&&!first){const er=new Error('Gemini met trop de temps à répondre.');er.timeout=true;throw er}throw e}
   clearTimeout(t);
