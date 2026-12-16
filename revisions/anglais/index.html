@@ -122,6 +122,7 @@ button:active,.chip:active,.opt:active{transform:scale(.95)}
 .go{box-shadow:0 8px 18px -10px color-mix(in srgb,var(--hot) 80%,transparent)}
 .yes{background:linear-gradient(135deg,#25b463,#1a8a4a)!important;box-shadow:0 10px 20px -12px rgba(31,157,85,.9)}
 .no{background:linear-gradient(135deg,var(--hot2),var(--hot3))!important;box-shadow:0 10px 20px -12px color-mix(in srgb,var(--hot) 90%,transparent)}
+#rcard .card .unflip{position:absolute;z-index:2;top:14px;right:14px;height:36px;padding:0 14px;border:0;border-radius:99px;background:rgba(255,255,255,.2);color:#fff;font-weight:700;font-size:14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .card .turn{margin-top:auto;padding:14px 48px 0;font-size:13px;opacity:.6;text-align:center}
 #rcard .card{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .show{box-shadow:0 10px 20px -14px color-mix(in srgb,var(--c0) 80%,transparent)}
@@ -586,7 +587,7 @@ function rRev(){
   else if(front==='fr'&&c.fr!==c.def){q=c.fr;h='Comment dit-on en anglais ?';a=c.en;as=c.def;sp=c.en}
   else{q=c.en;h='Définition ?';a=c.def;as=c.fr+(c.ex?' · '+plain(c.ex):'');sp=c.en}
   const big=q.length>40;
-  $('#rcard').innerHTML=`<div class="card ${anim}"><div class="tag">${esc(tag)}</div><div class="q" style="${big?'font-size:clamp(20px,5.4vw,26px);line-height:1.25':''}">${esc(q)}</div><div class="h">${esc(h)}</div>
+  $('#rcard').innerHTML=`<div class="card ${anim}">${shown?'<button class="unflip" id="unflip">↺ Question</button>':''}<div class="tag">${esc(tag)}</div><div class="q" style="${big?'font-size:clamp(20px,5.4vw,26px);line-height:1.25':''}">${esc(q)}</div><div class="h">${esc(h)}</div>
    ${shown?`<div class="a"><b style="${a.length>40?'font-size:19px;line-height:1.35':''}">${esc(a)}</b><span>${esc(as)}</span></div>`:''}
    ${sp&&(shown||q===c.en)?`<button class="spk" id="spk" aria-label="Écouter">${SPK}</button>`:''}<div class="turn">${shown?'↺ Touche la carte pour revoir la question':'Touche la carte pour la retourner'}</div></div>
    ${shown?`<div class="btns"><button class="no" id="no">Je ne savais pas</button><button class="yes" id="yes">Je savais</button></div>`:`<button class="show" id="show">Voir la réponse</button>`}`;
@@ -612,7 +613,8 @@ $('#t-rev').onclick=e=>{
   if(r){S.dir=r.dataset.dir;save();next();return}
   if(e.target.closest('#fback')){const k=focus;focus=null;openStep(k);return}
   if(e.target.closest('#fquiz')){qmode='n:'+focus;startQuiz();tab('quiz');return}
-  if(e.target.closest('#show')||(e.target.closest('#rcard .card')&&!e.target.closest('#spk')&&!busy)){shown=!shown||!!e.target.closest('#show');flipNow=true;rRev()}
+  if(e.target.closest('#unflip')){shown=false;flipNow=true;rRev()}
+  else if(e.target.closest('#show')||(e.target.closest('#rcard .card')&&!e.target.closest('#spk')&&!busy)){shown=!shown||!!e.target.closest('#show');flipNow=true;rRev()}
   else if(e.target.closest('#yes'))leave(true);
   else if(e.target.closest('#no'))leave(false);
   else if(e.target.closest('#toquiz'))tab('quiz');
