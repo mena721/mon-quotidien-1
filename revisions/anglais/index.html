@@ -389,7 +389,7 @@ try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)S={...S,...v}}catc
 S.nq=S.nq||{};S.bp=S.bp||{};S.chk=S.chk||{};
 const valid=k=>k==='me'||N.some(n=>n.k===k&&k!=='final');
 S.decks=S.decks.filter(valid);if(!S.decks.length)S.decks=N.filter(n=>n.k!=='final').map(n=>n.k);
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem('efe-ready',readiness())}catch(e){}};
 const all=()=>[...VOC,...GR,...S.mine.map(m=>({...m,deck:'me',def:m.fr}))];
 const INT=[1,1,3,7,14,30];
 const lvl=c=>{const b=S.p[c.id]?.b;return b==null?0:b>=3?2:1};
@@ -561,8 +561,15 @@ function queue(){
   const fresh=C.filter(c=>!S.p[c.id]).slice(0,left);
   return {due,fresh};
 }
+/* cartes ratées : elles reviennent après quelques autres cartes, jamais tout de suite */
+const cool={};let prevId=null;
 function next(){
-  const {due,fresh}=queue(),pool=due.length?due:fresh;
+  const {due,fresh}=queue();
+  const ok=c=>!(cool[c.id]>0)&&c.id!==prevId;
+  const t=day(),late=due.filter(c=>ok(c)&&S.p[c.id].due<t);
+  let pool=late.length?late:[...due.filter(ok),...fresh.filter(ok)];
+  if(!pool.length)pool=[...due,...fresh].filter(c=>c.id!==prevId);
+  if(!pool.length)pool=[...due,...fresh];
   cur=pool.length?pool[Math.random()*pool.length|0]:null;shown=false;
   const m=['def','word','fr'];front=S.dir==='mix'?m[Math.random()*3|0]:S.dir;
   rRev();
@@ -606,8 +613,13 @@ function grade(ok){
   if(!p&&!focus)S.new[t]=(S.new[t]||0)+1;
   const b=ok?Math.min(5,(p?.b??-1)+1):0;
   S.p[c.id]={b,due:ok?plus(INT[b]):t};
-  S.log[t]=(S.log[t]||0)+1;save();
-  if(S.log[t]===GOAL){toast('Objectif du jour atteint, bravo !');confetti(90)}
+  for(const k in cool)if(--cool[k]<=0)delete cool[k];
+  if(!ok)cool[c.id]=4;
+  prevId=c.id;
+  if(!S.today||S.today.d!==t)S.today={d:t,ids:[]};
+  if(!S.today.ids.includes(c.id))S.today.ids.push(c.id);
+  S.log[t]=S.today.ids.length;save();
+  if(S.log[t]===GOAL&&!S.today.goal){S.today.goal=1;save();toast('Objectif du jour atteint, bravo !');confetti(90)}
   next();
 }
 $('#t-rev').onclick=e=>{
@@ -713,7 +725,7 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   e.target.value=''};
 let armed=false;
 $('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='Touche encore pour confirmer';setTimeout(()=>{armed=false;$('#reset').textContent='Remettre à zéro'},3000);return}
-  const old=S;S={...S,p:{},log:{},new:{},nq:{},bp:{},chk:{}};save();refresh();armed=false;$('#reset').textContent='Remettre à zéro';
+  const old=S;S={...S,p:{},log:{},new:{},nq:{},bp:{},chk:{},today:null};save();refresh();armed=false;$('#reset').textContent='Remettre à zéro';
   toast('Progression remise à zéro',()=>{S=old;save();refresh()})};
 
 /* ---------- assistant IA (Gemini) ---------- */
