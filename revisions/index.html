@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Révisions">
+<meta name="theme-color" content="#14245e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Mes révisions</title>
+<meta name="description" content="Accueil de l'app de révisions : on choisit sa matière (anglais, maths, autres) pour ouvrir son parcours de révision hors ligne.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--hot:#e0243c;--line:light-dark(#dde0ee,#28315e)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+header{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,#14245e 0%,#22389f 100%);padding:calc(30px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 34px max(20px,env(safe-area-inset-left,0px))}
+header:after{content:"";position:absolute;right:-50px;bottom:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(224,36,60,.4),rgba(224,36,60,0) 70%)}
+header:before{content:"";position:absolute;left:58%;top:-70px;width:150px;height:150px;border-radius:50%;border:18px solid rgba(255,255,255,.06)}
+header p{margin:0;opacity:.85;font-size:15px;position:relative}
+h1{margin:4px 0 0;font-size:clamp(34px,8vw,46px);line-height:1.05;font-weight:800;position:relative;animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+main{max-width:720px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px))}
+h2{font-size:20px;margin:0 0 12px;font-weight:800}
+.subj{display:grid;gap:14px}
+.s{position:relative;overflow:hidden;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;border:0;border-radius:24px;padding:18px;animation:rise .5s cubic-bezier(.2,.8,.2,1) both;transition:transform .15s}
+.s:active{transform:scale(.97)}
+.s:nth-child(2){animation-delay:.07s}.s:nth-child(3){animation-delay:.14s}
+.ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-weight:800;font-size:24px}
+.s b{display:block;font-size:21px;line-height:1.15}
+.s small{display:block;font-size:14px;opacity:.85;margin-top:2px}
+.en{color:#fff;background:linear-gradient(150deg,#1b2d82 0%,#14245e 60%,#101c4d 100%);box-shadow:0 14px 30px -14px rgba(20,36,94,.7)}
+.en:after{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(224,36,60,.4),rgba(224,36,60,0) 70%)}
+.en>*{position:relative;z-index:1}
+.en .ic{background:var(--hot);box-shadow:0 8px 18px -8px rgba(224,36,60,.9)}
+.pr{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.18);margin-top:10px;overflow:hidden}
+.pr i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#ff6b5a,#25b463);transition:width 1s .3s cubic-bezier(.3,.8,.3,1)}
+.go{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.go svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ma{background:var(--soft);color:var(--ink)}
+.ma .ic{background:light-dark(#dfe3f3,#232c5e);color:light-dark(#1d2f8f,#8fa2ff);font-family:Georgia,serif;font-size:30px}
+.soon{font-size:13px;font-weight:700;border-radius:99px;padding:4px 10px;background:light-dark(#fff,#0c1330);color:var(--mute);border:1.5px solid var(--line)}
+.add{background:none;border:2px dashed var(--line)!important;color:var(--mute)}
+.add .ic{border:2px dashed var(--line);font-size:30px;font-weight:400}
+#msg{min-height:24px;color:var(--mute);font-size:15px;margin:16px 4px 0}
+.note{font-size:13px;color:var(--mute);margin-top:26px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <p id="today">Bonjour</p>
+  <h1>Mes révisions</h1>
+</header>
+<main>
+  <h2>Choisis ta matière</h2>
+  <div class="subj">
+    <button class="s en" id="en"><span class="ic">EN</span><span><b>Anglais</b><small>English for Future Engineers · 15 étapes</small><span class="pr"><i id="enp"></i></span><small id="ent" style="margin-top:6px">Ton parcours vers le test</small></span><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+    <button class="s ma" data-soon="Maths"><span class="ic">π</span><span><b>Maths</b><small>Le contenu arrive bientôt</small></span><span class="soon">Bientôt</span></button>
+    <button class="s add" data-soon="autre"><span class="ic">+</span><span><b>Autre matière</b><small>À ajouter plus tard</small></span><span></span></button>
+  </div>
+  <p id="msg" aria-live="polite"></p>
+  <p class="note">Fonctionne sans internet. Tes progrès sont enregistrés sur ce téléphone.</p>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const d=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+$('#today').textContent=d.charAt(0).toUpperCase()+d.slice(1);
+let r=null;try{const v=localStorage.getItem('efe-ready');if(v!=null)r=+v}catch(e){}
+if(r!=null){$('#ent').textContent='Préparation : '+r+' %';requestAnimationFrame(()=>requestAnimationFrame(()=>$('#enp').style.width=Math.max(r,2)+'%'))}
+$('#en').onclick=()=>{location.href='anglais/'};
+document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>{
+  $('#msg').textContent=b.dataset.soon==='Maths'?'Les maths arrivent bientôt : envoie tes cours à Claude pour remplir cette matière.':'Pour ajouter une matière, envoie tes cours à Claude.';
+});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{navigator.storage?.persist?.()}catch(e){}
+}
+</script>
+</body>
+</html>

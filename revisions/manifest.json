@@ -1,6 +1,6 @@
 {
-  "name": "Révision anglais",
-  "short_name": "Anglais",
+  "name": "Mes révisions",
+  "short_name": "Révisions",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
