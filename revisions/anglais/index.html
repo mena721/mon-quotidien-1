@@ -926,7 +926,9 @@ let t0='home';try{const t=localStorage.getItem('efe-tab');if(['home','rev','quiz
 tab(t0);
 let lastDay=day();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day()!==lastDay){lastDay=day();refresh()}});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'}).catch(()=>{});
+  /* nouvelle version installée : on recharge une fois pour l'afficher */
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('sw-r')){sessionStorage.setItem('sw-r',1);location.reload()}})}
 try{navigator.storage?.persist?.()}catch(e){}
 }
 </script>
