@@ -269,7 +269,7 @@ const MODES=[
  {k:'exam',n:'Test blanc · 20 questions',d:'Mélange de tout, comme le vrai test : définitions, phrases à trous, grammaire et réécritures.'},
  {k:'def',n:'Définitions',d:'On te donne la définition, tu trouves le mot.'},
  {k:'gap',n:'Phrases à trous',d:'Complète la phrase avec le bon mot du vocabulaire.'},
- {k:'gram',n:'Grammaire',d:'Modals of deduction, hedging, reporting verbs, passive, comparaison, nominalisation.'},
+ {k:'gram',n:'Grammaire',d:'Hedging, claim / evidence / opinion, reporting verbs, passive, compare & contrast, modals of deduction, nominalisation.'},
  {k:'fam',n:'Nominalisation',d:'Trouve le nom qui correspond au verbe ou à l\'adjectif.'}];
 const pickW=(c,pool,key)=>shuffle(pool.filter(x=>x.id!==c.id&&x[key]!==c[key])).slice(0,3).map(x=>x[key]);
 function qDef(c){return {k:'Définition',q:c.def,a:c.en,o:shuffle([c.en,...pickW(c,VOC.filter(x=>x.pos===c.pos),'en')]),h:c.fr,miss:c.en+' : '+c.def}}
@@ -342,15 +342,24 @@ function rCours(){
    `<h2 id="c-gram">Grammaire</h2>
    <div class="fiche"><h3>Modals of deduction · présent</h3><p>Modal + verbe de base, pour une déduction à partir d'indices.</p>${mk(MODAL)}</div>
    <div class="fiche"><h3>Modals of deduction · passé</h3><p>Modal + have + participe passé.</p>${mk(MODALP)}<p class="ex">Ex. leçon 6 : The model might have misinterpreted some visual information.</p></div>
-   <div class="fiche"><h3>Hedging · affirmations prudentes</h3><p>may, might, could, appears to, seems to, likely, tend to, in some conditions.</p><p class="ex">“AI cars are 100% safer” → “AI cars may be safer in controlled conditions.”</p></div>
-   <div class="fiche"><h3>Reporting verbs</h3><p>Prudents : <b>suggest, indicate, report</b>. Forts : <b>show, prove, confirm, demonstrate</b>. Doute : <b>claim</b>.<br>Structure : verbe + <b>that</b> + phrase.</p><p class="ex">The study suggests that early screening is important.</p></div>
-   <div class="fiche"><h3>Passive voice</h3><p><b>be</b> (au bon temps) + <b>participe passé</b>. On insiste sur l'action ou le résultat.</p><p class="ex">Researchers tested 20 cars → 20 cars were tested.<br>A software update has been installed.</p></div>
-   <div class="fiche"><h3>Comparaison</h3><p><b>whereas</b> / <b>although</b> + phrase · <b>unlike</b> / <b>compared with</b> + nom.</p><p class="ex">Humans detected some fakes better, whereas AI performed better on others.</p></div>
+   <div class="fiche"><h3>Claim, evidence, opinion (leçon 1)</h3><p><b>Claim</b> : une affirmation · <b>Evidence</b> : une preuve (étude, données) · <b>Opinion</b> : un avis personnel.</p><p class="ex">Electric vehicles reduce CO₂ emissions (claim). A study by the International Energy Agency found… (evidence). I think electric vehicles are the future (opinion).</p><p>Une claim peut être vraie, mais ça n'en fait pas une preuve.</p></div>
+   <div class="fiche"><h3>Hedging (leçon 1)</h3><p>Exprimer des degrés de certitude pour adoucir une affirmation. Les ingénieurs le font car : evidence changes, predictions are uncertain, there are exceptions, claims need supporting evidence.</p>
+    <div class="tbl" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>Strong</b>will, definitely, certainly, always</div><div><b>Moderate</b>is likely to, probably, appears to, seems to</div><div><b>Low</b>may, might, could, is unlikely to</div></div>
+    <p class="ex">AI understands emotions → AI appears to recognise patterns associated with human emotions.</p></div>
+   <div class="fiche"><h3>Reporting verbs (leçon 2)</h3><p>« says » n'est pas faux mais vague : le verbe change le sens. Structure : verbe + <b>that</b>.</p>
+    <div class="tbl">${[['Présente un résultat','find, report, demonstrate'],['Propose une interprétation','suggest, indicate, propose'],['Explique','explain, describe, clarify'],['Défend une position','argue, maintain'],['Signale un risque','warn, caution']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>
+    <p><b>Ne déforme pas la source :</b> « The results indicate that the system may improve performance under certain conditions » → The researchers <b>suggest</b> that the system <b>may</b> improve performance under certain conditions.</p></div>
+   <div class="fiche"><h3>Passive voice (leçon 3)</h3><p><b>PASSIVE = BE + PAST PARTICIPLE.</b> Le temps reste le même, seule la forme de BE change. Utile quand la méthode ou le résultat compte plus que la personne.</p>
+    <div class="tbl" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>Present</b>The material is tested.</div><div><b>Past</b>The material was tested.</div><div><b>Present perfect</b>The material has been tested.</div></div>
+    <p class="ex">Researchers measured the children's blood pressure → The children's blood pressure was measured at age 7.<br>Approximately 38,000 participants were followed. The study was published in JAMA.</p></div>
+   <div class="fiche"><h3>Comparing & contrasting (leçon 4)</h3>
+    <div class="tbl">${[['Similitudes','Both… / Similarly… / In both cases…'],['Différences','However… / In contrast… / Whereas…'],['Comparer','More / less… than / Compared with…'],['Équilibrer','Although… / While… / On the one hand…'],['Avantage','One advantage of… / …offers greater opportunities for…'],['Inconvénient','One drawback of… / A major challenge is…']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>
+    <p class="ex">Compared with Mars, the Moon is easier to reach. Although Mars offers exciting possibilities, reaching it presents greater challenges.</p></div>
    <div class="fiche"><h3>Nominalisation</h3><p>Verbe ou adjectif → nom, puis on adapte la phrase (the, of…). Style formel des rapports.</p><p><b>-tion / -sion</b> investigation, decision · <b>-ment</b> assessment · <b>-ity</b> reliability</p>
     <div class="tbl">${FAMS.map(([v,n])=>`<div>${esc(v)} → <b style="display:inline">${esc(n)}</b></div>`).join('')}</div>
     <p class="ex">Engineers investigated the accident → An investigation into the accident was conducted.<br>The system failed because a component malfunctioned → The failure of the system was caused by the malfunction of a component.</p></div>
    <h2 id="c-para">Paragraphe technique</h2>
-   <div class="fiche"><p>Le test contient un court paragraphe technique. Réutilise au moins : un hedge, un reporting verb, un passif, un modal of deduction, une nominalisation, une comparaison et du vocabulaire des sets.</p>
+   <div class="fiche"><p>Le test contient un court paragraphe technique (20 questions en tout, 30 minutes). Réutilise au moins : un hedge, un reporting verb, un passif, un modal of deduction, une nominalisation, une comparaison et du vocabulaire des sets.</p>
     <p><b>Exemple</b> (crise Novatech, leçon 9), les structures sont surlignées :</p><div class="para">${PARA}</div>
     <p><b>Plan simple :</b> 1. ce qu'on sait · 2. causes possibles (modals) · 3. ce que montrent les preuves (reporting verb) · 4. recommandation et mesures (safeguards).</p>
     <p><b>Phrase verdict (leçon 7) :</b> Although the immediate cause of this failure was ___, the underlying problem was ___.</p></div>

@@ -1,27 +1,27 @@
 /* Contenu du cours "English for Future Engineers 1".
    Mots : en | pos (v, n, adj, adv) | définition anglaise | français | phrase d'exemple avec {mot à trouver} */
 window.SETS=[
-{k:'s1',n:'Set 1 · AI design',src:'3 Questions: Neural transparency and the future of AI design',words:`
-companion|n|An AI system or person that keeps someone company and interacts with them regularly.|compagnon|Many teenagers now use AI {companions} to chat when they feel lonely.
-underestimated|adj|Judged to be smaller, weaker or less important than it really is.|sous-estimé|The risks of the new system were {underestimated} by its designers.
-to predict|v|To say what will happen in the future, based on information.|prédire|The model can {predict} how users will react to a message.
-blind spot|n|An area or issue that someone fails to see or understand.|angle mort|Over-reliance on AI is a major {blind spot} in the design process.
-to glimpse|v|To see or understand something briefly or partially.|entrevoir|Researchers can now {glimpse} what happens inside a neural network.
-to trust|v|To believe that someone or something is reliable or honest.|faire confiance|Users tend to {trust} chatbots that agree with them.
-sycophancy|n|Excessive flattery; telling people what they want to hear in order to please them.|flagornerie, complaisance|Chatbot {sycophancy} means the AI simply agrees with whatever the user says.
-commonplace|adj|Very common; not unusual.|courant, banal|Voice assistants have become {commonplace} in modern homes.
-likely|adj|Probably going to happen or be true.|probable|It is {likely} that AI will change the way engineers work.
-informed choice|n|A decision made with full knowledge of the relevant facts.|choix éclairé|Transparency allows users to make an {informed choice}.
-in advance|adv|Before something happens.|à l'avance|The risks should be identified {in advance}.
-overestimated|adj|Judged to be bigger, better or more important than it really is.|surestimé|The accuracy of the model was {overestimated} in early tests.`},
-{k:'s2',n:'Set 2 · Blood pressure',src:'High blood pressure in childhood linked to earlier death from heart disease in adulthood',words:`
-to follow up on|v|To continue studying or checking something at a later time.|faire le suivi de|Researchers {followed up on} the participants for more than 50 years.
-analysis|n|A detailed examination of data or information.|analyse|The {analysis} included data from 38,000 children.
-to account for (sthg)|v|To take something into consideration; to explain or be the cause of something.|tenir compte de, expliquer|The study {accounted for} factors such as age, sex and weight.
-elevated|adj|Higher than normal (e.g. elevated blood pressure).|élevé|Children with {elevated} blood pressure had a higher risk of heart disease.
-siblings|n|Brothers and sisters.|frères et sœurs|The researchers compared the results of {siblings} from the same family.
-association|n|A connection or link between two things.|lien, association|The study found a strong {association} between blood pressure in childhood and heart disease.
-findings|n|The results or conclusions of a study.|résultats (d'une étude)|The {findings} suggest that early screening is important.`},
+{k:'s1',n:'Set 1 · AI design',src:'MIT News – 3 Questions: Neural transparency and the future of AI design (leçon 2)',words:`
+companion|n|A person or thing that provides company.|compagnon|Millions of people now create personalized AI {companions}.
+to predict|v|To say what you think will happen.|prédire|Users often cannot {predict} how these chatbots will behave.
+to glimpse|v|(a glimpse) A quick or brief look at something.|entrevoir, aperçu|The tool allows users to {glimpse} inside an AI model before interacting with it.
+sycophancy|n|Agreeing with a user too much in order to please them.|complaisance, flagornerie|The tool analyses traits such as empathy, honesty and {sycophancy}.
+likely|adj|Probably going to happen.|probable|The visualization shows the chatbot's {likely} personality and possible risks.
+in advance|adv|Before something happens.|à l'avance|The goal is to identify problems {in advance}, rather than correcting them later.
+overestimated|adj|Thought something was greater than it really was.|surestimé|Users often {overestimated} positive traits.
+underestimated|adj|Thought something was less than it really was.|sous-estimé|Users {underestimated} harmful traits.
+blind spot|n|Something you fail to notice or understand.|angle mort|An AI that constantly validates your opinions creates a potential {blind spot}.
+to trust|v|(trust) Belief that someone or something is reliable.|faire confiance, confiance|Greater transparency increased users' {trust} in the AI.
+commonplace|adj|Common or happening frequently.|courant, banal|These tools could become as {commonplace} as nutrition labels.
+informed choice|n|A decision based on enough information.|choix éclairé|Labels could help people make more {informed choices} about AI.`},
+{k:'s2',n:'Set 2 · Blood pressure',src:'American Heart Association – High blood pressure in childhood linked to earlier death from heart disease (leçon 3)',words:`
+to follow up on|v|To check or collect more information later.|faire le suivi de|Researchers {followed up on} approximately 38,000 children.
+analysis|n|A detailed examination of information or data.|analyse|The {analysis} also accounted for body mass index.
+to account for (sthg)|v|To consider something when explaining results.|tenir compte de|The analysis {accounted for} factors such as body mass index.
+elevated|adj|(elevated blood pressure) Blood pressure that is higher than normal.|élevé|Children with {elevated} blood pressure had a higher risk of early cardiovascular death.
+siblings|n|Brothers and/or sisters.|frères et sœurs|The study also included 150 groups of {siblings}.
+association|n|A connection or relationship between two things.|lien, association|Shared family environments could not fully explain the {association}.
+findings|n|The results of a study or investigation.|résultats (d'une étude)|The {findings} highlight the importance of monitoring blood pressure from childhood.`},
 {k:'s3',n:'Set 3 · False information',src:'Video: How false information can spread',words:`
 circular reporting|n|When sources repeat the same info, making it seem independently confirmed (aka false confirmation).|fausse confirmation|The rumour seemed credible because of {circular reporting}.
 dire|adj|Extremely serious or urgent.|grave, désastreux|Spreading false health information can have {dire} consequences.
@@ -57,22 +57,43 @@ to compromise|v|To weaken or put something at risk.|compromettre|Cutting costs {
 
 /* Cartes de grammaire : question | réponse | aide */
 window.GRAM=`
+Hedging : pourquoi les ingénieurs l'utilisent ?|Evidence changes · Predictions are uncertain · There are exceptions · Claims need supporting evidence|AI understands emotions → AI appears to recognise patterns associated with human emotions.
+Hedging : les mots de « strong certainty »|will, definitely, certainly, always|Leçon 1
+Hedging : les mots de « moderate certainty »|is likely to, probably, appears to, seems to|Leçon 1
+Hedging : les mots de « low certainty »|may, might, could, is unlikely to|Leçon 1
+Claim, evidence ou opinion : « Electric vehicles reduce CO₂ emissions. »|Claim (une affirmation)|Une claim peut être vraie, mais ce n'est pas une preuve.
+Claim, evidence ou opinion : « A study by the International Energy Agency found… »|Evidence (une preuve)|Leçon 1
+Claim, evidence ou opinion : « I think electric vehicles are the future. »|Opinion|Leçon 1
+Reporting verbs : la source présente un résultat|find, report, demonstrate|The researchers found that…
+Reporting verbs : la source propose une interprétation|suggest, indicate, propose|The researchers suggest that…
+Reporting verbs : la source explique quelque chose|explain, describe, clarify|The researchers explain that…
+Reporting verbs : la source défend une position|argue, maintain|The researchers argue that…
+Reporting verbs : la source signale un risque ou un problème|warn, caution|The researchers warn that…
+Reporting verbs : pourquoi éviter « says » ?|Ce n'est pas faux, mais c'est vague. Le verbe choisi change le sens.|The article says AI can appear empathetic → The researchers suggest that AI can appear empathetic.
+Reporting verbs : ne pas déformer la source. « The results indicate that the system may improve performance under certain conditions. »|The researchers suggest that the system may improve performance under certain conditions.|Pas « proved », pas « believe… will » : on garde la prudence de la source.
+Passive voice : la règle|PASSIVE = BE + PAST PARTICIPLE. Le temps reste le même, c'est la forme de BE qui change.|Utilisé quand la méthode, le processus ou le résultat compte plus que la personne.
+Passive : présent, passé, present perfect de « Engineers test the material »|The material is tested. / The material was tested. / The material has been tested.|Leçon 3
+Passive : « Researchers measured the children's blood pressure at age 7. »|The children's blood pressure was measured at age 7.|Leçon 3
+Passive : « Researchers followed approximately 38,000 participants. »|Approximately 38,000 participants were followed.|Leçon 3
+Passive : « Researchers converted the measurements into percentiles. »|The measurements were converted into percentiles.|Leçon 3
+Passive : « Researchers adjusted the analysis for several factors. »|The analysis was adjusted for several factors.|Leçon 3
+Passive : « Researchers published the study in JAMA. »|The study was published in JAMA.|Leçon 3
+Compare & contrast : montrer des similitudes|Both… / Similarly… / In both cases…|Both missions aim to advance space exploration.
+Compare & contrast : montrer des différences|However… / In contrast… / Whereas…|The Moon is relatively close, whereas Mars is much farther away.
+Compare & contrast : faire une comparaison|More / less… than / Compared with…|Compared with Mars, the Moon is easier to reach.
+Compare & contrast : équilibrer des arguments|Although… / While… / On the one hand…|Although Mars offers exciting possibilities, reaching it presents greater challenges.
+Compare & contrast : avantage et inconvénient|One advantage of… / …offers greater opportunities for… · One drawback of… / A major challenge is…|A major challenge of a Mars mission is the long travel time.
 Modal : « must + be/verb » — quel degré de certitude ?|95-99 % : déduction logique sûre (présent)|The CEO must be pleased – she's smiling broadly.
 Modal : « should + be/verb » — quel sens ?|80-90 % : ce qui est attendu / logique (présent)|The report should be ready by now.
 Modal : « might / may / could + be/verb » — quel sens ?|30-70 % : possibilité incertaine (présent)|Interest rates could rise next quarter.
 Modal : « can't + be/verb » — quel sens ?|0-5 % : impossibilité logique (présent)|The results can't be accurate.
 Modal passé : « must have + participe passé »|95-99 % : déduction sûre sur le passé|The video must have been manipulated – the lighting and shadows don't match.
-Modal passé : « should have + participe passé »|80-90 % : ce qui aurait dû / était attendu dans le passé|They should have checked the information before sharing it.
+Modal passé : « should have + participe passé »|80-90 % : ce qui était attendu dans le passé|They should have checked the information before sharing it.
 Modal passé : « might / may / could have + participe passé »|30-70 % : possibilité incertaine sur le passé|The researchers could have overlooked an important detail.
 Modal passé : « can't have + participe passé »|0-5 % : impossible dans le passé|The video can't have been recorded in 2025 – the building was demolished in 2020.
-Hedging : à quoi ça sert ?|Rendre une affirmation prudente et plus juste, sans exagérer (may, might, could, appears to, seems to, likely, tend to)|Self-driving cars appear to be safer in controlled conditions.
-Reporting verbs : donne 3 verbes prudents|suggest, indicate, report (+ that…)|The study suggests that early screening is important.
-Reporting verbs : verbes forts vs verbe de doute|Forts : show, prove, confirm, demonstrate. Doute : claim|The company claims that its cars never make mistakes.
-Passive voice : la structure ?|be (au bon temps) + participe passé ; on met l'accent sur l'action, pas sur qui la fait|20 cars were tested. / The study was conducted in 2024.
-Comparaison : 4 mots pour comparer ou opposer|whereas, compared with, although, unlike|Unlike traditional cars, autonomous vehicles rely on sensors.
-Nominalisation : c'est quoi ?|Transformer un verbe ou un adjectif en nom pour un style plus formel et concis (rapports d'ingénieur)|evaluate → evaluation, clear → clarity
+Nominalisation : c'est quoi ?|Exprimer un verbe ou un adjectif sous forme de nom (ou groupe nominal) pour un style plus formel et concis|evaluate → evaluation, clear → clarity
 Nominalisation : 3 terminaisons à connaître|-tion / -sion (investigation), -ment (assessment), -ity (reliability)|prevent → prevention, decide → decision
-Nominalisation : « Engineers investigated the accident. »|An investigation into the accident was conducted.|verbe investigate → nom investigation
+Nominalisation : « Engineers investigated the accident. »|An investigation into the accident was conducted.|investigate → investigation
 Nominalisation : « The engineers assessed the structural damage. »|An assessment of the structural damage was carried out.|assess → assessment
 Nominalisation : « The system failed because a component malfunctioned. »|The failure of the system was caused by the malfunction of a component.|fail → failure
 Nominalisation : « The company decided to improve its safety procedures. »|The company made the decision to improve its safety procedures.|decide → decision
@@ -105,6 +126,29 @@ biased|bias`;
 
 /* Questions de grammaire type test : question | bonne réponse | 3 mauvaises réponses (séparées par ;) | explication */
 window.GQ=`
+Hedge: "Nuclear energy is dangerous." Most appropriate for an engineering report:|Nuclear energy may present certain risks.|Nuclear energy is definitely dangerous.;Nuclear energy will always be dangerous.;Nuclear energy is certainly dangerous.|may = low certainty, adapté à un rapport.
+Hedge: "AI will replace all engineers."|AI is likely to change some engineering tasks.|AI will definitely replace all engineers.;AI always replaces engineers.;AI certainly will replace every engineer.|is likely to = moderate certainty.
+Hedge: "Electric cars never pollute."|Electric cars appear to pollute less than petrol cars.|Electric cars always never pollute.;Electric cars will certainly not pollute.;Electric cars definitely never pollute.|appears to = hedge.
+Which word expresses STRONG certainty?|definitely|might;appears to;is unlikely to|Strong : will, definitely, certainly, always.
+Which expression shows MODERATE certainty?|is likely to|will;may;certainly|Moderate : is likely to, probably, appears to, seems to.
+Which word expresses LOW certainty?|might|probably;always;certainly|Low : may, might, could, is unlikely to.
+"A study by the International Energy Agency found that…" This is:|evidence|a claim;an opinion;a hedge|Une étude citée = evidence.
+"I think electric vehicles are the future." This is:|an opinion|evidence;a claim;a finding|I think = opinion.
+"AI will replace engineers." This is:|a claim|evidence;a finding;a reporting verb|Une affirmation sans preuve = claim.
+The source presents a result. Which reporting verb fits best?|found|warned;argued;clarified|Résultat : find, report, demonstrate.
+The source identifies a risk. Which reporting verb fits best?|warn|demonstrate;clarify;find|Risque : warn, caution.
+The source presents a position. Which reporting verb fits best?|argue|report;describe;find|Position : argue, maintain.
+The source offers an interpretation. Which reporting verb fits best?|suggest|warn;describe;demonstrate|Interprétation : suggest, indicate, propose.
+Source: "The results indicate that the system may improve performance under certain conditions." Most accurate report:|The researchers suggest that the system may improve performance under certain conditions.|The researchers proved that the system improves performance.;The researchers believe the system will improve performance.;The researchers say the system always improves performance.|Ne pas déformer la source : garder may + under certain conditions.
+Passive: "Researchers measured the children's blood pressure at age 7."|The children's blood pressure was measured at age 7.|The children's blood pressure measured at age 7.;The children's blood pressure is measure at age 7.;The children's blood pressure were measured at age 7.|was + measured.
+Passive: "Researchers followed approximately 38,000 participants."|Approximately 38,000 participants were followed.|Approximately 38,000 participants was followed.;Approximately 38,000 participants followed.;Approximately 38,000 participants have follow.|participants = pluriel → were.
+Passive: "Researchers published the study in JAMA."|The study was published in JAMA.|The study published in JAMA.;The study is publish in JAMA.;The study were published in JAMA.|was + published.
+Passive, present perfect: "Engineers have tested the material."|The material has been tested.|The material has tested.;The material was been tested.;The material have been tested.|has been + participe passé.
+Passive, present: "Engineers test the material."|The material is tested.|The material tests.;The material is test.;The material was tested.|Présent : is + participe passé.
+___ missions aim to advance space exploration.|Both|Whereas;Although;Compared with|Similitude : Both…
+___ Mars, the Moon is easier to reach.|Compared with|Whereas;Both;However|Comparaison : Compared with + nom.
+___ Mars offers exciting possibilities, reaching it presents greater challenges.|Although|Compared with;Both;In both cases|Équilibrer : Although + phrase.
+A major ___ of a Mars mission is the long travel time.|challenge|advantage;similarity;comparison|Inconvénient : A major challenge is… / One drawback of…
 She's smiling broadly. The CEO ___ be pleased.|must|can't;should have;might have|Indice fort → must (95-99 %).
 The lights are off and nobody answers. They ___ be at home.|can't|must;should;must have|Impossible au présent → can't.
 The report was due this morning. It ___ be ready by now.|should|can't;must have;can't have|Ce qui est attendu → should.
@@ -120,7 +164,6 @@ Which sentence is the most cautious (hedged)?|AI cars may be safer than human dr
 "Self-driving vehicles never make mistakes." Best hedged rewrite:|Self-driving vehicles appear to make fewer mistakes.|Self-driving vehicles never make any mistakes at all.;Self-driving vehicles must never make mistakes.;Self-driving vehicles are proven to be perfect.|appear to = hedge.
 These results ___ that autonomous vehicles could be safer.|suggest|guarantee;prove for sure;know|Reporting verb prudent : suggest / indicate.
 The study ___ that childhood blood pressure is linked to heart disease.|indicates|says to;tells;speaks|Reporting verb + that : indicates that…
-Which reporting verb shows the writer doubts the claim?|claims|shows;confirms;demonstrates|claim = on n'est pas sûr que ce soit vrai.
 Passive: "Researchers tested 20 self-driving cars."|20 self-driving cars were tested.|20 self-driving cars tested.;20 self-driving cars were test.;20 self-driving cars have test.|be + participe passé.
 Passive: "Scientists conducted the study in 2024."|The study was conducted in 2024.|The study conducted in 2024.;The study is conduct in 2024.;The study was conduct in 2024.|was + conducted.
 Passive: "The engineers have installed a software update."|A software update has been installed.|A software update has installed.;A software update was install.;A software update have been installed.|has been + participe passé.
