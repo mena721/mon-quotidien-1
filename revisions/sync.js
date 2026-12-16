@@ -74,6 +74,7 @@ function mergeEfe(A,B){
   const maxMap=f=>{const m={};for(const X of [a,b])for(const [k,v] of Object.entries(X[f]||{})){if(f==='nq'&&before(X,k))continue;if(f==='bp'&&k==='exam'&&before(X,'final'))continue;m[k]=Math.max(m[k]||0,+v||0)}return m};
   out.log=maxMap('log');out.new=maxMap('new');out.nq=maxMap('nq');out.bp=maxMap('bp');
   const chk={};for(const X of [a,b]){if(before(X,'para'))continue;for(const [k,v] of Object.entries(X.chk||{}))if(v)chk[k]=true}out.chk=chk;
+  const hard={};for(const X of [A,B])for(const [k,v] of Object.entries(X.hard||{}))if(v&&(!hard[k]||(v.u||0)>(hard[k].u||0)))hard[k]=v;out.hard=hard;
   const mine=new Map();for(const X of [a,b])for(const m of X.mine||[])if(m&&!del[m.id]&&!mine.has(m.id))mine.set(m.id,m);out.mine=[...mine.values()];
   const ta=a.today,tb=b.today;
   if(ta&&tb&&ta.d===tb.d)out.today={d:ta.d,ids:[...new Set([...(ta.ids||[]),...(tb.ids||[])])],goal:ta.goal||tb.goal};

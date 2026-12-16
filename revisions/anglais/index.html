@@ -78,6 +78,11 @@ ul{list-style:none;margin:0;padding:0}
 .w .d.l1{background:#f2a93b}.w .d.l2{background:var(--ok)}
 .w b{display:block}.w small{color:var(--mute);font-size:14px}
 .x{border:0;background:none;color:var(--mute);width:44px;height:44px;border-radius:12px;font-size:22px}
+.wb{display:flex;align-items:center}.star{font-size:26px;line-height:1}.star.on{color:#f2a93b}
+.hint{color:var(--mute);font-size:14px;margin:4px 0 8px}
+.hcont{background:linear-gradient(120deg,#f2a93b,var(--hot))}
+.qside .kh{display:none;color:var(--mute);font-size:13px;margin:8px 0 0;text-align:center}
+@media (min-width:1000px) and (hover:hover){main:has(.qplay){max-width:1040px}.qplay{display:grid;grid-template-columns:minmax(0,1fr) 230px;column-gap:20px}.qplay>*{grid-column:1}.qplay>.qside{grid-column:2;grid-row:3;align-self:center;margin-top:12px;display:block}.qside .go{height:64px;font-size:17px}.qside .kh{display:block}}
 .deck{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 4px}
 .deck h3{margin:0;font-size:17px}.deck span{color:var(--mute);font-size:14px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-top:10px}
@@ -417,19 +422,25 @@ const REF={
  ethics:['Lesson 8','diapo 15','Five principles of engineering ethics'],
  final:['Lesson 9','diapo 3','« VOCABULARY test in next lesson! » : format officiel du test (Lesson 10)']};
 const lessonOf=k=>REF[k]?.[0]||'';
+/* mots difficiles : choisis dans les fiches, révisés à part */
+const isHard=id=>!!S.hard?.[id]?.v;
+const hardW=()=>VOC.filter(c=>isHard(c.id));
+function toggleHard(id){const on=!isHard(id);S.hard={...S.hard,[id]:{v:on?1:0,u:Date.now()}};save();return on}
+const STAR=id=>{const on=isHard(id);return `<button class="x star${on?' on':''}" data-hard="${esc(id)}" aria-pressed="${on}" aria-label="${on?'Retirer des':'Ajouter aux'} mots difficiles">${on?'★':'☆'}</button>`};
+function wordLi(c){return `<li class="w"><i class="d l${lvl(c)}"></i><div><b>${esc(c.en)}</b><small>${esc(c.def)}</small><small style="display:block">${esc(c.fr)} · <span class="ex">${esc(plain(c.ex))}</span></small></div><span class="wb">${STAR(c.id)}<button class="x" data-ws="${esc(c.en)}" aria-label="Écouter ${esc(c.en)}" style="display:grid;place-items:center">${SPKS}</button></span></li>`}
 const PARAS=[
  {t:'Les voitures autonomes',s:'Lesson 5, diapo 14 : réécrire la fausse « Breaking news »',p:'A recent study <i class="r">suggests</i> that autonomous vehicles <i class="h">may</i> be safer than human drivers in some situations. Twenty self-driving cars <i class="p">were tested</i> over two weeks and <i class="h">appeared to</i> perform well in controlled conditions. <i class="c">However</i>, these <i class="v">findings</i> are <i class="h">likely to</i> be limited: the tests <i class="p">were conducted</i> in a controlled environment, <i class="c">whereas</i> real roads are far less predictable. Further research is needed before any firm conclusion <i class="p">can be drawn</i>.'},
  {t:'La crise Novatech',s:'Lesson 9, diapos 13–15 : véhicules autonomes de livraison médicale',p:'During the final test, one vehicle failed to detect a pedestrian, and medical supplies <i class="p">were delivered</i> to the wrong hospital. The sensors gave inconsistent readings in heavy rain, so yesterday\'s software update <i class="m">might have caused</i> the <i class="v">malfunction</i>. The postponed tests <i class="r">indicate</i> that a key <i class="v">safeguard</i> <i class="m">must have been</i> <i class="v">overlooked</i>. <i class="c">Although</i> management wants to launch on schedule, public safety must come first. We therefore recommend a limited demonstration, which <i class="h">is likely to</i> be the safest option until a full <i class="n">assessment</i> of the system <i class="p">has been carried out</i>.'},
  {t:'L\'effondrement du pont (1940)',s:'Lesson 7, diapos 7–8 et 12 : « What went wrong? »',p:'In 1940, a newly constructed suspension bridge in Washington State collapsed just four months after opening. Engineers later <i class="r">found</i> that its design made it unusually flexible, so it could not <i class="v">withstand</i> the twisting caused by the wind. The bridge had been moving noticeably before the <i class="n">collapse</i>, which <i class="r">suggests</i> that early warning signs <i class="m">must have been</i> <i class="v">overlooked</i>. <i class="c">Although</i> the immediate cause of the <i class="n">failure</i> was aeroelastic flutter, the underlying problem was a design <i class="v">flaw</i>. Such a failure <i class="h">is unlikely to</i> happen today, as engineers <i class="p">are taught</i> to consider how structures interact with wind, not only whether they can support a load.'},
  {t:'Détecter les deepfakes',s:'Lesson 6, diapos 7–10 : humains et IA face aux deepfakes',p:'Recent research <i class="r">indicates</i> that humans and AI detect <i class="v">deepfakes</i> in different ways. Machine learning programs <i class="p">are trained</i> on large <i class="v">datasets</i> and can <i class="v">outperform</i> people on some types of content, <i class="c">whereas</i> humans <i class="h">seem to</i> notice other clues. For example, a video with unnatural audio and no reliable source <i class="m">must have been</i> manipulated. <i class="c">Both</i> methods have limits, so <i class="v">merging</i> human and AI <i class="n">detection</i> <i class="h">is likely to</i> give the most accurate results.'}];
 const PLEG=[['h','Hedge'],['r','Reporting verb'],['p','Passif'],['m','Modal of deduction'],['n','Nominalisation'],['c','Comparaison'],['v','Vocabulaire des sets']];
-const nameOf=k=>k==='me'?'Mes mots':N.find(n=>n.k===k)?.t||k;
+const nameOf=k=>k==='me'?'Mes mots':k==='hard'?'Mes mots difficiles':N.find(n=>n.k===k)?.t||k;
 
 /* ---------- state ---------- */
 const LS='efe-v1';
 let S={p:{},mine:[],decks:N.filter(n=>n.k!=='final').map(n=>n.k).concat('me'),dir:'def',log:{},new:{},nq:{},bp:{},chk:{}};
 try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)S={...S,...v}}catch(e){}
-S.nq=S.nq||{};S.bp=S.bp||{};S.chk=S.chk||{};
+S.nq=S.nq||{};S.bp=S.bp||{};S.chk=S.chk||{};S.hard=S.hard||{};
 const valid=k=>k==='me'||N.some(n=>n.k===k&&k!=='final');
 S.decks=S.decks.filter(valid);if(!S.decks.length)S.decks=N.filter(n=>n.k!=='final').map(n=>n.k);
 const touch=()=>{const n=Date.now();for(const id in S.p)S.p[id]={...S.p[id],u:n}};
@@ -491,8 +502,9 @@ function tab(t,keepFocus){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===(t==='step'?'home':t)));
   document.querySelectorAll('.tab').forEach(s=>{s.hidden=s.id!=='t-'+t});
   const st=t==='step';$('#backl').textContent=st?'Parcours':'Matières';$('#hdr').classList.add('step');
-  $('#sub').textContent=st?'Étape '+N.find(n=>n.k===stepK).i+' sur '+N.length:'Anglais · English for Future Engineers';
-  $('#ttl').textContent=st?N.find(n=>n.k===stepK).t:TT[t];
+  const sn=st&&N.find(n=>n.k===stepK);
+  $('#sub').textContent=st?(sn?'Étape '+sn.i+' sur '+N.length:'À revoir en priorité'):'Anglais · English for Future Engineers';
+  $('#ttl').textContent=st?(sn?sn.t:nameOf(stepK)):TT[t];
   const h=$('#ttl');h.style.animation='none';void h.offsetWidth;h.style.animation='';
   if(t==='home')rHome();
   if(t==='step')rStep();
@@ -515,6 +527,7 @@ function rHome(){
    <button class="cont" data-step="${nx.k}"><span><small>${pct(nx.k)?'Continuer':'Prochaine étape'} · étape ${nx.i}</small><b>${esc(nx.t)}</b></span>${ARROW}</button>
    ${GROUPS.map(([g,name,sub])=>{const S2=N.filter(n=>n.g===g);return `<div class="grp"><h2>${name}<small>${sub}</small></h2><div class="path">${S2.map(n=>{const p=pct(n.k),st=status(p),isN=n.k===nx.k&&st!=='done';
      return `<button class="stp st-${st}${isN?' st-next':''}" data-step="${n.k}" style="--p:${p}%"><span class="node">${st==='done'?CHECK:st==='doing'?`<span>${n.i}</span>`:n.i}</span><span><b>${esc(n.t)}</b><small>${n.l} · ${st==='done'?'maîtrisé':st==='doing'?'en cours':'à faire'}</small><span class="pb"><i style="width:0" data-w="${p}"></i></span></span><span class="pc">${p}%</span></button>`}).join('')}</div></div>`}).join('')}
+   <div class="grp" id="hardg"><h2>Mes mots difficiles<small>${hardW().length}</small></h2>${hardW().length?`<button class="cont hcont" data-step="hard"><span><small>${hardW().length} mot${hardW().length>1?'s':''} à travailler</small><b>Ma fiche, mes cartes et mon quiz</b></span>${ARROW}</button>`:`<p class="hint">Dans la fiche d'un set de vocabulaire, touche ☆ à côté d'un mot qui te pose problème. Il arrivera ici, avec ses cartes et un quiz rien que pour lui.</p>`}</div>
    <div class="grp" id="mine"><h2>Mes mots<small>${S.mine.length}</small></h2>
     <form class="add" id="wform"><input id="wen" placeholder="En anglais" maxlength="60" autocomplete="off" autocapitalize="none"><input id="wfr" placeholder="Définition ou traduction" maxlength="120" autocomplete="off"><button class="go">Ajouter</button></form>
     <ul>${S.mine.map(m=>`<li class="w"><i class="d l${lvl({id:m.id})}"></i><div><b>${esc(m.en)}</b><small>${esc(m.fr)}</small></div><button class="x" data-wx="${esc(m.id)}" aria-label="Supprimer ${esc(m.en)}">×</button></li>`).join('')}</ul></div>`;
@@ -536,7 +549,7 @@ const tbl=(rows,cols=2)=>`<div class="tbl" style="grid-template-columns:repeat($
 const PARA=`Novatech's autonomous delivery vehicles <mark>appear to</mark> be unsafe for an immediate launch. During the final test, one vehicle <mark>was stopped</mark> in traffic and another failed to detect a pedestrian. The sensors <mark>might have been</mark> affected by heavy rain, <mark>whereas</mark> the delivery error <mark>could have been</mark> caused by yesterday's software update. The evidence <mark>suggests</mark> that further testing is needed. <mark>The postponement</mark> of the tests requested by an engineer was a <mark>contributing factor</mark>. We therefore recommend a <mark>delay</mark> and the <mark>implementation</mark> of new <mark>safeguards</mark> to protect public safety.`;
 function fiche(k){
   const set=SETS.find(s=>s.k===k);
-  if(set){const W=VOC.filter(c=>c.deck===k);return `<div class="fiche"><h3>${W.length} mots à connaître</h3><p class="ex">${esc(set.src)}</p><ul>${W.map(c=>`<li class="w"><i class="d l${lvl(c)}"></i><div><b>${esc(c.en)}</b><small>${esc(c.def)}</small><small style="display:block">${esc(c.fr)} · <span class="ex">${esc(plain(c.ex))}</span></small></div><button class="x" data-ws="${esc(c.en)}" aria-label="Écouter ${esc(c.en)}" style="display:grid;place-items:center">${SPKS}</button></li>`).join('')}</ul></div>`}
+  if(set){const W=VOC.filter(c=>c.deck===k),h=W.filter(c=>isHard(c.id)).length;return `<div class="fiche"><h3>${W.length} mots à connaître</h3><p class="ex">${esc(set.src)}</p><p class="hint">Touche ☆ pour mettre un mot dans « Mes mots difficiles »${h?` · <b>${h} choisi${h>1?'s':''}</b> · <button class="ghost" data-next="hard" style="padding:4px 10px">Voir ma fiche</button>`:''}</p><ul>${W.map(wordLi).join('')}</ul></div>`}
   switch(k){
   case'claim':return `<div class="fiche"><h3>Trois choses différentes</h3>${tbl([['Claim','Une affirmation','Electric vehicles reduce CO₂ emissions.'],['Evidence','Une preuve : étude, données','A study by the International Energy Agency found…'],['Opinion','Un avis personnel','I think electric vehicles are the future.']],1)}<p><b>À retenir :</b> une claim peut être vraie… mais ça n'en fait pas une preuve.</p></div>`;
   case'hedge':return `<div class="fiche"><h3>Exprimer des degrés de certitude</h3><p>Le hedging adoucit une affirmation pour la rendre moins directe ou moins certaine.</p>${tbl([['Strong','will, definitely, certainly, always'],['Moderate','is likely to, probably, appears to, seems to'],['Low','may, might, could, is unlikely to']],3)}</div>
@@ -568,7 +581,19 @@ function fiche(k){
 }
 
 /* ---------- step page ---------- */
+function rHard(){
+  const W=hardW(),p=W.length?Math.round(W.reduce((s,c)=>s+lvl(c)/2,0)/W.length*100):0;
+  const by=SETS.map(s=>[s,W.filter(c=>c.deck===s.k)]).filter(([,w])=>w.length);
+  $('#t-step').innerHTML=`
+   <div class="shead"><div><p style="margin:0;color:var(--mute)">${W.length} mot${W.length>1?'s':''} choisi${W.length>1?'s':''}</p><p style="margin:4px 0 0;font-size:15px">Les mots qui te posent problème, rien qu'eux</p></div>${ring(p,84)}</div>
+   <div class="acts"><button class="act c1" id="sc" ${W.length?'':'disabled'}><b>Cartes</b><small>${W.length} carte${W.length>1?'s':''} à retourner</small></button><button class="act c2" id="sq" ${W.length?'':'disabled'}><b>Quiz</b><small>${W.length?Math.min(10,W.length*2)+' questions'+(S.nq.hard!=null?' · record '+S.nq.hard+' %':''):'Pas encore de mots'}</small></button></div>
+   <h2>Ma fiche</h2>
+   ${W.length?by.map(([s,w])=>`<div class="fiche"><h3>${esc(nameOf(s.k))}<small style="color:var(--mute);font-weight:600"> · ${esc(lessonOf(s.k))}</small></h3><ul>${w.map(wordLi).join('')}</ul></div>`).join('')+`<p class="hint">Touche ★ pour retirer un mot quand tu le maîtrises.</p>`
+   :`<div class="fiche"><h3>Aucun mot pour l'instant</h3><p>Ouvre la fiche d'un set de vocabulaire (Set 1 à Set 5) et touche ☆ à côté des mots qui te posent problème. Tu peux aussi les ajouter depuis la liste « À retravailler » à la fin d'un quiz.</p></div>`}`;
+  animRings($('#t-step'));
+}
 function rStep(){
+  if(stepK==='hard')return rHard();
   const n=N.find(x=>x.k===stepK),p=pct(n.k),cards=all().filter(c=>c.deck===n.k).length;
   const tf=TF[n.g==='voc'?'voc':n.k]||[];
   const nq=n.k==='final'?20:quizPool(n.k).length;
@@ -599,6 +624,9 @@ $('#t-step').onclick=e=>{
   if(e.target.closest('#sc')){focus=stepK;tab('rev',true);return}
   if(e.target.closest('#sq')){qmode=stepK==='final'?'exam':'n:'+stepK;startQuiz();tab('quiz');return}
   const nx=e.target.closest('[data-next]');if(nx){openStep(nx.dataset.next);return}
+  const hb=e.target.closest('[data-hard]');if(hb){const id=hb.dataset.hard,on=toggleHard(id),w=VOC.find(c=>c.id===id);
+    if(on)burst(hb,10);const y=scrollY;rStep();scrollTo(0,y);
+    toast('« '+(w?w.en:id)+' » '+(on?'ajouté aux':'retiré des')+' mots difficiles',()=>{toggleHard(id);rStep()});return}
   const s=e.target.closest('[data-ws]');if(s)say(s.dataset.ws);
 };
 $('#t-step').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(c){S.chk[c.dataset.ck]=c.checked;save();if(c.checked)burst(c,10);const r=$('#t-step .big');if(r){r.outerHTML=ring(pct(stepK),84);animRings($('#t-step'))}}});
@@ -607,7 +635,10 @@ $('#t-step').addEventListener('change',e=>{const c=e.target.closest('[data-ck]')
 let cur=null,shown=false,front='def',lastId=null,flipNow=false,busy=false;
 function streak(){let n=0,d=new Date();if(!S.log[day(d)])d.setDate(d.getDate()-1);while(S.log[day(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function queue(){
-  const t=day(),decks=focus?[focus]:S.decks,C=all().filter(c=>decks.includes(c.deck));
+  const t=day();
+  if(focus==='hard'){const C=all().filter(c=>isHard(c.id)),done=S.today&&S.today.d===t?S.today.ids:[];
+    return {due:C.filter(c=>S.p[c.id]&&(S.p[c.id].due<=t||!done.includes(c.id))),fresh:C.filter(c=>!S.p[c.id])}}
+  const decks=focus?[focus]:S.decks,C=all().filter(c=>decks.includes(c.deck));
   const due=C.filter(c=>S.p[c.id]&&S.p[c.id].due<=t);
   const left=focus?99:Math.max(0,NEW-(S.new[t]||0));
   const fresh=C.filter(c=>!S.p[c.id]).slice(0,left);
@@ -696,11 +727,11 @@ const MODES=[
  {k:'gram',n:'Grammaire',d:'Toutes les notions de grammaire mélangées.'}];
 const pickW=(c,pool,key)=>shuffle(pool.filter(x=>x.id!==c.id&&x[key]!==c[key])).slice(0,3).map(x=>x[key]);
 const fill=(list,ans,extra)=>{const out=[...new Set(list.filter(v=>v!==ans))];for(const v of shuffle(extra))if(out.length<3&&v!==ans&&!out.includes(v))out.push(v);return out.slice(0,3)};
-function qDef(c){const o=fill(pickW(c,VOC.filter(x=>x.pos===c.pos),'en'),c.en,VOC.map(x=>x.en));return {L:lessonOf(c.deck),k:'Définition',q:c.def,a:c.en,o:shuffle([c.en,...o]),h:c.fr,miss:c.en+' : '+c.def}}
+function qDef(c){const o=fill(pickW(c,VOC.filter(x=>x.pos===c.pos),'en'),c.en,VOC.map(x=>x.en));return {id:c.id,L:lessonOf(c.deck),k:'Définition',q:c.def,a:c.en,o:shuffle([c.en,...o]),h:c.fr,miss:c.en+' : '+c.def}}
 function qGap(c){
   const ans=c.ex.match(/\{([^}]*)\}/)[1];
   const others=shuffle(VOC.filter(x=>x.id!==c.id&&x.pos===c.pos)).map(x=>x.ex.match(/\{([^}]*)\}/)[1]).filter(v=>v!==ans);
-  const o=fill(others,ans,VOC.map(x=>x.ex.match(/\{([^}]*)\}/)[1]));return {L:lessonOf(c.deck),k:'Phrase à trous',qh:blank(c.ex),q:plain(c.ex),a:ans,o:shuffle([ans,...o]),h:c.en+' · '+c.fr,miss:plain(c.ex)}}
+  const o=fill(others,ans,VOC.map(x=>x.ex.match(/\{([^}]*)\}/)[1]));return {id:c.id,L:lessonOf(c.deck),k:'Phrase à trous',qh:blank(c.ex),q:plain(c.ex),a:ans,o:shuffle([ans,...o]),h:c.en+' · '+c.fr,miss:plain(c.ex)}}
 function qGram(g){return {L:lessonOf(g.n),k:nameOf(g.n),q:g.q,a:g.a,o:shuffle([g.a,...g.w]),h:g.h,miss:g.q.replace(/___/,'['+g.a+']')}}
 function qFam([v,n]){const w=shuffle(FAMS.filter(f=>f[1]!==n)).slice(0,3).map(f=>f[1]);return {L:lessonOf('nomin'),k:'Nominalisation',q:'Le nom de « '+v+' » ?',a:n,o:shuffle([n,...w]),h:v+' → '+n,miss:v+' → '+n}}
 function quizPool(k){
@@ -710,6 +741,7 @@ function quizPool(k){
   return G;
 }
 function build(mode){
+  if(mode==='n:hard'){const W=shuffle(hardW());return W.length>=10?shuffle([...W.slice(0,5).map(qDef),...W.slice(5,10).map(qGap)]):shuffle([...W.map(qDef),...W.map(qGap)]).slice(0,10)}
   if(mode.startsWith('n:')){const k=mode.slice(2),P=quizPool(k);
     if(SETS.some(s=>s.k===k)){const W=shuffle(VOC.filter(c=>c.deck===k)),half=Math.min(5,W.length);return shuffle([...W.slice(0,half).map(qDef),...W.slice(half,half+5).map(qGap),...(W.length<10?W.slice(0,10-W.length).map(qGap):[])]).slice(0,10)}
     return shuffle(P).slice(0,10)}
@@ -738,21 +770,22 @@ function rQuiz(){
     save();
     const msg=p>=90?'Excellent, tu es prêt !':p>=70?'Très bien, encore un petit effort.':p>=50?'Pas mal, revois les erreurs ci-dessous.':'Courage, refais les cartes et recommence.';
     $('#quiz').innerHTML=`<div class="card enter" style="min-height:190px"><div class="tag">Résultat · ${mins} min${qmode.startsWith('n:')?' · '+esc(nameOf(qmode.slice(2))):''}</div><div class="q"><span class="score" id="qscore">0</span> / ${T}</div><div class="h">${msg}</div></div>
-     ${Q.miss.length?`<h2>À retravailler</h2><ul>${Q.miss.map(m=>`<li class="w" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(m.a)}</b><small>${esc(m.miss)}${m.L?' · '+esc(m.L):''}</small></div></li>`).join('')}</ul>`:''}
+     ${Q.miss.length?`<h2>À retravailler</h2><ul>${[...new Map(Q.miss.map(m=>[m.id||m.q,m])).values()].map(m=>`<li class="w" style="grid-template-columns:minmax(0,1fr)${m.id?' auto':''}"><div><b>${esc(m.a)}</b><small>${esc(m.miss)}${m.L?' · '+esc(m.L):''}</small></div>${m.id?STAR(m.id):''}</li>`).join('')}</ul>${Q.miss.some(m=>m.id)?'<p class="hint">Touche ☆ pour ajouter un mot à « Mes mots difficiles ».</p>':''}`:''}
      <div class="row"><button class="go" id="qagain">Recommencer</button>${back}<button class="ghost" id="qback">Autre entraînement</button></div>`;
     countUp($('#qscore'),Q.score);if(p>=70)setTimeout(()=>confetti(p>=90?140:80),300);
     return}
   const x=Q.list[Q.i];
-  $('#quiz').innerHTML=`<div class="bar"><i style="width:${Q.i/T*100}%"></i></div>
+  $('#quiz').innerHTML=`<div class="qplay"><div class="bar"><i style="width:${Q.i/T*100}%"></i></div>
    <div class="card ${Q.i?'enter':''}" style="min-height:170px"><div class="tag">${esc(x.k)}${x.L?' · '+esc(x.L):''} · question ${Q.i+1} / ${T} · score ${Q.score}</div><div class="q" style="font-size:clamp(19px,5.2vw,25px);line-height:1.3">${x.qh||esc(x.q)}</div><div class="h" id="qh"></div></div>
    <div class="opts">${x.o.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div>
-   <div class="row" id="qnext"></div>`;
+   <div class="row qside" id="qnext"><p class="kh">Touches 1 à 4 pour répondre</p></div></div>`;
 }
 $('#quiz').onclick=e=>{
   const m=e.target.closest('[data-qm]');if(m){qmode=m.dataset.qm;rQuizStart();return}
   const qn=e.target.closest('[data-qn]');if(qn){qmode='n:'+qn.dataset.qn;startQuiz();scrollTo(0,0);return}
   if(e.target.closest('#qgo')||e.target.closest('#qagain')){startQuiz();scrollTo(0,0);return}
   if(e.target.closest('#qback')){rQuizStart();return}
+  const hb=e.target.closest('[data-hard]');if(hb){const on=toggleHard(hb.dataset.hard);hb.outerHTML=STAR(hb.dataset.hard);if(on)toast('Ajouté à « Mes mots difficiles »');return}
   const bk=e.target.closest('[data-back]');if(bk){Q=null;bk.dataset.back==='final'?tab('home'):openStep(bk.dataset.back);return}
   if(e.target.closest('#qn')){Q.i++;Q.lock=false;rQuiz();scrollTo(0,0);return}
   const o=e.target.closest('[data-o]');if(!o||!Q||Q.lock)return;
@@ -760,9 +793,17 @@ $('#quiz').onclick=e=>{
   document.querySelectorAll('.opt').forEach(b=>{const v=x.o[+b.dataset.o];if(v===x.a)b.classList.add('ok');else if(b===o)b.classList.add('ko')});
   if(ok){Q.score++;burst(o,16)}else{Q.miss.push(x);navigator.vibrate?.(60)}
   $('#qh').textContent=(ok?'Bonne réponse. ':'Raté. ')+(x.h||'');
-  $('#qnext').innerHTML=`<button class="go" id="qn" style="width:100%">${Q.i+1<Q.list.length?'Question suivante':'Voir le résultat'}</button>`;
+  $('#qnext').innerHTML=`<button class="go" id="qn" style="width:100%">${Q.i+1<Q.list.length?'Question suivante':'Voir le résultat'}</button><p class="kh">ou touche Entrée</p>`;
   if(ok&&'speechSynthesis' in window&&/Définition|Phrase/.test(x.k))say(x.a);
 };
+
+/* ---------- clavier (ordi) ---------- */
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]')||!$('#ai').hidden)return;
+  const click=sel=>{const b=$(sel);if(b){e.preventDefault();b.click();return true}};
+  if(view==='quiz'&&Q){if(/^[1-4]$/.test(e.key))click(`.opt[data-o="${+e.key-1}"]`);else if(e.key==='Enter'||e.key==='ArrowRight')click('#qn');return}
+  if(view==='rev'&&cur){if(e.key===' '||e.key==='Enter')click(shown?'#unflip':'#show');else if(shown&&(e.key==='ArrowLeft'||e.key==='1'))click('#no');else if(shown&&(e.key==='ArrowRight'||e.key==='2'))click('#yes')}
+});
 
 /* ---------- backup ---------- */
 $('#menu').onclick=()=>{$('#bk').hidden=!$('#bk').hidden;if(!$('#bk').hidden)$('#bk').scrollIntoView({behavior:'smooth'})};
