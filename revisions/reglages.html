@@ -11,6 +11,8 @@
 <title>Réglages</title>
 <meta name="description" content="Réglages de l'app Mes révisions : couleur de l'interface, mode clair, sombre ou nuit, taille du texte, animations et clé de l'assistant IA Gemini.">
 <script src="theme.js"></script>
+<script src="sync-config.js"></script>
+<script src="sync.js" defer></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--line:light-dark(#dde0ee,#28315e);--ok:#1f9d55}
 *{box-sizing:border-box;min-width:0}
@@ -53,6 +55,9 @@ h2{font-size:19px;margin:28px 0 10px;font-weight:800}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .go{height:46px;border:0;border-radius:14px;background:var(--hot);color:#fff;font-weight:800;padding:0 18px}
 .gh{height:46px;border:1.5px solid var(--line);border-radius:14px;background:none;padding:0 16px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--bg);margin:10px 0 2px}
+.seg2 button{border:0;background:none;border-radius:9px;min-height:38px;font-weight:700;font-size:14px;opacity:.65}
+.seg2 button[aria-pressed=true]{background:var(--soft);opacity:1}
 .st{font-weight:700}.st.ok{color:var(--ok)}.st.ko{color:var(--hot)}
 .muted{color:var(--mute);font-size:14px}
 a{color:var(--hot);font-weight:700}
@@ -66,6 +71,8 @@ a{color:var(--hot);font-weight:700}
 <main>
   <div class="pv" aria-hidden="true"><small>Aperçu</small><b>Mes révisions</b><div class="row"><span class="bt">Continuer</span><span class="ch">Étape 3</span><span class="ch">72 %</span></div></div>
 
+  <h2>Compte et synchronisation</h2>
+  <div class="card" id="acct"></div>
   <h2>Couleurs</h2>
   <div class="sw" id="sw"></div>
 
@@ -133,6 +140,39 @@ $('#ia').addEventListener('click',e=>{
   if(e.target.closest('#itest'))runTest();
   if(e.target.closest('#ichg')||e.target.closest('#idel')){REVIA.setKey('');status='';rIA()}
 });
+
+/* compte et synchronisation */
+let amode='in',abusy=false,amsg='';
+const ago=t=>{if(!t)return 'jamais';const s=Math.round((Date.now()-t)/1000);return s<60?'à l\'instant':s<3600?'il y a '+Math.round(s/60)+' min':s<86400?'il y a '+Math.round(s/3600)+' h':new Date(t).toLocaleDateString('fr-FR')};
+function rAcct(){
+  const box=$('#acct');if(!box||!window.REVSYNC)return;const st=REVSYNC.status();
+  if(!st.ready){box.innerHTML=`<p><b>Bientôt disponible</b></p><p class="muted">La synchronisation entre ton téléphone et ton ordi sera activée dès que le projet en ligne sera configuré.</p>`;return}
+  if(st.user){const lbl=st.state==='sync'?'Synchronisation…':st.state==='offline'?'Hors ligne : la synchro reprendra au retour d\'internet':st.state==='error'?'':'Synchronisé '+ago(st.last);
+    box.innerHTML=`<p>Connecté : <b>${esc(st.user.email)}</b></p><p class="st ${st.state==='error'?'ko':'ok'}">${st.state==='error'?esc(st.error):'☁️ '+esc(lbl)}</p>
+     <p class="muted">Ta progression est la même sur tous les appareils où tu te connectes avec ce compte.</p>
+     <div class="btns"><button class="go" id="snow">Synchroniser maintenant</button><button class="gh" id="sout">Se déconnecter</button></div>`;return}
+  box.innerHTML=`<p>Connecte-toi avec le même compte sur ton téléphone et ton ordi : ta progression sera la même partout.</p>
+   <div class="seg2"><button data-am="in" aria-pressed="${amode==='in'}">J'ai un compte</button><button data-am="up" aria-pressed="${amode==='up'}">Créer un compte</button></div>
+   <input id="aem" type="email" placeholder="Adresse e-mail" autocomplete="email" autocapitalize="none" spellcheck="false">
+   <input id="apw" type="password" placeholder="Mot de passe${amode==='up'?' (6 caractères minimum)':''}" autocomplete="${amode==='up'?'new-password':'current-password'}">
+   <p class="st ko" id="amsg">${amsg}</p>
+   <div class="btns"><button class="go" id="ago" ${abusy?'disabled':''}>${abusy?'Patiente…':amode==='up'?'Créer mon compte':'Se connecter'}</button>${amode==='in'?'<button class="gh" id="aforgot">Mot de passe oublié</button>':''}</div>
+   <p class="muted">Ta progression actuelle est gardée et fusionnée avec celle du compte. La clé Gemini et l'apparence restent propres à chaque appareil.</p>`;
+}
+$('#acct').addEventListener('click',async e=>{
+  const m=e.target.closest('[data-am]');if(m){const em=$('#aem')?.value;amode=m.dataset.am;amsg='';rAcct();if(em)$('#aem').value=em;return}
+  if(e.target.closest('#snow')){REVSYNC.sync(true);return}
+  if(e.target.closest('#sout')){REVSYNC.signOut();return}
+  if(e.target.closest('#aforgot')){const em=$('#aem').value.trim();if(!em){$('#amsg').textContent='Entre d\'abord ton e-mail.';return}
+    try{await REVSYNC.reset(em);$('#amsg').className='st ok';$('#amsg').textContent='E-mail envoyé : suis le lien pour choisir un nouveau mot de passe.'}catch(er){$('#amsg').className='st ko';$('#amsg').textContent=er.message}return}
+  if(e.target.closest('#ago')&&!abusy){const em=$('#aem').value.trim(),pw=$('#apw').value;
+    if(!em||!pw){$('#amsg').textContent='Entre ton e-mail et ton mot de passe.';return}
+    abusy=true;amsg='';rAcct();$('#aem').value=em;
+    try{await (amode==='up'?REVSYNC.signUp(em,pw):REVSYNC.signIn(em,pw));amsg=''}catch(er){amsg=esc(er.message)}
+    abusy=false;rAcct();if(amsg&&$('#aem'))$('#aem').value=em}
+});
+addEventListener('DOMContentLoaded',()=>{rAcct();REVSYNC&&REVSYNC.onChange(()=>{if(!abusy)rAcct()})});
+setInterval(()=>{const st=window.REVSYNC&&REVSYNC.status();if(st&&st.user&&st.state==='ok')rAcct()},30000);
 render();rIA();$('#ver').textContent=window.REV_VERSION;
 }
 </script>

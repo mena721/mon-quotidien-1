@@ -14,6 +14,8 @@
 <title>Mes révisions</title>
 <meta name="description" content="Accueil de l'app de révisions : on choisit sa matière (anglais, maths, autres) pour ouvrir son parcours de révision hors ligne.">
 <script src="theme.js"></script>
+<script src="sync-config.js"></script>
+<script src="sync.js" defer></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--hot:var(--hot);--line:light-dark(#dde0ee,#28315e)}
 *{box-sizing:border-box;min-width:0}
@@ -50,6 +52,7 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 .add .ic{border:2px dashed var(--line);font-size:30px;font-weight:400}
 #msg{min-height:24px;color:var(--mute);font-size:15px;margin:16px 4px 0}
 .note{font-size:13px;color:var(--mute);margin-top:26px}
+.syncl{display:block;text-decoration:none;color:var(--mute);font-weight:500}
 .note.ver{margin-top:6px;text-align:center;font-weight:600;letter-spacing:.02em}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -79,6 +82,10 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
   <p class="note">Fonctionne sans internet. Tes progrès sont enregistrés sur ce téléphone.</p>
   <p class="note ver">Version <span id="ver"></span></p>
   <script>document.getElementById('ver').textContent=window.REV_VERSION</script>
+  <a class="note ver syncl" id="syncl" href="reglages.html#acct" hidden></a>
+  <script>addEventListener('DOMContentLoaded',()=>{const el=document.getElementById('syncl');if(!window.REVSYNC)return;
+   const r=st=>{if(!st.ready){el.hidden=true;return}el.hidden=false;el.textContent=st.user?(st.state==='sync'?'☁️ Synchronisation…':st.state==='error'?'⚠️ Synchro : '+st.error:st.state==='offline'?'☁️ Hors ligne, synchro en attente':'☁️ Synchronisé · '+st.user.email):'☁️ Synchroniser ton ordi et ton téléphone →'};
+   r(REVSYNC.status());REVSYNC.onChange(r)})</script>
 </main>
 <script>
 {

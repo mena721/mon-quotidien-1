@@ -14,6 +14,8 @@
 <title>Révision anglais</title>
 <meta name="description" content="App de révision hors ligne pour le test de vocabulaire et grammaire du cours English for Future Engineers : un parcours en étapes (5 sets de vocabulaire, hedging, reporting verbs, passive, compare and contrast, modals of deduction, nominalisation, paragraphe technique), avec fiches, cartes, quiz par notion et test blanc.">
 <script src="../theme.js"></script>
+<script src="../sync-config.js"></script>
+<script src="../sync.js" defer></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--hdr:var(--c1);--blue:light-dark(#1d2f8f,#8fa2ff);--hot:var(--hot);--ok:#1f9d55;--line:light-dark(#dde0ee,#28315e)}
 *{box-sizing:border-box;min-width:0}
@@ -430,7 +432,8 @@ try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)S={...S,...v}}catc
 S.nq=S.nq||{};S.bp=S.bp||{};S.chk=S.chk||{};
 const valid=k=>k==='me'||N.some(n=>n.k===k&&k!=='final');
 S.decks=S.decks.filter(valid);if(!S.decks.length)S.decks=N.filter(n=>n.k!=='final').map(n=>n.k);
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem('efe-ready',readiness())}catch(e){}};
+const touch=()=>{const n=Date.now();for(const id in S.p)S.p[id]={...S.p[id],u:n}};
+const save=()=>{S.at=Date.now();window.REVSYNC&&REVSYNC.dirty();try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem('efe-ready',readiness())}catch(e){}};
 const all=()=>[...VOC,...GR,...S.mine.map(m=>({...m,deck:'me',def:m.fr}))];
 const INT=[1,1,3,7,14,30];
 const lvl=c=>{const b=S.p[c.id]?.b;return b==null?0:b>=3?2:1};
@@ -521,8 +524,8 @@ function rHome(){
 $('#t-home').onclick=e=>{
   const s=e.target.closest('[data-step]');if(s){openStep(s.dataset.step);return}
   const x=e.target.closest('[data-wx]');
-  if(x){const i=S.mine.findIndex(m=>m.id===x.dataset.wx),m=S.mine[i],p=S.p[m.id];S.mine.splice(i,1);delete S.p[m.id];save();rHome();
-    toast('« '+m.en+' » supprimé',()=>{S.mine.splice(i,0,m);if(p)S.p[m.id]=p;save();rHome()})}
+  if(x){const i=S.mine.findIndex(m=>m.id===x.dataset.wx),m=S.mine[i],p=S.p[m.id];S.mine.splice(i,1);delete S.p[m.id];S.del={...S.del,[m.id]:Date.now()};save();rHome();
+    toast('« '+m.en+' » supprimé',()=>{S.mine.splice(i,0,m);if(p)S.p[m.id]={...p,u:Date.now()};if(S.del)delete S.del[m.id];save();rHome()})}
 };
 $('#t-home').addEventListener('submit',e=>{e.preventDefault();const en=$('#wen').value.trim(),fr=$('#wfr').value.trim();
   if(!en){$('#wen').focus();return}if(!fr){$('#wfr').focus();return}
@@ -582,11 +585,12 @@ function rStep(){
 }
 let rstArm=false,rstT;
 function resetStep(k){
-  const old={p:{...S.p},nq:{...S.nq},chk:{...S.chk},bp:{...S.bp}};
+  const old={p:{...S.p},nq:{...S.nq},chk:{...S.chk},bp:{...S.bp},rs:{...S.rs}};
+  S.rs={...S.rs,[k]:Date.now()};
   all().filter(c=>c.deck===k).forEach(c=>delete S.p[c.id]);
   delete S.nq[k];if(k==='para')S.chk={};if(k==='final')delete S.bp.exam;
   save();rStep();if(cur&&cur.deck===k)next();
-  toast('Étape remise à zéro',()=>{Object.assign(S,old);save();rStep()});
+  toast('Étape remise à zéro',()=>{Object.assign(S,old);touch();save();rStep()});
 }
 $('#t-step').onclick=e=>{
   const rb=e.target.closest('#rst');
@@ -660,7 +664,7 @@ function grade(ok){
   const c=cur,t=day(),p=S.p[c.id];
   if(!p&&!focus)S.new[t]=(S.new[t]||0)+1;
   const b=ok?Math.min(5,(p?.b??-1)+1):0;
-  S.p[c.id]={b,due:ok?plus(INT[b]):t};
+  S.p[c.id]={b,due:ok?plus(INT[b]):t,u:Date.now(),d:c.deck};
   for(const k in cool)if(--cool[k]<=0)delete cool[k];
   if(!ok)cool[c.id]=4;
   prevId=c.id;
@@ -763,18 +767,24 @@ $('#quiz').onclick=e=>{
 /* ---------- backup ---------- */
 $('#menu').onclick=()=>{$('#bk').hidden=!$('#bk').hidden;if(!$('#bk').hidden)$('#bk').scrollIntoView({behavior:'smooth'})};
 const refresh=()=>{next();if(view==='home')rHome();if(view==='step')rStep()};
+/* la progression a changé sur l'autre appareil */
+addEventListener('revsync:updated',e=>{if(!e.detail.keys.includes(LS))return;
+  try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)S={...S,...v}}catch(_){return}
+  if(view==='home')rHome();else if(view==='step')rStep();else if(view==='rev'){if(cur)rTop();else next()}
+  toast('Progression mise à jour depuis ton autre appareil')});
+{let fix=false;for(const c of all())if(S.p[c.id]&&!S.p[c.id].d){S.p[c.id].d=c.deck;fix=true}if(fix)try{localStorage.setItem(LS,JSON.stringify(S))}catch(_){}}
 $('#exp').onclick=async()=>{
   const name='revision-anglais-'+day()+'.json',f=new File([JSON.stringify(S)],name,{type:'application/json'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});$('#bmsg').textContent='Sauvegarde prête.';return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();$('#bmsg').textContent='Fichier '+name+' téléchargé.'};
 $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const v=JSON.parse(await f.text());if(typeof v.p!=='object'||!Array.isArray(v.mine))throw 0;const old=S;S={...S,...v};save();refresh();
+  try{const v=JSON.parse(await f.text());if(typeof v.p!=='object'||!Array.isArray(v.mine))throw 0;const old=S;S={...S,...v};touch();save();refresh();
     toast('Sauvegarde restaurée',()=>{S=old;save();refresh()})}catch(err){$('#bmsg').textContent='Ce fichier n\'est pas une sauvegarde valide.'}
   e.target.value=''};
 let armed=false;
 $('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='Touche encore pour confirmer';setTimeout(()=>{armed=false;$('#reset').textContent='Remettre à zéro'},3000);return}
-  const old=S;S={...S,p:{},log:{},new:{},nq:{},bp:{},chk:{},today:null};save();refresh();armed=false;$('#reset').textContent='Remettre à zéro';
-  toast('Progression remise à zéro',()=>{S=old;save();refresh()})};
+  const old=S;S={...S,p:{},log:{},new:{},nq:{},bp:{},chk:{},today:null,rs:{},rall:Date.now()};save();refresh();armed=false;$('#reset').textContent='Remettre à zéro';
+  toast('Progression remise à zéro',()=>{S=old;touch();save();refresh()})};
 
 /* ---------- assistant IA (Gemini) ---------- */
 let aBusy=false;
