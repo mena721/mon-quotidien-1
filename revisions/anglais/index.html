@@ -47,7 +47,7 @@ ul{list-style:none;margin:0;padding:0}
 .ring b{font-size:24px;line-height:1}
 .ring small{display:block;color:var(--mute);font-size:14px}
 /* card */
-.card{margin-top:16px;border-radius:26px;background:var(--hdr);color:#fff;min-height:270px;padding:22px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.card{margin-top:20px;border-radius:26px;background:var(--hdr);color:#fff;min-height:270px;padding:22px;display:flex;flex-direction:column;position:relative;overflow:hidden}
 .card:before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06)}
 .card .tag{font-size:14px;opacity:.75}
 .card .q{font-size:clamp(28px,8vw,40px);font-weight:800;line-height:1.1;margin:18px 0 6px;overflow-wrap:anywhere}
@@ -57,10 +57,10 @@ ul{list-style:none;margin:0;padding:0}
 .card .a span{opacity:.85;font-size:15px}
 .spk{position:absolute;right:14px;bottom:14px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.15);display:grid;place-items:center}
 .spk svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
 .btns button{height:58px;border:0;border-radius:16px;font-weight:800;font-size:17px;color:#fff}
 .no{background:var(--hot)}.yes{background:var(--ok)}
-.show{width:100%;height:58px;margin-top:12px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:800;font-size:17px}
+.show{width:100%;height:58px;margin-top:16px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:800;font-size:17px}
 .done{text-align:center;padding:30px 18px;background:var(--soft);border-radius:22px;margin-top:16px}
 .done b{display:block;font-size:24px}
 /* quiz */
@@ -122,6 +122,8 @@ button:active,.chip:active,.opt:active{transform:scale(.95)}
 .go{box-shadow:0 8px 18px -10px color-mix(in srgb,var(--hot) 80%,transparent)}
 .yes{background:linear-gradient(135deg,#25b463,#1a8a4a)!important;box-shadow:0 10px 20px -12px rgba(31,157,85,.9)}
 .no{background:linear-gradient(135deg,var(--hot2),var(--hot3))!important;box-shadow:0 10px 20px -12px color-mix(in srgb,var(--hot) 90%,transparent)}
+.card .turn{margin-top:auto;padding:14px 48px 0;font-size:13px;opacity:.6;text-align:center}
+#rcard .card{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .show{box-shadow:0 10px 20px -14px color-mix(in srgb,var(--c0) 80%,transparent)}
 .chip[aria-pressed=true]{box-shadow:0 6px 14px -10px color-mix(in srgb,var(--c0) 90%,transparent)}
 .opts .opt{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
@@ -260,7 +262,7 @@ header.step{padding-top:calc(66px + env(safe-area-inset-top,0px))}
 .setup a{color:var(--hot);font-weight:700}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 @keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
-#gear{z-index:2;position:absolute;right:calc(max(12px,env(safe-area-inset-right,0px)) + 52px);top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.15);display:grid;place-items:center}
+#gear{z-index:2;position:absolute;right:calc(max(12px,env(safe-area-inset-right,0px)) + 60px);top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.15);display:grid;place-items:center}
 #gear svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
@@ -573,7 +575,7 @@ function rRev(){
   if(!cur){
     $('#rcard').innerHTML=`<div class="done"><b>${focus?'Étape révisée pour aujourd\'hui':S.decks.length?'C\'est tout pour aujourd\'hui':'Choisis au moins une catégorie'}</b><p>${focus?'Toutes les cartes de cette étape sont faites. Passe au quiz de l\'étape pour valider.':S.decks.length?'Tu as révisé toutes les cartes prévues. Fais un test blanc pour t\'entraîner encore.':'Touche une catégorie plus bas pour commencer.'}</p>${focus?'<button class="go" id="fquiz">Faire le quiz de l\'étape</button>':S.decks.length?'<button class="go" id="toquiz">Faire un test blanc</button>':''}</div>`;return}
   const c=cur,known=!!S.p[c.id],deckN=nameOf(c.deck);
-  const anim=c.id!==lastId?'enter':(shown&&flipNow?'flip':'');lastId=c.id;flipNow=false;
+  const anim=c.id!==lastId?'enter':(flipNow?'flip':'');lastId=c.id;flipNow=false;
   let tag=deckN+(known?'':' · nouveau'),q,h='',a,as='',sp=null;
   if(c.q){q=c.q;h='Réfléchis, puis regarde la réponse';a=c.a;as=c.h}
   else if(front==='def'){q=c.def;h='Quel est le mot ?';a=c.en;as=c.fr+(c.ex?' · '+plain(c.ex):'');sp=c.en}
@@ -582,7 +584,7 @@ function rRev(){
   const big=q.length>40;
   $('#rcard').innerHTML=`<div class="card ${anim}"><div class="tag">${esc(tag)}</div><div class="q" style="${big?'font-size:clamp(20px,5.4vw,26px);line-height:1.25':''}">${esc(q)}</div><div class="h">${esc(h)}</div>
    ${shown?`<div class="a"><b style="${a.length>40?'font-size:19px;line-height:1.35':''}">${esc(a)}</b><span>${esc(as)}</span></div>`:''}
-   ${sp&&(shown||q===c.en)?`<button class="spk" id="spk" aria-label="Écouter">${SPK}</button>`:''}</div>
+   ${sp&&(shown||q===c.en)?`<button class="spk" id="spk" aria-label="Écouter">${SPK}</button>`:''}<div class="turn">${shown?'↺ Touche la carte pour revoir la question':'Touche la carte pour la retourner'}</div></div>
    ${shown?`<div class="btns"><button class="no" id="no">Je ne savais pas</button><button class="yes" id="yes">Je savais</button></div>`:`<button class="show" id="show">Voir la réponse</button>`}`;
   $('#spk')&&($('#spk').onclick=()=>say(sp));
 }
@@ -606,7 +608,7 @@ $('#t-rev').onclick=e=>{
   if(r){S.dir=r.dataset.dir;save();next();return}
   if(e.target.closest('#fback')){const k=focus;focus=null;openStep(k);return}
   if(e.target.closest('#fquiz')){qmode='n:'+focus;startQuiz();tab('quiz');return}
-  if(e.target.closest('#show')){shown=true;flipNow=true;rRev()}
+  if(e.target.closest('#show')||(e.target.closest('#rcard .card')&&!e.target.closest('#spk')&&!busy)){shown=!shown||!!e.target.closest('#show');flipNow=true;rRev()}
   else if(e.target.closest('#yes'))leave(true);
   else if(e.target.closest('#no'))leave(false);
   else if(e.target.closest('#toquiz'))tab('quiz');
