@@ -65,7 +65,7 @@ ul{list-style:none;margin:0;padding:0}
 /* quiz */
 .opts{display:grid;gap:10px;margin-top:12px}
 .opt{min-height:56px;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);text-align:left;padding:10px 16px;font-size:17px;font-weight:600}
-.opt.r{background:var(--ok);border-color:var(--ok);color:#fff}.opt.w{background:var(--hot);border-color:var(--hot);color:#fff}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.ko{background:var(--hot);border-color:var(--hot);color:#fff}
 .bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--hot)}
 /* words */
 .add{display:flex;gap:8px;flex-wrap:wrap}
@@ -97,6 +97,57 @@ ul{list-style:none;margin:0;padding:0}
 .para{background:var(--bg);border-radius:12px;padding:12px;font-size:15px;line-height:1.6}
 .para mark{background:#ffd5db;color:#0c1330;border-radius:4px;padding:0 2px}
 .blank{display:inline-block;min-width:90px;border-bottom:2px solid currentColor}
+
+/* ---------- polish & motion ---------- */
+header{background:linear-gradient(135deg,#14245e 0%,#22389f 100%);overflow:hidden}
+header:after{content:"";position:absolute;right:-50px;bottom:-90px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(224,36,60,.35),rgba(224,36,60,0) 70%);pointer-events:none}
+header:before{content:"";position:absolute;left:55%;top:-70px;width:140px;height:140px;border-radius:50%;border:18px solid rgba(255,255,255,.06);pointer-events:none}
+h1{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.card{background:linear-gradient(150deg,#1b2d82 0%,#14245e 60%,#101c4d 100%);box-shadow:0 14px 34px -12px rgba(20,36,94,.55)}
+.card:after{content:"";position:absolute;left:-40px;bottom:-70px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(224,36,60,.28),rgba(224,36,60,0) 70%);pointer-events:none}
+.card>*:not(.spk){position:relative;z-index:1}.spk{z-index:2}
+.card.enter{animation:cardIn .45s cubic-bezier(.2,.9,.25,1.15) both}
+.card.flip{animation:flip .5s cubic-bezier(.3,.7,.3,1) both}
+.card.out-r{animation:outR .28s ease-in both}
+.card.out-l{animation:outL .28s ease-in both}
+.card .a{animation:rise .4s .12s cubic-bezier(.2,.8,.2,1) both}
+.ring{box-shadow:0 6px 18px -12px rgba(20,36,94,.4)}
+#arc{transition:stroke-dasharray .8s cubic-bezier(.3,.8,.3,1),opacity .3s}
+.ring b{display:inline-block}.ring b.bump{animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
+.tab:not([hidden])>*{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.tab:not([hidden])>*:nth-child(2){animation-delay:.05s}.tab:not([hidden])>*:nth-child(3){animation-delay:.1s}.tab:not([hidden])>*:nth-child(4){animation-delay:.15s}.tab:not([hidden])>*:nth-child(n+5){animation-delay:.2s}
+button,.chip,.opt{transition:transform .15s,background-color .2s,color .2s,border-color .2s,box-shadow .2s}
+button:active,.chip:active,.opt:active{transform:scale(.95)}
+.go{box-shadow:0 8px 18px -10px rgba(224,36,60,.8)}
+.yes{background:linear-gradient(135deg,#25b463,#1a8a4a)!important;box-shadow:0 10px 20px -12px rgba(31,157,85,.9)}
+.no{background:linear-gradient(135deg,#f0364c,#c81a30)!important;box-shadow:0 10px 20px -12px rgba(224,36,60,.9)}
+.show{box-shadow:0 10px 20px -14px rgba(12,19,48,.8)}
+.chip[aria-pressed=true]{box-shadow:0 6px 14px -10px rgba(12,19,48,.9)}
+.opts .opt{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+.opts .opt:nth-child(2){animation-delay:.06s}.opts .opt:nth-child(3){animation-delay:.12s}.opts .opt:nth-child(4){animation-delay:.18s}
+.opt.ok{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both!important;box-shadow:0 10px 22px -12px rgba(31,157,85,.9)}
+.opt.ko{animation:shake .45s both!important}
+.bar i{transition:width .6s cubic-bezier(.3,.8,.3,1)}
+.bar i{background:linear-gradient(90deg,#e0243c,#ff6b5a)}
+nav button[aria-selected=true] svg{animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
+nav{backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.w{transition:background-color .2s}
+.fiche{box-shadow:0 6px 18px -14px rgba(20,36,94,.45)}
+#toast{animation:toastIn .35s cubic-bezier(.2,.9,.3,1.2) both;box-shadow:0 12px 28px -10px rgba(0,0,0,.45)}
+.done{animation:rise .5s both}
+.done b{font-size:26px}
+.score{display:inline-block;animation:pop .6s .1s cubic-bezier(.3,1.6,.5,1) both}
+.cf{position:fixed;top:0;left:0;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:20;will-change:transform,opacity}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes cardIn{from{opacity:0;transform:translateX(40px) rotate(3deg) scale(.96)}to{opacity:1;transform:none}}
+@keyframes outR{to{opacity:0;transform:translateX(110px) rotate(8deg)}}
+@keyframes outL{to{opacity:0;transform:translateX(-110px) rotate(-8deg)}}
+@keyframes flip{0%{transform:perspective(900px) rotateY(0)}50%{transform:perspective(900px) rotateY(90deg)}51%{transform:perspective(900px) rotateY(-90deg)}100%{transform:perspective(900px) rotateY(0)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,20px) scale(.95)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -191,11 +242,27 @@ const SPK='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 
 const plain=ex=>ex.replace(/[{}]/g,'');
 const blank=ex=>esc(ex).replace(/\{[^}]*\}/,'<span class="blank">&nbsp;</span>');
 
+/* ---------- motion helpers ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL=['#e0243c','#ff6b5a','#ffd5db','#25b463','#8fa2ff','#ffd23f','#ffffff'];
+function particle(x,y,vx,vy,life,size){
+  const d=document.createElement('i');d.className='cf';d.style.background=COL[Math.random()*COL.length|0];
+  if(size)d.style.width=d.style.height=size+'px',d.style.borderRadius='50%';
+  document.body.appendChild(d);
+  const rot=Math.random()*720-360;
+  d.animate([{transform:`translate(${x}px,${y}px) rotate(0deg)`,opacity:1},{transform:`translate(${x+vx}px,${y+vy}px) rotate(${rot}deg)`,opacity:0}],{duration:life,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'}).onfinish=()=>d.remove();
+}
+function confetti(n=80){if(RM)return;const W=innerWidth;for(let i=0;i<n;i++){const x=Math.random()*W,y=-20;particle(x,y,(Math.random()-.5)*160,innerHeight*(.6+Math.random()*.5),1800+Math.random()*1400)}}
+function burst(el,n=14){if(RM||!el)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=50+Math.random()*70;particle(cx,cy,Math.cos(a)*sp,Math.sin(a)*sp,600+Math.random()*300,6+Math.random()*4)}}
+function countUp(el,to){if(!el)return;if(RM||!to){el.textContent=to;return}const t0=performance.now(),D=700;
+  const step=t=>{const k=Math.min(1,(t-t0)/D);el.textContent=Math.round(to*(1-(1-k)**3));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
 /* ---------- tabs ---------- */
 const TT={rev:'Réviser',quiz:'Test blanc',cours:'Cours'};
 function tab(t){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
-  document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!=='t-'+t);
+  document.querySelectorAll('.tab').forEach(s=>{s.hidden=s.id!=='t-'+t});const h=$('#ttl');h.style.animation='none';void h.offsetWidth;h.style.animation='';
   $('#ttl').textContent=TT[t];
   if(t==='quiz'&&!Q)rQuizStart();
   try{localStorage.setItem('efe-tab',t)}catch(e){}
@@ -204,7 +271,7 @@ function tab(t){
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 
 /* ---------- review ---------- */
-let cur=null,shown=false,front='def';
+let cur=null,shown=false,front='def',lastId=null,flipNow=false,busy=false;
 function streak(){let n=0,d=new Date();if(!S.log[day(d)])d.setDate(d.getDate()-1);while(S.log[day(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function queue(){
   const t=day(),C=all().filter(c=>S.decks.includes(c.deck));
@@ -221,7 +288,7 @@ function next(){
 }
 function rTop(){
   const n=S.log[day()]||0,s=streak();
-  $('#goal').textContent=n+' / '+GOAL;
+  const g=$('#goal');if(g.textContent!==n+' / '+GOAL&&g.textContent){g.classList.remove('bump');void g.offsetWidth;g.classList.add('bump')}g.textContent=n+' / '+GOAL;
   $('#streak').textContent=(n>=GOAL?'Objectif du jour atteint':'cartes aujourd\'hui')+(s?' · série de '+s+' jour'+(s>1?'s':''):'');
   $('#arc').style.opacity=n?1:0;$('#arc').setAttribute('stroke-dasharray',Math.min(264,264*n/GOAL)+' 264');
 }
@@ -231,18 +298,23 @@ function rRev(){
   $('#dir').innerHTML=[['def','Définition → mot'],['word','Mot → définition'],['fr','Français → anglais'],['mix','Mélangé']].map(([k,n])=>`<button class="chip" data-dir="${k}" aria-pressed="${S.dir===k}">${n}</button>`).join('');
   if(!cur){
     $('#rcard').innerHTML=`<div class="done"><b>${S.decks.length?'C\'est tout pour aujourd\'hui':'Choisis au moins une catégorie'}</b><p>${S.decks.length?'Tu as révisé toutes les cartes prévues. Fais un test blanc pour t\'entraîner encore.':'Touche une catégorie plus bas pour commencer.'}</p>${S.decks.length?'<button class="go" id="toquiz">Faire un test blanc</button>':''}</div>`;return}
-  const c=cur,known=!!S.p[c.id],deckN=DECKS.find(d=>d.k===c.deck).n;
+  const c=cur,known=!!S.p[c.id],deckN=DECKS.find(d=>d.k===c.deck).n;const anim=c.id!==lastId?'enter':(shown&&flipNow?'flip':'');lastId=c.id;flipNow=false;
   let tag=deckN+(known?'':' · nouveau'),q,h='',a,as='',sp=null;
   if(c.deck==='gram'){q=c.q;h='Réfléchis, puis regarde la réponse';a=c.a;as=c.h;sp=null}
   else if(front==='def'){q=c.def;h='Quel est le mot ?';a=c.en;as=c.fr+(c.ex?' · '+plain(c.ex):'');sp=c.en}
   else if(front==='fr'&&c.fr!==c.def){q=c.fr;h='Comment dit-on en anglais ?';a=c.en;as=c.def;sp=c.en}
   else{q=c.en;h='Définition ?';a=c.def;as=c.fr+(c.ex?' · '+plain(c.ex):'');sp=c.en}
   const big=q.length>40;
-  $('#rcard').innerHTML=`<div class="card"><div class="tag">${esc(tag)}</div><div class="q" style="${big?'font-size:clamp(20px,5.4vw,26px);line-height:1.25':''}">${esc(q)}</div><div class="h">${esc(h)}</div>
+  $('#rcard').innerHTML=`<div class="card ${anim}"><div class="tag">${esc(tag)}</div><div class="q" style="${big?'font-size:clamp(20px,5.4vw,26px);line-height:1.25':''}">${esc(q)}</div><div class="h">${esc(h)}</div>
    ${shown?`<div class="a"><b style="${a.length>40?'font-size:19px;line-height:1.35':''}">${esc(a)}</b><span>${esc(as)}</span></div>`:''}
    ${sp&&(shown||q===c.en)?`<button class="spk" id="spk" aria-label="Écouter">${SPK}</button>`:''}</div>
    ${shown?`<div class="btns"><button class="no" id="no">Je ne savais pas</button><button class="yes" id="yes">Je savais</button></div>`:`<button class="show" id="show">Voir la réponse</button>`}`;
   $('#spk')&&($('#spk').onclick=()=>say(sp));
+}
+function leave(ok){
+  if(busy)return;busy=true;const el=$('#rcard .card');
+  if(ok&&$('#yes'))burst($('#yes'),14);
+  if(el&&!RM){el.classList.remove('enter','flip');el.classList.add(ok?'out-r':'out-l');setTimeout(()=>{busy=false;grade(ok)},260)}else{busy=false;grade(ok)}
 }
 function grade(ok){
   const c=cur,t=day(),p=S.p[c.id];
@@ -250,16 +322,16 @@ function grade(ok){
   const b=ok?Math.min(5,(p?.b??-1)+1):0;
   S.p[c.id]={b,due:ok?plus(INT[b]):t};
   S.log[t]=(S.log[t]||0)+1;save();
-  if(S.log[t]===GOAL)toast('Objectif du jour atteint, bravo !');
+  if(S.log[t]===GOAL){toast('Objectif du jour atteint, bravo !');confetti(90)}
   next();
 }
 $('#t-rev').onclick=e=>{
   const d=e.target.closest('[data-d]'),r=e.target.closest('[data-dir]');
   if(d){const k=d.dataset.d;S.decks=S.decks.includes(k)?S.decks.filter(x=>x!==k):[...S.decks,k];save();next();return}
   if(r){S.dir=r.dataset.dir;save();next();return}
-  if(e.target.closest('#show')){shown=true;rRev()}
-  else if(e.target.closest('#yes'))grade(true);
-  else if(e.target.closest('#no'))grade(false);
+  if(e.target.closest('#show')){shown=true;flipNow=true;rRev()}
+  else if(e.target.closest('#yes'))leave(true);
+  else if(e.target.closest('#no'))leave(false);
   else if(e.target.closest('#toquiz'))tab('quiz');
 };
 
@@ -302,9 +374,10 @@ function rQuiz(){
     const pct=Math.round(Q.score/N*100),mins=Math.max(1,Math.round((Date.now()-Q.t0)/60000));
     S.best={...(S.best||{})};const rec=Q.score+' / '+N;if(!(parseInt(S.best[qmode])>=Q.score))S.best[qmode]=rec;save();
     const msg=pct>=90?'Excellent, tu es prêt !':pct>=70?'Très bien, encore un petit effort.':pct>=50?'Pas mal, revois les erreurs ci-dessous.':'Courage, refais les cartes et recommence.';
-    $('#quiz').innerHTML=`<div class="card" style="min-height:190px"><div class="tag">Résultat · ${mins} min</div><div class="q">${Q.score} / ${N}</div><div class="h">${msg}</div></div>
+    $('#quiz').innerHTML=`<div class="card" style="min-height:190px"><div class="tag">Résultat · ${mins} min</div><div class="q"><span class="score" id="sc">0</span> / ${N}</div><div class="h">${msg}</div></div>
      ${Q.miss.length?`<h2>À retravailler</h2><ul>${Q.miss.map(m=>`<li class="w" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(m.a)}</b><small>${esc(m.miss)}</small></div></li>`).join('')}</ul>`:''}
      <div class="row"><button class="go" id="qagain">Recommencer</button><button class="ghost" id="qback">Autre entraînement</button></div>`;
+    countUp($('#sc'),Q.score);if(pct>=70)setTimeout(()=>confetti(pct>=90?140:80),300);
     return}
   const x=Q.list[Q.i];
   $('#quiz').innerHTML=`<div class="bar"><i style="width:${Q.i/N*100}%"></i></div>
@@ -319,8 +392,8 @@ $('#quiz').onclick=e=>{
   if(e.target.closest('#qn')){Q.i++;Q.lock=false;rQuiz();scrollTo(0,0);return}
   const o=e.target.closest('[data-o]');if(!o||!Q||Q.lock)return;
   const x=Q.list[Q.i],pick=x.o[+o.dataset.o],ok=pick===x.a;Q.lock=true;
-  document.querySelectorAll('.opt').forEach(b=>{const v=x.o[+b.dataset.o];if(v===x.a)b.classList.add('r');else if(b===o)b.classList.add('w')});
-  if(ok)Q.score++;else Q.miss.push(x);
+  document.querySelectorAll('.opt').forEach(b=>{const v=x.o[+b.dataset.o];if(v===x.a)b.classList.add('ok');else if(b===o)b.classList.add('ko')});
+  if(ok){Q.score++;burst(o,16)}else{Q.miss.push(x);navigator.vibrate?.(60)}
   $('#qh').textContent=(ok?'Bonne réponse. ':'Raté. ')+(x.h||'');
   $('#qnext').innerHTML=`<button class="go" id="qn" style="width:100%">${Q.i+1<Q.list.length?'Question suivante':'Voir le résultat'}</button>`;
   if(ok&&'speechSynthesis' in window&&x.k!=='Grammaire')say(x.a);
