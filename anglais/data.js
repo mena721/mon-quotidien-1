@@ -181,3 +181,10 @@ Which is the noun of "prevent"?|prevention|preventment;preventity;preventing|-ti
 Which is the noun of "analyse"?|analysis|analysement;analysation;analysity|analyse → analysis.
 Which principle of engineering ethics means "taking responsibility for your decisions"?|Accountability|Sustainability;Professional competence;Transparency|Accountability = rendre des comptes.
 An engineer discovers a safety concern, but the manager wants to continue production. Which principle comes first?|Public safety and welfare|Professional competence;Sustainability;Accountability to the manager|La sécurité du public passe avant tout.`;
+
+window.GQ+=`
+"Electric vehicles reduce CO₂ emissions." This is:|a claim|evidence;an opinion;a finding|Une affirmation, pas encore prouvée = claim.
+Can a claim be true?|Yes, but that does not make it evidence.|No, a claim is always false.;Yes, so it becomes evidence.;No, only opinions can be true.|Leçon 1 : une claim peut être vraie, mais ce n'est pas une preuve.
+"Researchers measured blood pressure in 38,000 children." This is:|evidence|an opinion;a claim;a hedge|Des données d'une étude = evidence.
+Which is NOT one of the five principles of engineering ethics?|Maximum profit|Public safety and welfare;Honesty and transparency;Professional competence|Les 5 : safety, honesty/transparency, competence, accountability, sustainability.
+Hiding test results from a client breaks which principle?|Honesty and transparency|Sustainability;Professional competence;Public safety only|Cacher des résultats = manque de transparence.`;
