@@ -26,7 +26,7 @@ header p{margin:0;opacity:.8;font-size:15px}
 h1{margin:2px 0 0;font-size:clamp(32px,7vw,44px);line-height:1.05;font-weight:800}
 #menu{z-index:2;position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.15);display:grid;place-items:center}
 #menu svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-main{max-width:720px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) calc(110px + env(safe-area-inset-bottom,0px))}
+main{max-width:720px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) calc(150px + env(safe-area-inset-bottom,0px))}
 h2{font-size:20px;margin:26px 0 10px;font-weight:800}
 .tab[hidden]{display:none}
 nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
@@ -208,6 +208,45 @@ header.step{padding-top:calc(66px + env(safe-area-inset-top,0px))}
 .chk{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;cursor:pointer}
 .chk input{width:24px;height:24px;margin:2px 0 0;accent-color:#1f9d55}
 .prompt{background:var(--bg);border-radius:12px;padding:12px;margin-top:8px;font-size:15px}
+
+/* reset étape */
+.rst{display:flex;align-items:center;gap:8px;margin:22px auto 0;border:1.5px solid var(--line);background:none;border-radius:12px;height:44px;padding:0 14px;color:var(--mute);font-size:15px}
+.rst svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rst.arm{border-color:var(--hot);color:var(--hot)}
+/* assistant */
+#fab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:6;height:50px;border:0;border-radius:25px;padding:0 18px 0 14px;display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;background:linear-gradient(135deg,#f0364c,#8a2be2);box-shadow:0 12px 26px -10px rgba(138,43,226,.8);animation:rise .5s .4s both}
+#fab svg{width:22px;height:22px;fill:#fff}
+#fab[hidden]{display:none}
+#ai{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(6,10,30,.45)}
+#ai[hidden]{display:none}
+#ai .sh{background:var(--bg);border-radius:24px 24px 0 0;max-height:88%;height:88%;display:flex;flex-direction:column;animation:up .35s cubic-bezier(.2,.9,.3,1) both;padding-bottom:env(safe-area-inset-bottom,0px);max-width:720px;width:100%;margin:0 auto}
+#ai .hd{display:flex;align-items:center;gap:10px;padding:14px 14px 10px 18px;border-bottom:1px solid var(--line)}
+#ai .hd b{font-size:18px}#ai .hd small{display:block;color:var(--mute);font-size:13px}
+#ai .hd .sp{margin-left:auto;display:flex;gap:6px}
+#ai .hd button{width:44px;height:44px;border:0;border-radius:12px;background:var(--soft);font-size:20px;display:grid;place-items:center}
+#ai .hd button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#f0364c,#8a2be2);flex:none}
+.av svg{width:20px;height:20px;fill:#fff}
+#abody{flex:1;display:flex;flex-direction:column;min-height:0}
+#msgs{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.m{max-width:86%;padding:10px 14px;border-radius:18px;font-size:16px;line-height:1.45;animation:rise .3s both;overflow-wrap:anywhere}
+.m.u{align-self:flex-end;background:var(--hdr);color:#fff;border-bottom-right-radius:6px}
+.m.a{align-self:flex-start;background:var(--soft);border-bottom-left-radius:6px}
+.m.e{align-self:center;background:color-mix(in srgb,var(--hot) 12%,var(--bg));color:var(--ink);font-size:15px}
+.dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin:0 2px;animation:blink 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+#qk{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 8px}
+#qk button{flex:none;border:1.5px solid var(--line);background:none;border-radius:99px;padding:8px 14px;font-size:15px;min-height:40px}
+#af{display:flex;gap:8px;padding:8px 12px 12px;border-top:1px solid var(--line)}
+#ain{flex:1;height:48px;border:1.5px solid var(--line);border-radius:24px;padding:0 16px;background:var(--bg);font-size:16px}
+#asend{width:48px;height:48px;border:0;border-radius:50%;background:var(--hot);display:grid;place-items:center;flex:none}
+#asend svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.setup{padding:16px 18px;overflow-y:auto}
+.setup ol{padding-left:20px}.setup li{margin:6px 0}
+.setup input{width:100%;height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);font-size:16px;margin-top:6px}
+.setup a{color:var(--hot);font-weight:700}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
 </style>
 </head>
 <body>
@@ -253,6 +292,12 @@ header.step{padding-top:calc(66px + env(safe-area-inset-top,0px))}
   <button role="tab" data-t="quiz" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 4h8v3H8zM6 6H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1"/><path d="M8.5 13.5l2.5 2.5 4.5-5"/></svg>Test</button>
 </nav>
 <div id="toast" hidden><span id="tmsg"></span><button id="tundo">Annuler</button></div>
+<button id="fab" aria-label="Ouvrir l'assistant IA"><svg viewBox="0 0 24 24"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Assistant</button>
+<div id="ai" hidden><div class="sh" role="dialog" aria-label="Assistant IA">
+  <div class="hd"><span class="av"><svg viewBox="0 0 24 24"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg></span><span><b>Assistant IA</b><small id="actx">Gemini</small></span>
+   <span class="sp"><button id="akey" aria-label="Réglages de la clé"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg></button><button id="aclose" aria-label="Fermer">×</button></span></div>
+  <div id="abody"></div>
+</div></div>
 
 <script src="data.js"></script>
 <script>
@@ -455,11 +500,23 @@ function rStep(){
    <div class="acts">${n.k==='final'?`<button class="act c2" id="sq" style="grid-column:1/-1"><b>Lancer le test blanc</b><small>20 questions comme le vrai test</small></button>`:`<button class="act c1" id="sc" ${cards?'':'disabled'}><b>Cartes</b><small>${cards} carte${cards>1?'s':''} à retourner</small></button><button class="act c2" id="sq" ${nq?'':'disabled'}><b>Quiz</b><small>${nq?Math.min(10,nq)+' questions'+(S.nq[n.k]!=null?' · record '+S.nq[n.k]+' %':''):'Pas de quiz'}</small></button>`}</div>
    <h2>${n.k==='final'?'Avant de te lancer':n.k==='para'?'Rédaction':'La fiche'}</h2>
    ${fiche(n.k)}
+   <button class="rst" id="rst"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5"/></svg>Remettre cette étape à zéro</button>
    ${n.i<N.length?`<button class="cont" data-next="${N[n.i].k}" style="background:var(--ink);color:var(--bg)"><span><small>Étape suivante · ${N[n.i].i}</small><b>${esc(N[n.i].t)}</b></span>${ARROW.replace('stroke:#fff','')}</button>`:''}`;
   $('#t-step .cont svg')&&($('#t-step .cont svg').style.stroke='currentColor');
   animRings($('#t-step'));
 }
+let rstArm=false,rstT;
+function resetStep(k){
+  const old={p:{...S.p},nq:{...S.nq},chk:{...S.chk},bp:{...S.bp}};
+  all().filter(c=>c.deck===k).forEach(c=>delete S.p[c.id]);
+  delete S.nq[k];if(k==='para')S.chk={};if(k==='final')delete S.bp.exam;
+  save();rStep();if(cur&&cur.deck===k)next();
+  toast('Étape remise à zéro',()=>{Object.assign(S,old);save();rStep()});
+}
 $('#t-step').onclick=e=>{
+  const rb=e.target.closest('#rst');
+  if(rb){if(!rstArm){rstArm=true;rb.classList.add('arm');rb.lastChild.textContent='Touche encore pour confirmer';clearTimeout(rstT);rstT=setTimeout(()=>{rstArm=false;if(document.body.contains(rb)){rb.classList.remove('arm');rb.lastChild.textContent='Remettre cette étape à zéro'}},3000);return}
+    rstArm=false;resetStep(stepK);return}
   if(e.target.closest('#sc')){focus=stepK;tab('rev',true);return}
   if(e.target.closest('#sq')){qmode=stepK==='final'?'exam':'n:'+stepK;startQuiz();tab('quiz');return}
   const nx=e.target.closest('[data-next]');if(nx){openStep(nx.dataset.next);return}
@@ -630,6 +687,82 @@ let armed=false;
 $('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='Touche encore pour confirmer';setTimeout(()=>{armed=false;$('#reset').textContent='Remettre à zéro'},3000);return}
   const old=S;S={...S,p:{},log:{},new:{},nq:{},bp:{},chk:{}};save();refresh();armed=false;$('#reset').textContent='Remettre à zéro';
   toast('Progression remise à zéro',()=>{S=old;save();refresh()})};
+
+/* ---------- assistant IA (Gemini) ---------- */
+const AK='gemini-key',MODELS=['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash'];
+let chat=[],aBusy=false,aModel=null;
+const getKey=()=>{try{return localStorage.getItem(AK)||''}catch(e){return ''}};
+const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|\s)\*(\S.*?)\*(?=\s|$|[.,!?])/g,'$1<i>$2</i>').replace(/^\s*[-*]\s+/gm,'• ').replace(/\n/g,'<br>');
+function ctx(){
+  const k=view==='step'?stepK:(view==='rev'&&cur?cur.deck:null);
+  const n=k&&N.find(x=>x.k===k);
+  const content=k=>{const set=SETS.find(s=>s.k===k);
+    if(set)return VOC.filter(c=>c.deck===k).map(c=>`- ${c.en}: ${c.def} (FR: ${c.fr}) Ex: ${plain(c.ex)}`).join('\n');
+    return [...GR.filter(c=>c.deck===k).map(c=>`- ${c.q} → ${c.a} (${c.h})`),...GQS.filter(g=>g.n===k).map(g=>`- Q: ${g.q} R: ${g.a}`)].join('\n')};
+  let txt,label;
+  if(n&&n.k!=='final'){label=n.t;txt=`L'étudiant travaille l'étape « ${n.t} » (${n.l}).\nCe qui peut tomber : ${(TF[n.g==='voc'?'voc':n.k]||[]).join(' ; ')}\nContenu du cours pour cette étape :\n${content(n.k)}`}
+  else{label='Tout le cours';txt='L\'étudiant révise tout le cours. Notions : '+N.map(x=>x.t).join(', ')+'.\nVocabulaire :\n'+VOC.map(c=>`- ${c.en}: ${c.def}`).join('\n')+'\nGrammaire :\n'+GR.map(c=>`- ${c.q} → ${c.a}`).join('\n')}
+  if(view==='rev'&&cur&&!shown)txt+='\n(Il regarde une carte dont il n\'a pas encore vu la réponse : ne la donne pas sauf s\'il la demande.)';
+  return {label,txt};
+}
+const SYS=c=>`Tu es un tuteur d'anglais bienveillant pour un étudiant ingénieur francophone (cours "English for Future Engineers", école d'ingénieurs). Il prépare un test papier de 20 questions (QCM, phrases à trous, réécritures, court paragraphe technique) sur le vocabulaire et la grammaire du cours.
+Règles :
+- Réponds en français, très court (2 à 6 lignes), avec les exemples en anglais.
+- Quand il demande une question : pose UNE seule mini-question (QCM a/b/c/d, phrase à trous ou réécriture), dans le style du test, puis attends sa réponse. Ne donne pas la réponse dans le même message.
+- Quand il répond : dis si c'est juste, corrige en une phrase, puis propose la question suivante.
+- Utilise en priorité les définitions et les règles du cours ci-dessous. Si tu ajoutes quelque chose hors du cours, précise-le.
+- Pas de longs cours, pas de listes interminables.
+${c.txt}`;
+function rAI(){
+  const key=getKey(),c=ctx();$('#actx').textContent='Gemini · '+c.label;
+  if(!key){$('#abody').innerHTML=`<div class="setup"><p><b>Pour activer l'assistant, il faut une clé Gemini gratuite</b> (à faire une seule fois) :</p>
+   <ol><li>Ouvre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> et connecte-toi avec ton compte Google.</li><li>Touche <b>« Create API key »</b>, puis copie la clé.</li><li>Colle-la ici :</li></ol>
+   <input id="kin" type="password" placeholder="Colle ta clé ici (AIza…)" autocomplete="off" autocapitalize="none" spellcheck="false">
+   <div class="row"><button class="go" id="ksave">Enregistrer</button></div>
+   <p class="note">La clé reste uniquement sur ce téléphone : elle n'est pas dans tes sauvegardes ni sur GitHub. Tes messages sont envoyés à Google (Gemini) pour obtenir les réponses. L'assistant a besoin d'internet.</p></div>`;return}
+  $('#abody').innerHTML=`<div id="msgs"></div><div id="qk">${['Pose-moi une question','Explique-moi simplement','Donne-moi un exemple','Corrige ma phrase :','Quels pièges au test ?'].map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+   <form id="af"><input id="ain" placeholder="Pose ta question…" autocomplete="off" enterkeyhint="send"><button id="asend" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>`;
+  rMsgs();
+}
+function rMsgs(){
+  const box=$('#msgs');if(!box)return;
+  box.innerHTML=(chat.length?'':`<div class="m a">Salut ! Je connais ton cours. Je peux te poser des mini-questions sur <b>${esc(ctx().label)}</b>, t'expliquer une notion ou corriger tes phrases. Touche « Pose-moi une question » pour commencer.</div>`)+
+   chat.map(m=>`<div class="m ${m.role==='user'?'u':m.err?'e':'a'}">${m.role==='user'?esc(m.text):fmt(m.text)}</div>`).join('')+(aBusy?'<div class="m a dots"><span></span><span></span><span></span></div>':'');
+  box.scrollTop=box.scrollHeight;
+}
+async function callGemini(key,body){
+  const list=aModel?[aModel]:MODELS;let last;
+  for(const m of list){
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+    if(res.status===404){last=res;continue}
+    aModel=m;return res;
+  }
+  return last;
+}
+async function ask(text){
+  text=text.trim();if(!text||aBusy)return;
+  if(!navigator.onLine){chat.push({role:'model',err:1,text:'Pas de connexion : l\'assistant a besoin d\'internet. Le reste de l\'app marche hors ligne.'});rMsgs();return}
+  chat.push({role:'user',text});aBusy=true;rMsgs();
+  const hist=chat.filter(m=>!m.err).slice(-14).map(m=>({role:m.role,parts:[{text:m.text}]}));
+  try{
+    const res=await callGemini(getKey(),{systemInstruction:{parts:[{text:SYS(ctx())}]},contents:hist,generationConfig:{temperature:.7,maxOutputTokens:2048}});
+    const j=await res.json().catch(()=>({}));
+    if(!res.ok){const msg=j?.error?.message||'';
+      throw new Error(res.status===400&&/key/i.test(msg)?'Ta clé Gemini semble invalide. Touche l\'icône de clé en haut pour la changer.':res.status===403?'Accès refusé par Google : vérifie ta clé (icône de clé en haut).':res.status===429?'Limite gratuite atteinte pour le moment. Réessaie dans une minute.':'Erreur Gemini ('+res.status+'). Réessaie.')}
+    const out=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+    chat.push({role:'model',text:out||'Je n\'ai pas pu répondre, reformule ta question.'});
+  }catch(e){chat.push({role:'model',err:1,text:e.message&&!/fetch/i.test(e.message)?e.message:'Impossible de joindre Gemini. Vérifie ta connexion.'})}
+  aBusy=false;rMsgs();
+}
+let aLabel='';
+$('#fab').onclick=()=>{const l=ctx().label;if(l!==aLabel){chat=[];aLabel=l}$('#ai').hidden=false;rAI();setTimeout(()=>$('#ain')?.focus(),350)};
+$('#aclose').onclick=()=>{$('#ai').hidden=true};
+$('#ai').onclick=e=>{if(e.target.id==='ai')$('#ai').hidden=true;
+  const q=e.target.closest('[data-q]');if(q){const t=q.dataset.q;if(t.endsWith(':')){$('#ain').value=t+' ';$('#ain').focus()}else ask(t)}
+  if(e.target.closest('#ksave')){const v=$('#kin').value.trim();if(v.length<20){$('#kin').focus();return}try{localStorage.setItem(AK,v)}catch(err){}aModel=null;rAI()}};
+$('#ai').addEventListener('submit',e=>{e.preventDefault();const v=$('#ain').value;$('#ain').value='';ask(v)});
+$('#akey').onclick=()=>{if(getKey()){$('#abody').innerHTML=`<div class="setup"><p>Une clé Gemini est enregistrée sur ce téléphone.</p><div class="row"><button class="ghost" id="kdel">Supprimer la clé</button><button class="go" id="kback">Retour</button></div></div>`}else rAI()};
+$('#abody').addEventListener('click',e=>{if(e.target.closest('#kdel')){try{localStorage.removeItem(AK)}catch(err){}chat=[];aModel=null;rAI()}if(e.target.closest('#kback'))rAI()});
 
 /* ---------- start ---------- */
 let t0='home';try{const t=localStorage.getItem('efe-tab');if(['home','rev','quiz'].includes(t))t0=t}catch(e){}
