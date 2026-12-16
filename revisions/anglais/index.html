@@ -86,6 +86,24 @@ ul{list-style:none;margin:0;padding:0}
 #toast button{border:0;background:var(--hot);color:#fff;border-radius:10px;padding:0 14px;height:40px;font-weight:800}
 .note{font-size:13px;color:var(--mute);margin-top:28px}
 
+.src{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:16px;border:1.5px dashed var(--line);font-size:15px;line-height:1.4}
+.src>span:first-child{font-size:20px;flex:none;width:24px;line-height:1.2}
+.src small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.pleg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.pleg i,.pex p i{font-style:normal;border-radius:6px;padding:1px 5px}
+.pleg i{font-size:12.5px;font-weight:700}
+.pex{border-top:1px solid var(--line);padding:10px 0}
+.pex summary{cursor:pointer;list-style:none;display:flex;flex-direction:column}
+.pex summary::-webkit-details-marker{display:none}
+.pex summary small{color:var(--mute);font-size:13px}
+.pex p{font-size:16px;line-height:1.75;margin-top:8px}
+i.h{background:color-mix(in srgb,#f59f00 26%,transparent)}
+i.r{background:color-mix(in srgb,#1c7ed6 24%,transparent)}
+i.p{background:color-mix(in srgb,#37b24d 24%,transparent)}
+i.m{background:color-mix(in srgb,#ae3ec9 24%,transparent)}
+i.n{background:color-mix(in srgb,#e03131 22%,transparent)}
+i.c{background:color-mix(in srgb,#0ca678 24%,transparent);text-decoration:underline}
+i.v{background:none;border-bottom:2px solid var(--hot);border-radius:0}
 .fiche{background:var(--soft);border-radius:18px;padding:14px 16px;margin-top:12px}
 .fiche h3{margin:0 0 6px;font-size:17px}
 .fiche p{margin:6px 0}
@@ -343,21 +361,21 @@ const ARROW='<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
 /* ---------- notions (étapes de l'épreuve) ---------- */
 const N=[
- {k:'s1',t:'Set 1 · AI design',l:'Leçon 2',g:'voc'},
- {k:'s2',t:'Set 2 · Blood pressure',l:'Leçon 3',g:'voc'},
- {k:'s3',t:'Set 3 · False information',l:'Leçon 5',g:'voc'},
- {k:'s4',t:'Set 4 · Deepfakes',l:'Leçon 6',g:'voc'},
- {k:'s5',t:'Set 5 · Engineering failures',l:'Leçon 7',g:'voc'},
- {k:'claim',t:'Claim, evidence, opinion',l:'Leçon 1',g:'gram'},
- {k:'hedge',t:'Hedging',l:'Leçon 1',g:'gram'},
- {k:'report',t:'Reporting verbs',l:'Leçon 2',g:'gram'},
- {k:'passive',t:'Passive voice',l:'Leçon 3',g:'gram'},
- {k:'compare',t:'Comparing & contrasting',l:'Leçon 4',g:'gram'},
- {k:'modals',t:'Modals of deduction',l:'Leçon 6',g:'gram'},
- {k:'nomin',t:'Nominalisation',l:'Leçon 7',g:'gram'},
- {k:'para',t:'Paragraphe technique',l:'Leçon 9',g:'write'},
- {k:'ethics',t:'Engineering ethics',l:'Leçon 8',g:'write'},
- {k:'final',t:'Test blanc complet',l:'Leçon 10',g:'final'}];
+ {k:'s1',t:'Set 1 · AI design',l:'Lesson 2',g:'voc'},
+ {k:'s2',t:'Set 2 · Blood pressure',l:'Lesson 3',g:'voc'},
+ {k:'s3',t:'Set 3 · False information',l:'Lesson 5',g:'voc'},
+ {k:'s4',t:'Set 4 · Deepfakes',l:'Lesson 6',g:'voc'},
+ {k:'s5',t:'Set 5 · Engineering failures',l:'Lesson 7',g:'voc'},
+ {k:'claim',t:'Claim, evidence, opinion',l:'Lesson 1',g:'gram'},
+ {k:'hedge',t:'Hedging',l:'Lesson 1',g:'gram'},
+ {k:'report',t:'Reporting verbs',l:'Lesson 2',g:'gram'},
+ {k:'passive',t:'Passive voice',l:'Lesson 3',g:'gram'},
+ {k:'compare',t:'Comparing & contrasting',l:'Lesson 4',g:'gram'},
+ {k:'modals',t:'Modals of deduction',l:'Lesson 6',g:'gram'},
+ {k:'nomin',t:'Nominalisation',l:'Lesson 7',g:'gram'},
+ {k:'para',t:'Paragraphe technique',l:'Lessons 5 et 9',g:'write'},
+ {k:'ethics',t:'Engineering ethics',l:'Lesson 8',g:'write'},
+ {k:'final',t:'Test blanc complet',l:'Lesson 9 → test en Lesson 10',g:'final'}];
 N.forEach((n,i)=>n.i=i+1);
 const GROUPS=[['voc','Vocabulaire','5 sets'],['gram','Grammaire','7 notions'],['write','Rédaction','paragraphe'],['final','Le jour du test','20 questions']];
 const TF={
@@ -369,9 +387,9 @@ const TF={
  compare:['Compléter avec both, whereas, although, compared with…','Exprimer un avantage ou un inconvénient'],
  modals:['Choisir must / should / might / can\'t selon l\'indice','Passer au passé : must have been, can\'t have known…'],
  nomin:['Trouver le nom d\'un verbe ou d\'un adjectif (-tion, -ment, -ity)','Réécrire une phrase en nominalisant'],
- para:['Écrire un court paragraphe technique','Y glisser hedge, reporting verb, passif, modal, nominalisation et vocabulaire'],
+ para:['Le test se termine par « a short, technical paragraph » (Lesson 9, diapo 3)','Modèle du cours : réécrire un texte avec au moins un hedge, un reporting verb, un passif et une comparaison (Lesson 5, diapo 14)','Bonus : modal of deduction, nominalisation, mots des 5 sets'],
  ethics:['Connaître les 5 principes','Utile pour argumenter dans le paragraphe'],
- final:['20 questions en 30 minutes, au crayon','QCM, phrases à trous, réécritures et un paragraphe technique']};
+ final:['Sur papier : 20 questions en 30 minutes (40 min en tiers-temps)','QCM, phrases à trous, réécritures de phrases et un court paragraphe technique','À réviser selon la prof : les diapos de vocabulaire (flashcards) et les quiz Wayground de grammaire']};
 
 /* ---------- content ---------- */
 const VOC=SETS.flatMap(s=>L(s.words).map(([en,pos,def,fr,ex])=>({id:s.k+'-'+en,deck:s.k,en,pos,def,fr,ex})));
@@ -380,6 +398,29 @@ const GR=L(GRAM).map(([q,a,h])=>({id:'g-'+q.slice(0,50),deck:GTAG(q),q,a,h}));
 const FAMS=L(FAM);
 const QTAG=(q,a)=>/^Passive|Tacoma/.test(q)?'passive':/^Hedge|certainty|cautious|hedged/i.test(q)?'hedge':/This is:|Can a claim/.test(q)?'claim':/reporting verb|^Source:|^These results ___|^The study ___ that/i.test(q)?'report':/^Rewrite|noun of/.test(q)?'nomin':/principle/.test(q)?'ethics':['whereas','Unlike','Although','Both','Compared with','challenge'].includes(a)?'compare':'modals';
 const GQS=L(GQ).map(([q,a,w,h])=>({q,a,w:w.split(';'),h,n:QTAG(q,a)}));
+const REF={
+ s1:['Lesson 2','diapo 6 (vocabulaire) + diapo 10 (article)','Article MIT « 3 Questions: Neural transparency and the future of AI design » · révisé en Lesson 9, diapo 6'],
+ s2:['Lesson 3','diapo 8 (vocabulaire) + diapo 11 (article)','Article American Heart Association « High blood pressure in childhood… » · révisé en Lesson 9, diapo 7'],
+ s3:['Lesson 5','diapo 8 (vocabulaire)','Vidéo TED-Ed « How false information can spread » · révisé en Lesson 9, diapo 8'],
+ s4:['Lesson 6','diapo 8 (vocabulaire)','Article « How can humans and AI work together to detect deepfakes? » · révisé en Lesson 9, diapo 9'],
+ s5:['Lesson 7','diapo 10 (vocabulaire)','Engineering Failure Case Studies · révisé en Lesson 9, diapo 10'],
+ claim:['Lesson 1','diapos 24–25','Claims, evidence or opinion?'],
+ hedge:['Lesson 1','diapos 26–29','Language focus – Hedging (tableau strong / moderate / low certainty)'],
+ report:['Lesson 2','diapos 11–14','Language focus – Reporting verbs (tableau « If the source… / You can use… »)'],
+ passive:['Lesson 3','diapos 12–15','Language focus – Passive voice (tableau des temps + corrigé diapo 15)'],
+ compare:['Lesson 4','diapos 9–11','Language focus – Comparing & contrasting (Artemis vs Mars)'],
+ modals:['Lesson 6','diapos 11–15','Language focus – Modals of deduction (présent, passé, « deepfake detective »)'],
+ nomin:['Lesson 7','diapos 13–16','Language focus – Nominalization (familles de mots diapo 16)'],
+ para:['Lesson 9 + Lesson 5','Lesson 9 diapo 3 (format) · Lesson 5 diapo 14 (réécriture) · Lesson 9 diapos 13–15 (Novatech)','Le paragraphe technique fait partie du test'],
+ ethics:['Lesson 8','diapo 15','Five principles of engineering ethics'],
+ final:['Lesson 9','diapo 3','« VOCABULARY test in next lesson! » : format officiel du test (Lesson 10)']};
+const lessonOf=k=>REF[k]?.[0]||'';
+const PARAS=[
+ {t:'Les voitures autonomes',s:'Lesson 5, diapo 14 : réécrire la fausse « Breaking news »',p:'A recent study <i class="r">suggests</i> that autonomous vehicles <i class="h">may</i> be safer than human drivers in some situations. Twenty self-driving cars <i class="p">were tested</i> over two weeks and <i class="h">appeared to</i> perform well in controlled conditions. <i class="c">However</i>, these <i class="v">findings</i> are <i class="h">likely to</i> be limited: the tests <i class="p">were conducted</i> in a controlled environment, <i class="c">whereas</i> real roads are far less predictable. Further research is needed before any firm conclusion <i class="p">can be drawn</i>.'},
+ {t:'La crise Novatech',s:'Lesson 9, diapos 13–15 : véhicules autonomes de livraison médicale',p:'During the final test, one vehicle failed to detect a pedestrian, and medical supplies <i class="p">were delivered</i> to the wrong hospital. The sensors gave inconsistent readings in heavy rain, so yesterday\'s software update <i class="m">might have caused</i> the <i class="v">malfunction</i>. The postponed tests <i class="r">indicate</i> that a key <i class="v">safeguard</i> <i class="m">must have been</i> <i class="v">overlooked</i>. <i class="c">Although</i> management wants to launch on schedule, public safety must come first. We therefore recommend a limited demonstration, which <i class="h">is likely to</i> be the safest option until a full <i class="n">assessment</i> of the system <i class="p">has been carried out</i>.'},
+ {t:'L\'effondrement du pont (1940)',s:'Lesson 7, diapos 7–8 et 12 : « What went wrong? »',p:'In 1940, a newly constructed suspension bridge in Washington State collapsed just four months after opening. Engineers later <i class="r">found</i> that its design made it unusually flexible, so it could not <i class="v">withstand</i> the twisting caused by the wind. The bridge had been moving noticeably before the <i class="n">collapse</i>, which <i class="r">suggests</i> that early warning signs <i class="m">must have been</i> <i class="v">overlooked</i>. <i class="c">Although</i> the immediate cause of the <i class="n">failure</i> was aeroelastic flutter, the underlying problem was a design <i class="v">flaw</i>. Such a failure <i class="h">is unlikely to</i> happen today, as engineers <i class="p">are taught</i> to consider how structures interact with wind, not only whether they can support a load.'},
+ {t:'Détecter les deepfakes',s:'Lesson 6, diapos 7–10 : humains et IA face aux deepfakes',p:'Recent research <i class="r">indicates</i> that humans and AI detect <i class="v">deepfakes</i> in different ways. Machine learning programs <i class="p">are trained</i> on large <i class="v">datasets</i> and can <i class="v">outperform</i> people on some types of content, <i class="c">whereas</i> humans <i class="h">seem to</i> notice other clues. For example, a video with unnatural audio and no reliable source <i class="m">must have been</i> manipulated. <i class="c">Both</i> methods have limits, so <i class="v">merging</i> human and AI <i class="n">detection</i> <i class="h">is likely to</i> give the most accurate results.'}];
+const PLEG=[['h','Hedge'],['r','Reporting verb'],['p','Passif'],['m','Modal of deduction'],['n','Nominalisation'],['c','Comparaison'],['v','Vocabulaire des sets']];
 const nameOf=k=>k==='me'?'Mes mots':N.find(n=>n.k===k)?.t||k;
 
 /* ---------- state ---------- */
@@ -508,10 +549,17 @@ function fiche(k){
   case'nomin':return `<div class="fiche"><h3>Le principe</h3><p>Transformer un verbe ou un adjectif en nom, puis adapter la phrase (the, of…). Rend un rapport plus formel, concis et centré sur le résultat.</p><p><b>-tion / -sion</b> investigation, decision · <b>-ment</b> assessment · <b>-ity</b> reliability</p>${tbl(FAMS.map(([v,n])=>[n,v]),2)}</div>
     <div class="fiche"><h3>Réécritures de la leçon 7 (corrigées)</h3><p class="ex">Engineers investigated the accident → An investigation into the accident was conducted.<br>The engineers assessed the structural damage → An assessment of the structural damage was carried out.<br>The system failed because a component malfunctioned → The failure of the system was caused by the malfunction of a component.<br>The company decided to improve its safety procedures → The company made the decision to improve its safety procedures.<br>Engineers analysed the data before making recommendations → An analysis of the data was conducted before recommendations were made.<br>The equipment was unreliable during testing → The unreliability of the equipment became apparent during testing.</p></div>`;
   case'ethics':return `<div class="fiche"><h3>Les 5 principes</h3>${tbl([['1','Public safety and welfare'],['2','Honesty and transparency'],['3','Professional competence'],['4','Accountability'],['5','Sustainability and environmental responsibility']],1)}<p class="ex">Making an ethical decision involves responsibility, transparency, fairness, and the courage to challenge potentially dangerous decisions.</p></div>`;
-  case'para':return `<div class="fiche"><h3>Ta checklist</h3><p>Coche ce que tu sais placer dans un paragraphe :</p>${PCHK.map((t,i)=>`<label class="chk"><input type="checkbox" data-ck="${i}" ${S.chk[i]?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div>
+  case'para':return `<div class="fiche"><h3>La méthode</h3><p>Pas de longueur imposée dans les diapos : vise <b>5 à 7 phrases</b>. Le minimum vu en cours (Lesson 5, diapo 14) : <b>un hedge, un reporting verb, un passif, une comparaison</b>. Ajoute si tu peux un modal of deduction, une nominalisation et des mots des sets.</p>
+    <p><b>Plan simple :</b> 1. le fait ou la claim, avec un hedge · 2. la source avec un reporting verb · 3. la méthode au passif · 4. une déduction (must / might have…) · 5. une comparaison (although, whereas…) · 6. la conclusion ou la recommandation.</p>
+    <p class="ex">Phrase utile (Lesson 7, diapo 12) : « Although the immediate cause of this failure was ___, the underlying problem was ___. »</p></div>
+    <div class="fiche"><h3>Exemples de paragraphes</h3><div class="pleg">${PLEG.map(([c,t])=>`<i class="${c}">${t}</i>`).join('')}</div>
+    ${PARAS.map((x,i)=>`<details class="pex"${i?'':' open'}><summary><b>${i+1}. ${esc(x.t)}</b><small>${esc(x.s)}</small></summary><p lang="en">${x.p}</p></details>`).join('')}</div>
+    <div class="fiche"><h3>Ta checklist</h3><p>Coche ce que tu sais placer dans un paragraphe :</p>${PCHK.map((t,i)=>`<label class="chk"><input type="checkbox" data-ck="${i}" ${S.chk[i]?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div>
     <div class="fiche"><h3>Modèle (crise Novatech, leçon 9)</h3><div class="para">${PARA}</div><p><b>Plan :</b> 1. ce qu'on sait · 2. causes possibles (modals) · 3. ce que montrent les preuves (reporting verb) · 4. recommandation et mesures.</p></div>
     <div class="fiche"><h3>Entraîne-toi sur papier</h3><div class="prompt"><b>Sujet 1 ·</b> A bridge collapsed four months after opening. Wind speeds were 68 km/h and the bridge had been moving before. Explain what probably happened.</div><div class="prompt"><b>Sujet 2 ·</b> A viral video shows an engineer announcing a revolutionary invention. Several websites share it, but they all link to the same anonymous account. Evaluate the video.</div><div class="prompt"><b>Phrase verdict ·</b> Although the immediate cause of this failure was ___, the underlying problem was ___.</div></div>`;
-  case'final':{const b=S.bp.exam;return `<div class="fiche"><h3>Le format</h3>${tbl([['20 questions','QCM, phrases à trous, réécritures, paragraphe'],['30 minutes','40 min pour les tiers-temps'],['Sur papier','Apporte un crayon et une gomme'],['À réviser','Les 5 sets et les 5 structures de grammaire']])}</div>
+  case'final':{const b=S.bp.exam;return `<div class="fiche"><h3>Le format</h3>${tbl([['20 questions','QCM, phrases à trous, réécritures de phrases, un court paragraphe technique'],['30 minutes','40 min pour les tiers-temps'],['Sur papier, sur le campus','Présence obligatoire. Apporte un crayon et une gomme'],['À réviser','Les diapos de vocabulaire (5 sets, récap en Lesson 9 diapos 6–10) et les quiz Wayground de grammaire']])}<p class="ex">Source : Lesson 9, diapo 3 (« VOCABULARY test in next lesson! »).</p></div>
+    <div class="fiche"><h3>Les règles importantes</h3><p>• Pas de report, de rattrapage ni de re-test : un test manqué = <b>0</b> et absent.</p><p>• Plus de 10 min de retard = noté absent, mais tu peux quand même passer le test, <b>sans temps en plus</b>.</p><p class="ex">Source : Lesson 1, diapo 3 (règles du cours).</p></div>
+    <div class="fiche"><h3>Ce qui est évalué</h3><p>Le vocabulaire des 5 sets et les structures de grammaire vues en cours : claims/evidence/opinion, hedging, reporting verbs, passive voice, comparing & contrasting, modals of deduction, nominalisation. La langue est testée <b>en contexte</b>, sur des sujets d'ingénierie.</p><p class="ex">Source : Lesson 1, diapos 17–18 · Lesson 9, diapo 2.</p></div>
     <div class="fiche"><h3>Ton meilleur score</h3><p style="font-size:26px;font-weight:800;margin:4px 0">${b!=null?b+' %':'Pas encore fait'}</p><p>Vise 80 % ou plus au test blanc avant le vrai test.</p></div>`}}
   return '';
 }
@@ -523,7 +571,7 @@ function rStep(){
   const nq=n.k==='final'?20:quizPool(n.k).length;
   $('#t-step').innerHTML=`
    <div class="shead"><div><p style="margin:0;color:var(--mute)">${n.l} · ${status(p)==='done'?'maîtrisé':status(p)==='doing'?'en cours':'à faire'}</p><p style="margin:4px 0 0;font-size:15px">${n.k==='final'?'Ton score au test blanc':n.k==='para'?'Checklist et cartes':'Moitié cartes maîtrisées, moitié meilleur quiz'}</p></div>${ring(p,84)}</div>
-   <div class="tf"><h3>Ce qui peut tomber</h3><ul>${tf.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+   ${REF[n.k]?`<div class="src"><span>📄</span><span><b>PowerPoint ${esc(REF[n.k][0])}</b> · ${esc(REF[n.k][1])}<small>${esc(REF[n.k][2])}</small></span></div>`:''}<div class="tf"><h3>Ce qui peut tomber</h3><ul>${tf.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
    <div class="acts">${n.k==='final'?`<button class="act c2" id="sq" style="grid-column:1/-1"><b>Lancer le test blanc</b><small>20 questions comme le vrai test</small></button>`:`<button class="act c1" id="sc" ${cards?'':'disabled'}><b>Cartes</b><small>${cards} carte${cards>1?'s':''} à retourner</small></button><button class="act c2" id="sq" ${nq?'':'disabled'}><b>Quiz</b><small>${nq?Math.min(10,nq)+' questions'+(S.nq[n.k]!=null?' · record '+S.nq[n.k]+' %':''):'Pas de quiz'}</small></button>`}</div>
    <h2>${n.k==='final'?'Avant de te lancer':n.k==='para'?'Rédaction':'La fiche'}</h2>
    ${fiche(n.k)}
@@ -591,7 +639,7 @@ function rRev(){
     $('#rcard').innerHTML=`<div class="done"><b>${focus?'Étape révisée pour aujourd\'hui':S.decks.length?'C\'est tout pour aujourd\'hui':'Choisis au moins une catégorie'}</b><p>${focus?'Toutes les cartes de cette étape sont faites. Passe au quiz de l\'étape pour valider.':S.decks.length?'Tu as révisé toutes les cartes prévues. Fais un test blanc pour t\'entraîner encore.':'Touche une catégorie plus bas pour commencer.'}</p>${focus?'<button class="go" id="fquiz">Faire le quiz de l\'étape</button>':S.decks.length?'<button class="go" id="toquiz">Faire un test blanc</button>':''}</div>`;return}
   const c=cur,known=!!S.p[c.id],deckN=nameOf(c.deck);
   const anim=c.id!==lastId?'enter':(flipNow?'flip':'');lastId=c.id;flipNow=false;
-  let tag=deckN+(known?'':' · nouveau'),q,h='',a,as='',sp=null;
+  let tag=deckN+(lessonOf(c.deck)?' · '+lessonOf(c.deck):'')+(known?'':' · nouveau'),q,h='',a,as='',sp=null;
   if(c.q){q=c.q;h='Réfléchis, puis regarde la réponse';a=c.a;as=c.h}
   else if(front==='def'){q=c.def;h='Quel est le mot ?';a=c.en;as=c.fr+(c.ex?' · '+plain(c.ex):'');sp=c.en}
   else if(front==='fr'&&c.fr!==c.def){q=c.fr;h='Comment dit-on en anglais ?';a=c.en;as=c.def;sp=c.en}
@@ -644,13 +692,13 @@ const MODES=[
  {k:'gram',n:'Grammaire',d:'Toutes les notions de grammaire mélangées.'}];
 const pickW=(c,pool,key)=>shuffle(pool.filter(x=>x.id!==c.id&&x[key]!==c[key])).slice(0,3).map(x=>x[key]);
 const fill=(list,ans,extra)=>{const out=[...new Set(list.filter(v=>v!==ans))];for(const v of shuffle(extra))if(out.length<3&&v!==ans&&!out.includes(v))out.push(v);return out.slice(0,3)};
-function qDef(c){const o=fill(pickW(c,VOC.filter(x=>x.pos===c.pos),'en'),c.en,VOC.map(x=>x.en));return {k:'Définition',q:c.def,a:c.en,o:shuffle([c.en,...o]),h:c.fr,miss:c.en+' : '+c.def}}
+function qDef(c){const o=fill(pickW(c,VOC.filter(x=>x.pos===c.pos),'en'),c.en,VOC.map(x=>x.en));return {L:lessonOf(c.deck),k:'Définition',q:c.def,a:c.en,o:shuffle([c.en,...o]),h:c.fr,miss:c.en+' : '+c.def}}
 function qGap(c){
   const ans=c.ex.match(/\{([^}]*)\}/)[1];
   const others=shuffle(VOC.filter(x=>x.id!==c.id&&x.pos===c.pos)).map(x=>x.ex.match(/\{([^}]*)\}/)[1]).filter(v=>v!==ans);
-  const o=fill(others,ans,VOC.map(x=>x.ex.match(/\{([^}]*)\}/)[1]));return {k:'Phrase à trous',qh:blank(c.ex),q:plain(c.ex),a:ans,o:shuffle([ans,...o]),h:c.en+' · '+c.fr,miss:plain(c.ex)}}
-function qGram(g){return {k:nameOf(g.n),q:g.q,a:g.a,o:shuffle([g.a,...g.w]),h:g.h,miss:g.q.replace(/___/,'['+g.a+']')}}
-function qFam([v,n]){const w=shuffle(FAMS.filter(f=>f[1]!==n)).slice(0,3).map(f=>f[1]);return {k:'Nominalisation',q:'Le nom de « '+v+' » ?',a:n,o:shuffle([n,...w]),h:v+' → '+n,miss:v+' → '+n}}
+  const o=fill(others,ans,VOC.map(x=>x.ex.match(/\{([^}]*)\}/)[1]));return {L:lessonOf(c.deck),k:'Phrase à trous',qh:blank(c.ex),q:plain(c.ex),a:ans,o:shuffle([ans,...o]),h:c.en+' · '+c.fr,miss:plain(c.ex)}}
+function qGram(g){return {L:lessonOf(g.n),k:nameOf(g.n),q:g.q,a:g.a,o:shuffle([g.a,...g.w]),h:g.h,miss:g.q.replace(/___/,'['+g.a+']')}}
+function qFam([v,n]){const w=shuffle(FAMS.filter(f=>f[1]!==n)).slice(0,3).map(f=>f[1]);return {L:lessonOf('nomin'),k:'Nominalisation',q:'Le nom de « '+v+' » ?',a:n,o:shuffle([n,...w]),h:v+' → '+n,miss:v+' → '+n}}
 function quizPool(k){
   if(SETS.some(s=>s.k===k)){const W=shuffle(VOC.filter(c=>c.deck===k));return [...W.map(qDef),...W.map(qGap)]}
   const G=GQS.filter(g=>g.n===k).map(qGram);
@@ -686,13 +734,13 @@ function rQuiz(){
     save();
     const msg=p>=90?'Excellent, tu es prêt !':p>=70?'Très bien, encore un petit effort.':p>=50?'Pas mal, revois les erreurs ci-dessous.':'Courage, refais les cartes et recommence.';
     $('#quiz').innerHTML=`<div class="card enter" style="min-height:190px"><div class="tag">Résultat · ${mins} min${qmode.startsWith('n:')?' · '+esc(nameOf(qmode.slice(2))):''}</div><div class="q"><span class="score" id="qscore">0</span> / ${T}</div><div class="h">${msg}</div></div>
-     ${Q.miss.length?`<h2>À retravailler</h2><ul>${Q.miss.map(m=>`<li class="w" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(m.a)}</b><small>${esc(m.miss)}</small></div></li>`).join('')}</ul>`:''}
+     ${Q.miss.length?`<h2>À retravailler</h2><ul>${Q.miss.map(m=>`<li class="w" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(m.a)}</b><small>${esc(m.miss)}${m.L?' · '+esc(m.L):''}</small></div></li>`).join('')}</ul>`:''}
      <div class="row"><button class="go" id="qagain">Recommencer</button>${back}<button class="ghost" id="qback">Autre entraînement</button></div>`;
     countUp($('#qscore'),Q.score);if(p>=70)setTimeout(()=>confetti(p>=90?140:80),300);
     return}
   const x=Q.list[Q.i];
   $('#quiz').innerHTML=`<div class="bar"><i style="width:${Q.i/T*100}%"></i></div>
-   <div class="card ${Q.i?'enter':''}" style="min-height:170px"><div class="tag">${esc(x.k)} · question ${Q.i+1} / ${T} · score ${Q.score}</div><div class="q" style="font-size:clamp(19px,5.2vw,25px);line-height:1.3">${x.qh||esc(x.q)}</div><div class="h" id="qh"></div></div>
+   <div class="card ${Q.i?'enter':''}" style="min-height:170px"><div class="tag">${esc(x.k)}${x.L?' · '+esc(x.L):''} · question ${Q.i+1} / ${T} · score ${Q.score}</div><div class="q" style="font-size:clamp(19px,5.2vw,25px);line-height:1.3">${x.qh||esc(x.q)}</div><div class="h" id="qh"></div></div>
    <div class="opts">${x.o.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div>
    <div class="row" id="qnext"></div>`;
 }
@@ -778,7 +826,7 @@ function localQ(){
 }
 function pushLQ(){chat.push({role:'model',lq:localQ(),pick:null});rMsgs()}
 function lqHTML(m,i){const q=m.lq,d=m.pick!=null;
-  return `<div class="lq" data-i="${i}"><div class="k">${esc(q.k)}</div><div class="qq">${q.qh||esc(q.q)}</div><div class="op">${q.o.map((o,j)=>`<button data-lo="${j}" ${d?'disabled':''} class="${d?(o===q.a?'ok':j===m.pick?'ko':''):''}">${'abcd'[j]}) ${esc(o)}</button>`).join('')}</div>`+
+  return `<div class="lq" data-i="${i}"><div class="k">${esc(q.k)}${q.L?' · '+esc(q.L):''}</div><div class="qq">${q.qh||esc(q.q)}</div><div class="op">${q.o.map((o,j)=>`<button data-lo="${j}" ${d?'disabled':''} class="${d?(o===q.a?'ok':j===m.pick?'ko':''):''}">${'abcd'[j]}) ${esc(o)}</button>`).join('')}</div>`+
    (d?`<div class="fb">${q.o[m.pick]===q.a?'✅ Bravo !':'❌ Réponse : <b>'+esc(q.a)+'</b>'}${q.h?' · '+esc(q.h):''}</div><div class="nx"><button data-nx>Question suivante</button><button class="g" data-why>Pourquoi ? (IA)</button></div>`:'')+`</div>`}
 function rMsgs(){
   const box=$('#msgs');if(!box)return;
