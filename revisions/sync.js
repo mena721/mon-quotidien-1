@@ -98,7 +98,7 @@ async function sync(force){
       const t=await token();
       let remote={};
       try{const d=await call(docURL(),{headers:{Authorization:'Bearer '+t}});for(const k of KEYS){const f=d.fields?.[field(k)]?.stringValue;if(f)remote[k]=J(f,null)}}
-      catch(e){if(!(e.status===404&&!/database/i.test(e.raw||'')))throw e}
+      catch(e){if(!(e.status===404&&!/does not exist/i.test(e.raw||'')))throw e}
       const changed=[],fields={},mask=[];
       for(const k of KEYS){
         const local=J(ls.get(k),null),rem=remote[k]||null;
