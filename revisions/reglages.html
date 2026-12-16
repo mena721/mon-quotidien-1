@@ -122,8 +122,9 @@ function rIA(){
     <p class="muted">La clé reste uniquement sur ce téléphone, hors de tes sauvegardes et de GitHub. Tes messages à l'assistant sont envoyés à Google.</p>`;
 }
 async function runTest(){
-  status='Test en cours…';rIA();
-  try{const r=await REVIA.test();status=`<span class="ok">✓ Ça marche ! Modèle : ${esc(r.model)}</span>`;$('#ia')&&rIA();$('#ist').className='st ok';$('#ist').innerHTML='✓ Ça marche ! Modèle : '+esc(r.model)}
+  status='Test de vitesse des modèles…';rIA();
+  try{const r=await REVIA.race();const tbl=r.all.map(x=>esc(x.m)+' : '+(x.err?'indisponible':x.ms+' ms')).join('<br>');
+    const msg='✓ Ça marche ! Modèle le plus rapide choisi : <b>'+esc(r.model)+'</b> ('+r.ms+' ms)<br><span class="muted">'+tbl+'</span>';status=msg;rIA();$('#ist').className='st ok';$('#ist').innerHTML=msg}
   catch(e){status='';rIA();$('#ist').className='st ko';$('#ist').innerHTML=esc(e.message)+(e.raw?`<br><span class="muted">Message de Google : ${esc(e.raw)}</span>`:'')}
 }
 $('#ia').addEventListener('click',e=>{

@@ -2,7 +2,7 @@
 (function(){
 const AK='gemini-key',MK='gemini-model',API='https://generativelanguage.googleapis.com/v1beta/';
 const getKey=()=>{try{return (localStorage.getItem(AK)||'').trim()}catch(e){return ''}};
-const setKey=k=>{try{if(k)localStorage.setItem(AK,k.trim());else localStorage.removeItem(AK);localStorage.removeItem(MK);localStorage.removeItem('gemini-models')}catch(e){}};
+const setKey=k=>{try{if(k)localStorage.setItem(AK,k.trim());else localStorage.removeItem(AK);localStorage.removeItem(MK);localStorage.removeItem('gemini-models');localStorage.removeItem('gemini-raced')}catch(e){}};
 const cached=()=>{try{return localStorage.getItem(MK)||''}catch(e){return ''}};
 function explain(status,msg){
   msg=msg||'';
@@ -72,6 +72,7 @@ async function stream(model,key,body,onText){
 async function generate(body,key,onText){
   key=key||getKey();if(!key)throw new Error('Aucune clé Gemini enregistrée.');
   let first=await findModel(key);
+  try{if(!localStorage.getItem('gemini-raced')){localStorage.setItem('gemini-raced','1');race(key).catch(()=>{})}}catch(e){}
   let order=[first,...list().filter(m=>m!==first)].slice(0,6);
   let last;
   for(let round=0;round<2;round++){
@@ -92,9 +93,22 @@ async function generate(body,key,onText){
   if(last&&busy(last))last.message='Gemini est surchargé en ce moment (tous les modèles essayés). Réessaie dans une minute.';
   throw last;
 }
+/* course : envoie un mini message à plusieurs modèles en même temps et garde le plus rapide */
+async function race(key){
+  key=key||getKey();if(!key)throw new Error('Aucune clé Gemini enregistrée.');
+  await findModel(key,true);
+  const cands=list().filter(m=>!/pro/.test(m)).slice(0,5);
+  const res=await Promise.all(cands.map(async m=>{const t0=performance.now();
+    try{await req('models/'+m+':generateContent',key,tune({contents:[{role:'user',parts:[{text:'Say OK'}]}],generationConfig:{maxOutputTokens:5}},m));return {m,ms:Math.round(performance.now()-t0)}}
+    catch(e){return {m,err:e}}}));
+  const ok=res.filter(r=>!r.err).sort((a,b)=>a.ms-b.ms);
+  if(!ok.length){throw res[0].err}
+  try{localStorage.setItem(MK,ok[0].m);localStorage.setItem(LK,JSON.stringify([...ok.map(r=>r.m),...list().filter(m=>!ok.some(r=>r.m===m))]));localStorage.setItem('gemini-raced','1')}catch(e){}
+  return {model:ok[0].m,ms:ok[0].ms,all:res};
+}
 async function test(key){
   const {model,j}=await generate({contents:[{role:'user',parts:[{text:'Reply with the single word: ready'}]}],generationConfig:{maxOutputTokens:256}},key);
   return {model,text:(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim()};
 }
-window.REVIA={getKey,setKey,findModel,generate,test,model:cached};
+window.REVIA={getKey,setKey,findModel,generate,test,race,model:cached};
 })();

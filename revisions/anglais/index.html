@@ -236,6 +236,18 @@ header.step{padding-top:calc(66px + env(safe-area-inset-top,0px))}
 .m.e{align-self:center;background:color-mix(in srgb,var(--hot) 12%,var(--bg));color:var(--ink);font-size:15px}
 .dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin:0 2px;animation:blink 1s infinite}
 .dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+#msgs .lq{align-self:stretch;max-width:100%;background:var(--soft);border-radius:18px;padding:12px 14px;animation:rise .3s both}
+.lq .k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--hot)}
+.lq .qq{margin:4px 0 10px;font-size:16px;line-height:1.4;font-weight:600}
+.lq .op{display:grid;gap:6px}
+.lq .op button{text-align:left;border:1.5px solid var(--line);background:var(--bg);color:inherit;border-radius:12px;padding:10px 12px;font-size:15px;min-height:44px;transition:transform .15s}
+.lq .op button:active{transform:scale(.98)}
+.lq .op button.ok{border-color:#1f9d55;background:color-mix(in srgb,#1f9d55 18%,var(--bg))}
+.lq .op button.ko{border-color:#d33;background:color-mix(in srgb,#d33 15%,var(--bg))}
+.lq .fb{margin-top:8px;font-size:14px;line-height:1.4}
+.lq .nx{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.lq .nx button{border:0;border-radius:99px;padding:9px 14px;font-size:14px;font-weight:600;background:var(--hot);color:#fff;min-height:40px}
+.lq .nx button.g{background:none;border:1.5px solid var(--line);color:inherit}
 #qk{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 8px}
 #qk button{flex:none;border:1.5px solid var(--line);background:none;border-radius:99px;padding:8px 14px;font-size:15px;min-height:40px}
 #af{display:flex;gap:8px;padding:8px 12px 12px;border-top:1px solid var(--line)}
@@ -711,7 +723,7 @@ function ctx(){
 }
 const SYS=c=>`Tu es un tuteur d'anglais bienveillant pour un étudiant ingénieur francophone (cours "English for Future Engineers", école d'ingénieurs). Il prépare un test papier de 20 questions (QCM, phrases à trous, réécritures, court paragraphe technique) sur le vocabulaire et la grammaire du cours.
 Règles :
-- Réponds en français, très court (2 à 6 lignes), avec les exemples en anglais.
+- Réponds en français, très court (2 à 4 lignes), avec les exemples en anglais.
 - Quand il demande une question : pose UNE seule mini-question (QCM a/b/c/d, phrase à trous ou réécriture), dans le style du test, puis attends sa réponse. Ne donne pas la réponse dans le même message.
 - Quand il répond : dis si c'est juste, corrige en une phrase, puis propose la question suivante.
 - Utilise en priorité les définitions et les règles du cours ci-dessous. Si tu ajoutes quelque chose hors du cours, précise-le.
@@ -728,22 +740,35 @@ function rAI(){
    <form id="af"><input id="ain" placeholder="Pose ta question…" autocomplete="off" enterkeyhint="send"><button id="asend" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>`;
   rMsgs();
 }
+function localQ(){
+  const k=view==='step'?stepK:(view==='rev'&&cur?cur.deck:null);
+  let P=k&&k!=='final'&&k!=='para'?quizPool(k):[];
+  if(!P.length)P=build('mix');
+  const seen=new Set(chat.filter(m=>m.lq).slice(-8).map(m=>m.lq.q));
+  return shuffle(P).find(q=>!seen.has(q.q))||P[0];
+}
+function pushLQ(){chat.push({role:'model',lq:localQ(),pick:null});rMsgs()}
+function lqHTML(m,i){const q=m.lq,d=m.pick!=null;
+  return `<div class="lq" data-i="${i}"><div class="k">${esc(q.k)}</div><div class="qq">${q.qh||esc(q.q)}</div><div class="op">${q.o.map((o,j)=>`<button data-lo="${j}" ${d?'disabled':''} class="${d?(o===q.a?'ok':j===m.pick?'ko':''):''}">${'abcd'[j]}) ${esc(o)}</button>`).join('')}</div>`+
+   (d?`<div class="fb">${q.o[m.pick]===q.a?'✅ Bravo !':'❌ Réponse : <b>'+esc(q.a)+'</b>'}${q.h?' · '+esc(q.h):''}</div><div class="nx"><button data-nx>Question suivante</button><button class="g" data-why>Pourquoi ? (IA)</button></div>`:'')+`</div>`}
 function rMsgs(){
   const box=$('#msgs');if(!box)return;
-  box.innerHTML=(chat.length?'':`<div class="m a">Salut ! Je connais ton cours. Je peux te poser des mini-questions sur <b>${esc(ctx().label)}</b>, t'expliquer une notion ou corriger tes phrases. Touche « Pose-moi une question » pour commencer.</div>`)+
-   chat.map(m=>`<div class="m ${m.role==='user'?'u':m.err?'e':'a'}">${m.role==='user'?esc(m.text):fmt(m.text)}</div>`).join('')+(aBusy?'<div class="m a dots"><span></span><span></span><span></span></div>':'');
+  box.innerHTML=(chat.length?'':`<div class="m a">Salut ! Je connais ton cours. Je peux te poser des mini-questions sur <b>${esc(ctx().label)}</b>, t'expliquer une notion ou corriger tes phrases. Touche « Pose-moi une question » : les questions viennent de ton cours et s'affichent tout de suite.</div>`)+
+   chat.map((m,i)=>m.lq?lqHTML(m,i):`<div class="m ${m.role==='user'?'u':m.err?'e':'a'}">${m.role==='user'?esc(m.show||m.text):fmt(m.text)}</div>`).join('')+(aBusy?'<div class="m a dots"><span></span><span></span><span></span></div>':'');
   box.scrollTop=box.scrollHeight;
 }
-async function ask(text){
-  text=text.trim();if(!text||aBusy||streaming)return;streaming=true;try{await ask2(text)}finally{streaming=false}}
+async function ask(text,show){
+  text=text.trim();if(!text||aBusy||streaming)return;
+  {const L=chat[chat.length-1];const mm=text.toLowerCase().match(/^([a-d])\)?$/);if(L&&L.lq&&L.pick==null&&mm){const j='abcd'.indexOf(mm[1]);if(j<L.lq.o.length){L.pick=j;rMsgs();return}}}
+  streaming=true;try{await ask2(text,show)}finally{streaming=false}}
 let streaming=false;
-async function ask2(text){
+async function ask2(text,show){
   if(!navigator.onLine){chat.push({role:'model',err:1,text:'Pas de connexion : l\'assistant a besoin d\'internet. Le reste de l\'app marche hors ligne.'});rMsgs();return}
-  chat.push({role:'user',text});aBusy=true;rMsgs();
-  const hist=chat.filter(m=>!m.err).slice(-14).map(m=>({role:m.role,parts:[{text:m.text}]}));
+  chat.push({role:'user',text,show});aBusy=true;rMsgs();
+  const hist=chat.filter(m=>!m.err&&!m.lq&&!m.loc).slice(-14).map(m=>({role:m.role,parts:[{text:m.text}]}));
   try{
     let live=null;
-    const {j}=await REVIA.generate({systemInstruction:{parts:[{text:SYS(ctx())}]},contents:hist,generationConfig:{temperature:.7,maxOutputTokens:1024}},null,t=>{
+    const {j}=await REVIA.generate({systemInstruction:{parts:[{text:SYS(ctx())}]},contents:hist,generationConfig:{temperature:.7,maxOutputTokens:500}},null,t=>{
       if(!live){live={role:'model',text:''};chat.push(live);aBusy=false}
       live.text=t;rMsgs()});
     const out=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
@@ -755,7 +780,10 @@ let aLabel='';
 $('#fab').onclick=()=>{const l=ctx().label;if(l!==aLabel){chat=[];aLabel=l}$('#ai').hidden=false;rAI();setTimeout(()=>$('#ain')?.focus(),350)};
 $('#aclose').onclick=()=>{$('#ai').hidden=true};
 $('#ai').onclick=e=>{if(e.target.id==='ai')$('#ai').hidden=true;
-  const q=e.target.closest('[data-q]');if(q){const t=q.dataset.q;if(t.endsWith(':')){$('#ain').value=t+' ';$('#ain').focus()}else ask(t)}
+  const q=e.target.closest('[data-q]');if(q){const t=q.dataset.q;if(t==='Pose-moi une question'){chat.push({role:'user',text:t,loc:1});pushLQ()}else if(t.endsWith(':')){$('#ain').value=t+' ';$('#ain').focus()}else ask(t)}
+  const lo=e.target.closest('[data-lo]');if(lo){const m=chat[+lo.closest('.lq').dataset.i];if(m&&m.pick==null){m.pick=+lo.dataset.lo;const ok=m.lq.o[m.pick]===m.lq.a;rMsgs();if(ok)burst([...document.querySelectorAll('#msgs .lq')].at(-1)?.querySelector('.ok'),10)}}
+  if(e.target.closest('[data-nx]'))pushLQ();
+  const w=e.target.closest('[data-why]');if(w){const m=chat[+w.closest('.lq').dataset.i];if(m){const q=m.lq;ask(`Question : ${q.q}\nChoix : ${q.o.join(' / ')}\nBonne réponse : ${q.a}. J'ai répondu : ${q.o[m.pick]}. Explique-moi pourquoi en 2-3 lignes.`,'Pourquoi « '+q.a+' » ?')}}
   if(e.target.closest('#ksave')){const v=$('#kin').value.trim().replace(/\s+/g,'');if(v.length<20){$('#kin').focus();return}REVIA.setKey(v);rAI()}};
 $('#ai').addEventListener('submit',e=>{e.preventDefault();const v=$('#ain').value;$('#ain').value='';ask(v)});
 $('#akey').onclick=()=>{location.href='../reglages.html'};
