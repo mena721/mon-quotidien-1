@@ -13,15 +13,16 @@
 <link rel="icon" href="icon-192.png">
 <title>Mes révisions</title>
 <meta name="description" content="Accueil de l'app de révisions : on choisit sa matière (anglais, maths, autres) pour ouvrir son parcours de révision hors ligne.">
+<script src="theme.js"></script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--hot:#e0243c;--line:light-dark(#dde0ee,#28315e)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--hot:var(--hot);--line:light-dark(#dde0ee,#28315e)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-header{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,#14245e 0%,#22389f 100%);padding:calc(30px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 34px max(20px,env(safe-area-inset-left,0px))}
-header:after{content:"";position:absolute;right:-50px;bottom:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(224,36,60,.4),rgba(224,36,60,0) 70%)}
+header{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,var(--c1) 0%,var(--c2) 100%);padding:calc(30px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 34px max(20px,env(safe-area-inset-left,0px))}
+header:after{content:"";position:absolute;right:-50px;bottom:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--hot) 40%,transparent),transparent 70%)}
 header:before{content:"";position:absolute;left:58%;top:-70px;width:150px;height:150px;border-radius:50%;border:18px solid rgba(255,255,255,.06)}
 header p{margin:0;opacity:.85;font-size:15px;position:relative}
 h1{margin:4px 0 0;font-size:clamp(34px,8vw,46px);line-height:1.05;font-weight:800;position:relative;animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
@@ -34,12 +35,12 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-weight:800;font-size:24px}
 .s b{display:block;font-size:21px;line-height:1.15}
 .s small{display:block;font-size:14px;opacity:.85;margin-top:2px}
-.en{color:#fff;background:linear-gradient(150deg,#1b2d82 0%,#14245e 60%,#101c4d 100%);box-shadow:0 14px 30px -14px rgba(20,36,94,.7)}
-.en:after{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(224,36,60,.4),rgba(224,36,60,0) 70%)}
+.en{color:#fff;background:linear-gradient(150deg,var(--c2) 0%,var(--c1) 60%,var(--c0) 100%);box-shadow:0 14px 30px -14px color-mix(in srgb,var(--c1) 70%,transparent)}
+.en:after{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--hot) 40%,transparent),transparent 70%)}
 .en>*{position:relative;z-index:1}
-.en .ic{background:var(--hot);box-shadow:0 8px 18px -8px rgba(224,36,60,.9)}
+.en .ic{background:var(--hot);box-shadow:0 8px 18px -8px color-mix(in srgb,var(--hot) 90%,transparent)}
 .pr{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.18);margin-top:10px;overflow:hidden}
-.pr i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#ff6b5a,#25b463);transition:width 1s .3s cubic-bezier(.3,.8,.3,1)}
+.pr i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--hot2),#25b463);transition:width 1s .3s cubic-bezier(.3,.8,.3,1)}
 .go{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}
 .go svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ma{background:var(--soft);color:var(--ink)}
@@ -51,10 +52,13 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 .note{font-size:13px;color:var(--mute);margin-top:26px}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#gear{z-index:2;position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.15);display:grid;place-items:center}
+#gear svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
 <header>
+  <a id="gear" href="reglages.html" aria-label="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
   <p id="today">Bonjour</p>
   <h1>Mes révisions</h1>
 </header>
