@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Révisions β">
+<meta name="theme-color" content="#14245e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Mes révisions (bêta)</title>
+<meta name="description" content="Version bêta de l'accueil de Mes révisions.">
+<script src="theme.js"></script>
+<script src="sync-config.js"></script>
+<script src="sync.js" defer></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#0b1029);--card:light-dark(#ffffff,#141b3f);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#1b2350);--mute:light-dark(#5b6283,#a8aed0);--line:light-dark(#e3e6f0,#252e5c);--ok:#1f9d55}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-align:left}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+header{background:var(--c1);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 40px max(20px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:720px;margin:0 auto}
+.beta{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.14);border-radius:99px;padding:4px 10px}
+.gear{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.12);display:grid;place-items:center}
+.gear svg{width:21px;height:21px;stroke-width:1.9}
+.hi{max-width:720px;margin:18px auto 0}
+.hi p{margin:0;opacity:.75;font-size:15px}
+h1{margin:2px 0 0;font-size:clamp(30px,7.5vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.01em}
+
+main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px))}
+h2{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:28px 4px 10px}
+
+/* chiffres du jour */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:-22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.stat b{display:block;font-size:24px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+.stat b small{font-size:14px;color:var(--mute);font-weight:700}
+.stat span{font-size:13px;color:var(--mute)}
+
+/* reprendre */
+.resume{display:block;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:12px}
+.rh{display:flex;align-items:center;gap:14px}
+.badge{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;background:light-dark(var(--c1),var(--c2));color:#fff}
+.rh b{display:block;font-size:19px;line-height:1.2}
+.rh small{display:block;color:var(--mute);font-size:14px}
+.rh .pc{margin-left:auto;white-space:nowrap;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:var(--soft);margin:14px 0 14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--ok);transition:width .9s .2s cubic-bezier(.3,.8,.3,1)}
+.qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.qa a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:14px;background:var(--soft);font-size:14px;font-weight:700}
+.qa a:first-child{background:var(--hot);color:#fff}
+.qa svg{width:22px;height:22px}
+
+/* matières */
+.subj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sj{position:relative;display:flex;flex-direction:column;gap:10px;min-height:128px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;width:100%}
+.sj .badge{width:42px;height:42px;border-radius:12px;font-size:15px}
+.sj b{font-size:17px;line-height:1.2}
+.sj small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.sj .mini{height:5px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:auto}
+.sj .mini i{display:block;height:100%;width:0;background:var(--ok);transition:width .9s .3s}
+.sj.off .badge{background:var(--soft);color:var(--mute);font-family:Georgia,serif;font-size:22px}
+.sj.add{border-style:dashed;background:none;color:var(--mute);grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:12px;padding:10px 14px}
+.sj.add .badge{width:34px;height:34px}
+.sj.add .badge{background:none;border:1.5px dashed var(--line);color:var(--mute);font-size:24px;font-weight:400}
+.tag{position:absolute;right:12px;top:12px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 8px}
+
+/* raccourcis */
+.list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px;width:100%}
+.row+.row{border-top:1px solid var(--line)}
+.row .ri{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:light-dark(var(--c2),var(--hot2))}
+.row .ri svg{width:20px;height:20px}
+.row b{display:block;font-weight:700;line-height:1.25}
+.row small{display:block;color:var(--mute);font-size:13px;line-height:1.3;margin-top:1px}
+.row .ch{margin-left:auto;color:var(--mute);flex:none}
+.row .ch svg{width:18px;height:18px}
+.cnt{margin-left:auto;font-weight:800;font-size:14px;background:var(--soft);border-radius:99px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.cnt+.ch{margin-left:0}
+
+#msg{color:var(--mute);font-size:14px;margin:10px 4px 0}#msg:empty{display:none}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:26px}
+footer p{margin:4px 0}
+footer a{text-decoration:underline;text-underline-offset:3px}
+
+.in{animation:in .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (min-width:640px){.subj{grid-template-columns:repeat(3,minmax(0,1fr))}.sj.add{grid-column:auto;flex-direction:column;align-items:stretch;min-height:128px;padding:14px}.sj.add .badge{width:42px;height:42px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><span class="beta">Version bêta</span>
+    <a class="gear" href="reglages.html" aria-label="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div>
+  <div class="hi"><p id="today"></p><h1 id="hello">Bonjour</h1></div>
+</header>
+<main>
+  <div class="stats in">
+    <div class="stat"><b id="sCards">0<small> / 20</small></b><span>cartes aujourd'hui</span></div>
+    <div class="stat"><b id="sStreak">0</b><span id="sStreakL">jour de suite</span></div>
+    <div class="stat"><b id="sReady">0<small> %</small></b><span>prêt pour l'anglais</span></div>
+  </div>
+
+  <h2>Reprendre</h2>
+  <div class="resume in" style="animation-delay:.05s">
+    <a class="rh" href="anglais/"><span class="badge">EN</span><span><b>Anglais</b><small>English for Future Engineers · 15 étapes</small></span><span class="pc" id="rPc">0 %</span></a>
+    <div class="bar"><i id="rBar"></i></div>
+    <div class="qa">
+      <a href="anglais/"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Parcours</a>
+      <a href="anglais/#cartes"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="12" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v13"/></svg>Cartes</a>
+      <a href="anglais/#test"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/></svg>Test</a>
+    </div>
+  </div>
+
+  <h2>Matières</h2>
+  <div class="subj in" style="animation-delay:.1s">
+    <a class="sj" href="anglais/"><span class="badge">EN</span><span><b>Anglais</b><small id="mEn">Ton parcours vers le test</small></span><span class="mini"><i id="mBar"></i></span></a>
+    <button class="sj off" data-soon="Maths"><span class="tag">Bientôt</span><span class="badge">π</span><span><b>Maths</b><small>Le contenu arrive</small></span></button>
+    <button class="sj add" data-soon="autre"><span class="badge">+</span><span><b>Ajouter</b><small>Une autre matière</small></span></button>
+  </div>
+  <p id="msg" aria-live="polite"></p>
+
+  <h2>Raccourcis</h2>
+  <div class="list in" style="animation-delay:.15s">
+    <a class="row" href="anglais/#difficiles"><span class="ri"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><span><b>Mes mots difficiles</b><small id="hardS">Les mots que tu as marqués d'une étoile</small></span><span class="cnt" id="hardN">0</span><span class="ch"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></a>
+    <a class="row" href="anglais/#assistant"><span class="ri"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><span><b>Poser une question</b><small>L'assistant, en anglais ou en discussion libre</small></span><span class="ch"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></a>
+    <a class="row" href="reglages.html#acct"><span class="ri"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg></span><span><b>Synchronisation</b><small id="syncS">Ordi et téléphone</small></span><span class="ch"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></a>
+    <a class="row" href="reglages.html"><span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></span><span><b>Couleurs et affichage</b><small>Thème, mode sombre, taille du texte</small></span><span class="ch"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></a>
+  </div>
+
+  <footer>
+    <p>Fonctionne sans internet · Version <span id="ver"></span> bêta</p>
+    <p>La bêta utilise la même progression que la version normale.</p>
+    <p><a href="../">Revenir à la version normale</a></p>
+  </footer>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
+const day=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const d=new Date(),ds=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+$('#today').textContent=ds.charAt(0).toUpperCase()+ds.slice(1);
+const h=d.getHours();$('#hello').textContent=h<5||h>=18?'Bonsoir':'Bonjour';
+$('#ver').textContent=window.REV_VERSION;
+function render(){
+  let S={},r=0;try{S=JSON.parse(localStorage.getItem('efe-v1')||'{}')||{}}catch(e){}
+  try{r=+(localStorage.getItem('efe-ready')||0)||0}catch(e){}
+  const log=S.log||{},t=day(),n=log[t]||0;
+  let k=0,x=new Date();if(!log[day(x)])x.setDate(x.getDate()-1);while(log[day(x)]){k++;x.setDate(x.getDate()-1)}
+  $('#sCards').firstChild.textContent=n;
+  $('#sStreak').textContent=k;$('#sStreakL').textContent=k>1?'jours de suite':'jour de suite';
+  $('#sReady').firstChild.textContent=r;
+  $('#rPc').textContent=r+' %';$('#mEn').textContent=r?'Prêt à '+r+' %':'Ton parcours vers le test';
+  const hard=Object.values(S.hard||{}).filter(v=>v&&v.v).length;
+  $('#hardN').textContent=hard;$('#hardS').textContent=hard?'À revoir en priorité':'Touche ☆ dans une fiche pour en ajouter';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#rBar').style.width=Math.max(r,2)+'%';$('#mBar').style.width=Math.max(r,2)+'%'}));
+}
+render();
+addEventListener('pageshow',render);
+addEventListener('revsync:updated',render);
+document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>{
+  $('#msg').textContent=b.dataset.soon==='Maths'?'Les maths arrivent bientôt : envoie tes cours à Claude pour remplir cette matière.':'Pour ajouter une matière, envoie tes cours à Claude.'});
+addEventListener('DOMContentLoaded',()=>{if(!window.REVSYNC)return;
+  const f=st=>{$('#syncS').textContent=!st.ready?'Ordi et téléphone':st.user?(st.state==='sync'?'Synchronisation…':st.state==='error'?'Problème : '+st.error:st.state==='offline'?'Hors ligne, en attente':'Synchronisé · '+st.user.email):'Pas encore activée'};
+  f(REVSYNC.status());REVSYNC.onChange(f)});
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('swb-r')){sessionStorage.setItem('swb-r',1);location.reload()}})}
+try{navigator.storage?.persist?.()}catch(e){}
+}
+</script>
+</body>
+</html>
