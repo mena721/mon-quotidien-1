@@ -515,7 +515,7 @@ function tab(t,keepFocus){
   scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
-$('#back').onclick=()=>{if(view==='step')tab('home');else location.href='../'};
+$('#back').onclick=()=>{if(view==='step')tab('home');else location.href='../#anglais'};
 function openStep(k){stepK=k;tab('step')}
 
 /* ---------- home: parcours ---------- */
@@ -926,7 +926,7 @@ addEventListener('pageshow',()=>{if(!$('#ai').hidden)rAI()});
 let t0='home';try{const t=localStorage.getItem('efe-tab');if(['home','rev','quiz'].includes(t))t0=t}catch(e){}
 /* raccourcis depuis l'accueil (bêta) : #cartes, #test, #difficiles, #assistant */
 function goHash(first){const h=location.hash.slice(1);if(h)history.replaceState(null,'',location.pathname);
- if(h==='cartes')tab('rev');else if(h==='test')tab('quiz');else if(h==='difficiles')openStep('hard');else if(first)tab(t0);
+ if(h==='cartes')tab('rev');else if(h==='test')tab('quiz');else if(h==='difficiles')openStep('hard');else if(h.startsWith('etape-')&&N.some(n=>n.k===h.slice(6)))openStep(h.slice(6));else if(first)tab(t0);
  if(h==='assistant')setTimeout(()=>$('#fab').click(),300)}
 goHash(true);addEventListener('hashchange',()=>goHash(false));
 let lastDay=day();

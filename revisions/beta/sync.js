@@ -5,7 +5,7 @@
 const CFG=window.REV_FIREBASE||{};
 const ready=()=>!!(CFG.apiKey&&CFG.projectId);
 const AK='rev-auth',META='rev-sync';
-const KEYS=['efe-v1'];               // données synchronisées (une par matière)
+const KEYS=['efe-v1','hub-v1'];       // données synchronisées : anglais + accueil (budget, contrôles, minuteur)
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const J=(s,d)=>{try{return JSON.parse(s)??d}catch(e){return d}};
 let auth=J(ls.get(AK),null);
@@ -83,7 +83,17 @@ function mergeEfe(A,B){
   if(!out.decks)out.decks=newer.decks;if(!out.dir)out.dir=newer.dir;
   return out;
 }
-const MERGE={'efe-v1':mergeEfe};
+/* accueil : budget, cagnottes, contrôles, minutes de concentration */
+function mergeHub(A,B){
+  if(!A)return B;if(!B)return A;
+  const del={};for(const X of [A,B])for(const k in X.del||{})del[k]=Math.max(del[k]||0,X.del[k]);
+  const mm=f=>{const m={};for(const X of [A,B])for(const [id,v] of Object.entries(X[f]||{})){
+    if(!v||(del[id]&&del[id]>=(v.u||0)))continue;if(!m[id]||(v.u||0)>(m[id].u||0))m[id]=v}return m};
+  const focus={};for(const X of [A,B])for(const [d,v] of Object.entries(X.focus||{}))focus[d]=Math.max(focus[d]||0,+v||0);
+  const ba=A.budget,bb=B.budget,budget=!ba?bb:!bb?ba:((ba.u||0)>=(bb.u||0)?ba:bb);
+  return {...((A.at||0)>=(B.at||0)?A:B),at:Math.max(A.at||0,B.at||0),del,tx:mm('tx'),goals:mm('goals'),exams:mm('exams'),focus,budget};
+}
+const MERGE={'efe-v1':mergeEfe,'hub-v1':mergeHub};
 const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
 
 /* ---------- synchronisation ---------- */
@@ -122,6 +132,6 @@ function dirty(){if(!auth)return;clearTimeout(timer);timer=setTimeout(()=>sync()
 addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();else if(timer){clearTimeout(timer);sync()}});
 addEventListener('pagehide',()=>{if(timer){clearTimeout(timer);sync()}});
-window.REVSYNC={ready,status,signIn:(e,p)=>signIn(e,p,false),signUp:(e,p)=>signIn(e,p,true),signOut,reset,sync,dirty,onChange:f=>{subs.add(f);return()=>subs.delete(f)},merge:mergeEfe};
+window.REVSYNC={ready,status,signIn:(e,p)=>signIn(e,p,false),signUp:(e,p)=>signIn(e,p,true),signOut,reset,sync,dirty,onChange:f=>{subs.add(f);return()=>subs.delete(f)},merge:mergeEfe,mergeHub};
 if(auth)setTimeout(()=>sync(),400);
 })();
