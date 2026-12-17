@@ -1,0 +1,93 @@
+/* Bêta : style « Liquid Glass » commun à toutes les pages de la bêta.
+   Fond neutre, contenu d'abord, boutons et barre d'onglets en verre flottant. */
+:root{
+  --bg:light-dark(#ffffff,#000000);--ink:light-dark(#0b0b0f,#f5f5f7);--soft:light-dark(#f2f2f5,#141416);
+  --card:light-dark(#ffffff,#0e0e10);--line:light-dark(#e5e5ea,#2a2a2e);--mute:light-dark(#6e6e78,#9d9da6);
+  --hdr:var(--ink);--blue:var(--ink);
+  --glass:light-dark(rgba(255,255,255,.62),rgba(30,30,34,.55));
+  --glass-b:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14));
+  --glass-s:light-dark(0 8px 28px -6px rgba(0,0,0,.16),0 8px 28px -6px rgba(0,0,0,.7));
+  --shine:light-dark(inset 0 1px 0 rgba(255,255,255,.9),inset 0 1px 0 rgba(255,255,255,.12));
+}
+body{background:var(--bg);color:var(--ink);letter-spacing:-.005em}
+
+/* verre */
+.lg,nav,#fab,#back,#gear,#menu{
+  background:var(--glass)!important;color:var(--ink)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
+  border:1px solid var(--glass-b)!important;box-shadow:var(--shine),var(--glass-s)!important}
+
+/* en-tête : plus de bandeau coloré, un grand titre sur le fond */
+header{background:none!important;color:var(--ink)!important;overflow:visible!important;padding-top:calc(70px + env(safe-area-inset-top,0px))!important;padding-bottom:8px!important}
+header:before,header:after{display:none!important}
+header p{opacity:1!important;color:var(--mute)!important;font-size:14px!important}
+h1{font-weight:800!important;letter-spacing:-.025em}
+#back,#gear,#menu{position:fixed!important;z-index:20!important;top:calc(10px + env(safe-area-inset-top,0px))!important;height:44px!important;border-radius:99px!important}
+#gear,#menu{width:44px!important}
+#back svg,#gear svg,#menu svg{stroke:currentColor!important}
+#back{padding:0 16px 0 10px!important}
+
+/* barre d'onglets flottante */
+nav{left:14px!important;right:84px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:440px;margin:0 auto;
+  border-radius:99px!important;padding:5px!important;gap:2px}
+nav button{min-height:52px!important;padding:6px 4px!important;border-radius:99px!important;font-size:11px!important;font-weight:600!important;color:var(--ink)!important;opacity:.62}
+nav button[aria-selected=true]{opacity:1;font-weight:700!important;background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.12))!important}
+nav svg{width:24px!important;height:24px!important}
+#fab{right:14px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:62px;height:62px!important;padding:0!important;border-radius:50%!important;justify-content:center;font-size:0!important;gap:0!important}
+#fab svg{width:26px!important;height:26px!important;fill:currentColor!important}
+@media (min-width:600px){nav{right:auto!important;left:50%!important;transform:translateX(-50%);width:420px!important}#fab{right:calc(50% - 290px)!important}}
+#toast{bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;border-radius:99px!important;padding-left:18px!important}
+#toast button{border-radius:99px!important}
+
+/* boutons : sobres, sans dégradés ni halos */
+.go,.show,.cont,.act.c1{background:var(--ink)!important;color:var(--bg)!important;box-shadow:none!important}
+.go,.ghost,.show{border-radius:99px!important}
+.cont{border-radius:22px!important}
+.cont svg{stroke:currentColor!important}
+.act{border-radius:22px!important;box-shadow:none!important}
+.act.c2{background:var(--soft)!important;color:var(--ink)!important}
+.hcont{background:var(--soft)!important;color:var(--ink)!important}
+.btns button{border-radius:99px!important}
+.btns .yes{background:#1f9d55!important;box-shadow:none!important}
+.btns .no{background:var(--soft)!important;color:var(--ink)!important;box-shadow:none!important}
+.chip{border-radius:99px}
+.chip[aria-pressed=true]{box-shadow:none!important}
+
+/* cartes et blocs : surfaces claires, ombre douce */
+.card,.hero{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 40px -26px rgba(0,0,0,.35)!important;border-radius:28px!important}
+.card:before,.card:after,.hero:after{display:none!important}
+.card .tag,.card .h,.card .turn{color:var(--mute);opacity:1!important}
+.card .a{border-top-color:var(--line)!important}
+.card .a b{color:var(--hot)!important}
+.spk,#rcard .card .unflip{background:var(--glass)!important;color:var(--ink)!important;border:1px solid var(--glass-b);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.spk svg{stroke:currentColor!important}
+.hero p{opacity:1!important;color:var(--mute)}
+.big .bg{stroke:var(--soft)!important}
+.fmt span{background:var(--soft)!important}
+.tf{background:var(--soft)!important;border:0!important;border-radius:22px!important}
+.tf h3{color:var(--ink)!important}
+.fiche{box-shadow:none!important;border-radius:22px!important}
+.tbl div,.para,.prompt{background:var(--card)!important}
+.src{border-style:solid!important;border-width:1px!important;border-radius:18px!important}
+.opt{border-radius:18px!important;border-width:1px!important;background:var(--card)!important}
+.opt.ok{background:#1f9d55!important;color:#fff}
+.opt.ko{background:var(--hot)!important;color:#fff}
+.bar i{background:var(--ink)!important}
+.ring{box-shadow:none!important}
+.st-done .node{background:var(--ink)!important;border-color:var(--ink)!important;box-shadow:none!important}
+.st-done .node svg{stroke:var(--bg)!important}
+.st-done .pc{color:var(--ink)!important}
+.pb i{background:var(--ink)!important}
+.st-next .node{animation:none!important;box-shadow:0 0 0 5px color-mix(in srgb,var(--hot) 16%,transparent)!important}
+#bk{border-radius:22px!important}
+
+/* assistant */
+#ai{background:rgba(0,0,0,.32)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#ai .sh{border-radius:30px 30px 0 0!important}
+.av{background:var(--ink)!important}.av svg{fill:var(--bg)!important}
+.m.u{background:var(--ink)!important;color:var(--bg)!important}
+#asend{background:var(--ink)!important}#asend svg{stroke:var(--bg)!important}
+.lq .nx button{background:var(--ink)!important;color:var(--bg)!important}
+.lq .nx button.g{background:none!important;color:inherit!important}
+/* fondu sous les boutons flottants du haut */
+body:has(#hdr)::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(62px + env(safe-area-inset-top,0px));background:linear-gradient(var(--bg) 40%,transparent);z-index:15;pointer-events:none}

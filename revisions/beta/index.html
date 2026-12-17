@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Révisions β">
-<meta name="theme-color" content="#14245e">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -17,151 +17,193 @@
 <script src="sync-config.js"></script>
 <script src="sync.js" defer></script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#0b1029);--card:light-dark(#ffffff,#141b3f);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#1b2350);--mute:light-dark(#5b6283,#a8aed0);--line:light-dark(#e3e6f0,#252e5c);--ok:#1f9d55}
+:root{color-scheme:light dark;--ok:#1f9d55}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-align:left}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px calc(120px + env(safe-area-inset-bottom,0px))}
+button:active,a:active{transform:scale(.96);transition:transform .12s}
 
-header{background:var(--c1);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 40px max(20px,env(safe-area-inset-left,0px))}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:720px;margin:0 auto}
-.beta{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.14);border-radius:99px;padding:4px 10px}
-.gear{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.12);display:grid;place-items:center}
-.gear svg{width:21px;height:21px;stroke-width:1.9}
-.hi{max-width:720px;margin:18px auto 0}
-.hi p{margin:0;opacity:.75;font-size:15px}
-h1{margin:2px 0 0;font-size:clamp(30px,7.5vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.01em}
+/* barre du haut */
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;max-width:640px;margin:0 auto}
+.top h1{margin:0;font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.03em;flex:1}
+.top h1 i{font-style:normal;font-size:12px;font-weight:700;vertical-align:4px;margin-left:6px;padding:2px 7px;border-radius:99px;background:var(--soft);color:var(--mute);letter-spacing:0}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;position:relative}
+.ib svg{width:22px;height:22px}
+.dot{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}
+.fade{position:fixed;left:0;right:0;top:0;height:calc(70px + env(safe-area-inset-top,0px));z-index:9;pointer-events:none;background:linear-gradient(var(--bg) 30%,transparent)}
 
-main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px))}
-h2{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:28px 4px 10px}
+/* ronds façon stories */
+.stories{display:flex;gap:14px;overflow-x:auto;padding:8px 16px 14px;margin:0 -16px;scrollbar-width:none;scroll-snap-type:x proximity}
+.stories::-webkit-scrollbar{display:none}
+.st{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:6px;scroll-snap-align:start}
+.st .rg,.st .in{display:block}.st .rg{width:74px;height:74px;border-radius:50%;padding:3px;background:conic-gradient(var(--hot2),var(--hot) calc(var(--p,100%) * .5),var(--ok) var(--p,100%),var(--line) 0);position:relative}
+.st .rg.full{background:linear-gradient(45deg,#f2a93b,var(--hot),var(--c2))}
+.st .rg.grey{background:var(--line)}
+.st .rg.dash{background:none;border:2px dashed var(--line);padding:1px}
+.st .in{width:100%;height:100%;border-radius:50%;background:var(--bg);padding:3px}
+.st .ava{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:800;font-size:19px;letter-spacing:-.02em}
+.st .ava svg{width:26px;height:26px}
+.st .ava.en{background:var(--c1);color:#fff}
+.st small{font-size:12px;line-height:1.2;text-align:center;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st .nb{position:absolute;right:-2px;bottom:-2px;min-width:24px;height:24px;border-radius:12px;padding:0 6px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--hot);color:#fff;border:2.5px solid var(--bg)}
 
-/* chiffres du jour */
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:-22px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
-.stat b{display:block;font-size:24px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
-.stat b small{font-size:14px;color:var(--mute);font-weight:700}
-.stat span{font-size:13px;color:var(--mute)}
+/* compteurs façon profil */
+.prof{display:flex;align-items:center;gap:18px;padding:6px 2px 2px}
+.me{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:28px}
+.cts{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.cts b{display:block;font-size:20px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.cts span{font-size:13px;color:var(--mute)}
+.hello{margin:12px 2px 0;font-size:15px}
+.hello b{font-weight:700}
+.hello span{color:var(--mute)}
 
-/* reprendre */
-.resume{display:block;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:12px}
-.rh{display:flex;align-items:center;gap:14px}
-.badge{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;background:light-dark(var(--c1),var(--c2));color:#fff}
-.rh b{display:block;font-size:19px;line-height:1.2}
-.rh small{display:block;color:var(--mute);font-size:14px}
-.rh .pc{margin-left:auto;white-space:nowrap;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
-.bar{height:8px;border-radius:4px;background:var(--soft);margin:14px 0 14px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--ok);transition:width .9s .2s cubic-bezier(.3,.8,.3,1)}
-.qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.qa a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:14px;background:var(--soft);font-size:14px;font-weight:700}
-.qa a:first-child{background:var(--hot);color:#fff}
-.qa svg{width:22px;height:22px}
+/* publication « reprendre » */
+.post{margin-top:20px;border-radius:28px;background:var(--card);border:1px solid var(--line);overflow:hidden;box-shadow:0 18px 40px -28px rgba(0,0,0,.35)}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.ph .ava{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--c1);color:#fff;font-weight:800;font-size:13px}
+.ph b{display:block;font-size:15px;line-height:1.2}.ph small{color:var(--mute);font-size:13px}
+.ph .more{margin-left:auto;color:var(--mute)}
+.pm{position:relative;margin:0 10px;border-radius:22px;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;background:var(--soft)}
+.pm .ringbig{width:52%;max-width:200px;aspect-ratio:1;position:relative}
+.pm .ringbig svg{width:100%;height:100%;transform:rotate(-90deg)}
+.pm .ringbig circle{fill:none;stroke-width:9}
+.pm .ringbig .b{stroke:var(--line)}
+.pm .ringbig .f{stroke:url(#g);stroke-linecap:round;transition:stroke-dasharray 1.1s cubic-bezier(.3,.8,.3,1)}
+.pm .ringbig b{position:absolute;inset:0;display:grid;place-items:center;align-content:center;font-size:clamp(30px,9vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.pm .ringbig b small{display:block;font-size:13px;color:var(--mute);font-weight:600;letter-spacing:0;margin-top:4px}
+.pm .chip{position:absolute;left:12px;bottom:12px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px}
+.pa{display:flex;gap:8px;padding:12px 12px 14px}
+.pa a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:46px;border-radius:99px;font-weight:700;font-size:15px;background:var(--soft)}
+.pa a.p{background:var(--ink);color:var(--bg)}
+.pa svg{width:20px;height:20px}
 
-/* matières */
-.subj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.sj{position:relative;display:flex;flex-direction:column;gap:10px;min-height:128px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;width:100%}
-.sj .badge{width:42px;height:42px;border-radius:12px;font-size:15px}
-.sj b{font-size:17px;line-height:1.2}
-.sj small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
-.sj .mini{height:5px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:auto}
-.sj .mini i{display:block;height:100%;width:0;background:var(--ok);transition:width .9s .3s}
-.sj.off .badge{background:var(--soft);color:var(--mute);font-family:Georgia,serif;font-size:22px}
-.sj.add{border-style:dashed;background:none;color:var(--mute);grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:12px;padding:10px 14px}
-.sj.add .badge{width:34px;height:34px}
-.sj.add .badge{background:none;border:1.5px dashed var(--line);color:var(--mute);font-size:24px;font-weight:400}
-.tag{position:absolute;right:12px;top:12px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 8px}
-
-/* raccourcis */
-.list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.row{display:flex;align-items:center;gap:14px;padding:14px 16px;width:100%}
+h2{font-size:17px;font-weight:800;margin:28px 2px 10px;letter-spacing:-.01em}
+.list{border-radius:24px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%}
 .row+.row{border-top:1px solid var(--line)}
-.row .ri{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:light-dark(var(--c2),var(--hot2))}
-.row .ri svg{width:20px;height:20px}
+.row .ava{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:800}
+.row .ava.en{background:var(--c1);color:#fff;font-size:14px}
+.row .ava.pi{font-family:Georgia,serif;font-size:22px;color:var(--mute)}
+.row .ava svg{width:22px;height:22px}
 .row b{display:block;font-weight:700;line-height:1.25}
-.row small{display:block;color:var(--mute);font-size:13px;line-height:1.3;margin-top:1px}
-.row .ch{margin-left:auto;color:var(--mute);flex:none}
-.row .ch svg{width:18px;height:18px}
-.cnt{margin-left:auto;font-weight:800;font-size:14px;background:var(--soft);border-radius:99px;padding:2px 10px;font-variant-numeric:tabular-nums}
-.cnt+.ch{margin-left:0}
-
+.row small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.row .r{margin-left:auto;flex:none;color:var(--mute);font-size:13px;font-weight:600}
+.row .r svg{width:18px;height:18px;display:block}
+.pill{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;color:var(--mute)}
 #msg{color:var(--mute);font-size:14px;margin:10px 4px 0}#msg:empty{display:none}
 footer{text-align:center;color:var(--mute);font-size:13px;margin-top:26px}
-footer p{margin:4px 0}
-footer a{text-decoration:underline;text-underline-offset:3px}
+footer p{margin:4px 0}footer a{text-decoration:underline;text-underline-offset:3px}
 
-.in{animation:in .45s cubic-bezier(.2,.8,.2,1) both}
-@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* barre d'onglets en verre */
+.tabbar{position:fixed;z-index:20;left:14px;right:84px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:5px;border-radius:99px;max-width:440px}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;border-radius:99px;font-size:11px;font-weight:600;opacity:.62}
+.tabbar a.on{opacity:1;font-weight:700;background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.12))}
+.tabbar svg{width:24px;height:24px}
+.fab{position:fixed;z-index:20;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:62px;height:62px;border-radius:50%;display:grid;place-items:center}
+.fab svg{width:26px;height:26px;fill:currentColor;stroke:none}
+@media (min-width:600px){.tabbar{left:50%;right:auto;transform:translateX(-50%);width:420px}.fab{right:calc(50% - 290px)}}
+
+.in1{animation:in .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media (min-width:640px){.subj{grid-template-columns:repeat(3,minmax(0,1fr))}.sj.add{grid-column:auto;flex-direction:column;align-items:stretch;min-height:128px;padding:14px}.sj.add .badge{width:42px;height:42px}}
 </style>
+<link rel="stylesheet" href="glass.css">
 </head>
 <body>
-<header>
-  <div class="top"><span class="beta">Version bêta</span>
-    <a class="gear" href="reglages.html" aria-label="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div>
-  <div class="hi"><p id="today"></p><h1 id="hello">Bonjour</h1></div>
-</header>
-<main>
-  <div class="stats in">
-    <div class="stat"><b id="sCards">0<small> / 20</small></b><span>cartes aujourd'hui</span></div>
-    <div class="stat"><b id="sStreak">0</b><span id="sStreakL">jour de suite</span></div>
-    <div class="stat"><b id="sReady">0<small> %</small></b><span>prêt pour l'anglais</span></div>
-  </div>
-
-  <h2>Reprendre</h2>
-  <div class="resume in" style="animation-delay:.05s">
-    <a class="rh" href="anglais/"><span class="badge">EN</span><span><b>Anglais</b><small>English for Future Engineers · 15 étapes</small></span><span class="pc" id="rPc">0 %</span></a>
-    <div class="bar"><i id="rBar"></i></div>
-    <div class="qa">
-      <a href="anglais/"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Parcours</a>
-      <a href="anglais/#cartes"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="12" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v13"/></svg>Cartes</a>
-      <a href="anglais/#test"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/></svg>Test</a>
-    </div>
-  </div>
-
-  <h2>Matières</h2>
-  <div class="subj in" style="animation-delay:.1s">
-    <a class="sj" href="anglais/"><span class="badge">EN</span><span><b>Anglais</b><small id="mEn">Ton parcours vers le test</small></span><span class="mini"><i id="mBar"></i></span></a>
-    <button class="sj off" data-soon="Maths"><span class="tag">Bientôt</span><span class="badge">π</span><span><b>Maths</b><small>Le contenu arrive</small></span></button>
-    <button class="sj add" data-soon="autre"><span class="badge">+</span><span><b>Ajouter</b><small>Une autre matière</small></span></button>
+<div class="fade"></div>
+<div class="top">
+  <h1>Mes révisions<i>bêta</i></h1>
+  <a class="ib lg" href="reglages.html#acct" aria-label="Synchronisation"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><span class="dot" id="sdot" hidden></span></a>
+  <a class="ib lg" href="reglages.html" aria-label="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+</div>
+<div class="wrap">
+  <div class="stories in1">
+    <a class="st" href="anglais/"><span class="rg" id="rgEn"><span class="in"><span class="ava en">EN</span></span></span><small>Anglais</small></a>
+    <a class="st" href="anglais/#difficiles"><span class="rg full" id="rgHard"><span class="in"><span class="ava"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span></span><span class="nb" id="nbHard" hidden></span></span><small>Difficiles</small></a>
+    <a class="st" href="anglais/#cartes"><span class="rg grey"><span class="in"><span class="ava"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="12" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v13"/></svg></span></span></span><small>Cartes</small></a>
+    <a class="st" href="anglais/#test"><span class="rg grey"><span class="in"><span class="ava"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/></svg></span></span></span><small>Test blanc</small></a>
+    <button class="st" data-soon="Maths"><span class="rg dash"><span class="in"><span class="ava" style="font-family:Georgia,serif;color:var(--mute)">π</span></span></span><small>Maths</small></button>
+    <button class="st" data-soon="autre"><span class="rg dash"><span class="in"><span class="ava" style="font-weight:400;font-size:28px;color:var(--mute)">+</span></span></span><small>Ajouter</small></button>
   </div>
   <p id="msg" aria-live="polite"></p>
 
-  <h2>Raccourcis</h2>
-  <div class="list in" style="animation-delay:.15s">
-    <a class="row" href="anglais/#difficiles"><span class="ri"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><span><b>Mes mots difficiles</b><small id="hardS">Les mots que tu as marqués d'une étoile</small></span><span class="cnt" id="hardN">0</span><span class="ch"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></a>
-    <a class="row" href="anglais/#assistant"><span class="ri"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><span><b>Poser une question</b><small>L'assistant, en anglais ou en discussion libre</small></span><span class="ch"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></a>
-    <a class="row" href="reglages.html#acct"><span class="ri"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg></span><span><b>Synchronisation</b><small id="syncS">Ordi et téléphone</small></span><span class="ch"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></a>
-    <a class="row" href="reglages.html"><span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></span><span><b>Couleurs et affichage</b><small>Thème, mode sombre, taille du texte</small></span><span class="ch"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></a>
+  <div class="prof in1" style="animation-delay:.05s">
+    <span class="me" aria-hidden="true">📚</span>
+    <div class="cts">
+      <div><b id="sCards">0</b><span>cartes / 20</span></div>
+      <div><b id="sStreak">0</b><span id="sStreakL">jour de suite</span></div>
+      <div><b id="sReady">0 %</b><span>prêt</span></div>
+    </div>
+  </div>
+  <p class="hello in1" style="animation-delay:.08s"><b id="hello">Bonjour</b> <span id="today"></span></p>
+
+  <article class="post in1" style="animation-delay:.1s">
+    <a class="ph" href="anglais/"><span class="ava">EN</span><span><b>Anglais</b><small>English for Future Engineers · 15 étapes</small></span><span class="more"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 6l6 6-6 6"/></svg></span></a>
+    <a class="pm" href="anglais/">
+      <span class="ringbig"><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--hot2)"/><stop offset="1" style="stop-color:#1f9d55"/></linearGradient></defs><circle class="b" cx="50" cy="50" r="44"/><circle class="f" id="ringF" cx="50" cy="50" r="44" stroke-dasharray="0 277"/></svg><b><span id="rPc">0 %</span><small>de préparation</small></b></span>
+      <span class="chip lg" id="pChip">Ton parcours vers le test</span>
+    </a>
+    <div class="pa">
+      <a class="p" href="anglais/"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Continuer</a>
+      <a href="anglais/#cartes"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="12" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v13"/></svg>Cartes</a>
+      <a href="anglais/#test"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 12l2 2 4-4"/></svg>Test</a>
+    </div>
+  </article>
+
+  <h2>Matières</h2>
+  <div class="list in1" style="animation-delay:.15s">
+    <a class="row" href="anglais/"><span class="ava en">EN</span><span><b>Anglais</b><small id="mEn">Ton parcours vers le test</small></span><span class="r"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></a>
+    <button class="row" data-soon="Maths"><span class="ava pi">π</span><span><b>Maths</b><small>Le contenu arrive</small></span><span class="r pill">Bientôt</span></button>
+  </div>
+
+  <h2>Pour toi</h2>
+  <div class="list in1" style="animation-delay:.2s">
+    <a class="row" href="anglais/#difficiles"><span class="ava"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><span><b>Mes mots difficiles</b><small id="hardS">Touche ☆ dans une fiche pour en ajouter</small></span><span class="r" id="hardN"></span></a>
+    <a class="row" href="anglais/#assistant"><span class="ava"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><span><b>Poser une question</b><small>En anglais ou en discussion libre</small></span><span class="r"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></a>
+    <a class="row" href="reglages.html#acct"><span class="ava"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg></span><span><b>Synchronisation</b><small id="syncS">Ordi et téléphone</small></span><span class="r"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></a>
   </div>
 
   <footer>
     <p>Fonctionne sans internet · Version <span id="ver"></span> bêta</p>
-    <p>La bêta utilise la même progression que la version normale.</p>
+    <p>Même progression que la version normale.</p>
     <p><a href="../">Revenir à la version normale</a></p>
   </footer>
-</main>
+</div>
+
+<nav class="tabbar lg" aria-label="Navigation">
+  <a class="on" href="./" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Accueil</a>
+  <a href="anglais/"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg>Parcours</a>
+  <a href="anglais/#cartes"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="12" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v13"/></svg>Cartes</a>
+  <a href="anglais/#test"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 12l2 2 4-4"/></svg>Test</a>
+</nav>
+<a class="fab lg" href="anglais/#assistant" aria-label="Poser une question à l'assistant"><svg viewBox="0 0 24 24"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg></a>
+
 <script>
 {
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const day=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const d=new Date(),ds=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-$('#today').textContent=ds.charAt(0).toUpperCase()+ds.slice(1);
+$('#today').textContent='· '+ds;
 const h=d.getHours();$('#hello').textContent=h<5||h>=18?'Bonsoir':'Bonjour';
 $('#ver').textContent=window.REV_VERSION;
 function render(){
   let S={},r=0;try{S=JSON.parse(localStorage.getItem('efe-v1')||'{}')||{}}catch(e){}
   try{r=+(localStorage.getItem('efe-ready')||0)||0}catch(e){}
-  const log=S.log||{},t=day(),n=log[t]||0;
+  const log=S.log||{},n=log[day()]||0;
   let k=0,x=new Date();if(!log[day(x)])x.setDate(x.getDate()-1);while(log[day(x)]){k++;x.setDate(x.getDate()-1)}
-  $('#sCards').firstChild.textContent=n;
-  $('#sStreak').textContent=k;$('#sStreakL').textContent=k>1?'jours de suite':'jour de suite';
-  $('#sReady').firstChild.textContent=r;
-  $('#rPc').textContent=r+' %';$('#mEn').textContent=r?'Prêt à '+r+' %':'Ton parcours vers le test';
+  $('#sCards').textContent=n;$('#sStreak').textContent=k;$('#sStreakL').textContent=k>1?'jours de suite':'jour de suite';
+  $('#sReady').textContent=r+' %';$('#rPc').textContent=r+' %';
+  $('#rgEn').style.setProperty('--p',Math.max(r,3)+'%');
+  $('#mEn').textContent=r?'Prêt à '+r+' %':'Ton parcours vers le test';
+  $('#pChip').textContent=r>=85?'Tu es prêt pour le test !':r>=60?'Tu y es presque':r>0?'Continue étape par étape':'Commence ton parcours';
   const hard=Object.values(S.hard||{}).filter(v=>v&&v.v).length;
-  $('#hardN').textContent=hard;$('#hardS').textContent=hard?'À revoir en priorité':'Touche ☆ dans une fiche pour en ajouter';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#rBar').style.width=Math.max(r,2)+'%';$('#mBar').style.width=Math.max(r,2)+'%'}));
+  $('#nbHard').hidden=!hard;$('#nbHard').textContent=hard;$('#rgHard').className='rg '+(hard?'full':'grey');
+  $('#hardN').textContent=hard?hard+' mot'+(hard>1?'s':''):'';$('#hardS').textContent=hard?'À revoir en priorité':'Touche ☆ dans une fiche pour en ajouter';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('#ringF').setAttribute('stroke-dasharray',(276.5*r/100)+' 277')));
 }
 render();
 addEventListener('pageshow',render);
@@ -169,7 +211,8 @@ addEventListener('revsync:updated',render);
 document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>{
   $('#msg').textContent=b.dataset.soon==='Maths'?'Les maths arrivent bientôt : envoie tes cours à Claude pour remplir cette matière.':'Pour ajouter une matière, envoie tes cours à Claude.'});
 addEventListener('DOMContentLoaded',()=>{if(!window.REVSYNC)return;
-  const f=st=>{$('#syncS').textContent=!st.ready?'Ordi et téléphone':st.user?(st.state==='sync'?'Synchronisation…':st.state==='error'?'Problème : '+st.error:st.state==='offline'?'Hors ligne, en attente':'Synchronisé · '+st.user.email):'Pas encore activée'};
+  const f=st=>{$('#syncS').textContent=!st.ready?'Ordi et téléphone':st.user?(st.state==='sync'?'Synchronisation…':st.state==='error'?'Problème : '+st.error:st.state==='offline'?'Hors ligne, en attente':'Synchronisé · '+st.user.email):'Pas encore activée';
+    $('#sdot').hidden=!(st.ready&&(!st.user||st.state==='error'))};
   f(REVSYNC.status());REVSYNC.onChange(f)});
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('swb-r')){sessionStorage.setItem('swb-r',1);location.reload()}})}
