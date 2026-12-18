@@ -33,6 +33,50 @@ apply();
 addEventListener('storage',e=>{if(e.key===KEY)apply()});
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…), version suivante entière (2.0) pour un gros changement */
-window.REV_VERSION='3.4';window.REV_BETA=true;
+window.REV_VERSION='3.5';window.REV_BUILD='20261218182755';window.REV_BETA=true;
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
+/* Mise à jour en direct : dès qu'une nouvelle version est en ligne, la page se recharge toute seule
+   (en gardant l'onglet et la position), puis affiche ce qui a changé. */
+(function(){
+const SRC=(document.currentScript&&document.currentScript.src)||location.href;
+const URLV=new URL('version.json',SRC).href,SEEN='rev-seen',POS='rev-pos';
+let busy=false,later=0,box=null;
+const typing=()=>{const a=document.activeElement;return a&&(a.matches('input,textarea,select,[contenteditable]'))&&a.type!=='button'};
+function toast(html,ms){
+  if(!document.body)return;
+  if(!box){box=document.createElement('div');box.id='live';box.setAttribute('role','status');
+    const st=document.createElement('style');
+    st.textContent='#live{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-140%);z-index:99999;max-width:min(92vw,440px);padding:12px 16px;border-radius:18px;font:500 14px/1.35 -apple-system,system-ui,sans-serif;color:#fff;background:rgba(28,28,30,.82);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}#live.on{transform:translate(-50%,0)}#live b{font-weight:650}#live ul{margin:6px 0 0;padding-left:18px}#live li{margin:2px 0}#live .row{display:flex;gap:8px;margin-top:10px}#live button{flex:1;border:0;border-radius:12px;padding:8px 10px;font:600 14px -apple-system,system-ui,sans-serif;background:rgba(255,255,255,.16);color:#fff}#live button.p{background:#0a84ff}#live .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#30d158;margin-right:7px;box-shadow:0 0 0 0 #30d158;animation:livep 1.4s infinite}@keyframes livep{70%{box-shadow:0 0 0 7px rgba(48,209,88,0)}}';
+    document.head.appendChild(st);document.body.appendChild(box)}
+  box.innerHTML=html;requestAnimationFrame(()=>box.classList.add('on'));
+  clearTimeout(box._t);if(ms)box._t=setTimeout(hide,ms);return box}
+function hide(){if(box)box.classList.remove('on')}
+async function reload(){
+  try{sessionStorage.setItem(POS,JSON.stringify({p:location.pathname,h:location.hash,y:scrollY}))}catch(e){}
+  try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(e){}
+  location.reload()}
+async function check(){
+  if(busy||document.hidden||!navigator.onLine)return;busy=true;
+  try{const j=await (await fetch(URLV+'?t='+Date.now(),{cache:'no-store'})).json();
+    if(j.build&&window.REV_BUILD!=='dev'&&j.build!==window.REV_BUILD&&Date.now()>later){
+      if(typing()){const b=toast('<span class="dot"></span><b>Version '+j.v+' disponible</b><div class="row"><button data-l>Plus tard</button><button class="p" data-u>Mettre à jour</button></div>');
+        b.querySelector('[data-u]').onclick=reload;b.querySelector('[data-l]').onclick=()=>{later=Date.now()+120000;hide()}}
+      else{toast('<span class="dot"></span><b>Mise à jour vers la '+j.v+'…</b>');setTimeout(reload,900)}}
+  }catch(e){}busy=false}
+function news(){
+  fetch(URLV+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
+    let seen=localStorage.getItem(SEEN);localStorage.setItem(SEEN,window.REV_BUILD);
+    if(!seen||seen===window.REV_BUILD||j.build!==window.REV_BUILD)return;
+    const n=(j.notes||[]).filter(x=>x.b>seen).slice(0,5);if(!n.length)return;
+    const b=toast('<span class="dot"></span><b>Nouveau dans la '+j.v+'</b><ul>'+n.map(x=>'<li>'+x.t.replace(/</g,'&lt;')+'</li>').join('')+'</ul><div class="row"><button class="p" data-ok>OK</button></div>',12000);
+    b.querySelector('[data-ok]').onclick=hide}).catch(()=>{})}
+function restore(){try{const s=JSON.parse(sessionStorage.getItem(POS)||'null');sessionStorage.removeItem(POS);
+  if(s&&s.p===location.pathname&&s.h===location.hash)setTimeout(()=>scrollTo(0,s.y),350)}catch(e){}}
+addEventListener('load',()=>{restore();news();setTimeout(check,3000)});
+setInterval(check,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+addEventListener('focus',check);addEventListener('online',check);
+window.REVLIVE={check,reload};
+})();
+

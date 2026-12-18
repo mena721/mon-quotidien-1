@@ -1,0 +1,16 @@
+{
+ "v": "3.5",
+ "build": "20261218182755",
+ "notes": [
+  {
+   "b": "20261218182755",
+   "v": "3.5",
+   "t": "Mise à jour en direct : l'appli se met à jour toute seule dès qu'une nouvelle version est en ligne"
+  },
+  {
+   "b": "20261218182755",
+   "v": "3.5",
+   "t": "Après chaque mise à jour, un message montre ce qui a changé"
+  }
+ ]
+}

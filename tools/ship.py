@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Publie la bêta : nouveau numéro de build + note "Nouveautés", commit et push.
+Usage : python3 tools/ship.py "Ce qui a changé" ["autre changement" ...]
+Les téléphones qui ont la bêta ouverte se mettent à jour tout seuls (~1 min après le push)."""
+import json, re, subprocess, sys, datetime, pathlib
+B = pathlib.Path(__file__).resolve().parent.parent / 'revisions' / 'beta'
+notes = sys.argv[1:] or ['Petites améliorations']
+build = datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')
+t = (B / 'theme.js').read_text()
+v = re.search(r"REV_VERSION='([^']+)'", t).group(1)
+t = re.sub(r"REV_BUILD='[^']*'", f"REV_BUILD='{build}'", t)
+(B / 'theme.js').write_text(t)
+vf = B / 'version.json'
+old = json.loads(vf.read_text()) if vf.exists() else {}
+j = {'v': v, 'build': build, 'notes': ([{'b': build, 'v': v, 't': n} for n in notes] + old.get('notes', []))[:40]}
+vf.write_text(json.dumps(j, ensure_ascii=False, indent=1) + '\n')
+root = B.parent.parent
+msg = f"Bêta {v} : " + ' ; '.join(notes) + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_019Qgs71R53UaqvGEUKDDZWB"
+subprocess.run(['git', '-C', root, 'add', '-A'], check=True)
+subprocess.run(['git', '-C', root, '-c', 'user.name=mena721', '-c', 'user.email=mena721@users.noreply.github.com', 'commit', '-qm', msg], check=True)
+subprocess.run(['git', '-C', root, 'push', '-q', 'origin', 'main'], check=True)
+print('publié', v, build)
