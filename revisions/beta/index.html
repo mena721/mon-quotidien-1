@@ -269,7 +269,43 @@ details.fm[open] summary:after{transform:rotate(-135deg);margin-top:4px}
   background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);box-shadow:inset 0 .5px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.14)),0 0 0 .5px var(--line),0 14px 36px -12px rgba(0,0,0,.3)}
 .tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;border-radius:99px;font-size:10.5px;font-weight:600;text-align:center;color:var(--ink);transition:background .25s,color .25s}
 .tabbar svg{width:25px;height:25px}
-.tabbar button[aria-selected=true]{color:var(--acc);background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1))}
+.tabbar button[aria-selected=true]{color:var(--acc)}
+.tabbar button{position:relative;z-index:1}
+.tabbar .ind{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:99px;background:light-dark(rgba(0,0,0,.065),rgba(255,255,255,.11));transform:translateX(calc(var(--i,0)*100%));transition:transform .55s var(--spring)}
+/* ---------- fluidité : ressort façon iOS, transitions entre écrans ---------- */
+:root{--spring:linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001)}
+@view-transition{navigation:auto}
+::view-transition-group(*){animation-duration:.5s;animation-timing-function:var(--spring)}
+::view-transition-old(root){animation:vtOut .28s ease-in both}
+::view-transition-new(root){animation:vtIn .42s var(--spring) both}
+::view-transition-group(hero){animation-duration:.62s}
+::view-transition-old(hero),::view-transition-new(hero){animation:none;mix-blend-mode:normal;height:100%;object-fit:cover}
+::view-transition-old(hero){animation:vtFade .3s ease both}
+.tabbar{view-transition-name:tabbar}.nav{view-transition-name:navbar}
+@keyframes vtOut{to{opacity:0;transform:scale(.97)}}
+@keyframes vtIn{from{opacity:0;transform:scale(1.02) translateY(10px)}}
+@keyframes vtFade{to{opacity:0}}
+/* ---------- accueil : choisir ce qu'on fait ---------- */
+.pick{display:grid;gap:14px}
+@media (min-width:700px){.pick{grid-template-columns:1fr 1fr}}
+.pc{position:relative;display:block;height:clamp(300px,44vh,380px);border-radius:30px;overflow:hidden;isolation:isolate;box-shadow:0 2px 4px rgba(0,0,0,.04),0 24px 50px -24px rgba(0,0,0,.35);
+  background:radial-gradient(110% 80% at 50% 30%,light-dark(#ffffff,#2a2a2e) 0%,light-dark(#e8eaf1,#0b0b0d) 75%);color:var(--ink)}
+.pc:before{content:"";position:absolute;inset:-30%;z-index:-1;background:radial-gradient(40% 35% at 30% 30%,color-mix(in srgb,var(--g,var(--acc)) 28%,transparent),transparent 70%),radial-gradient(35% 30% at 75% 60%,color-mix(in srgb,var(--hot2) 16%,transparent),transparent 70%)}
+.pc .pi{position:absolute;inset:0;width:100%;height:100%;display:block;transition:transform .9s var(--spring),opacity .6s}
+.pc .pi:not(.on){opacity:0;transform:scale(1.06)}
+.pc:active .pi{transform:scale(1.04)}
+.pc .pt{position:absolute;z-index:2;left:20px;right:20px;top:18px}
+.pc .pt .eb{font-size:13px;text-transform:uppercase;letter-spacing:.02em;color:var(--mute)}
+.pc .pt b{display:block;font-size:30px;line-height:1.05;font-weight:700;letter-spacing:-.035em;margin-top:4px}
+.pc .pb{position:absolute;z-index:2;left:16px;right:16px;bottom:16px;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:20px;
+  background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 .5px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.12)),0 0 0 .5px var(--line)}
+.pc .pb .tx{flex:1;font-size:14px;color:var(--mute);line-height:1.3}
+.pc .pb .tx b{display:block;color:var(--ink);font-size:16px;font-weight:600}
+.pc .pb .go{flex:none;height:34px;padding:0 16px;border-radius:99px;background:var(--acc);color:#fff;font-weight:600;font-size:15px;display:grid;place-items:center}
+.stage.sm{height:clamp(240px,34vh,320px)}
+.stage{view-transition-name:none}
+.goal{font-size:15px;margin:-2px 4px 12px;color:var(--mute)}.goal b{color:var(--ink)}
+
 
 /* ---------- feuille du bas ---------- */
 #ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.3);display:flex;align-items:flex-end;justify-content:center}
@@ -327,10 +363,10 @@ footer p{margin:4px 0}footer a{color:var(--acc)}
 <!-- ===================== ACCUEIL ===================== -->
 <section class="tab" id="t-home" hidden>
   <div class="lt"><small id="today"></small><h1><span id="hello">Bonjour</span><i>.</i></h1></div>
-  <div class="stage" data-k="home"><span class="hint"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/></svg>Fais tourner</span>
-    <div class="cap"><div class="tx"><span class="eb">Objectif du jour</span><b class="hl g num" id="goalTxt">0 sur 20 cartes.</b><div class="sub" id="goalSub"></div></div><a class="btn pri sm press" href="anglais/#cartes">Réviser</a></div></div>
+  <div class="pick" id="pick"></div>
 
-  <h2>Activité</h2>
+  <h2 id="day">Ta journée</h2>
+  <p class="goal"><b id="goalTxt"></b> <span id="goalSub"></span></p>
   <div class="tile act tilt"><div class="rings" id="goalRing"></div>
     <div class="lg"><div><span class="c1">Cartes</span><b class="num" id="aCards">0<small> / 20</small></b></div><div><span class="c2">Travail</span><b class="num" id="aMin">0<small> / 50 min</small></b></div><div><span class="c3">Série</span><b class="num" id="streakTxt">0</b> <small class="sub" id="streakSub">jour de suite</small></div></div></div>
 
@@ -342,7 +378,8 @@ footer p{margin:4px 0}footer a{color:var(--acc)}
   </div>
 
   <h2>Mot du jour <button id="wNext" class="press">Un autre</button></h2>
-  <div class="tile wotd" id="wotd"></div>
+  <div class="stage sm" data-k="home"><span class="hint"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/></svg>Touche la carte</span></div>
+  <div class="tile wotd" id="wotd" style="margin-top:12px"></div>
 
   <h2>Minuteur</h2>
   <div class="tile">
@@ -433,7 +470,7 @@ footer p{margin:4px 0}footer a{color:var(--acc)}
 </section>
 </div>
 
-<nav class="tabbar" aria-label="Onglets" role="tablist">
+<nav class="tabbar" aria-label="Onglets" role="tablist"><span class="ind" aria-hidden="true"></span>
   <button data-tab="home" role="tab"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Accueil</button>
   <button data-tab="en" role="tab"><svg viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c-.5 4-3.5 7-7 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg>Anglais</button>
   <button data-tab="ma" role="tab"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7v11M15 7c0 4 0 9 2 11"/></svg>Maths</button>
@@ -516,7 +553,7 @@ let cur='home';
 function tab(t,noScroll){
   if(!TABS[t])t='home';cur=t;
   $$('.tab').forEach(s=>s.hidden=s.id!=='t-'+t);
-  $$('.tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  $$('.tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('.tabbar').style.setProperty('--i',Object.keys(TABS).indexOf(t));
   $('#tt').textContent=TABS[t];
   $('#fab').innerHTML=t==='en'?ICON.spark:ICON.plus;k3='';
   $('#fab').setAttribute('aria-label',t==='en'?'Poser une question à l\'assistant':t==='bu'?'Ajouter une opération':t==='ma'?'Ajouter un contrôle':'Actions rapides');
@@ -524,7 +561,37 @@ function tab(t,noScroll){
   if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
   render();if(!noScroll)scrollTo({top:0,behavior:'instant'});
 }
-$$('.tabbar button').forEach(b=>b.onclick=()=>{if(b.dataset.tab===cur)scrollTo({top:0,behavior:'smooth'});else tab(b.dataset.tab)});
+$$('.tabbar button').forEach(b=>b.onclick=()=>{if(b.dataset.tab===cur)scrollTo({top:0,behavior:'smooth'});else go(b.dataset.tab)});
+/* changement d'écran animé (View Transitions) ; depuis une carte de l'accueil, la carte s'agrandit en plein écran */
+function go(t,from){
+  const st=()=>$('#t-'+t+' .stage');
+  if(!document.startViewTransition||RM()){tab(t);return}
+  if(from)from.style.viewTransitionName='hero';
+  const vt=document.startViewTransition(()=>{if(from)from.style.viewTransitionName='';tab(t);const s=st();if(from&&s)s.style.viewTransitionName='hero'});
+  vt.finished.finally(()=>{const s=st();if(s)s.style.viewTransitionName=''});
+}
+/* cartes « Que veux-tu faire ? » */
+const PICK=[['en','Anglais','Réviser l\'anglais','#409cff'],['ma','Maths','Calculer et réviser','#5e5ce6'],['bu','Budget','Gérer mon budget','#32d74b'],['day','Ma journée','Minuteur, contrôles, mot du jour','#ff375f']];
+$('#pick').innerHTML=PICK.map(([k,e,t,g])=>`<a class="pc press" href="#${k==='day'?'day':k}" data-pick="${k}" style="--g:${g}"><canvas class="pi" aria-hidden="true"></canvas><div class="pt"><span class="eb">${e}</span><b>${t}</b></div><div class="pb"><span class="tx" id="pk-${k}"></span><span class="go">${k==='day'?'Voir':'Ouvrir'}</span></div></a>`).join('');
+$('#pick').addEventListener('click',e=>{const c=e.target.closest('[data-pick]');if(!c)return;e.preventDefault();const k=c.dataset.pick;
+  if(k==='day'){$('#day').scrollIntoView({behavior:'smooth'});return}go(k,c.querySelector('.pi'))});
+let snapK='';
+function pickData(){const S=efe(),p=S.log?.[day()]||0,m=monthStats(ym()),pr=S.p||{};
+  return {en:{ready:ready(),sets:(window.SETS||[]).map(s=>{const W=VOC.filter(w=>w.set===s.k);return W.length?W.filter(w=>(pr[w.id]?.b??-1)>=3).length/W.length:0})},ma:{},
+    bu:{has:!!m.budget,ratio:m.budget?m.spent/m.budget:0},day:{cards:p/20,min:(H.focus[day()]||0)/50,streak:streakOf(S.log||{})/7}}}
+function rPick(){
+  const S=efe(),r=ready(),m=monthStats(ym()),n=S.log?.[day()]||0,ex=nextExam(),mins=H.focus[day()]||0;
+  $('#pk-en').innerHTML=`<b>${r} % prêt pour le test</b>${n} / 20 cartes aujourd'hui`;
+  $('#pk-ma').innerHTML=`<b>Calculatrice scientifique</b>Formulaire et contrôles`;
+  $('#pk-bu').innerHTML=m.budget?`<b>${eur0(m.budget-m.spent)} ${m.spent>m.budget?'de dépassement':'restants'}</b>sur ${eur0(m.budget)} ce mois`:`<b>${m.spent?eur0(m.spent)+' dépensés':'Fixe ton budget'}</b>Dépenses, cagnottes, export`;
+  $('#pk-day').innerHTML=`<b>${mins} min de travail aujourd'hui</b>${ex?'Contrôle dans '+ex.n+' j : '+esc(ex.name):'Aucun contrôle prévu'}`;
+  const R3=window.REV3D;if(!R3?.ok)return;const d=pickData(),key=JSON.stringify(d)+document.documentElement.style.cssText+matchMedia('(prefers-color-scheme: dark)').matches;if(key===snapK)return;
+  const todo=$$('#pick .pi');let i=0;snapK=key;
+  const next=()=>{const cv=todo[i++];if(!cv)return;const k=cv.closest('[data-pick]').dataset.pick;if(R3.snap(cv,k,d[k]))cv.classList.add('on');requestAnimationFrame(next)};
+  requestAnimationFrame(next);
+}
+addEventListener('rev3d:ready',()=>{snapK='';if(cur==='home')rPick()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{snapK='';k3='';render()});
 addEventListener('scroll',()=>$('#top').classList.toggle('sc',scrollY>36),{passive:true});
 $('#fab').onclick=()=>{
   if(cur==='en'){location.href='anglais/#assistant';return}
@@ -911,14 +978,15 @@ function confetti(){if(RM())return;const C=['#f2a93b','#1f9d55','#e0243c','#4b6b
   const a=Math.random()*Math.PI*2,v=160+Math.random()*220;p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+260}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1200+Math.random()*600,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>p.remove()}}
 
 /* ================= rendu ================= */
-function render(){if(cur==='home')rHome();else if(cur==='en')rEn();else if(cur==='ma')rMa();else rBu();show3d()}
+function render(){if(cur==='home'){rHome();rPick()}else if(cur==='en')rEn();else if(cur==='ma')rMa();else rBu();show3d()}
 addEventListener('pageshow',e=>{if(e.persisted){H=J(HK,{});norm();render()}});
 addEventListener('revsync:updated',e=>{if(e.detail.keys.includes(HK)){H=J(HK,{});norm()}render()});
 addEventListener('storage',e=>{if(e.key===HK){H=J(HK,{});norm();render()}else if(e.key==='efe-v1')render()});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS[h]&&h!==cur)tab(h)});
 addEventListener('DOMContentLoaded',()=>{if(!window.REVSYNC)return;
   const f=st=>{$('#sdot').hidden=!(st.ready&&(!st.user||st.state==='error'))};f(REVSYNC.status());REVSYNC.onChange(f)});
-{const h=location.hash.slice(1),last=localStorage.getItem('hub-tab');tab(TABS[h]?h:TABS[last]?last:'home',true)}
+/* à l'ouverture de l'appli : toujours l'accueil, d'où l'on choisit quoi faire */
+{const h=location.hash.slice(1);tab(TABS[h]?h:'home',true)}
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('swb-r')){sessionStorage.setItem('swb-r',1);location.reload()}})}
 try{navigator.storage?.persist?.()}catch(e){}
