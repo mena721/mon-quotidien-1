@@ -19,6 +19,7 @@
 <script src="sync.js" defer></script>
 <script src="anglais/data.js"></script>
 <script src="tilt.js" defer></script>
+<script src="store.js"></script>
 <script type="module" src="scene3d.js"></script>
 <style>
 :root{color-scheme:light dark;
@@ -571,23 +572,25 @@ function go(t,from){
   vt.finished.finally(()=>{const s=st();if(s)s.style.viewTransitionName=''});
 }
 /* cartes « Que veux-tu faire ? » */
-const PICK=[['en','Anglais','Réviser l\'anglais','#409cff'],['ma','Maths','Calculer et réviser','#5e5ce6'],['bu','Budget','Gérer mon budget','#32d74b'],['day','Ma journée','Minuteur, contrôles, mot du jour','#ff375f']];
+const PICK=[['en','Anglais','Réviser l\'anglais','#409cff'],['ma','Maths','Calculer et réviser','#5e5ce6'],['bu','Budget','Gérer mon budget','#32d74b'],['day','Ma journée','Minuteur, contrôles, mot du jour','#ff375f'],['files','Fichiers','Mes cours et documents','#ff9f0a']];
 $('#pick').innerHTML=PICK.map(([k,e,t,g])=>`<a class="pc press" href="#${k==='day'?'day':k}" data-pick="${k}" style="--g:${g}"><canvas class="pi" aria-hidden="true"></canvas><div class="pt"><span class="eb">${e}</span><b>${t}</b></div><div class="pb"><span class="tx" id="pk-${k}"></span><span class="go">${k==='day'?'Voir':'Ouvrir'}</span></div></a>`).join('');
 $('#pick').addEventListener('click',e=>{const c=e.target.closest('[data-pick]');if(!c)return;e.preventDefault();const k=c.dataset.pick;
-  if(k==='day'){$('#day').scrollIntoView({behavior:'smooth'});return}go(k,c.querySelector('.pi'))});
+  if(k==='day'){$('#day').scrollIntoView({behavior:'smooth'});return}
+  if(k==='files'){location.href='reglages.html#fichiers';return}go(k,c.querySelector('.pi'))});
 let snapK='';
 function pickData(){const S=efe(),p=S.log?.[day()]||0,m=monthStats(ym()),pr=S.p||{};
   return {en:{ready:ready(),sets:(window.SETS||[]).map(s=>{const W=VOC.filter(w=>w.set===s.k);return W.length?W.filter(w=>(pr[w.id]?.b??-1)>=3).length/W.length:0})},ma:{},
-    bu:{has:!!m.budget,ratio:m.budget?m.spent/m.budget:0},day:{cards:p/20,min:(H.focus[day()]||0)/50,streak:streakOf(S.log||{})/7}}}
+    bu:{has:!!m.budget,ratio:m.budget?m.spent/m.budget:0},files:{},day:{cards:p/20,min:(H.focus[day()]||0)/50,streak:streakOf(S.log||{})/7}}}
 function rPick(){
   const S=efe(),r=ready(),m=monthStats(ym()),n=S.log?.[day()]||0,ex=nextExam(),mins=H.focus[day()]||0;
   $('#pk-en').innerHTML=`<b>${r} % prêt pour le test</b>${n} / 20 cartes aujourd'hui`;
   $('#pk-ma').innerHTML=`<b>Calculatrice scientifique</b>Formulaire et contrôles`;
   $('#pk-bu').innerHTML=m.budget?`<b>${eur0(m.budget-m.spent)} ${m.spent>m.budget?'de dépassement':'restants'}</b>sur ${eur0(m.budget)} ce mois`:`<b>${m.spent?eur0(m.spent)+' dépensés':'Fixe ton budget'}</b>Dépenses, cagnottes, export`;
+  window.REVSTORE?.list().then(L=>{$('#pk-files').innerHTML=`<b>${L.length} fichier${L.length>1?'s':''} sur ce téléphone</b>${L.length?REVSTORE.size(L.reduce((t,f)=>t+f.size,0))+' · PDF, photos, cours':'PDF, photos, PowerPoint…'}`}).catch(()=>{});
   $('#pk-day').innerHTML=`<b>${mins} min de travail aujourd'hui</b>${ex?'Contrôle dans '+ex.n+' j : '+esc(ex.name):'Aucun contrôle prévu'}`;
   const R3=window.REV3D;if(!R3?.ok)return;const d=pickData(),key=JSON.stringify(d)+document.documentElement.style.cssText+matchMedia('(prefers-color-scheme: dark)').matches;if(key===snapK)return;
   const todo=$$('#pick .pi');let i=0;snapK=key;
-  const next=()=>{const cv=todo[i++];if(!cv)return;const k=cv.closest('[data-pick]').dataset.pick;if(R3.snap(cv,k,d[k]))cv.classList.add('on');requestAnimationFrame(next)};
+  const next=()=>{const cv=todo[i++];if(!cv)return;const k=cv.closest('[data-pick]').dataset.pick;Promise.resolve(R3.snap(cv,k,d[k])).then(ok=>{if(ok)cv.classList.add('on')}).catch(()=>{}).finally(()=>requestAnimationFrame(next))};
   requestAnimationFrame(next);
 }
 addEventListener('rev3d:ready',()=>{snapK='';if(cur==='home')rPick()});

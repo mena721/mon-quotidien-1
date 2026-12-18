@@ -13,6 +13,7 @@
 <script src="theme.js"></script>
 <script src="sync-config.js"></script>
 <script src="sync.js" defer></script>
+<script src="store.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--line:light-dark(#dde0ee,#28315e);--ok:#1f9d55}
 *{box-sizing:border-box;min-width:0}
@@ -61,6 +62,15 @@ h2{font-size:19px;margin:28px 0 10px;font-weight:800}
 .st{font-weight:700}.st.ok{color:var(--ok)}.st.ko{color:var(--hot)}
 .muted{color:var(--mute);font-size:14px}
 a{color:var(--hot);font-weight:700}
+.gauge{height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:flex;margin:12px 0 8px}
+.gauge i{display:block;height:100%;transition:width .9s cubic-bezier(.3,.8,.3,1)}
+.lg3{display:grid;gap:6px;font-size:15px;margin-top:8px}.lg3 div{display:flex;justify-content:space-between;gap:10px}.lg3 span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(--c)}
+.fl{display:grid;gap:0;margin-top:10px}
+.fi{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:.5px solid var(--line)}
+.fi .ic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:#8e8e93;text-transform:uppercase}
+.fi .tx{flex:1;min-width:0}.fi b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.fi small{color:var(--mute);font-size:13px}
+.fi button{border:0;background:none;color:var(--acc,var(--hot));font-weight:600;font-size:15px;padding:8px 4px}
+.fi button.x{color:#ff453a}
 </style>
 <link rel="stylesheet" href="glass.css">
 </head>
@@ -86,6 +96,12 @@ a{color:var(--hot);font-weight:700}
 
   <h2>Animations</h2>
   <div class="tg"><span>Cartes qui glissent, confettis…<small>Désactive-les si tu préfères une app plus calme.</small></span><button class="sl" id="mot" role="switch" aria-label="Animations"></button></div>
+
+  <h2 id="stockage">Stockage</h2>
+  <div class="card" id="stock"><p class="muted">Calcul en cours…</p></div>
+
+  <h2 id="fichiers">Mes fichiers</h2>
+  <div class="card" id="files"></div>
 
   <h2>Assistant IA (Gemini)</h2>
   <div class="card" id="ia"></div>
@@ -175,6 +191,37 @@ $('#acct').addEventListener('click',async e=>{
 addEventListener('DOMContentLoaded',()=>{rAcct();REVSYNC&&REVSYNC.onChange(()=>{if(!abusy)rAcct()})});
 setInterval(()=>{const st=window.REVSYNC&&REVSYNC.status();if(st&&st.user&&st.state==='ok')rAcct()},30000);
 render();rIA();$('#ver').textContent=window.REV_VERSION;
+
+/* ---------- stockage ---------- */
+const ST=window.REVSTORE,SZ=n=>ST.size(n);
+async function rStock(){
+  if(!ST)return;const [e,b,p]=await Promise.all([ST.estimate(),ST.breakdown(),ST.persisted()]);
+  const q=e.quota||0,u=Math.max(e.usage||0,b.app+b.files+b.data),pc=v=>q?Math.max(.6,v/q*100):0;
+  $('#stock').innerHTML=`<p style="margin:0"><b style="font-size:22px">${SZ(u)}</b> <span class="muted">utilisés${q?' sur '+SZ(q)+' disponibles pour l\'appli':''}</span></p>
+    <div class="gauge">${q?`<i style="width:${pc(b.app)}%;background:#0a84ff"></i><i style="width:${pc(b.data)}%;background:#30d158"></i><i style="width:${pc(b.files)}%;background:#ff9f0a"></i>`:''}</div>
+    <div class="lg3"><div><span style="--c:#0a84ff">Appli (code, 3D, images)</span><b>${SZ(b.app)}</b></div><div><span style="--c:#30d158">Progression et budget</span><b>${SZ(b.data)}</b></div><div><span style="--c:#ff9f0a">Mes fichiers</span><b>${SZ(b.files)}</b></div></div>
+    <p class="muted" style="margin-top:12px">${p?'<span class="st ok">Données protégées</span> : le téléphone ne les effacera pas pour faire de la place.':'<span class="st ko">Données pas encore protégées</span> : si le téléphone manque de place, il pourrait effacer les données de l\'appli. Ajoute l\'appli à l\'écran d\'accueil puis touche le bouton ci-dessous.'}</p>
+    <p class="muted">L'appli elle-même reste légère (quelques Mo). Les gros fichiers vont dans une base de données du téléphone qui peut contenir plusieurs Go : la limite, c'est l'espace libre de ton iPhone.</p>
+    <div class="btns">${p?'':'<button class="go" id="sProt">Protéger mes données</button>'}<button class="gh" id="sClr">Vider le cache de l'appli</button></div><p class="muted" id="smsg"></p>`;
+  $('#sProt')&&($('#sProt').onclick=async()=>{const ok=await ST.persist();$('#smsg').textContent=ok?'C\'est fait.':'Le téléphone a refusé pour l\'instant : ajoute l\'appli à l\'écran d\'accueil et réessaie.';if(ok)rStock()});
+  $('#sClr').onclick=async()=>{if(!navigator.onLine){$('#smsg').textContent='Connecte-toi à internet d\'abord : le code sera retéléchargé.';return}await ST.clearAppCache();$('#smsg').textContent='Cache vidé. Ta progression et tes fichiers sont intacts.';rStock()};
+}
+const ext=n=>(String(n).split('.').pop()||'').slice(0,4);
+const FCOL={pdf:'#ff453a',jpg:'#30d158',jpeg:'#30d158',png:'#30d158',heic:'#30d158',ppt:'#ff9f0a',pptx:'#ff9f0a',doc:'#0a84ff',docx:'#0a84ff',mp3:'#bf5af2',m4a:'#bf5af2',mp4:'#5e5ce6',mov:'#5e5ce6'};
+async function rFiles(){
+  if(!ST)return;let L=[];try{L=await ST.list()}catch(e){}
+  $('#files').innerHTML=`<p style="margin:0">Garde ici tes cours, PDF, photos de tableau, PowerPoint… Ils restent sur ce téléphone, même sans internet.</p>
+    <div class="btns"><label class="go" style="display:inline-grid;place-items:center;cursor:pointer">Ajouter des fichiers<input type="file" id="fAdd" multiple hidden></label></div>
+    <div class="fl">${L.length?L.map(f=>`<div class="fi"><span class="ic" style="background:${FCOL[ext(f.name).toLowerCase()]||'#8e8e93'}">${esc(ext(f.name))}</span><span class="tx"><b>${esc(f.name)}</b><small>${SZ(f.size)} · ${new Date(f.added).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</small></span><button data-open="${f.id}">Ouvrir</button><button class="x" data-del="${f.id}" aria-label="Supprimer ${esc(f.name)}">Suppr.</button></div>`).join(''):'<p class="muted" style="margin:10px 0 0">Aucun fichier pour l\'instant.</p>'}</div><p class="muted" id="fmsg"></p>`;
+  $('#fAdd').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;$('#fmsg').textContent='Enregistrement…';
+    try{for(const f of fs)await ST.add(f);await rFiles();rStock()}catch(er){$('#fmsg').textContent='Impossible d\'enregistrer : '+(er.name==='QuotaExceededError'?'plus assez de place sur le téléphone.':er.message)}};
+}
+document.addEventListener('click',async e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
+  if(o){const b=await ST.get(o.dataset.open);if(!b)return;const name=o.closest('.fi').querySelector('b').textContent,f=new File([b],name,{type:b.type});
+    try{if(navigator.canShare?.({files:[f]})&&/iPhone|iPad/.test(navigator.userAgent)){await navigator.share({files:[f]});return}}catch(er){if(er.name==='AbortError')return}
+    const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';if(!/^(image|application\/pdf|text|audio|video)/.test(b.type))a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+  if(d){const n=d.closest('.fi').querySelector('b').textContent;if(!confirm('Supprimer « '+n+' » ?'))return;await ST.del(d.dataset.del);rFiles();rStock()}});
+rStock();rFiles();
 }
 </script>
 </body>

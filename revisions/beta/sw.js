@@ -1,4 +1,4 @@
-const C='revb-v7',F=['./','index.html','glass.css','scene3d.js','tilt.js','reglages.html','theme.js','ia.js','sync.js','sync-config.js','manifest.json','icon-180.png','icon-192.png','icon-512.png','anglais/','anglais/index.html','anglais/data.js'];
+const C='revb-v8',F=['./','index.html','glass.css','scene3d.js','tilt.js','store.js','img/terre-jour.jpg','img/terre-nuit.jpg','img/terre-relief.jpg','img/terre-rugosite.jpg','reglages.html','theme.js','ia.js','sync.js','sync-config.js','manifest.json','icon-180.png','icon-192.png','icon-512.png','anglais/','anglais/index.html','anglais/data.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('revb-')&&x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;

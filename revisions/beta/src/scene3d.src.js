@@ -8,7 +8,7 @@
 import {WebGLRenderer,Scene,PerspectiveCamera,Group,Mesh,MeshPhysicalMaterial,MeshStandardMaterial,MeshBasicMaterial,ShadowMaterial,
   PlaneGeometry,CylinderGeometry,TorusGeometry,SphereGeometry,IcosahedronGeometry,InstancedMesh,Object3D,Color,
   CanvasTexture,DirectionalLight,AmbientLight,PMREMGenerator,NeutralToneMapping,SRGBColorSpace,DoubleSide,PCFSoftShadowMap,
-  BufferAttribute,RepeatWrapping,MathUtils} from 'three';
+  BufferAttribute,RepeatWrapping,MathUtils,TextureLoader,ShaderMaterial,BackSide,AdditiveBlending} from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
@@ -32,6 +32,26 @@ let blobTex=null;
 function blob(w,d,o=.5){blobTex=blobTex||tex((x,W,H)=>{const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,W/2);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.5,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)},256,256,false);
   const m=new Mesh(new PlaneGeometry(w,d),new MeshBasicMaterial({map:blobTex,transparent:true,opacity:o,depthWrite:false}));m.rotation.x=-Math.PI/2;return m}
 const shadowAll=g=>g.traverse(o=>{if(o.isMesh&&!o.userData.noShadow){o.castShadow=true}});
+
+/* ---------------- textures de la Terre (chargées une seule fois) ---------------- */
+let ET=null;
+function noise3(){const P=new Uint8Array(512);for(let i=0;i<256;i++)P[i]=i;for(let i=255;i>0;i--){const j=(Math.sin(i*91.7)*43758.5453%1+1)%1*(i+1)|0;[P[i],P[j]]=[P[j],P[i]]}for(let i=0;i<256;i++)P[i+256]=P[i];
+  const f=t=>t*t*(3-2*t),h=(x,y,z)=>P[P[P[x&255]+(y&255)]+(z&255)]/255;
+  return (x,y,z)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),u=f(x-X),v=f(y-Y),w=f(z-Z),L=(a,b,t)=>a+(b-a)*t;
+    return L(L(L(h(X,Y,Z),h(X+1,Y,Z),u),L(h(X,Y+1,Z),h(X+1,Y+1,Z),u),v),L(L(h(X,Y,Z+1),h(X+1,Y,Z+1),u),L(h(X,Y+1,Z+1),h(X+1,Y+1,Z+1),u),v),w)}}
+function earthTex(){
+  if(ET)return ET;
+  const L=new TextureLoader(),u=n=>new URL('img/'+n,import.meta.url).href,ps=[];
+  const ld=(n,c)=>{let r;ps.push(new Promise(ok=>r=ok));const t=L.load(u(n),()=>{r();kick()},undefined,()=>r());if(c)t.colorSpace=SRGBColorSpace;t.anisotropy=8;return t};
+  /* nuages générés (bruit), pas d'image à télécharger */
+  const clouds=tex((x,w,h)=>{const n=noise3(),img=x.createImageData(w,h),D=img.data;
+    for(let j=0;j<h;j++){const la=(j/h-.5)*Math.PI,cy=Math.sin(la),cr=Math.cos(la);for(let i=0;i<w;i++){const lo=i/w*Math.PI*2,px=Math.cos(lo)*cr*2.2,pz=Math.sin(lo)*cr*2.2,py=cy*2.2;
+      let v=0,a=.5,fq=1;for(let o=0;o<5;o++){v+=a*n(px*fq+7,py*fq*1.6,pz*fq);a*=.5;fq*=2.1}
+      v=Math.max(0,Math.min(1,(v-.5)*3.2));const k=(j*w+i)*4;D[k]=D[k+1]=D[k+2]=255;D[k+3]=v*255}}
+    x.putImageData(img,0,0)},1024,512);
+  ET={day:ld('terre-jour.jpg',1),night:ld('terre-nuit.jpg',1),relief:ld('terre-relief.jpg'),rough:ld('terre-rugosite.jpg'),clouds};
+  ET.ready=Promise.all(ps);return ET;
+}
 
 /* ---------------- scènes ---------------- */
 const S={
@@ -61,22 +81,41 @@ const S={
       const k=90,c=15;fv+=(-(flip-flipT)*k-fv*c)*dt;flip+=fv*dt;top.rotation.y=flip;top.position.z=Math.sin(flip)*.35}};
  },
  en(d){
-  const g=new Group(),acc=css('--c2','#2a5bd7'),hot=css('--hot2','#ff6b5a'),grey=new Color('#b8b8c0');
-  const N=1100,dot=new InstancedMesh(new IcosahedronGeometry(.021,1),new MeshPhysicalMaterial({roughness:.25,clearcoat:1,emissive:'#ffffff',emissiveIntensity:.08}),N),o=new Object3D();
-  const lit=Math.round(N*Math.max(.02,(d.ready||0)/100));
-  for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),th=i*2.39996;o.position.set(Math.cos(th)*r*.86,y*.86,Math.sin(th)*r*.86);o.updateMatrix();dot.setMatrixAt(i,o.matrix);
-    dot.setColorAt(i,(i<lit?acc.clone().lerp(hot,i/N):grey))}
-  dot.userData.noShadow=1;g.add(dot);
-  /* boule de verre qui réfracte les points */
-  const glass=new Mesh(new SphereGeometry(1,96,64),new MeshPhysicalMaterial({color:'#ffffff',transmission:1,thickness:.35,roughness:.02,ior:1.3,clearcoat:1,clearcoatRoughness:.02,
-    attenuationColor:acc.clone().lerp(new Color('#ffffff'),.75),attenuationDistance:6,specularIntensity:1}));
-  g.add(glass);
-  const ring=new Group();ring.rotation.set(.42,0,.18);g.add(ring);
-  ring.add(Object.assign(new Mesh(new TorusGeometry(1.5,.006,10,200),new MeshPhysicalMaterial({color:'#c8c8d0',metalness:1,roughness:.2})),{userData:{noShadow:1}}));
-  const sets=d.sets||[],cg=new RoundedBoxGeometry(.36,.23,.022,4,.03),cards=[];
-  sets.forEach((m,i)=>{const c=new Mesh(cg,new MeshPhysicalMaterial({color:new Color('#ffffff').lerp(acc,.2+.8*m),roughness:.35,clearcoat:.8,sheen:.3}));c.userData.a=i/sets.length*Math.PI*2;ring.add(c);cards.push(c)});
-  const place=t=>cards.forEach(c=>{const a=c.userData.a+t*.25;c.position.set(Math.cos(a)*1.5,0,Math.sin(a)*1.5);c.rotation.y=-a+Math.PI/2});place(0);
-  return {g,cam:[0,.1,5.2],floor:-1.35,blob:[2.6,2.6],tick(t){dot.rotation.y=t*.12;place(t)}};
+  /* La Terre : images NASA Visible Earth (domaine public), chargées à la demande puis gardées hors ligne */
+  const g=new Group(),acc=css('--c2','#2a5bd7'),hot=css('--hot2','#ff6b5a');
+  const T=earthTex();
+  const mat=new MeshPhysicalMaterial({map:T.day,roughnessMap:T.rough,roughness:1,metalness:0,bumpMap:T.relief,bumpScale:6,
+    emissiveMap:T.night,emissive:new Color('#ffd9a0'),emissiveIntensity:1.6,clearcoat:.25,clearcoatRoughness:.4,envMapIntensity:.55,sheen:.4,sheenColor:new Color('#7fb8ff')});
+  /* lumières des villes seulement du côté nuit */
+  mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    #if NUM_DIR_LIGHTS > 0
+      float sunN=dot(normal,directionalLights[0].direction);
+      totalEmissiveRadiance*=smoothstep(.2,-.3,sunN);
+    #endif`)};
+  const earth=new Mesh(new SphereGeometry(1,128,96),mat);earth.rotation.z=.41;g.add(earth);
+  const clouds=new Mesh(new SphereGeometry(1.012,96,72),new MeshStandardMaterial({map:T.clouds,alphaMap:T.clouds,transparent:true,depthWrite:false,roughness:.9,opacity:.9}));
+  clouds.rotation.z=.41;clouds.userData.noShadow=1;g.add(clouds);
+  /* halo d'atmosphère : bleu du ciel vers la couleur choisie */
+  const atm=new Mesh(new SphereGeometry(1.075,96,72),new ShaderMaterial({side:BackSide,transparent:true,blending:AdditiveBlending,depthWrite:false,
+    uniforms:{c1:{value:new Color('#58b4ff')},c2:{value:new Color('#58b4ff').lerp(hot,.55)}},
+    vertexShader:'varying vec3 vN;varying vec3 vP;void main(){vN=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*p;}',
+    fragmentShader:'uniform vec3 c1;uniform vec3 c2;varying vec3 vN;varying vec3 vP;void main(){float f=pow(clamp(.62-dot(vN,normalize(-vP)),0.,1.),3.);vec3 c=mix(c2,c1,smoothstep(-.6,.5,vN.y));gl_FragColor=vec4(c*f*1.6,f*.9);}'}));
+  atm.userData.noShadow=1;g.add(atm);
+  /* anneau de préparation au test */
+  const pr=Math.max(.02,Math.min(1,(d.ready||0)/100)),rg=new Group();rg.rotation.set(Math.PI/2-.35,0,.15);g.add(rg);
+  rg.add(Object.assign(new Mesh(new TorusGeometry(1.42,.012,12,200),new MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.15})),{userData:{noShadow:1}}));
+  const pm=new MeshPhysicalMaterial({color:acc.clone().lerp(hot,.35),emissive:acc.clone().lerp(hot,.35),emissiveIntensity:.25,roughness:.2,clearcoat:1});
+  const arc=new Mesh(new TorusGeometry(1.42,.02,16,240,pr*Math.PI*2),pm);arc.userData.noShadow=1;rg.add(arc);
+  /* les 5 sets en orbite, chacun sa couleur */
+  const PAL=['#ff375f','#ff9f0a','#30d158','#40c8e0','#bf5af2'],sets=d.sets||[],orb=new Group();orb.rotation.set(.38,0,-.12);g.add(orb);
+  const cg=new RoundedBoxGeometry(.42,.27,.03,4,.04),cards=[];
+  sets.forEach((m,i)=>{const col=new Color(PAL[i%5]);const c=new Mesh(cg,new MeshPhysicalMaterial({color:col,roughness:.3,clearcoat:1,clearcoatRoughness:.1,sheen:.4}));
+    const lab=new Mesh(new PlaneGeometry(.4,.25),new MeshBasicMaterial({transparent:true,map:tex((x,w,h)=>{x.fillStyle='rgba(255,255,255,.95)';x.font=`700 150px ${FONT}`;x.fillText('Set '+(i+1),40,190);
+      x.font=`600 110px ${FONT}`;x.fillStyle='rgba(255,255,255,.8)';x.fillText(Math.round(m*100)+' %',40,380)},640,400)}));lab.position.z=.016;lab.userData.noShadow=1;c.add(lab);
+    c.userData.a=i/Math.max(1,sets.length)*Math.PI*2;orb.add(c);cards.push(c)});
+  const place=t=>cards.forEach(c=>{const a=c.userData.a+t*.22;c.position.set(Math.cos(a)*1.78,Math.sin(a*2)*.05,Math.sin(a)*1.78);c.lookAt(c.position.x*3,c.position.y,c.position.z*3);c.rotateY(Math.PI)});
+  place(0);
+  return {g,cam:[0,.1,5.6],floor:-1.55,blob:[2.8,2.8],ready:T.ready,tick(t){earth.rotation.y=t*.07+2.2;clouds.rotation.y=t*.085+2.2;place(t)}};
  },
  ma(){
   const g=new Group(),acc=css('--c2','#2a5bd7'),hot=css('--hot2','#ff6b5a');
@@ -113,6 +152,19 @@ const S={
   g.rotation.set(.3,-.4,0);
   return {g,cam:[0,.05,4.7],floor:-.86,blob:[2.8,2],tick:place};
  },
+ files(d){
+  const g=new Group(),acc=css('--c2','#2a5bd7');
+  const back=new Mesh(new RoundedBoxGeometry(1.9,1.35,.05,6,.08),new MeshPhysicalMaterial({color:'#ff9f0a',roughness:.45,clearcoat:.6,sheen:.3}));back.position.set(0,0,-.12);g.add(back);
+  const tab=new Mesh(new RoundedBoxGeometry(.7,.3,.05,4,.06),back.material);tab.position.set(-.55,.72,-.12);g.add(tab);
+  const PAL=['#ffffff','#f5f5f7','#ffffff'],tags=[['PDF','#ff453a'],['JPG','#30d158'],['PPT','#ff9f0a']],sheets=[];
+  tags.forEach(([t,c],i)=>{const m=new Mesh(new RoundedBoxGeometry(1.25,1.6,.015,4,.04),new MeshPhysicalMaterial({color:PAL[i],roughness:.6,sheen:.5}));
+    const lab=new Mesh(new PlaneGeometry(1.2,1.55),new MeshBasicMaterial({transparent:true,map:tex((x,w,h)=>{x.fillStyle=c;x.beginPath();x.roundRect(70,80,300,150,40);x.fill();x.fillStyle='#fff';x.font=`800 100px ${FONT}`;x.fillText(t,110,190);
+      x.fillStyle='#d1d1d6';for(let k=0;k<9;k++){x.beginPath();x.roundRect(70,320+k*95,k%3===2?420:620,34,17);x.fill()}},768,1024)}));lab.position.z=.009;lab.userData.noShadow=1;m.add(lab);
+    m.userData.b=[(i-1)*.32,.12+i*.04,i*.07];m.position.set(...m.userData.b);m.rotation.z=(1-i)*.12;g.add(m);sheets.push(m)});
+  const front=new Mesh(new RoundedBoxGeometry(1.95,1.05,.06,6,.08),new MeshPhysicalMaterial({color:'#ffb340',roughness:.4,clearcoat:.7,sheen:.3}));front.position.set(0,-.2,.24);front.rotation.x=-.12;g.add(front);
+  g.rotation.set(-.15,-.3,0);
+  return {g,cam:[0,.1,4.6],floor:-1.05,blob:[2.8,1.8],tick(t){sheets.forEach((m,i)=>{m.position.y=m.userData.b[1]+Math.sin(t*1.3+i)*.04})}};
+ },
  day(d){
   const g=new Group(),list=[[d.cards||0,'#fa114f'],[d.min||0,'#92e82a'],[d.streak||0,'#1eeaef']],R0=[1,.74,.48],tube=.1;
   list.forEach(([p,c],i)=>{const col=new Color(c);
@@ -140,7 +192,7 @@ function world(kind,data){
   const cam=new PerspectiveCamera(34,1,.1,50);cam.position.set(...cur.cam);cam.lookAt(0,.05,0);
   return {scene,holder,cur,cam};
 }
-function dispose(w){w?.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;(Array.isArray(m)?m:m?[m]:[]).forEach(x=>{if(x.map&&x.map!==blobTex)x.map.dispose();x.dispose()})})}
+function dispose(w){w?.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;(Array.isArray(m)?m:m?[m]:[]).forEach(x=>{if(x.map&&x.map!==blobTex&&!Object.values(ET||{}).includes(x.map))x.map.dispose();x.dispose()})})}
 const fov=(w,h)=>w<h*1.1?42:34;
 
 /* ---------------- moteur vivant ---------------- */
@@ -169,16 +221,17 @@ function show(el,kind,data){
   dispose(old);kick();return true;
 }
 /* image fixe pour les cartes de l'accueil */
-function snap(cv,kind,data){
+async function snap(cv,kind,data){
   if(!R||!S[kind])return false;
   const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;
+  const s=world(kind,data);if(s.cur.ready)await s.cur.ready;
   const sw=Math.round(w*DPR),sh=Math.round(h*DPR),sv=W,ow=R.domElement.width,oh=R.domElement.height;
-  const s=world(kind,data);s.holder.rotation.y=-.15;s.scene.position.y=-.32;s.cam.aspect=w/h;s.cam.fov=fov(w,h)+9;s.cam.updateProjectionMatrix();
+  s.holder.rotation.y=-.15;s.scene.position.y=-.32;s.cam.aspect=w/h;s.cam.fov=fov(w,h)+9;s.cam.updateProjectionMatrix();
   s.cur.tick?.(1.2,1/60);
   R.setPixelRatio(1);R.setSize(sw,sh,false);R.render(s.scene,s.cam);
   cv.width=sw;cv.height=sh;cv.getContext('2d').drawImage(R.domElement,0,0);
   dispose(s);R.setPixelRatio(dpr);
-  if(host&&sv){size();R.render(sv.scene,sv.cam)}else R.setSize(ow/dpr,oh/dpr,false);
+  if(host&&W){size();R.render(W.scene,W.cam)}else R.setSize(ow/dpr,oh/dpr,false);
   return true;
 }
 if(canvas){
