@@ -13,6 +13,8 @@ Dans une fiche :
 """
 import json, re, sys, html, hashlib, unicodedata, datetime, pathlib
 import xml.etree.ElementTree as ET
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from texify import texify
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'revisions' / 'matieres' / 'fiches.js'
@@ -35,6 +37,9 @@ ALIASES = {'methodes-num': 'methodes-numeriques', 'fourier': 'analyse-de-fourier
            'mecanique-quantique': 'quantique', 'eco-conception': 'eco-conception', 'ecoconception': 'eco-conception'}
 # Matières annoncées mais pas encore dans le document (affichées « Bientôt »)
 COMING = ['calcul-des-structures', 'optimisation', 'marche-financier', 'quantique', 'eco-conception']
+# Matières où les formules écrites dans le texte sont converties en LaTeX
+MATH_SUBJECTS = {'methodes-numeriques', 'analyse-de-fourier', 'calcul-des-structures', 'optimisation', 'marche-financier', 'quantique'}
+MATH = [False]
 PALETTE = ['#ff375f', '#40c8e0', '#ff9f0a', '#30d158', '#bf5af2', '#2f6df0', '#e0243c']
 DAYS = {'lun': 'Lundi', 'mar': 'Mardi', 'mer': 'Mercredi', 'jeu': 'Jeudi', 'ven': 'Vendredi', 'sam': 'Samedi', 'dim': 'Dimanche'}
 
@@ -49,8 +54,43 @@ def esc(s):
     return html.escape(s, quote=False)
 
 
+def segs(t, kind='p'):
+    """Morceaux (type, texte) d'un élément <text> : p = normal, b = gras, c = code."""
+    out = []
+    if t.text:
+        out.append((kind, t.text))
+    for c in t:
+        if c.tag == 'code':
+            out.append(('c', ''.join(c.itertext())))
+        elif c.tag == 'italic':  # dans les maths, l'italique vient de « _…_ » mal lu : on remet les « _ »
+            out.append((kind, '_' + ''.join(c.itertext()) + '_'))
+        else:
+            out += segs(c, 'b' if c.tag == 'bold' else kind)
+        if c.tail:
+            out.append((kind, c.tail))
+    return out
+
+
+def inline_math(el):
+    parts = []
+    for t in el:
+        if t.tag == 'text':
+            parts += segs(t)
+        elif t.tag == 'date':
+            parts.append(('p', t.get('value', '')))
+    merged = []
+    for k, v in parts:
+        if merged and merged[-1][0] == k and k != 'c':
+            merged[-1] = (k, merged[-1][1] + v)
+        else:
+            merged.append((k, v))
+    return ''.join('<code>' + esc(v) + '</code>' if k == 'c' else ('<b>' + texify(v) + '</b>' if k == 'b' else texify(v)) for k, v in merged)
+
+
 def inline(el):
     """HTML d'un paragraphe (gras, italique, code, maths $…$)."""
+    if MATH[0]:
+        return inline_math(el)
     out = []
     for t in el:
         if t.tag == 'text':
@@ -63,7 +103,7 @@ def inline(el):
 def text_html(t):
     s = ''
     if t.text:
-        s += math_inline(esc(t.text))
+        s += fmt(t.text)
     for c in t:
         inner = text_html(c)
         if c.tag == 'bold':
@@ -75,8 +115,12 @@ def text_html(t):
         else:
             s += inner
         if c.tail:
-            s += math_inline(esc(c.tail))
+            s += fmt(c.tail)
     return s
+
+
+def fmt(raw):
+    return texify(raw) if MATH[0] else math_inline(esc(raw))
 
 
 def math_inline(s):
@@ -109,6 +153,7 @@ class Day:
 def table_cards(day, tb):
     rows = [[inline(c.find('paragraph')) if c.find('paragraph') is not None else '' for c in r.findall('cell')] for r in tb.findall('row')]
     heads = [plain(c) for c in tb.findall('row')[0].findall('cell')]
+    hh = [re.sub(r'…(?=(</[^>]+>)*$)', '', ''.join(inline(p) for p in c.findall('paragraph'))) for c in tb.findall('row')[0].findall('cell')]
     if len(rows) < 2 or len(heads) < 2:
         return
     body = rows[1:]
@@ -117,7 +162,7 @@ def table_cards(day, tb):
         for r in body:
             for j in range(1, len(heads)):
                 if j < len(r) and r[j]:
-                    q = f'<b>{r[0]}</b> · <b>{esc(heads[j])}</b> ?'
+                    q = f'<b>{r[0]}</b> · <b>{hh[j]}</b> ?'
                     day.cards.append({'type': card_type(sec), 'sec': sec, 'q': q, 'a': r[j]})
         return
     k = 1
@@ -128,10 +173,10 @@ def table_cards(day, tb):
         if not r or not r[0]:
             continue
         if k == 1:
-            q = f'<b>{r[0]}</b> — ' + ', '.join(esc(h) for h in heads[1:]) + ' ?'
+            q = f'<b>{r[0]}</b> — ' + ', '.join(hh[1:]) + ' ?'
         else:
-            q = ' · '.join(f'{esc(heads[i].rstrip("…"))} <b>{r[i]}</b>' for i in range(k) if r[i]) + ' — ' + ', '.join(esc(h.rstrip('…')) for h in heads[k:]) + ' ?'
-        a = '<br>'.join(f'<b>{esc(heads[i].rstrip("…"))}</b> : {r[i]}' for i in range(k, len(heads)) if i < len(r) and r[i])
+            q = ' · '.join(f'{hh[i]} <b>{r[i]}</b>' for i in range(k) if r[i]) + ' — ' + ', '.join(hh[k:]) + ' ?'
+        a = '<br>'.join(f'<b>{hh[i]}</b> : {r[i]}' for i in range(k, len(heads)) if i < len(r) and r[i])
         if a:
             day.cards.append({'type': typ, 'sec': sec, 'q': q, 'a': a})
 
@@ -227,6 +272,7 @@ def parse(xml):
             m = re.match(r'^(\w+)\.?\s+(\d{1,2})/(\d{1,2})\s*[–—-]\s*([^:]+?)\s*:\s*(.*)$', t)
             if m:
                 cur = Day(t, m.group(4), m.group(5))
+                MATH[0] = slug(m.group(4)) in MATH_SUBJECTS
                 dd, mm = int(m.group(2)), int(m.group(3))
                 cur.date = f'{YEAR_START if mm >= 8 else YEAR_START + 1}-{mm:02d}-{dd:02d}'
                 cur.wd = DAYS.get(m.group(1).lower()[:3], m.group(1))
@@ -251,14 +297,14 @@ def build(xml):
         cards = []
         seen = set()
         for c in d.cards:
-            c['id'] = cid(sid, re.sub(r'<[^>]+>', '', c['q']))
+            c['id'] = cid(sid, re.sub(r'<[^>]+>', '', re.sub(r'<span class="tex[^"]*" data-tex="([^"]*)"></span>', r'\1', c['q'])))
             if c['id'] in seen:
                 continue
             seen.add(c['id']); c['day'] = did
             if sid == 'python' and c['type'] in ('Formule', 'À retenir'):
                 c['type'] = 'Code'
             cards.append(c)
-        out_days.append({'id': did, 'date': d.date, 'wd': d.wd, 'label': esc(d.label), 'subject': sid, 'title': esc(d.title),
+        out_days.append({'id': did, 'date': d.date, 'wd': d.wd, 'label': esc(d.label), 'subject': sid, 'title': texify(d.title) if sid in MATH_SUBJECTS else esc(d.title),
                          'html': ''.join(d.html), 'todo': d.todo, 'cards': cards})
     out_days.sort(key=lambda x: x['date'])
     coming = [{'id': s, 'name': SUBJECTS[s][0], 'icon': SUBJECTS[s][1], 'color': SUBJECTS[s][2], 'soon': True}

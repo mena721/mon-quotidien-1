@@ -16,6 +16,8 @@
 <script src="theme.js"></script>
 <script src="sync-config.js"></script>
 <script src="sync.js" defer></script>
+<link rel="stylesheet" href="lib/katex/katex.min.css">
+<script src="lib/katex/katex.min.js"></script>
 <script src="matieres/fiches.js"></script>
 <script src="matieres/mat.js"></script>
 <style>
@@ -138,6 +140,7 @@ function rMat(){
   td.innerHTML=`<span class="w">${M.when(cur.date)} · ${cur.wd} ${cur.date.slice(8)}/${cur.date.slice(5,7)}</span><b>${sj.name}</b><small>${cur.title}</small><span class="pr"><i style="width:${dn.n?Math.max(dn.k/dn.n*100,3):0}%"></i></span><small style="margin-top:6px">${dn.n?dn.k+' / '+dn.n+' tâches faites':''} · ${cur.cards.length} cartes</small><span class="cta">Ouvrir la fiche →</span>`;
   $('#strip').innerHTML=days.map(d=>{const s=M.subj(d.subject),k=M.dayDone(d);
     return `<a href="matieres/?s=${s.id}#day-${d.id}" style="--sc:${s.color}" class="${d.id===cur.id?'now':''}${k.n&&k.k===k.n?' done':''}"><span class="k">${d.wd.slice(0,3)}.</span><span class="n">${d.date.slice(8)}/${d.date.slice(5,7)}</span><span class="m">${s.name}</span><span class="ck">${k.n&&k.k===k.n?'✓ Fait':k.k+'/'+k.n}</span></a>`}).join('');
+  M.texAll(document);
   requestAnimationFrame(()=>$('#strip .now')?.scrollIntoView({inline:'start',block:'nearest'}));
 }
 rMat();addEventListener('mat:changed',rMat);addEventListener('pageshow',e=>{if(e.persisted)rMat()});
