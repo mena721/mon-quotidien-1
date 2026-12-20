@@ -1,7 +1,27 @@
 {
- "v": "3.6",
- "build": "20261220161600",
+ "v": "3.7",
+ "build": "20261220162250",
  "notes": [
+  {
+   "b": "20261220162250",
+   "v": "3.7",
+   "t": "Coach IA toujours accessible : bouton « ✨ Coach » en bas à droite de la page Sport"
+  },
+  {
+   "b": "20261220162250",
+   "v": "3.7",
+   "t": "Vraie discussion avec le coach : il se souvient de vos derniers échanges"
+  },
+  {
+   "b": "20261220162250",
+   "v": "3.7",
+   "t": "Suggestions en un clic : salle, fatigue, courbatures, alimentation, planning…"
+  },
+  {
+   "b": "20261220162250",
+   "v": "3.7",
+   "t": "Bouton « Demande au coach » sur la séance du jour et à la fin d'une séance"
+  },
   {
    "b": "20261220161600",
    "v": "3.6",

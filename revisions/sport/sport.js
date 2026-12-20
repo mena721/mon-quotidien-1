@@ -143,14 +143,15 @@ function context(){
     seances_maison:Object.fromEntries([...rot(),'L'].map(k=>[k,KINDS[k].n+' : '+KINDS[k].ex.map(id=>EX[id].n).join(', ')])),
     exercices:Object.fromEntries(Object.entries(EX).filter(([id])=>[...rot(),'L'].some(k=>KINDS[k].ex.includes(id))).map(([id,e])=>[id,{nom:e.n,niveau_actuel:e.v[lv(id)],niveau:lv(id),max:e.v.length-1}])),
     historique_14_jours:logs().filter(l=>diff(t,l.d)<=14).map(l=>({date:l.d,quoi:l.label||KINDS[l.kind]?.n||l.kind,type:KINDS[l.kind]?'maison':l.kind,minutes:l.min,muscles:musclesOf(l),intensite:l.int,ressenti:l.rate})),
-    plan_actuel:S.plan.filter(p=>p.d>=t)};
+    plan_actuel:S.plan.filter(p=>p.d>=t),
+    conversation_recente:(S.chat||[]).slice(-8).map(m=>(m.r==='u'?'Utilisateur : ':'Coach : ')+m.t)};
 }
 const SCHEMA0=`Réponds uniquement avec un objet JSON de cette forme :
-{"reponse":"2 à 5 phrases en français, tutoiement, concrètes et encourageantes",
+{"reponse":"2 à 6 phrases en français, tutoiement, concrètes et encourageantes (réponds aussi aux questions générales : technique, nutrition, récupération, motivation)",
  "activite":null ou {"date":"AAAA-MM-JJ","type":"salle|sport|autre","titre":"...","minutes":nombre,"muscles":["biceps","triceps","pecs","epaules","dos","avant-bras","jambes","cardio","gainage"],"intensite":"faible|moyenne|forte"},
  "plan":[{"date":"AAAA-MM-JJ","seance":"une des séances_maison (ex. ${'${KEYS}'}) ou repos","pourquoi":"phrase courte"}],
  "niveaux":{"id_exercice":-1 ou 1}}
-Règles : "activite" seulement si la personne raconte un effort qu'elle a fait (sinon null). "plan" couvre les 7 prochains jours à partir d'aujourd'hui (au moins 4 séances maison par semaine, pas deux fois les mêmes muscles deux jours de suite, repos ou séance L après un gros effort des bras). "niveaux" seulement si un exercice doit devenir plus dur (1) ou plus facile (-1). Pas de conseil médical : en cas de douleur, dis d'arrêter et de consulter.`;
+Règles : si la personne veut juste un conseil, "plan" peut être une liste vide. "activite" seulement si la personne raconte un effort qu'elle a fait (sinon null). "plan" couvre les 7 prochains jours à partir d'aujourd'hui (au moins 4 séances maison par semaine, pas deux fois les mêmes muscles deux jours de suite, repos ou séance L après un gros effort des bras). "niveaux" seulement si un exercice doit devenir plus dur (1) ou plus facile (-1). Pas de conseil médical : en cas de douleur, dis d'arrêter et de consulter.`;
 const SCHEMA=()=>SCHEMA0.replace('${KEYS}',[...rot(),'L'].join(', '));
 async function coach(text){
   if(!window.REVIA?.getKey())throw new Error('Ajoute ta clé Gemini dans les Réglages pour utiliser le coach.');
@@ -170,17 +171,21 @@ function apply(r,text){
     const p=r.plan.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)&&x.date>=t&&(KINDS[x.seance]||x.seance==='repos')).slice(0,10).map(x=>({d:x.date,kind:x.seance,why:String(x.pourquoi||'').slice(0,140)}));
     if(p.length){S.plan=[...S.plan.filter(x=>x.d<t),...p];applied.plan=p}}
   if(r.niveaux&&typeof r.niveaux==='object'){applied.niveaux={};for(const[id,d]of Object.entries(r.niveaux))if(EX[id]&&(d===1||d===-1)){setLv(id,d);applied.niveaux[id]=d}}
-  S.coach={q:text,r:String(r.reponse||'').slice(0,1200),at:Date.now()};
-  save();return{reponse:S.coach.r,...applied};
+  S.coach={q:text,r:String(r.reponse||'').slice(0,1500),at:Date.now()};
+  const tags=[];if(applied.activite)tags.push('Activité ajoutée : '+applied.activite.label);if(applied.plan)tags.push('Planning mis à jour ('+applied.plan.length+' jours)');
+  if(applied.niveaux)for(const[id,d]of Object.entries(applied.niveaux))tags.push(EX[id].n+(d>0?' : plus dur':' : plus facile'));
+  S.chat=[...(S.chat||[]),{r:'u',t:String(text).slice(0,600),at:Date.now()},{r:'c',t:S.coach.r,tags,at:Date.now()}].slice(-40);
+  save();return{reponse:S.coach.r,tags,...applied};
 }
 /* sans IA : on enregistre l'activité, la prochaine séance s'adapte toute seule (règles) */
 function manual(a){return addLog({kind:a.kind,label:a.label,min:a.min,m:a.m,int:a.int,src:'manuel'})}
+function clearChat(){S.chat=[];S.chatU=Date.now();save()}
 function setGoal(g){if(GOALS[g]){S.goal=g;S.goalU=Date.now();S.plan=S.plan.filter(p=>p.kind==='repos'||rot().includes(p.kind)||p.kind==='L');save()}}
 function merge(A,B){if(!A||!B)return A||B;
   const lvl={...A.lv};for(const k in B.lv||{})if(!lvl[k]||(B.lv[k].u||0)>(lvl[k].u||0))lvl[k]=B.lv[k];
   const byId=new Map();for(const l of [...(A.log||[]),...(B.log||[])]){const o=byId.get(l.id);if(!o||(l.u||0)>(o.u||0)||l.del)byId.set(l.id,o&&o.del&&!l.del?o:l)}
   const newer=(A.at||0)>=(B.at||0)?A:B;
   const gA=(A.goalU||0)>=(B.goalU||0)?A:B;
-  return{lv:lvl,log:[...byId.values()].sort((a,b)=>a.d.localeCompare(b.d)||a.t-b.t),plan:newer.plan||[],coach:newer.coach,gym:newer.gym,goal:gA.goal,goalU:gA.goalU,at:Math.max(A.at||0,B.at||0)}}
-window.SPORT={KEY,EX,KINDS,GOALS,goal,rot,setGoal,gym:()=>GYMS[goal()]||GYM,GYM,WARM,COOL,state:()=>S,save,lv,setLv,addLog,delLog,logs,next,steps,total,week,streak,coach,manual,merge,today,diff,nom,NOMS};
+  return{lv:lvl,log:[...byId.values()].sort((a,b)=>a.d.localeCompare(b.d)||a.t-b.t),plan:newer.plan||[],coach:newer.coach,gym:newer.gym,goal:gA.goal,goalU:gA.goalU,chat:(((A.chat||[]).at(-1)?.at||A.chatU||0)>=((B.chat||[]).at(-1)?.at||B.chatU||0)?A.chat:B.chat)||[],chatU:Math.max(A.chatU||0,B.chatU||0),at:Math.max(A.at||0,B.at||0)}}
+window.SPORT={clearChat,KEY,EX,KINDS,GOALS,goal,rot,setGoal,gym:()=>GYMS[goal()]||GYM,GYM,WARM,COOL,state:()=>S,save,lv,setLv,addLog,delLog,logs,next,steps,total,week,streak,coach,manual,merge,today,diff,nom,NOMS};
 })();

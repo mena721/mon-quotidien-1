@@ -2,6 +2,16 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "3.7",
+   "d": "2026-12-20",
+   "n": [
+    "Coach IA toujours accessible : bouton « ✨ Coach » en bas à droite de la page Sport",
+    "Vraie discussion avec le coach : il se souvient de vos derniers échanges",
+    "Suggestions en un clic : salle, fatigue, courbatures, alimentation, planning…",
+    "Bouton « Demande au coach » sur la séance du jour et à la fin d'une séance"
+   ]
+  },
+  {
    "v": "3.6",
    "d": "2026-12-20",
    "n": [
