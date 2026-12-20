@@ -1,7 +1,32 @@
 {
- "v": "3.7",
- "build": "20261220162250",
+ "v": "4.0",
+ "build": "20261220193432",
  "notes": [
+  {
+   "b": "20261220193432",
+   "v": "4.0",
+   "t": "Nouvel accueil : salutation selon l'heure et carte « Objectifs du jour » avec mini-compteur"
+  },
+  {
+   "b": "20261220193432",
+   "v": "4.0",
+   "t": "Nouvel onglet Objectifs du jour (bêta) : compteur façon tableau de bord de voiture qui se remplit"
+  },
+  {
+   "b": "20261220193432",
+   "v": "4.0",
+   "t": "Objectifs obligatoires (valident la journée) et bonus (font monter le compteur)"
+  },
+  {
+   "b": "20261220193432",
+   "v": "4.0",
+   "t": "Prépare tes objectifs la veille ou plus tôt, reprends la liste de la veille en un geste"
+  },
+  {
+   "b": "20261220193432",
+   "v": "4.0",
+   "t": "Glisser pour supprimer (avec Annuler), mode Modifier, série de jours validés, synchro entre appareils"
+  },
   {
    "b": "20261220162250",
    "v": "3.7",

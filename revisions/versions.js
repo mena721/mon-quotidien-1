@@ -2,6 +2,17 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "4.0",
+   "d": "2026-12-20",
+   "n": [
+    "Nouvel accueil : salutation selon l'heure et carte « Objectifs du jour » avec mini-compteur",
+    "Nouvel onglet Objectifs du jour (bêta) : compteur façon tableau de bord de voiture qui se remplit",
+    "Objectifs obligatoires (valident la journée) et bonus (font monter le compteur)",
+    "Prépare tes objectifs la veille ou plus tôt, reprends la liste de la veille en un geste",
+    "Glisser pour supprimer (avec Annuler), mode Modifier, série de jours validés, synchro entre appareils"
+   ]
+  },
+  {
    "v": "3.7",
    "d": "2026-12-20",
    "n": [

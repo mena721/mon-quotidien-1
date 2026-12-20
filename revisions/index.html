@@ -21,6 +21,8 @@
 <script src="matieres/fiches.js"></script>
 <script src="matieres/mat.js"></script>
 <script src="sport/sport.js"></script>
+<script src="objectifs/obj.js"></script>
+<script src="objectifs/gauge.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--hot:var(--hot);--line:light-dark(#dde0ee,#28315e)}
 *{box-sizing:border-box;min-width:0}
@@ -95,19 +97,38 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 .mq>span:last-child{margin-left:auto;font-size:20px;color:var(--hot);font-weight:700}
 #gear{z-index:2;position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.15);display:grid;place-items:center}
 #gear svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hs{margin-top:8px!important;font-size:15px;opacity:.8}
+.og{position:relative;display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 18px 14px 12px;border-radius:26px;color:#ece9e2;text-decoration:none;margin-bottom:22px;
+  background:radial-gradient(120% 120% at 20% 0%,#1d2028 0%,#0e1014 60%,#0a0b0e 100%);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 22px 40px -24px rgba(0,0,0,.6);animation:rise .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .2s}
+.og:active{transform:scale(.98)}
+.og .cp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:10.5px;font-weight:700;letter-spacing:.1em;white-space:nowrap;text-transform:uppercase;color:#8d93a3}
+.og .bt{font-size:9.5px;letter-spacing:.12em;padding:2px 6px;border-radius:4px;background:#ff9f1c;color:#1a1205;font-weight:800}
+.og .nb{display:block;font-size:34px;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:4px}
+.og .nb small{font-size:17px;color:#8d93a3;font-weight:500}
+.og .ln{display:block;font-size:14px;color:#a7acb9;margin-top:2px;line-height:1.35}
+.og .ln.ok{color:#4fe39a}
+.og .tm{display:block;font-size:13px;color:#ffb24d;margin-top:6px}
+.og .ar{font-size:26px;color:#6c7282}
+.duo{display:grid;gap:14px}
+.duo .td{margin:0;min-height:150px}
+@media (min-width:620px){.duo{grid-template-columns:1fr 1fr}.duo .big2{padding-right:18px;padding-bottom:110px}.duo .big2 .art{top:auto;bottom:6px;transform:none;width:96px;font-size:76px}.duo .big2 .art.fig{width:130px}}
 </style>
 </head>
 <body>
 <header>
   <a id="gear" href="reglages.html" aria-label="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
   <p id="today">Bonjour</p>
-  <h1>Mes révisions</h1>
+  <h1 id="hello">Bonjour</h1>
+  <p class="hs" id="hs">Mes révisions</p>
 </header>
 <main>
   <section id="vHome">
+    <a class="og" id="obj" href="objectifs/"><span id="ogG"></span><span><span class="cp">Objectifs du jour <span class="bt">BÊTA</span></span><span class="nb" id="ogN">–</span><span class="ln" id="ogL"></span><span class="tm" id="ogT" hidden></span></span><span class="ar">›</span></a>
     <h2>Que veux-tu faire ?</h2>
+    <div class="duo">
     <a class="td big2" id="cours" href="#cours" style="--sc:var(--c2)"><span class="art">∫</span><span class="w" id="coW">Révisions</span><b>Cours</b><small id="coS">Fiches, cartes et quiz</small><small id="coE"></small><span class="cta">Réviser →</span></a>
   <a class="td big2" id="sport" href="sport/" style="--sc:#ff5a36"><span class="art fig" id="spFig"></span><span class="w" id="spW">Bras · 10 min · sans matériel</span><b id="spT">Séance du jour</b><small id="spS"></small><span class="cta">Commencer →</span></a>
+    </div>
   </section>
   <section id="vCours" hidden>
     <button class="bk" id="bk">‹ Accueil</button>
@@ -173,6 +194,18 @@ function rCours(){const c=M.current(),n=M.F.subjects.filter(s=>!s.soon).length+1
   let r=null;try{const v=localStorage.getItem('efe-ready');if(v!=null)r=+v}catch(e){}
   $('#coE').textContent=r!=null?'Anglais : préparation '+r+' %':'Anglais, maths, info…'}
 rCours();
+/* objectifs du jour (bêta) : mini-cadran */
+const h=new Date().getHours();$('#hello').textContent=h<5?'Bonne nuit':h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir';
+let OG=null;
+function rObj(){const O=window.OBJ;if(!O||!window.Gauge)return;if(!OG)OG=Gauge($('#ogG'),{mini:true});
+  const t=O.today(),s=O.score(t),tm=O.score(O.shift(t,1)),left=s.req.n-s.req.k;
+  OG.set({pct:s.pct,req:s.req.list,valid:s.valid,state:s.n?(s.valid?'Validée':'En cours'):'Vide',label:s.n?null:'–',unit:s.n?'%':''});
+  $('#ogN').innerHTML=s.n?s.k+'<small> / '+s.n+' faits</small>':'Rien de prévu';
+  const L=$('#ogL');L.className='ln'+(s.valid?' ok':'');
+  L.textContent=!s.n?'Fixe-toi tes objectifs : les obligatoires valident la journée.':s.valid?(s.all?'Tout est fait. Belle journée.':'Journée validée · le reste est du bonus'):left?left+' obligatoire'+(left>1?'s':'')+' avant de valider':'Encore '+(s.n-s.k)+' à faire';
+  const T=$('#ogT');T.hidden=!(h>=17||tm.n);T.textContent=tm.n?'Demain : '+tm.n+' objectif'+(tm.n>1?'s':'')+' prêt'+(tm.n>1?'s':''):'Ce soir : prépare demain →';
+  const k=O.streak();$('#hs').textContent=k>1?k+' jours validés d’affilée':'Mes révisions'}
+rObj();addEventListener('obj:changed',rObj);addEventListener('pageshow',e=>{if(e.persisted)rObj()});
 function route(){const c=location.hash==='#cours';$('#vHome').hidden=c;$('#vCours').hidden=!c;if(c)rMat()}
 $('#bk').onclick=()=>{history.pushState(null,'',location.pathname);route();scrollTo({top:0})};
 addEventListener('hashchange',()=>{route();scrollTo({top:0})});route();addEventListener('pageshow',e=>{if(e.persisted)rSport()});addEventListener('pageshow',e=>{if(e.persisted)rMat()});

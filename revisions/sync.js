@@ -5,7 +5,7 @@
 const CFG=window.REV_FIREBASE||{};
 const ready=()=>!!(CFG.apiKey&&CFG.projectId);
 const AK='rev-auth',META='rev-sync';
-const KEYS=['efe-v1','mat-v1','sport-v1'];               // données synchronisées (une par matière)
+const KEYS=['efe-v1','mat-v1','sport-v1','obj-v1'];               // données synchronisées (une par matière)
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const J=(s,d)=>{try{return JSON.parse(s)??d}catch(e){return d}};
 let auth=J(ls.get(AK),null);
@@ -86,7 +86,12 @@ function mergeEfe(A,B){
 /* matières : pour chaque carte et chaque tâche, on garde la modification la plus récente */
 function mergeMat(A,B){if(!A||!B)return A||B;const pick=(x,y)=>{const o={...x};for(const k in y)if(!o[k]||(y[k]?.u||0)>(o[k]?.u||0))o[k]=y[k];return o};
   const t={...A.t};for(const d in B.t||{})t[d]=pick(t[d]||{},B.t[d]);return{c:pick(A.c||{},B.c||{}),t,at:Math.max(A.at||0,B.at||0)}}
-const MERGE={'efe-v1':mergeEfe,'mat-v1':mergeMat,'sport-v1':(a,b)=>window.SPORT?SPORT.merge(a,b):((a?.at||0)>=(b?.at||0)?a:b)};
+function mergeObj(A,B){if(!A||!B)return A||B;const d={};
+  for(const day of new Set([...Object.keys(A.d||{}),...Object.keys(B.d||{})])){const a=A.d?.[day]?.items||{},b=B.d?.[day]?.items||{},it={};
+    for(const id of new Set([...Object.keys(a),...Object.keys(b)]))it[id]=!a[id]?b[id]:!b[id]?a[id]:((b[id].u||0)>(a[id].u||0)?b[id]:a[id]);
+    d[day]={items:it}}
+  return{d,at:Math.max(A.at||0,B.at||0)}}
+const MERGE={'obj-v1':mergeObj,'efe-v1':mergeEfe,'mat-v1':mergeMat,'sport-v1':(a,b)=>window.SPORT?SPORT.merge(a,b):((a?.at||0)>=(b?.at||0)?a:b)};
 const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
 
 /* ---------- synchronisation ---------- */
