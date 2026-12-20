@@ -1,0 +1,180 @@
+/* Historique des versions (mis à jour automatiquement par tools/ship.py) */
+window.REV_VERSIONS={
+ "normal": [
+  {
+   "v": "3.3",
+   "d": "2026-12-20",
+   "n": [
+    "Nouvel accueil : tu choisis entre Cours et Sport",
+    "Animations qui montrent chaque exercice de sport, dans la liste et pendant la séance",
+    "Historique de toutes les versions dans les Réglages"
+   ]
+  },
+  {
+   "v": "3.2",
+   "d": "2026-12-20",
+   "n": [
+    "Nouvel espace Sport pour les bras : séances de 10 min sans matériel avec minuteur guidé",
+    "Séance salle prête à suivre",
+    "Coach IA qui adapte le planning et les niveaux quand tu fais autre chose"
+   ]
+  },
+  {
+   "v": "3.1",
+   "d": "2026-12-20",
+   "n": [
+    "Formules de Méthodes numériques et d’Analyse de Fourier écrites en LaTeX (fiches, cartes, quiz)"
+   ]
+  },
+  {
+   "v": "3.0",
+   "d": "2026-12-20",
+   "n": [
+    "4 nouvelles matières tirées de ton document de fiches : Méthodes numériques, Analyse de Fourier, Bases de données, Python",
+    "Planning des partiels sur l’accueil, avec la fiche du jour et ses tâches à cocher",
+    "Pour chaque matière : fiches, cartes de révision qui reviennent au bon moment, et quiz",
+    "5 matières annoncées « Bientôt »",
+    "Mise à jour en direct : l’appli se met à jour toute seule et montre les nouveautés"
+   ]
+  },
+  {
+   "v": "2.2",
+   "d": "2026-12-16",
+   "n": [
+    "Les mises à jour s’affichent dès le rechargement"
+   ]
+  },
+  {
+   "v": "2.1",
+   "d": "2026-12-16",
+   "n": [
+    "Anglais : liste des mots difficiles",
+    "Sur ordi, le bouton de confirmation est à droite"
+   ]
+  },
+  {
+   "v": "2.0",
+   "d": "2026-12-16",
+   "n": [
+    "Synchronisation de ta progression entre téléphone et ordi, avec un compte"
+   ]
+  },
+  {
+   "v": "1.5",
+   "d": "2026-12-16",
+   "n": [
+    "Synchronisation entre appareils préparée"
+   ]
+  },
+  {
+   "v": "1.4",
+   "d": "2026-12-16",
+   "n": [
+    "Anglais : PowerPoint et diapos indiqués pour chaque étape",
+    "Modalités officielles du test",
+    "Exemples de paragraphes techniques"
+   ]
+  },
+  {
+   "v": "1.3",
+   "d": "2026-12-16",
+   "n": [
+    "Les 3 maquettes de nouvelle interface affichées l’une sous l’autre"
+   ]
+  },
+  {
+   "v": "1.2",
+   "d": "2026-12-16",
+   "n": [
+    "Accès aux maquettes de nouvelle interface depuis l’accueil, même hors ligne"
+   ]
+  },
+  {
+   "v": "1.1",
+   "d": "2026-12-16",
+   "n": [
+    "Score du quiz affiché correctement",
+    "Numéro de version sur l’accueil et dans les Réglages"
+   ]
+  },
+  {
+   "v": "1.0",
+   "d": "2026-12-16",
+   "n": [
+    "Création de l’appli : anglais (English for Future Engineers, leçons 1 à 9) en parcours d’étapes",
+    "Cartes qui se retournent, quiz, animations et confettis",
+    "Accueil avec le choix de la matière",
+    "Assistant IA Gemini : réponses en direct, questions tirées du cours, discussion libre",
+    "Réglages : couleurs, clair / sombre / nuit, taille du texte, animations",
+    "Les cartes ratées reviennent plus tard ; remise à zéro par étape"
+   ]
+  }
+ ],
+ "beta": [
+  {
+   "v": "3.5",
+   "d": "2026-12-18",
+   "n": [
+    "Mise à jour en direct, avec un message qui montre les nouveautés"
+   ]
+  },
+  {
+   "v": "3.4",
+   "d": "2026-12-18",
+   "n": [
+    "Vraie Terre en 3D (images NASA)",
+    "Stockage de fichiers sur le téléphone et jauge de stockage"
+   ]
+  },
+  {
+   "v": "3.3",
+   "d": "2026-12-18",
+   "n": [
+    "Accueil « Que veux-tu faire ? »",
+    "3D plus réaliste et animations fluides à toute fréquence d’écran"
+   ]
+  },
+  {
+   "v": "3.2",
+   "d": "2026-12-18",
+   "n": [
+    "Interface façon Apple et scènes 3D interactives"
+   ]
+  },
+  {
+   "v": "3.1",
+   "d": "2026-12-18",
+   "n": [
+    "Interface « cinéma » : paysages, grands titres, étapes numérotées"
+   ]
+  },
+  {
+   "v": "3.0",
+   "d": "2026-12-17",
+   "n": [
+    "Accueil à onglets : Accueil, Anglais, Maths, Budget"
+   ]
+  },
+  {
+   "v": "2.32",
+   "d": "2026-12-17",
+   "n": [
+    "La couleur choisie dans les Réglages donne le ton à toute la bêta"
+   ]
+  },
+  {
+   "v": "2.31",
+   "d": "2026-12-17",
+   "n": [
+    "Interface façon Liquid Glass"
+   ]
+  },
+  {
+   "v": "2.3",
+   "d": "2026-12-17",
+   "n": [
+    "Première version bêta, avec un nouvel accueil"
+   ]
+  }
+ ]
+};

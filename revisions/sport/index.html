@@ -17,6 +17,7 @@
 <script src="../sync.js" defer></script>
 <script src="../ia.js"></script>
 <script src="sport.js"></script>
+<script src="figures.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--line:light-dark(#dde0ee,#28315e);--ok:#25b463;--ko:#e0243c;--sc:#ff5a36;--sc2:#e0243c}
 *{box-sizing:border-box;min-width:0}
@@ -44,6 +45,7 @@ h2:first-child{margin-top:0}
 .exl{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
 .exl li{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:14px;padding:10px 12px}
 .exl i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;color:#fff;background:var(--sc)}
+.exl li>span{flex:1}.exl .mf{flex:none;width:104px;color:var(--ink);--fig-acc:var(--sc)}
 .exl b{display:block;font-size:15px;line-height:1.25}.exl small{color:var(--mute);font-size:13px}
 .big{display:block;width:100%;border:0;border-radius:16px;padding:15px;font-weight:700;font-size:17px;background:var(--sc);color:#fff;text-align:center;text-decoration:none}
 .big.alt{background:var(--bg);color:var(--ink)}
@@ -84,16 +86,19 @@ details.card>div{padding:0 18px 18px}
 #play .top{display:flex;justify-content:space-between;align-items:center;font-size:14px;opacity:.85}
 #play .top button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:8px 14px;font-weight:600}
 .pbar{height:5px;border-radius:3px;background:rgba(255,255,255,.15);margin:12px 0 0;overflow:hidden}.pbar i{display:block;height:100%;background:var(--sc);width:0;transition:width .3s}
-.ring{position:relative;width:min(70vw,300px);aspect-ratio:1;margin:auto auto 18px}
+.pfig{color:#fff;--fig-acc:var(--sc);width:min(88vw,420px);margin:14px auto 0;transition:opacity .3s}
+#play.rest .pfig{opacity:.5}
+.ring{position:relative;width:min(44vw,190px);aspect-ratio:1;margin:6px auto 10px}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:10}
 .ring .bgc{stroke:rgba(255,255,255,.12)}.ring .fg{stroke:var(--sc);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
 #play.rest .ring .fg{stroke:#40c8e0}
-.ring .num{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(56px,18vw,86px);font-weight:800;font-variant-numeric:tabular-nums}
-.ring .lab{position:absolute;left:0;right:0;bottom:24%;text-align:center;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(44px,13vw,64px);font-weight:800;font-variant-numeric:tabular-nums}
+.ring .lab{position:absolute;left:0;right:0;bottom:20%;text-align:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
 #pN{font-size:clamp(24px,7vw,32px);font-weight:800;text-align:center;line-height:1.15;margin:0}
 #pV{text-align:center;color:#ffb199;font-weight:700;margin:4px 0 8px}
 #pC{text-align:center;font-size:15px;opacity:.85;margin:0 auto 10px;max-width:480px;min-height:3em}
+#pRun .ctr{margin-top:auto}
 #pNext{text-align:center;font-size:14px;opacity:.65;margin:0 0 16px}
 .ctr{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px}
 .ctr button{border:0;border-radius:18px;padding:16px;font-weight:700;font-size:16px;background:rgba(255,255,255,.14);color:#fff}
@@ -156,6 +161,7 @@ details.card>div{padding:0 18px 18px}
   <div class="top"><span id="pStep">1/18</span><button id="pX">Arrêter</button></div>
   <div class="pbar"><i id="pBar"></i></div>
   <div id="pRun" style="display:flex;flex-direction:column;flex:1">
+    <div class="pfig" id="pFig"></div>
     <div class="ring"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="pRing" cx="60" cy="60" r="52"/></svg><div class="num" id="pNum">40</div><div class="lab" id="pLab">Effort</div></div>
     <p id="pN"></p><p id="pV"></p><p id="pC"></p><p id="pNext"></p>
     <div class="ctr"><button id="pPrev">◀︎</button><button class="pp" id="pPP">Pause</button><button id="pSkip">▶︎</button></div>
@@ -179,10 +185,11 @@ function render(){
   }else{
     const k=K[kind],mins=Math.round(SP.total(kind)/60);
     $('#today').innerHTML=`<div class="eb">${k.s} · ${mins} min${n.bonus&&!pick?' · bonus':''}</div><div class="t">${k.n}</div><p class="why${n.src==='ia'&&!pick?' ia':''}">${pick?'Séance choisie par toi.':esc(n.why)}</p>
-      <ul class="exl">${k.ex.map((id,i)=>`<li><i>${i+1}</i><span><b>${E[id].n}</b><small>${esc(E[id].v[SP.lv(id)])}</small></span></li>`).join('')}</ul>
+      <ul class="exl">${k.ex.map((id,i)=>`<li><i>${i+1}</i><span><b>${E[id].n}</b><small>${esc(E[id].v[SP.lv(id)])}</small></span><span class="mf" data-fig="${id}"></span></li>`).join('')}</ul>
       <button class="big" id="go">Commencer</button>
       <div class="kinds">${Object.entries(K).map(([id,v])=>`<button data-k="${id}" aria-pressed="${id===kind}">${v.s}</button>`).join('')}</div>
       <p class="muted" style="margin:10px 0 0">2 tours de 4 exercices : 40 s d’effort, 20 s de pause, avec 1 min d’échauffement et 1 min d’étirements.</p>`;
+    $('#today').querySelectorAll('[data-fig]').forEach(el=>FIG.mount(el,el.dataset.fig));
     $('#go').onclick=()=>start(kind);
     $('#today').querySelectorAll('.kinds [data-k]').forEach(b=>b.onclick=()=>{pick=b.dataset.k===n.kind?null:b.dataset.k;render()});
   }
@@ -255,6 +262,8 @@ function show(){
   $('#pC').textContent=s.type==='rest'?(nx?'Prépare-toi : '+nx.n+(nx.v?' ('+nx.v+')':''):''):s.c;
   $('#pNext').textContent=s.type!=='rest'&&nx?'Ensuite : '+nx.n:'';
   $('#pPP').textContent=P.paused?'Reprendre':'Pause';
+  const fid=s.type==='work'?s.id:s.type==='warm'?'warm':s.type==='cool'?'cool':(nx&&(nx.id||(nx.type==='cool'?'cool':'')));
+  if(P.fig!==fid){P.stopFig?.();P.fig=fid;P.stopFig=FIG.mount($('#pFig'),fid)}
   num();
 }
 function num(){const s=P.st[P.i];$('#pNum').textContent=Math.ceil(P.left);$('#pRing').style.strokeDashoffset=C*(1-P.left/s.d)}
@@ -269,7 +278,7 @@ function go(d,auto){P.i+=d;if(P.i<0)P.i=0;if(P.i>=P.st.length)return finish();P.
 $('#pPP').onclick=()=>{P.paused=!P.paused;P.last=performance.now();show()};
 $('#pSkip').onclick=()=>go(1);$('#pPrev').onclick=()=>go(-1);
 $('#pX').onclick=()=>{if(P&&P.i>P.st.length/2&&confirm('Tu as fait plus de la moitié : enregistrer la séance ?'))return finish();if(!P||confirm('Arrêter la séance ?'))close()};
-function close(){P=null;window.REV_BUSY=false;$('#play').hidden=true;document.body.style.overflow='';wake(false);render()}
+function close(){P?.stopFig?.();P=null;window.REV_BUSY=false;$('#play').hidden=true;document.body.style.overflow='';wake(false);render()}
 function finish(){
   const kind=P.kind,ids=K[kind].ex,secs=P.st.slice(0,Math.min(P.i+1,P.st.length)).reduce((a,s)=>a+s.d,0);P.paused=true;
   $('#pRun').style.display='none';const R=$('#pRate');R.hidden=false;$('#pBar').style.width='100%';

@@ -1,7 +1,22 @@
 {
- "v": "3.2",
- "build": "20261220145653",
+ "v": "3.3",
+ "build": "20261220150549",
  "notes": [
+  {
+   "b": "20261220150549",
+   "v": "3.3",
+   "t": "Nouvel accueil : tu choisis entre Cours et Sport"
+  },
+  {
+   "b": "20261220150549",
+   "v": "3.3",
+   "t": "Animations qui montrent chaque exercice de sport, dans la liste et pendant la séance"
+  },
+  {
+   "b": "20261220150549",
+   "v": "3.3",
+   "t": "Historique de toutes les versions dans les Réglages"
+  },
   {
    "b": "20261220145653",
    "v": "3.2",

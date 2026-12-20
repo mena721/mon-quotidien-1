@@ -514,7 +514,7 @@ function tab(t,keepFocus){
   scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
-$('#back').onclick=()=>{if(view==='step')tab('home');else location.href='../'};
+$('#back').onclick=()=>{if(view==='step')tab('home');else location.href='../#cours'};
 function openStep(k){stepK=k;tab('step')}
 
 /* ---------- home: parcours ---------- */

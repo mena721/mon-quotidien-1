@@ -21,6 +21,7 @@
 <script src="matieres/fiches.js"></script>
 <script src="matieres/mat.js"></script>
 <script src="sport/sport.js"></script>
+<script src="sport/figures.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--hot:var(--hot);--line:light-dark(#dde0ee,#28315e)}
 *{box-sizing:border-box;min-width:0}
@@ -73,6 +74,11 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 .td small{display:block;opacity:.9;font-size:14px}
 .td .pr{background:rgba(255,255,255,.22)}.td .pr i{background:#fff}
 .td .cta{display:inline-block;margin-top:14px;background:rgba(255,255,255,.2);border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px}
+.big2{min-height:170px;padding-right:120px}
+.big2 b{font-size:30px}
+.big2 .art{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:110px;text-align:center;font:italic 700 92px/1 Georgia,serif;opacity:.9}
+.big2 .art.fig{font:inherit;color:#fff;--fig-acc:#ffd166;width:120px;right:4px}
+.bk{border:0;background:none;color:var(--hot);font-weight:700;font-size:16px;padding:6px 0 14px;min-height:44px}
 .strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 14px;margin:0 -2px 18px;scrollbar-width:none;scroll-snap-type:x mandatory}
 .strip a{flex:none;scroll-snap-align:start;width:112px;border-radius:18px;padding:12px;text-decoration:none;color:var(--ink);background:var(--soft);border:2px solid transparent}
 .strip a.now{border-color:var(--sc)}
@@ -98,19 +104,25 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
   <h1>Mes révisions</h1>
 </header>
 <main>
-  <section id="plan" hidden>
-    <h2>Planning des partiels</h2>
-    <a class="td" id="tday"></a>
-    <div class="strip" id="strip"></div>
+  <section id="vHome">
+    <h2>Que veux-tu faire ?</h2>
+    <a class="td big2" id="cours" href="#cours" style="--sc:var(--c2)"><span class="art">∫</span><span class="w" id="coW">Révisions</span><b>Cours</b><small id="coS">Fiches, cartes et quiz</small><small id="coE"></small><span class="cta">Réviser →</span></a>
+  <a class="td big2" id="sport" href="sport/" style="--sc:#ff5a36"><span class="art fig" id="spFig"></span><span class="w" id="spW">Bras · 10 min · sans matériel</span><b id="spT">Séance du jour</b><small id="spS"></small><span class="cta">Commencer →</span></a>
   </section>
-  <h2>Sport</h2>
-  <a class="td" id="sport" href="sport/" style="--sc:#ff5a36"><span class="w" id="spW">Bras · 10 min · sans matériel</span><b id="spT">Séance du jour</b><small id="spS"></small><span class="cta">Commencer →</span></a>
-  <h2>Tes matières</h2>
-  <div class="subj" id="subj">
-    <button class="s en" id="en"><span class="ic">EN</span><span><b>Anglais</b><small>English for Future Engineers · 15 étapes</small><span class="pr"><i id="enp"></i></span><small id="ent" style="margin-top:6px">Ton parcours vers le test</small></span><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-  </div>
-  <a class="mq" href="maquettes/"><span>🎨</span><span><b>Nouvelle interface</b><small>Voir les 3 maquettes et choisir</small></span><span>→</span></a>
-  <p id="msg" aria-live="polite"></p>
+  <section id="vCours" hidden>
+    <button class="bk" id="bk">‹ Accueil</button>
+    <section id="plan" hidden>
+      <h2>Planning des partiels</h2>
+      <a class="td" id="tday"></a>
+      <div class="strip" id="strip"></div>
+    </section>
+    <h2>Tes matières</h2>
+    <div class="subj" id="subj">
+      <button class="s en" id="en"><span class="ic">EN</span><span><b>Anglais</b><small>English for Future Engineers · 15 étapes</small><span class="pr"><i id="enp"></i></span><small id="ent" style="margin-top:6px">Ton parcours vers le test</small></span><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+    </div>
+    <a class="mq" href="maquettes/"><span>🎨</span><span><b>Nouvelle interface</b><small>Voir les 3 maquettes et choisir</small></span><span>→</span></a>
+    <p id="msg" aria-live="polite"></p>
+  </section>
   <p class="note">Fonctionne sans internet. Tes progrès sont enregistrés sur ce téléphone.</p>
   <p class="note ver">Version <span id="ver"></span></p>
   <script>document.getElementById('ver').textContent=window.REV_VERSION</script>
@@ -151,7 +163,18 @@ function rSport(){const SP=window.SPORT;if(!SP)return;const n=SP.next(),w=SP.wee
   if(n.kind==='repos'){$('#spW').textContent='Bras · jour de repos';$('#spT').textContent='Repos aujourd’hui 😌'}
   else{const k=SP.KINDS[n.kind];$('#spW').textContent='Bras · '+Math.round(SP.total(n.kind)/60)+' min · sans matériel';$('#spT').textContent=k.n}
   $('#spS').textContent=w+' séance'+(w>1?'s':'')+' cette semaine'+(SP.streak()>1?' · '+SP.streak()+' jours d’affilée':'')}
-rSport();addEventListener('sport:changed',rSport);addEventListener('pageshow',e=>{if(e.persisted)rSport()});addEventListener('pageshow',e=>{if(e.persisted)rMat()});
+rSport();addEventListener('sport:changed',rSport);
+if(window.FIG)FIG.mount($('#spFig'),'curlsac');
+/* accueil : Cours ou Sport */
+function rCours(){const c=M.current(),n=M.F.subjects.filter(s=>!s.soon).length+1;
+  $('#coW').textContent='Révisions · '+n+' matières';
+  if(c){const sj=M.subj(c.subject);$('#coS').textContent=M.when(c.date)+' : '+sj.name}
+  let r=null;try{const v=localStorage.getItem('efe-ready');if(v!=null)r=+v}catch(e){}
+  $('#coE').textContent=r!=null?'Anglais : préparation '+r+' %':'Anglais, maths, info…'}
+rCours();
+function route(){const c=location.hash==='#cours';$('#vHome').hidden=c;$('#vCours').hidden=!c;if(c)rMat()}
+$('#bk').onclick=()=>{history.pushState(null,'',location.pathname);route();scrollTo({top:0})};
+addEventListener('hashchange',()=>{route();scrollTo({top:0})});route();addEventListener('pageshow',e=>{if(e.persisted)rSport()});addEventListener('pageshow',e=>{if(e.persisted)rMat()});
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
   /* nouvelle version installée : on recharge une fois pour l'afficher */
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('sw-r')){sessionStorage.setItem('sw-r',1);location.reload()}})}

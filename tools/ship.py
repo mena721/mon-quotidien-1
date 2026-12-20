@@ -21,6 +21,21 @@ old = json.loads(vf.read_text()) if vf.exists() else {}
 j = {'v': v, 'build': build, 'notes': ([{'b': build, 'v': v, 't': n} for n in notes] + old.get('notes', []))[:40]}
 vf.write_text(json.dumps(j, ensure_ascii=False, indent=1) + '\n')
 root = pathlib.Path(__file__).resolve().parent.parent
+# historique des versions affiché dans les Réglages
+hf = root / 'revisions' / 'versions.js'
+if hf.exists():
+    txt = hf.read_text()
+    head, body = txt.split('window.REV_VERSIONS=', 1)
+    H = json.loads(body.strip().rstrip(';'))
+    lst = H['normal' if normal else 'beta']
+    e = next((x for x in lst if x['v'] == v), None)
+    if not e:
+        e = {'v': v, 'd': datetime.date.today().isoformat(), 'n': []}
+        lst.insert(0, e)
+    for n in notes:
+        if n not in e['n']:
+            e['n'].append(n)
+    hf.write_text(head + 'window.REV_VERSIONS=' + json.dumps(H, ensure_ascii=False, indent=1) + ';\n')
 msg = ("Révisions " if normal else "Bêta ") + f"{v} : " + ' ; '.join(notes) + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_019Qgs71R53UaqvGEUKDDZWB"
 subprocess.run(['git', '-C', root, 'add', '-A'], check=True)
 subprocess.run(['git', '-C', root, '-c', 'user.name=mena721', '-c', 'user.email=mena721@users.noreply.github.com', 'commit', '-qm', msg], check=True)
