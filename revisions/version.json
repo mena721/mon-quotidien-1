@@ -1,0 +1,26 @@
+{
+ "v": "3.0",
+ "build": "20261220123656",
+ "notes": [
+  {
+   "b": "20261220123656",
+   "v": "3.0",
+   "t": "4 nouvelles matières tirées de ton document de fiches : Méthodes numériques, Analyse de Fourier, Bases de données, Python"
+  },
+  {
+   "b": "20261220123656",
+   "v": "3.0",
+   "t": "Nouveau : planning des partiels sur l'accueil, avec la fiche du jour et ses tâches à cocher"
+  },
+  {
+   "b": "20261220123656",
+   "v": "3.0",
+   "t": "Pour chaque matière : fiches, cartes de révision qui reviennent au bon moment, et quiz"
+  },
+  {
+   "b": "20261220123656",
+   "v": "3.0",
+   "t": "Mise à jour en direct de l'appli"
+  }
+ ]
+}

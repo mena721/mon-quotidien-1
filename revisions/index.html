@@ -16,6 +16,8 @@
 <script src="theme.js"></script>
 <script src="sync-config.js"></script>
 <script src="sync.js" defer></script>
+<script src="matieres/fiches.js"></script>
+<script src="matieres/mat.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--hot:var(--hot);--line:light-dark(#dde0ee,#28315e)}
 *{box-sizing:border-box;min-width:0}
@@ -54,6 +56,28 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 .note{font-size:13px;color:var(--mute);margin-top:26px}
 .syncl{display:block;text-decoration:none;color:var(--mute);font-weight:500}
 .note.ver{margin-top:6px;text-align:center;font-weight:600;letter-spacing:.02em}
+.sj{background:var(--soft);color:var(--ink)}
+.sj .ic{background:var(--sc);color:#fff;font-size:22px;box-shadow:0 8px 18px -10px var(--sc)}
+.sj .pr{background:light-dark(#dde0ee,#28315e)}.sj .pr i{background:var(--sc)}
+.sj .go{background:light-dark(#fff,#0c1330)}.sj .go svg{stroke:var(--ink)}
+.sj.soonr{opacity:.6}.sj.soonr .ic{box-shadow:none}
+.subj .s{animation-delay:calc(var(--n,0)*.05s)}
+.td{position:relative;overflow:hidden;display:block;width:100%;text-align:left;border:0;border-radius:24px;padding:18px;color:#fff;text-decoration:none;background:linear-gradient(150deg,var(--sc),color-mix(in srgb,var(--sc) 60%,#000));box-shadow:0 16px 32px -16px var(--sc);animation:rise .5s cubic-bezier(.2,.8,.2,1) both;margin-bottom:12px}
+.td:after{content:"";position:absolute;right:-50px;top:-60px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.2),transparent 70%)}
+.td>*{position:relative}
+.td .w{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.85}
+.td b{display:block;font-size:22px;line-height:1.2;margin:4px 0 2px}
+.td small{display:block;opacity:.9;font-size:14px}
+.td .pr{background:rgba(255,255,255,.22)}.td .pr i{background:#fff}
+.td .cta{display:inline-block;margin-top:14px;background:rgba(255,255,255,.2);border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 14px;margin:0 -2px 18px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.strip a{flex:none;scroll-snap-align:start;width:112px;border-radius:18px;padding:12px;text-decoration:none;color:var(--ink);background:var(--soft);border:2px solid transparent}
+.strip a.now{border-color:var(--sc)}
+.strip a.done{opacity:.55}
+.strip .k{font-size:12px;font-weight:700;color:var(--sc);text-transform:uppercase}
+.strip .n{display:block;font-weight:800;font-size:20px;line-height:1.1}
+.strip .m{display:block;font-size:13px;color:var(--mute);line-height:1.25;margin-top:4px}
+.strip .ck{display:block;font-size:12px;font-weight:700;margin-top:6px;color:var(--mute)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .mq{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px;border-radius:20px;text-decoration:none;color:inherit;border:1.5px solid color-mix(in srgb,var(--hot) 45%,transparent);background:color-mix(in srgb,var(--hot) 10%,transparent)}
@@ -71,11 +95,14 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
   <h1>Mes révisions</h1>
 </header>
 <main>
-  <h2>Choisis ta matière</h2>
-  <div class="subj">
+  <section id="plan" hidden>
+    <h2>Planning des partiels</h2>
+    <a class="td" id="tday"></a>
+    <div class="strip" id="strip"></div>
+  </section>
+  <h2>Tes matières</h2>
+  <div class="subj" id="subj">
     <button class="s en" id="en"><span class="ic">EN</span><span><b>Anglais</b><small>English for Future Engineers · 15 étapes</small><span class="pr"><i id="enp"></i></span><small id="ent" style="margin-top:6px">Ton parcours vers le test</small></span><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-    <button class="s ma" data-soon="Maths"><span class="ic">π</span><span><b>Maths</b><small>Le contenu arrive bientôt</small></span><span class="soon">Bientôt</span></button>
-    <button class="s add" data-soon="autre"><span class="ic">+</span><span><b>Autre matière</b><small>À ajouter plus tard</small></span><span></span></button>
   </div>
   <a class="mq" href="maquettes/"><span>🎨</span><span><b>Nouvelle interface</b><small>Voir les 3 maquettes et choisir</small></span><span>→</span></a>
   <p id="msg" aria-live="polite"></p>
@@ -95,9 +122,25 @@ $('#today').textContent=d.charAt(0).toUpperCase()+d.slice(1);
 let r=null;try{const v=localStorage.getItem('efe-ready');if(v!=null)r=+v}catch(e){}
 if(r!=null){$('#ent').textContent='Préparation : '+r+' %';requestAnimationFrame(()=>requestAnimationFrame(()=>$('#enp').style.width=Math.max(r,2)+'%'))}
 $('#en').onclick=()=>{location.href='anglais/'};
-document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>{
-  $('#msg').textContent=b.dataset.soon==='Maths'?'Les maths arrivent bientôt : envoie tes cours à Claude pour remplir cette matière.':'Pour ajouter une matière, envoie tes cours à Claude.';
-});
+/* ---------- matières + planning (depuis le document de fiches) ---------- */
+const M=window.MAT,arrow='<span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
+function rMat(){
+  const box=$('#subj');box.querySelectorAll('.sj').forEach(x=>x.remove());
+  M.F.subjects.forEach((sj,i)=>{const p=M.progress(sj.id),nd=M.days(sj.id).length,b=document.createElement('button');
+    b.className='s sj'+(sj.soon?' soonr':'');b.style.setProperty('--sc',sj.color);b.style.setProperty('--n',i+1);
+    b.innerHTML=`<span class="ic">${sj.icon}</span><span><b>${sj.name}</b><small>${sj.soon?'Fiches en préparation':nd+' fiche'+(nd>1?'s':'')+' · '+p.n+' cartes · '+p.due+' à revoir'}</small>${sj.soon?'':`<span class="pr"><i style="width:${Math.max(p.pct,2)}%"></i></span>`}</span>${sj.soon?'<span class="soon">Bientôt</span>':arrow}`;
+    b.onclick=()=>{if(sj.soon){$('#msg').textContent=sj.name+' arrive dès que sa fiche est ajoutée au document.';return}location.href='matieres/?s='+sj.id};
+    box.appendChild(b)});
+  const days=M.F.days;if(!days.length)return;
+  $('#plan').hidden=false;const cur=M.current(),t=M.today();
+  const sj=M.subj(cur.subject),dn=M.dayDone(cur),td=$('#tday');
+  td.style.setProperty('--sc',sj.color);td.href='matieres/?s='+sj.id+'#day-'+cur.id;
+  td.innerHTML=`<span class="w">${M.when(cur.date)} · ${cur.wd} ${cur.date.slice(8)}/${cur.date.slice(5,7)}</span><b>${sj.name}</b><small>${cur.title}</small><span class="pr"><i style="width:${dn.n?Math.max(dn.k/dn.n*100,3):0}%"></i></span><small style="margin-top:6px">${dn.n?dn.k+' / '+dn.n+' tâches faites':''} · ${cur.cards.length} cartes</small><span class="cta">Ouvrir la fiche →</span>`;
+  $('#strip').innerHTML=days.map(d=>{const s=M.subj(d.subject),k=M.dayDone(d);
+    return `<a href="matieres/?s=${s.id}#day-${d.id}" style="--sc:${s.color}" class="${d.id===cur.id?'now':''}${k.n&&k.k===k.n?' done':''}"><span class="k">${d.wd.slice(0,3)}.</span><span class="n">${d.date.slice(8)}/${d.date.slice(5,7)}</span><span class="m">${s.name}</span><span class="ck">${k.n&&k.k===k.n?'✓ Fait':k.k+'/'+k.n}</span></a>`}).join('');
+  requestAnimationFrame(()=>$('#strip .now')?.scrollIntoView({inline:'start',block:'nearest'}));
+}
+rMat();addEventListener('mat:changed',rMat);addEventListener('pageshow',e=>{if(e.persisted)rMat()});
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
   /* nouvelle version installée : on recharge une fois pour l'afficher */
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('sw-r')){sessionStorage.setItem('sw-r',1);location.reload()}})}
