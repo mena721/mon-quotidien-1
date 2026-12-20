@@ -33,7 +33,7 @@ apply();
 addEventListener('storage',e=>{if(e.key===KEY)apply()});
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…), version suivante entière (2.0) pour un gros changement */
-window.REV_VERSION='3.1';window.REV_BUILD='20261220131256';
+window.REV_VERSION='3.2';window.REV_BUILD='20261220145653';
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
 /* Mise à jour en direct : dès qu'une nouvelle version est en ligne, la page se recharge toute seule
@@ -60,7 +60,7 @@ async function check(){
   if(busy||document.hidden||!navigator.onLine)return;busy=true;
   try{const j=await (await fetch(URLV+'?t='+Date.now(),{cache:'no-store'})).json();
     if(j.build&&window.REV_BUILD!=='dev'&&j.build!==window.REV_BUILD&&Date.now()>later){
-      if(typing()){const b=toast('<span class="dot"></span><b>Version '+j.v+' disponible</b><div class="row"><button data-l>Plus tard</button><button class="p" data-u>Mettre à jour</button></div>');
+      if(typing()||window.REV_BUSY){const b=toast('<span class="dot"></span><b>Version '+j.v+' disponible</b><div class="row"><button data-l>Plus tard</button><button class="p" data-u>Mettre à jour</button></div>');
         b.querySelector('[data-u]').onclick=reload;b.querySelector('[data-l]').onclick=()=>{later=Date.now()+120000;hide()}}
       else{toast('<span class="dot"></span><b>Mise à jour vers la '+j.v+'…</b>');setTimeout(reload,900)}}
   }catch(e){}busy=false}

@@ -60,7 +60,7 @@ async function check(){
   if(busy||document.hidden||!navigator.onLine)return;busy=true;
   try{const j=await (await fetch(URLV+'?t='+Date.now(),{cache:'no-store'})).json();
     if(j.build&&window.REV_BUILD!=='dev'&&j.build!==window.REV_BUILD&&Date.now()>later){
-      if(typing()){const b=toast('<span class="dot"></span><b>Version '+j.v+' disponible</b><div class="row"><button data-l>Plus tard</button><button class="p" data-u>Mettre à jour</button></div>');
+      if(typing()||window.REV_BUSY){const b=toast('<span class="dot"></span><b>Version '+j.v+' disponible</b><div class="row"><button data-l>Plus tard</button><button class="p" data-u>Mettre à jour</button></div>');
         b.querySelector('[data-u]').onclick=reload;b.querySelector('[data-l]').onclick=()=>{later=Date.now()+120000;hide()}}
       else{toast('<span class="dot"></span><b>Mise à jour vers la '+j.v+'…</b>');setTimeout(reload,900)}}
   }catch(e){}busy=false}

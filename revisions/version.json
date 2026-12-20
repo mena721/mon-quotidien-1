@@ -1,7 +1,22 @@
 {
- "v": "3.1",
- "build": "20261220131256",
+ "v": "3.2",
+ "build": "20261220145653",
  "notes": [
+  {
+   "b": "20261220145653",
+   "v": "3.2",
+   "t": "Nouveau : espace Sport pour les bras, avec des séances de 10 min sans matériel et un minuteur guidé"
+  },
+  {
+   "b": "20261220145653",
+   "v": "3.2",
+   "t": "Une séance salle prête à suivre pour les jours où tu y vas"
+  },
+  {
+   "b": "20261220145653",
+   "v": "3.2",
+   "t": "Coach IA : raconte ce que tu as fait en plus, il adapte ton planning et tes niveaux"
+  },
   {
    "b": "20261220131256",
    "v": "3.1",

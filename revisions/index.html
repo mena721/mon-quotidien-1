@@ -20,6 +20,7 @@
 <script src="lib/katex/katex.min.js"></script>
 <script src="matieres/fiches.js"></script>
 <script src="matieres/mat.js"></script>
+<script src="sport/sport.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--hot:var(--hot);--line:light-dark(#dde0ee,#28315e)}
 *{box-sizing:border-box;min-width:0}
@@ -102,6 +103,8 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
     <a class="td" id="tday"></a>
     <div class="strip" id="strip"></div>
   </section>
+  <h2>Sport</h2>
+  <a class="td" id="sport" href="sport/" style="--sc:#ff5a36"><span class="w" id="spW">Bras · 10 min · sans matériel</span><b id="spT">Séance du jour</b><small id="spS"></small><span class="cta">Commencer →</span></a>
   <h2>Tes matières</h2>
   <div class="subj" id="subj">
     <button class="s en" id="en"><span class="ic">EN</span><span><b>Anglais</b><small>English for Future Engineers · 15 étapes</small><span class="pr"><i id="enp"></i></span><small id="ent" style="margin-top:6px">Ton parcours vers le test</small></span><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
@@ -143,7 +146,12 @@ function rMat(){
   M.texAll(document);
   requestAnimationFrame(()=>$('#strip .now')?.scrollIntoView({inline:'start',block:'nearest'}));
 }
-rMat();addEventListener('mat:changed',rMat);addEventListener('pageshow',e=>{if(e.persisted)rMat()});
+rMat();addEventListener('mat:changed',rMat);
+function rSport(){const SP=window.SPORT;if(!SP)return;const n=SP.next(),w=SP.week().filter(l=>SP.KINDS[l.kind]).length;
+  if(n.kind==='repos'){$('#spW').textContent='Bras · jour de repos';$('#spT').textContent='Repos aujourd’hui 😌'}
+  else{const k=SP.KINDS[n.kind];$('#spW').textContent='Bras · '+Math.round(SP.total(n.kind)/60)+' min · sans matériel';$('#spT').textContent=k.n}
+  $('#spS').textContent=w+' séance'+(w>1?'s':'')+' cette semaine'+(SP.streak()>1?' · '+SP.streak()+' jours d’affilée':'')}
+rSport();addEventListener('sport:changed',rSport);addEventListener('pageshow',e=>{if(e.persisted)rSport()});addEventListener('pageshow',e=>{if(e.persisted)rMat()});
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
   /* nouvelle version installée : on recharge une fois pour l'afficher */
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('sw-r')){sessionStorage.setItem('sw-r',1);location.reload()}})}
