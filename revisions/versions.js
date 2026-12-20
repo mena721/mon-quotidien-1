@@ -2,6 +2,13 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "3.6",
+   "d": "2026-12-20",
+   "n": [
+    "Minuteur de séance bien cadré sur tous les écrans : sur ordi, le personnage est à gauche et le minuteur à droite, et les boutons ne sont plus coupés"
+   ]
+  },
+  {
    "v": "3.5",
    "d": "2026-12-20",
    "n": [

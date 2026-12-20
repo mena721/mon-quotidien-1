@@ -1,7 +1,12 @@
 {
- "v": "3.5",
- "build": "20261220160922",
+ "v": "3.6",
+ "build": "20261220161600",
  "notes": [
+  {
+   "b": "20261220161600",
+   "v": "3.6",
+   "t": "Minuteur de séance bien cadré sur tous les écrans : sur ordi, le personnage est à gauche et le minuteur à droite, et les boutons ne sont plus coupés"
+  },
   {
    "b": "20261220160922",
    "v": "3.5",

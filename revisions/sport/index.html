@@ -97,10 +97,16 @@ details.card>div{padding:0 18px 18px}
 #play .top{display:flex;justify-content:space-between;align-items:center;font-size:14px;opacity:.85}
 #play .top button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:8px 14px;font-weight:600}
 .pbar{height:5px;border-radius:3px;background:rgba(255,255,255,.15);margin:12px 0 0;overflow:hidden}.pbar i{display:block;height:100%;background:var(--sc);width:0;transition:width .3s}
-.pfig{color:#fff;--fig-acc:var(--sc);width:min(94vw,520px);height:min(38vh,330px);margin:8px auto 0;transition:opacity .3s}
-.pfig.d2{height:auto}
+.pfig{color:#fff;--fig-acc:var(--sc);width:100%;height:100%;min-height:0;transition:opacity .3s}
+.pfig.d2{height:auto;max-width:520px;margin:auto}
+#pRun{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto auto auto auto;grid-template-areas:"fig" "ring" "n" "v" "c" "nx" "ctr";max-width:1180px;width:100%;margin:0 auto}
+#pFig{grid-area:fig}#pRun .ring{grid-area:ring}#pN{grid-area:n}#pV{grid-area:v}#pC{grid-area:c}#pNext{grid-area:nx}#pRun .ctr{grid-area:ctr}
+@media (min-width:820px) and (min-aspect-ratio:1/1){
+  #pRun{grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);grid-template-rows:1fr auto auto auto auto auto auto 1fr;grid-template-areas:"fig ." "fig ring" "fig n" "fig v" "fig c" "fig nx" "fig ctr" "fig .";column-gap:40px;padding:10px 0 0}
+  #pRun .ring{width:min(26vh,210px)}
+}
 #play.rest .pfig{opacity:.5}
-.ring{position:relative;width:min(44vw,190px);aspect-ratio:1;margin:6px auto 10px}
+.ring{position:relative;width:min(44vw,24vh,190px);aspect-ratio:1;margin:6px auto 10px}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:10}
 .ring .bgc{stroke:rgba(255,255,255,.12)}.ring .fg{stroke:var(--sc);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
@@ -109,9 +115,8 @@ details.card>div{padding:0 18px 18px}
 .ring .lab{position:absolute;left:0;right:0;bottom:20%;text-align:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
 #pN{font-size:clamp(24px,7vw,32px);font-weight:800;text-align:center;line-height:1.15;margin:0}
 #pV{text-align:center;color:#ffb199;font-weight:700;margin:4px 0 8px}
-#pC{text-align:center;font-size:15px;opacity:.85;margin:0 auto 10px;max-width:480px;min-height:3em}
-#pRun .ctr{margin-top:auto}
-#pNext{text-align:center;font-size:14px;opacity:.65;margin:0 0 16px}
+#pC{text-align:center;font-size:15px;opacity:.85;margin:0 auto 8px;max-width:480px}
+#pNext{text-align:center;font-size:14px;opacity:.65;margin:0 0 14px}
 .ctr{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px}
 .ctr button{border:0;border-radius:18px;padding:16px;font-weight:700;font-size:16px;background:rgba(255,255,255,.14);color:#fff}
 .ctr .pp{background:var(--sc)}
@@ -174,7 +179,7 @@ details.card>div{padding:0 18px 18px}
 <div id="play" hidden>
   <div class="top"><span id="pStep">1/18</span><button id="pX">Arrêter</button></div>
   <div class="pbar"><i id="pBar"></i></div>
-  <div id="pRun" style="display:flex;flex-direction:column;flex:1">
+  <div id="pRun">
     <div class="pfig" id="pFig"></div>
     <div class="ring"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="pRing" cx="60" cy="60" r="52"/></svg><div class="num" id="pNum">40</div><div class="lab" id="pLab">Effort</div></div>
     <p id="pN"></p><p id="pV"></p><p id="pC"></p><p id="pNext"></p>
@@ -276,7 +281,7 @@ const C=2*Math.PI*52;$('#pRing').style.strokeDasharray=C;
 function start(kind){
   P={kind,st:SP.steps(kind),i:0,left:0,paused:false,last:0};P.left=P.st[0].d;
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  window.REV_BUSY=true;$('#play').hidden=false;$('#pRun').style.display='flex';$('#pRate').hidden=true;document.body.style.overflow='hidden';wake(true);show();beep(660);
+  window.REV_BUSY=true;$('#play').hidden=false;$('#pRun').style.display='';$('#pRate').hidden=true;document.body.style.overflow='hidden';wake(true);show();beep(660);
   P.last=performance.now();tick();
 }
 function show(){
