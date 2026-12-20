@@ -21,7 +21,6 @@
 <script src="matieres/fiches.js"></script>
 <script src="matieres/mat.js"></script>
 <script src="sport/sport.js"></script>
-<script src="sport/figures.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--hot:var(--hot);--line:light-dark(#dde0ee,#28315e)}
 *{box-sizing:border-box;min-width:0}
@@ -77,7 +76,8 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 .big2{min-height:170px;padding-right:120px}
 .big2 b{font-size:30px}
 .big2 .art{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:110px;text-align:center;font:italic 700 92px/1 Georgia,serif;opacity:.9}
-.big2 .art.fig{font:inherit;color:#fff;--fig-acc:#ffd166;width:120px;right:4px}
+.big2 .art.fig{font:inherit;width:150px;right:-6px}
+.big2 .art.fig img{width:100%;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 .bk{border:0;background:none;color:var(--hot);font-weight:700;font-size:16px;padding:6px 0 14px;min-height:44px}
 .strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 14px;margin:0 -2px 18px;scrollbar-width:none;scroll-snap-type:x mandatory}
 .strip a{flex:none;scroll-snap-align:start;width:112px;border-radius:18px;padding:12px;text-decoration:none;color:var(--ink);background:var(--soft);border:2px solid transparent}
@@ -160,11 +160,12 @@ function rMat(){
 }
 rMat();addEventListener('mat:changed',rMat);
 function rSport(){const SP=window.SPORT;if(!SP)return;const n=SP.next(),w=SP.week().filter(l=>SP.KINDS[l.kind]).length;
-  if(n.kind==='repos'){$('#spW').textContent='Bras · jour de repos';$('#spT').textContent='Repos aujourd’hui 😌'}
-  else{const k=SP.KINDS[n.kind];$('#spW').textContent='Bras · '+Math.round(SP.total(n.kind)/60)+' min · sans matériel';$('#spT').textContent=k.n}
+  const gn=SP.GOALS[SP.goal()].n;
+  if(n.kind==='repos'){$('#spW').textContent=gn+' · jour de repos';$('#spT').textContent='Repos aujourd’hui 😌'}
+  else{const k=SP.KINDS[n.kind];$('#spW').textContent=gn+' · '+Math.round(SP.total(n.kind)/60)+' min';$('#spT').textContent=k.n;$('#spFig').innerHTML='<img alt="" src="sport/img/'+(SP.KINDS[n.kind].ex[0])+'.webp">'}
   $('#spS').textContent=w+' séance'+(w>1?'s':'')+' cette semaine'+(SP.streak()>1?' · '+SP.streak()+' jours d’affilée':'')}
 rSport();addEventListener('sport:changed',rSport);
-if(window.FIG)FIG.mount($('#spFig'),'curlsac');
+
 /* accueil : Cours ou Sport */
 function rCours(){const c=M.current(),n=M.F.subjects.filter(s=>!s.soon).length+1;
   $('#coW').textContent='Révisions · '+n+' matières';

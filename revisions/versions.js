@@ -2,6 +2,15 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "3.5",
+   "d": "2026-12-20",
+   "n": [
+    "Sport : choisis ton objectif à l’arrivée (gros bras, abdos, pectoraux, jambes, cardio, dos, corps complet), avec un programme pour chacun",
+    "18 nouveaux exercices sans matériel",
+    "Personnage 3D réaliste qui montre chaque exercice, en grand pendant la séance"
+   ]
+  },
+  {
    "v": "3.4",
    "d": "2026-12-20",
    "n": [

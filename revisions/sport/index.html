@@ -18,6 +18,8 @@
 <script src="../ia.js"></script>
 <script src="sport.js"></script>
 <script src="figures.js"></script>
+<script src="poses.js"></script>
+<script src="sport3d.js" defer></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--line:light-dark(#dde0ee,#28315e);--ok:#25b463;--ko:#e0243c;--sc:#ff5a36;--sc2:#e0243c}
 *{box-sizing:border-box;min-width:0}
@@ -42,6 +44,15 @@ h2:first-child{margin-top:0}
 .today .t{font-size:24px;font-weight:800;line-height:1.15;margin:2px 0 4px}
 .why{font-size:14px;color:var(--mute);margin:0 0 12px}
 .why.ia:before{content:"✨ ";}
+.goals{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.goals button{flex:none;scroll-snap-align:start;width:148px;border:2px solid transparent;border-radius:20px;padding:0 0 10px;text-align:left;background:var(--soft);overflow:hidden;position:relative}
+.goals button[aria-pressed=true]{border-color:var(--gc);box-shadow:0 10px 24px -14px var(--gc)}
+.goals .gi{display:block;height:98px;background:linear-gradient(160deg,color-mix(in srgb,var(--gc) 30%,var(--bg)),color-mix(in srgb,var(--gc) 8%,var(--bg)));position:relative}
+.goals .gi img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.goals b{display:block;font-size:15px;line-height:1.2;margin:8px 10px 2px}
+.goals small{display:block;font-size:12.5px;color:var(--mute);line-height:1.25;margin:0 10px}
+.goals .ck{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--gc);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800}
+.mf img{display:block;width:100%;height:auto}
 .exl{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
 .exl li{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:14px;padding:10px 12px}
 .exl i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;color:#fff;background:var(--sc)}
@@ -86,7 +97,8 @@ details.card>div{padding:0 18px 18px}
 #play .top{display:flex;justify-content:space-between;align-items:center;font-size:14px;opacity:.85}
 #play .top button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:8px 14px;font-weight:600}
 .pbar{height:5px;border-radius:3px;background:rgba(255,255,255,.15);margin:12px 0 0;overflow:hidden}.pbar i{display:block;height:100%;background:var(--sc);width:0;transition:width .3s}
-.pfig{color:#fff;--fig-acc:var(--sc);width:min(88vw,420px);margin:14px auto 0;transition:opacity .3s}
+.pfig{color:#fff;--fig-acc:var(--sc);width:min(94vw,520px);height:min(38vh,330px);margin:8px auto 0;transition:opacity .3s}
+.pfig.d2{height:auto}
 #play.rest .pfig{opacity:.5}
 .ring{position:relative;width:min(44vw,190px);aspect-ratio:1;margin:6px auto 10px}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -116,10 +128,12 @@ details.card>div{padding:0 18px 18px}
 <body>
 <header>
   <a class="back" href="../">‹ Accueil</a>
-  <h1>Sport · Bras</h1>
+  <h1 id="h1">Sport</h1>
   <div class="stats"><div><b id="stW">0</b><small>séances cette semaine</small></div><div><b id="stS">0</b><small>jours d’affilée</small></div><div><b id="stT">0</b><small>min cette semaine</small></div></div>
 </header>
 <main>
+  <h2>Ton objectif</h2>
+  <div class="goals" id="goals"></div>
   <h2>Séance du jour</h2>
   <section class="card today" id="today"></section>
 
@@ -145,7 +159,7 @@ details.card>div{padding:0 18px 18px}
     <button class="big" id="aGo">Enregistrer</button>
   </div></details>
   <details class="card" id="gymBox" style="margin-top:10px"><summary>Séance salle (≈ 35 min)</summary><div>
-    <p class="muted" style="margin:0 0 10px">Pour les jours où tu vas à la salle : 6 exercices pour les bras. Repos 1 min 30 entre les séries, et une charge avec laquelle les dernières répétitions sont dures.</p>
+    <p class="muted" style="margin:0 0 10px">Pour les jours où tu vas à la salle : des exercices adaptés à ton objectif. Repos 1 min 30 entre les séries, et une charge avec laquelle les dernières répétitions sont dures.</p>
     <ul class="gym" id="gym"></ul>
     <button class="big" id="gymGo">J’ai fait cette séance</button>
   </div></details>
@@ -176,7 +190,17 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const fmtD=d=>{const x=new Date(d+'T12:00');return x.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'})};
 let pick=null;
 /* ---------- accueil sport ---------- */
+const has3d=()=>window.SPORT3D&&SPORT3D.ok();
+function thumb(el,id){el.innerHTML='<img alt="" loading="lazy" src="img/'+id+'.webp">'}
+let goalsDone='';
+function rGoals(){const G=SP.GOALS,g=SP.goal(),key=g;if(goalsDone===key)return;goalsDone=key;
+  $('#goals').innerHTML=Object.entries(G).map(([id,o])=>`<button data-g="${id}" style="--gc:${o.c}" aria-pressed="${id===g}"><span class="gi" data-ic="${o.ic}"></span>${id===g?'<span class="ck">✓</span>':''}<b>${o.n}</b><small>${o.d}</small></button>`).join('');
+  $('#goals').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{SP.setGoal(b.dataset.g);pick=null;render();$('#today').scrollIntoView({behavior:'smooth',block:'start'})});
+  $('#goals').querySelectorAll('[data-ic]').forEach(el=>thumb(el,el.dataset.ic));
+  requestAnimationFrame(()=>$('#goals [aria-pressed=true]')?.scrollIntoView({inline:'nearest',block:'nearest'}));
+}
 function render(){
+  $('#h1').textContent='Sport · '+SP.GOALS[SP.goal()].n;rGoals();
   const w=SP.week();$('#stW').textContent=w.filter(l=>K[l.kind]).length;$('#stS').textContent=SP.streak();$('#stT').textContent=w.reduce((a,l)=>a+(+l.min||0),0);
   const n=SP.next(),kind=pick||n.kind;
   if(kind==='repos'&&!pick){
@@ -187,9 +211,9 @@ function render(){
     $('#today').innerHTML=`<div class="eb">${k.s} · ${mins} min${n.bonus&&!pick?' · bonus':''}</div><div class="t">${k.n}</div><p class="why${n.src==='ia'&&!pick?' ia':''}">${pick?'Séance choisie par toi.':esc(n.why)}</p>
       <ul class="exl">${k.ex.map((id,i)=>`<li><i>${i+1}</i><span><b>${E[id].n}</b><small>${esc(E[id].v[SP.lv(id)])}</small></span><span class="mf" data-fig="${id}"></span></li>`).join('')}</ul>
       <button class="big" id="go">Commencer</button>
-      <div class="kinds">${Object.entries(K).map(([id,v])=>`<button data-k="${id}" aria-pressed="${id===kind}">${v.s}</button>`).join('')}</div>
+      <div class="kinds">${[...SP.rot(),'L'].map(id=>`<button data-k="${id}" aria-pressed="${id===kind}">${K[id].s}</button>`).join('')}</div>
       <p class="muted" style="margin:10px 0 0">2 tours de 4 exercices : 40 s d’effort, 20 s de pause, avec 1 min d’échauffement et 1 min d’étirements.</p>`;
-    $('#today').querySelectorAll('[data-fig]').forEach(el=>FIG.mount(el,el.dataset.fig));
+    $('#today').querySelectorAll('[data-fig]').forEach(el=>thumb(el,el.dataset.fig));
     $('#go').onclick=()=>start(kind);
     $('#today').querySelectorAll('.kinds [data-k]').forEach(b=>b.onclick=()=>{pick=b.dataset.k===n.kind?null:b.dataset.k;render()});
   }
@@ -197,14 +221,16 @@ function render(){
   const S=SP.state(),t=SP.today(),plan=S.plan.filter(p=>p.d>=t);
   let rows=[];
   if(plan.length){rows=plan.slice(0,7).map(p=>({d:p.d,k:p.kind,why:p.why}));$('#planSrc').textContent='✨ Planning fait par ton coach IA. Il change dès que tu lui racontes une nouvelle activité.'}
-  else{const order=['A','B','C'],train=[1,1,1,0,1,1,0];let i=Math.max(0,order.indexOf(n.kind));
-    for(let d=0;d<7;d++){const day=SP.today(d);if(train[d]){rows.push({d:day,k:order[i%3]});i++}else rows.push({d:day,k:'repos'})}
+  else{const order=SP.rot(),train=[1,1,1,0,1,1,0];let i=Math.max(0,order.indexOf(n.kind));
+    for(let d=0;d<7;d++){const day=SP.today(d);if(train[d]){rows.push({d:day,k:order[i%order.length]});i++}else rows.push({d:day,k:'repos'})}
     if(n.kind==='L'||n.kind==='repos')rows[0].k=n.kind;
-    $('#planSrc').textContent='Cycle automatique : Poussée → Tirage → Mixte, avec 2 jours de repos. Envoie un message au coach pour un planning sur mesure.'}
+    $('#planSrc').textContent='Cycle automatique : '+order.map(k=>K[k].s).join(' → ')+', avec 2 jours de repos. Envoie un message au coach pour un planning sur mesure.'}
   const done=new Set(SP.logs().filter(l=>K[l.kind]).map(l=>l.d+l.kind));
   $('#plan').innerHTML=rows.map(r=>`<div class="${r.k==='repos'?'rep':''}"><b>${r.d===t?"Aujourd'hui":fmtD(r.d)}</b><span>${r.k==='repos'?'Repos':K[r.k].s+' · '+K[r.k].n}${done.has(r.d+r.k)?' ✓':''}${r.why?`<small>${esc(r.why)}</small>`:''}</span></div>`).join('');
+  rGym();
   /* niveaux */
-  $('#lvl').innerHTML=Object.entries(E).map(([id,e])=>`<div><span><b>${e.n}</b><small>${esc(e.v[SP.lv(id)])} · niveau ${SP.lv(id)+1}/${e.v.length}</small></span><span class="pm"><button data-l="${id}" data-d="-1" aria-label="Plus facile">−</button><button data-l="${id}" data-d="1" aria-label="Plus dur">+</button></span></div>`).join('');
+  const used=new Set([...SP.rot(),'L'].flatMap(k=>K[k].ex));
+  $('#lvl').innerHTML=Object.entries(E).filter(([id])=>used.has(id)).map(([id,e])=>`<div><span><b>${e.n}</b><small>${esc(e.v[SP.lv(id)])} · niveau ${SP.lv(id)+1}/${e.v.length}</small></span><span class="pm"><button data-l="${id}" data-d="-1" aria-label="Plus facile">−</button><button data-l="${id}" data-d="1" aria-label="Plus dur">+</button></span></div>`).join('');
   $('#lvl').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{SP.setLv(b.dataset.l,+b.dataset.d);SP.save();render()});
   /* historique */
   const L=SP.logs().slice(-25).reverse();
@@ -238,9 +264,9 @@ $('#aGo').onclick=()=>{
   $('#addBox').open=false;pick=null;render();scrollTo({top:0,behavior:'smooth'});
 };
 /* ---------- séance salle ---------- */
-$('#gym').innerHTML=SP.GYM.map((g,i)=>`<li><label><input type="checkbox" data-g="${i}"><span><b>${esc(g.n)}</b><small>${g.s}</small></span></label></li>`).join('');
-$('#gymGo').onclick=()=>{const ok=[...$('#gym').querySelectorAll('input:checked')].map(i=>SP.GYM[+i.dataset.g]);const list=ok.length?ok:SP.GYM;
-  SP.addLog({kind:'salle',label:'Séance salle bras',min:Math.max(10,list.length*6),m:[...new Set(list.flatMap(g=>g.m))],int:'forte',src:'app'});
+function rGym(){$('#gym').innerHTML=SP.gym().map((g,i)=>`<li><label><input type="checkbox" data-g="${i}"><span><b>${esc(g.n)}</b><small>${g.s}</small></span></label></li>`).join('')}
+$('#gymGo').onclick=()=>{const ok=[...$('#gym').querySelectorAll('input:checked')].map(i=>SP.gym()[+i.dataset.g]);const list=ok.length?ok:SP.gym();
+  SP.addLog({kind:'salle',label:'Séance salle · '+SP.GOALS[SP.goal()].n,min:Math.max(10,list.length*6),m:[...new Set(list.flatMap(g=>g.m))],int:'forte',src:'app'});
   $('#gym').querySelectorAll('input').forEach(i=>i.checked=false);$('#gymBox').open=false;pick=null;render();scrollTo({top:0,behavior:'smooth'})};
 /* ---------- lecteur de séance ---------- */
 let P=null,ac=null,lock=null;
@@ -263,7 +289,9 @@ function show(){
   $('#pNext').textContent=s.type!=='rest'&&nx?'Ensuite : '+nx.n:'';
   $('#pPP').textContent=P.paused?'Reprendre':'Pause';
   const fid=s.type==='work'?s.id:s.type==='warm'?'warm':s.type==='cool'?'cool':(nx&&(nx.id||(nx.type==='cool'?'cool':'')));
-  if(P.fig!==fid){P.stopFig?.();P.fig=fid;P.stopFig=FIG.mount($('#pFig'),fid)}
+  if(P.fig!==fid){P.stopFig?.();P.fig=fid;const el=$('#pFig');
+    if(has3d()){el.classList.remove('d2');P.stopFig=null;SPORT3D.mount(el,fid).then(f=>{if(P&&P.fig===fid)P.stopFig=f;else f()})}
+    else{el.classList.add('d2');P.stopFig=FIG.mount(el,fid)}}
   num();
 }
 function num(){const s=P.st[P.i];$('#pNum').textContent=Math.ceil(P.left);$('#pRing').style.strokeDashoffset=C*(1-P.left/s.d)}
