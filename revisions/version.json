@@ -1,10 +1,10 @@
 {
- "v": "3.0",
- "build": "20261220131134",
+ "v": "3.1",
+ "build": "20261220131256",
  "notes": [
   {
-   "b": "20261220131134",
-   "v": "3.0",
+   "b": "20261220131256",
+   "v": "3.1",
    "t": "Les formules de Méthodes numériques et d'Analyse de Fourier sont maintenant écrites en LaTeX, dans les fiches, les cartes et le quiz"
   },
   {
