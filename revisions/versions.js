@@ -2,6 +2,14 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "4.1",
+   "d": "2026-12-20",
+   "n": [
+    "Objectifs : jauge simplifiée, un arc arrondi qui se remplit comme monte un compteur (sans aiguille ni graduations)",
+    "Objectifs et accueil : design plus clair, fini le fond sombre"
+   ]
+  },
+  {
    "v": "4.0",
    "d": "2026-12-20",
    "n": [

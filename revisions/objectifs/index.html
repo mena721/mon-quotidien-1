@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0e1014">
+<meta name="theme-color" content="#f1efea">
 <link rel="manifest" href="../manifest.json">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon-192.png">
@@ -67,18 +67,18 @@ body.editing #edit{background:var(--ink);color:var(--bg)}
 
 /* ---------- tableau de bord ---------- */
 .grid{display:grid;gap:18px;padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
-.dash{position:relative;border-radius:28px;padding:18px 18px 16px;background:radial-gradient(120% 90% at 50% 0%,#1b1e25 0%,#0d0f13 60%,#0a0b0e 100%);color:#e9e6df;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 24px 50px -28px rgba(0,0,0,.55);overflow:hidden}
-.dash:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 38%,rgba(255,166,48,.10),transparent 70%);opacity:var(--glow,0);transition:opacity .8s;pointer-events:none}
-.dash.ok:before{background:radial-gradient(60% 40% at 50% 38%,rgba(63,224,143,.14),transparent 70%)}
-#gauge{max-width:340px;margin:0 auto}
-.lamps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
-.lp{border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);padding:10px 10px 9px;display:grid;gap:2px}
-.lp .k{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#9096a6;white-space:nowrap}
+.dash{position:relative;border-radius:28px;padding:22px 18px 16px;background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:0 18px 40px -30px rgba(40,30,10,.35);overflow:hidden}
+.dash:before{content:"";position:absolute;inset:0;background:radial-gradient(55% 45% at 50% 40%,rgba(255,160,40,.12),transparent 70%);opacity:var(--glow,0);transition:opacity .8s,background .6s;pointer-events:none}
+.dash.ok:before{background:radial-gradient(55% 45% at 50% 40%,rgba(47,191,113,.14),transparent 70%)}
+#gauge{max-width:320px;margin:0 auto}
+.lamps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.lp{border-radius:14px;background:var(--bg);padding:10px 12px 9px;display:grid;gap:1px}
+.lp .k{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
 .lp .v{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.lp .v small{font-size:13px;color:#8b91a1;font-weight:500}
-.led{width:7px;height:7px;border-radius:50%;background:#2b2f38;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .4s,box-shadow .4s}
-.led.a{background:var(--amber);box-shadow:0 0 8px 1px rgba(255,159,28,.7)}
-.led.g{background:#3fe08f;box-shadow:0 0 8px 1px rgba(63,224,143,.7)}
+.lp .v small{font-size:13px;color:var(--mute);font-weight:500}
+.led{flex:none;width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .4s}
+.led.a{background:var(--amber)}
+.led.g{background:var(--ok)}
 
 /* ---------- préparer demain ---------- */
 .prep{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);transition:transform .2s var(--ease)}

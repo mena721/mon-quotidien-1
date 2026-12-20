@@ -1,7 +1,17 @@
 {
- "v": "4.0",
- "build": "20261220193432",
+ "v": "4.1",
+ "build": "20261220195329",
  "notes": [
+  {
+   "b": "20261220195329",
+   "v": "4.1",
+   "t": "Objectifs : jauge simplifiée, un arc arrondi qui se remplit comme monte un compteur (sans aiguille ni graduations)"
+  },
+  {
+   "b": "20261220195329",
+   "v": "4.1",
+   "t": "Objectifs et accueil : design plus clair, fini le fond sombre"
+  },
   {
    "b": "20261220193432",
    "v": "4.0",
