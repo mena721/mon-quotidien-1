@@ -1,7 +1,17 @@
 {
- "v": "3.3",
- "build": "20261220150549",
+ "v": "3.4",
+ "build": "20261220155033",
  "notes": [
+  {
+   "b": "20261220155033",
+   "v": "3.4",
+   "t": "Personnages plus réalistes dans les exercices de sport (volume, tenue de sport, ombre, vrais objets)"
+  },
+  {
+   "b": "20261220155033",
+   "v": "3.4",
+   "t": "Historique des versions plus discret : un simple lien en bas des Réglages"
+  },
   {
    "b": "20261220150549",
    "v": "3.3",

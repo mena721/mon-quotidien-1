@@ -2,6 +2,14 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "3.4",
+   "d": "2026-12-20",
+   "n": [
+    "Personnages plus réalistes dans les exercices de sport (volume, tenue de sport, ombre, vrais objets)",
+    "Historique des versions plus discret : un simple lien en bas des Réglages"
+   ]
+  },
+  {
    "v": "3.3",
    "d": "2026-12-20",
    "n": [

@@ -60,6 +60,11 @@ h2{font-size:19px;margin:28px 0 10px;font-weight:800}
 .seg2 button[aria-pressed=true]{background:var(--soft);opacity:1}
 .st{font-weight:700}.st.ok{color:var(--ok)}.st.ko{color:var(--hot)}
 .muted{color:var(--mute);font-size:14px}
+.vh{margin:6px auto 0;max-width:520px;text-align:center}
+.vh>summary{list-style:none;display:inline-block;cursor:pointer;color:var(--mute);font-size:13px;text-decoration:underline;text-underline-offset:3px;opacity:.75;padding:6px}
+.vh>summary::-webkit-details-marker{display:none}
+.vh[open]>summary{opacity:1}
+.vh #vers{text-align:left;margin-top:8px;background:var(--soft);border-radius:16px;padding:12px 14px;font-size:14px}
 #vers details{border-top:1px solid var(--line);padding:10px 0}#vers details:first-of-type{border-top:0;padding-top:2px}
 #vers summary{list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:10px;cursor:pointer;font-weight:700}
 #vers summary::-webkit-details-marker{display:none}
@@ -96,11 +101,9 @@ a{color:var(--hot);font-weight:700}
   <h2>Assistant IA (Gemini)</h2>
   <div class="card" id="ia"></div>
 
-  <h2 id="versions">Historique des versions</h2>
-  <div class="card" id="vers"></div>
-
   <div class="btns" style="margin-top:28px"><button class="gh" id="rz">Revenir à l'apparence d'origine</button></div>
   <p class="muted" style="text-align:center;margin-top:24px">Mes révisions · version <span id="ver"></span></p>
+  <details class="vh" id="versions"><summary>Historique des versions</summary><div id="vers"></div></details>
 </main>
 <script src="ia.js"></script>
 <script src="versions.js"></script>
@@ -188,7 +191,7 @@ render();rIA();
 {const V=window.REV_VERSIONS||{normal:[],beta:[]},fd=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),es=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
  const item=(x,open,cur)=>`<details${open?' open':''}><summary><span>Version ${x.v}${cur?'<span class="now">actuelle</span>':''}</span><small>${fd(x.d)}</small></summary><ul>${x.n.map(t=>'<li>'+es(t)+'</li>').join('')}</ul></details>`;
  $('#vers').innerHTML=V.normal.map((x,i)=>item(x,i===0,x.v===window.REV_VERSION)).join('')+'<p class="bt">Version bêta</p>'+V.beta.map(x=>item(x,false,false)).join('');
- if(location.hash==='#versions')setTimeout(()=>document.getElementById('versions').scrollIntoView(),50)}$('#ver').textContent=window.REV_VERSION;
+ if(location.hash==='#versions'){const v=document.getElementById('versions');v.open=true;setTimeout(()=>v.scrollIntoView(),50)}}$('#ver').textContent=window.REV_VERSION;
 }
 </script>
 </body>
