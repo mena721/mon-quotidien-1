@@ -9,8 +9,8 @@ window.PLAN2={phases:[
  {from:'2027-01-04',to:'2027-01-15',n:'Semaines de cours : 30 min par jour',d:'Un exercice sans aide chaque jour, en tournant sur les matières pour ne rien oublier.'},
  {from:'2027-01-16',to:'2027-01-20',n:'Dernière ligne droite',d:'Le dernier week-end, puis les relectures la veille de chaque examen.'}],
 days:[
-{d:'2026-12-21',note:'Journée allégée : juste un exercice, le reste de la version courte passe à demain.',t:[
- ['m2a','methodes','Annale 2022 avec le corrigé : le premier exercice',30,1,1]]},
+{d:'2026-12-21',note:'Journée allégée : juste un exercice, avec son énoncé et son corrigé ; le reste de la version courte passe à demain.',t:[
+ ['m2a','methodes','Exercice type examen (chapitres 4 et 5) : énoncé et corrigé juste en dessous',30,1,1]]},
 {d:'2026-12-22',note:'Version courte de lundi + version courte de mardi. Le reste est réparti sur les jours suivants.',t:[
  ['m1','methodes','Survol des slides des chapitres 4 et 5 (schémas, consistance, stabilité, ordre)',90,1,0],
  ['f1','fourier','Outils de Lebesgue : convergence dominée, Fubini-Tonelli, dérivation sous l’intégrale',90,1,0],
@@ -33,7 +33,7 @@ days:[
  ['s1a','structures','Chapitres 1 et 2 : traction, compression, flexion',90,1,0],
  ['m3a','methodes','Annale 2024 : le premier exercice',30,1,1],
  ['s1b','structures','Chapitre 3 : Navier, déformée',60,0,0],
- ['m2b','methodes','Annale 2022 : le reste du sujet en condensé, lire le corrigé et refaire les étapes clés (sujet complet refait le 17 janvier)',30,0,1],
+ ['m2b','methodes','Annale 2022 en condensé : lire le corrigé et refaire les étapes clés (sujet complet refait le 17 janvier)',30,0,1],
  ['m3b','methodes','Annale 2024 : le reste du sujet',120,0,1],
  ['m4','methodes','Retravailler ce qui a coincé dans l’annale 2024',60,0,0]]},
 {d:'2026-12-27',t:[
