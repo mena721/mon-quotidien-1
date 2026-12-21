@@ -14,7 +14,7 @@ days:[
 {d:'2026-12-22',note:'Version courte de lundi + version courte de mardi. Le reste est réparti sur les jours suivants.',t:[
  ['m1','methodes','Survol des slides des chapitres 4 et 5 (schémas, consistance, stabilité, ordre)',90,1,0],
  ['f1','fourier','Outils de Lebesgue : convergence dominée, Fubini-Tonelli, dérivation sous l’intégrale',90,1,0],
- ['f3a','fourier','TD2 : refaire un exercice en s’aidant du corrigé',30,1,1]]},
+ ['f3a','fourier','TD2 : exercices 1 et 2 (convolution)',30,1,1]]},
 {d:'2026-12-23',t:[
  ['b1','bdd','Transactions et concurrence : conflits, graphe de précédence, verrous, estampilles',90,1,0],
  ['b2a','bdd','Examen blanc : questions 1 à 5',30,1,1],

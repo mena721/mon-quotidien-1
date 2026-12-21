@@ -2,6 +2,14 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "5.91",
+   "d": "2026-12-21",
+   "n": [
+    "22 et 23 décembre : énoncés et corrigés directement dans chaque séance",
+    "Vrais exercices de ton TD2 de Fourier et questions 1 à 5 de ton examen blanc de BDD"
+   ]
+  },
+  {
    "v": "5.81",
    "d": "2026-12-21",
    "n": [

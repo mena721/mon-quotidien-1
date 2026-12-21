@@ -1,7 +1,17 @@
 {
- "v": "5.81",
- "build": "20261221232234",
+ "v": "5.91",
+ "build": "20261221232907",
  "notes": [
+  {
+   "b": "20261221232907",
+   "v": "5.91",
+   "t": "22 et 23 décembre : énoncés et corrigés directement dans chaque séance"
+  },
+  {
+   "b": "20261221232907",
+   "v": "5.91",
+   "t": "Vrais exercices de ton TD2 de Fourier et questions 1 à 5 de ton examen blanc de BDD"
+  },
   {
    "b": "20261221232234",
    "v": "5.81",
@@ -191,16 +201,6 @@
    "b": "20261221174755",
    "v": "4.2",
    "t": "Bouton pour ajouter les révisions du jour à tes objectifs"
-  },
-  {
-   "b": "20261220195329",
-   "v": "4.1",
-   "t": "Objectifs : jauge simplifiée, un arc arrondi qui se remplit comme monte un compteur (sans aiguille ni graduations)"
-  },
-  {
-   "b": "20261220195329",
-   "v": "4.1",
-   "t": "Objectifs et accueil : design plus clair, fini le fond sombre"
   }
  ]
 }
