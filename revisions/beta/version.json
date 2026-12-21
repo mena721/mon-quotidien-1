@@ -1,7 +1,12 @@
 {
- "v": "3.5",
- "build": "20261218182755",
+ "v": "3.6",
+ "build": "20261221225356",
  "notes": [
+  {
+   "b": "20261221225356",
+   "v": "3.6",
+   "t": "Une languette sur le côté pour revenir à la version actuelle"
+  },
   {
    "b": "20261218182755",
    "v": "3.5",

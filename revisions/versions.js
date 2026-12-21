@@ -268,6 +268,13 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.6",
+   "d": "2026-12-21",
+   "n": [
+    "Une languette sur le côté pour revenir à la version actuelle"
+   ]
+  },
+  {
    "v": "3.5",
    "d": "2026-12-18",
    "n": [
