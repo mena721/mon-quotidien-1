@@ -2,6 +2,15 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "4.4",
+   "d": "2026-12-21",
+   "n": [
+    "Partiels : version courte limitée à 2h avec toujours au moins un exercice",
+    "Partiels : semaines de cours (4 au 15 janvier) à 30 min par jour, un exercice sans aide chaque jour ; le gros du travail est avancé dans les vacances",
+    "Partiels : onglets Complet (tous les jours jusqu'aux examens) et Vacances (avec un bilan par matière)"
+   ]
+  },
+  {
    "v": "4.3",
    "d": "2026-12-21",
    "n": [

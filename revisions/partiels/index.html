@@ -101,6 +101,18 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .mode .nt{font-size:13px;color:var(--mute);line-height:1.35}
 .skip{font-size:13.5px;color:var(--mute);padding:2px 4px;line-height:1.4}
 .restd{padding:12px 14px;border-radius:16px;border:1px dashed var(--line);color:var(--mute);font-size:15px}
+.xo{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:750;letter-spacing:.04em;color:var(--plum);background:color-mix(in srgb,var(--plum) 12%,transparent);vertical-align:1px}
+.vs{border-radius:20px;background:var(--card);border:1px solid var(--line);padding:14px 16px;margin-bottom:18px}
+.vs h2{margin:0 0 6px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--goldd)}
+.vs .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 10px}
+.vs .nums div{border-radius:12px;background:var(--soft);padding:8px 10px}
+.vs .nums b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.vs .nums small{font-size:12px;color:var(--mute)}
+.vs .sb{display:grid;gap:6px}
+.vs .sb div{display:grid;grid-template-columns:118px minmax(0,1fr) 42px;gap:8px;align-items:center;font-size:13px}
+.vs .sb i{display:block;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.vs .sb i u{display:block;height:100%;background:var(--c);border-radius:3px;transition:width .6s var(--ease)}
+.vs .sb span:last-child{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
 .late{border-radius:20px;background:var(--card);border:1.5px solid color-mix(in srgb,#d0532f 55%,transparent);padding:14px 16px;margin-bottom:18px}
 .late h2{margin:0 0 4px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#c2492a}
 .late>p{margin:0 0 10px;font-size:14px;color:var(--mute)}
@@ -149,8 +161,9 @@ button{cursor:pointer;background:none;border:0;padding:0}
       <div class="cd" id="cd"></div>
       <div class="bar"><i id="pb"></i></div>
     </section>
-    <div class="seg" role="tablist"><button role="tab" id="t1" aria-selected="true">Planning</button><button role="tab" id="t2" aria-selected="false">Formulaire</button></div>
+    <div class="seg" role="tablist"><button role="tab" id="t1" aria-selected="true">Complet</button><button role="tab" id="t3" aria-selected="false">Vacances</button><button role="tab" id="t2" aria-selected="false">Formulaire</button></div>
     <section id="vPlan">
+      <div class="vs" id="vs" hidden></div>
       <div class="late" id="late" hidden></div>
       <div class="today" id="today"></div>
       <div class="tools"><label><input type="checkbox" id="hd">Masquer ce qui est fait</label></div>
@@ -201,7 +214,7 @@ function item(x,withDate){
   const c=x.exam?COL[x.s.id]:(COL[x.sid]||'var(--gold)');
   if(x.exam)return `<div class="it exam" style="--c:${c}"><span class="ex">!</span><div><span class="s">${esc(x.s.n)}</span><span class="h">${esc(x.label)}</span><p>${esc(x.t)}</p></div></div>`;
   const ok=done(x);
-  return `<label class="it${ok?' done':''}" style="--c:${c}"><input type="checkbox" data-k="${x.k}"${ok?' checked':''}><div><span class="s">${esc(SN(x.sid))}</span><span class="h">${withDate?esc(fd(x.date,{weekday:'short',day:'numeric',month:'short'}))+' · ':''}${P2.hm(x.min)}${x.short?'':' · version normale'}</span><p>${esc(x.t)}</p></div></label>`}
+  return `<label class="it${ok?' done':''}" style="--c:${c}"><input type="checkbox" data-k="${x.k}"${ok?' checked':''}><div><span class="s">${esc(SN(x.sid))}</span><span class="h">${withDate?esc(fd(x.date,{weekday:'short',day:'numeric',month:'short'}))+' · ':''}${P2.hm(x.min)}${x.short?'':' · version normale'}</span>${x.ex?'<span class="xo">exo</span>':''}<p>${esc(x.t)}</p></div></label>`}
 
 /* bascule Normale / Courte d'une journée */
 function modeBar(d){
@@ -223,6 +236,14 @@ function late(){
   const m=L.reduce((a,x)=>a+x.min,0);E.hidden=false;
   E.innerHTML=`<h2>À rattraper · ${L.length}</h2><p>${P2.hm(m)} au total. Les jours « Rattrapage » sont prévus pour ça, sinon glisse-les quand tu as un moment.</p><div class="its">${L.map(x=>item(x,true)).join('')}</div>`}
 
+function vac(){
+  const E=$('#vs');if(VIEW!=='vac'){E.hidden=true;return}E.hidden=false;
+  const V=P2.phases[0],ts=TASKS.filter(x=>x.date>=V.from&&x.date<=V.to),k=ts.filter(done).length;
+  const n=ts.reduce((a,x)=>a+x.min,0),sh=ts.filter(x=>x.short).reduce((a,x)=>a+x.min,0);
+  const by={};for(const x of ts){(by[x.sid]??={n:0,k:0}).n++;if(done(x))by[x.sid].k++}
+  E.innerHTML=`<h2>Vacances · 21 déc. → 3 janv.</h2><div class="nums"><div><b>${k}/${ts.length}</b><small>séances faites</small></div><div><b>${Math.round(n/60)}h</b><small>en normale</small></div><div><b>${Math.round(sh/60)}h</b><small>en courte</small></div></div>
+  <div class="sb">${Object.entries(by).map(([id,v])=>`<div style="--c:${COL[id]}"><span>${esc(SN(id))}</span><i><u style="width:${v.k/v.n*100}%"></u></i><span>${v.k}/${v.n}</span></div>`).join('')}</div>`}
+
 function plan(){
   late();
   const T=$('#today'),dy=P2.day(TODAY),ex=EX.filter(x=>x.date===TODAY),vis=P2.shown(ST.k,TODAY);
@@ -235,7 +256,9 @@ function plan(){
       else if(todo.every(x=>have.has(lab(x).toLowerCase()))){b.disabled=true;b.textContent='✓ Déjà dans tes objectifs'}
       b.onclick=()=>{let n=0;for(const x of todo){if(!have.has(lab(x).toLowerCase())){O.add(TODAY,lab(x),1);n++}}toast(n?n+' objectif'+(n>1?'s':'')+' obligatoire'+(n>1?'s':'')+' ajouté'+(n>1?'s':''):'Déjà ajouté');plan()}}}
   else{const nx=TASKS.find(x=>x.date>TODAY);T.innerHTML=`<h2>Aujourd’hui</h2><p class="rest">${TODAY<P2.days[0].d?'Le planning commence le '+fd(P2.days[0].d,{weekday:'long',day:'numeric',month:'long'})+'.':'Rien de nouveau aujourd’hui'+(P2.late(ST.k,TODAY,D).length?' : avance sur « À rattraper ».':'.')}${nx?` Prochaine séance ${days(nx.date,TODAY)===1?'demain':'le '+fd(nx.date,{weekday:'long',day:'numeric',month:'long'})} : ${esc(SN(nx.sid))}.`:''}</p>`}
-  const dates=[...new Set([...P2.days.map(x=>x.d),...EX.map(x=>x.date)])].sort();
+  let dates=[...new Set([...P2.days.map(x=>x.d),...EX.map(x=>x.date)])].sort();
+  const V=P2.phases[0];if(VIEW==='vac')dates=dates.filter(d=>d>=V.from&&d<=V.to);
+  vac();
   let h='',ph=null;
   for(const d of dates){
     const p=P2.phases.find(x=>d>=x.from&&d<=x.to);if(p&&p!==ph){ph=p;h+=`<div class="ph"><b>${esc(p.n)}</b><p>${esc(p.d)}</p></div>`}
@@ -270,15 +293,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b
   toast(b.dataset.v==='1'?'Version courte : le reste ira dans « À rattraper »':'Version normale')});
 $('#hd').onchange=()=>{$('#tl').classList.toggle('hide-done',$('#hd').checked);try{localStorage.setItem('part-hd',$('#hd').checked?1:'')}catch(e){}};
 try{if(localStorage.getItem('part-hd')){$('#hd').checked=true;$('#tl').classList.add('hide-done')}}catch(e){}
-function tab(f){$('#t1').setAttribute('aria-selected',!f);$('#t2').setAttribute('aria-selected',f);$('#vPlan').hidden=f;$('#vForm').hidden=!f;
-  try{sessionStorage.setItem('part-tab',f?1:'')}catch(e){}
+let VIEW='all';
+function tab(v){VIEW=v;const f=v==='form';$('#t1').setAttribute('aria-selected',v==='all');$('#t3').setAttribute('aria-selected',v==='vac');$('#t2').setAttribute('aria-selected',f);$('#vPlan').hidden=f;$('#vForm').hidden=!f;
+  try{sessionStorage.setItem('part-tab',v)}catch(e){}
   if(f)form();else plan()}
-$('#t1').onclick=()=>tab(false);$('#t2').onclick=()=>tab(true);
+$('#t1').onclick=()=>tab('all');$('#t3').onclick=()=>tab('vac');$('#t2').onclick=()=>tab('form');
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 function draw(){hero();if($('#vForm').hidden)plan();else form()}
 hero();
-const startForm=!!location.hash.slice(1)||sessionStorage.getItem('part-tab')==='1';
-tab(startForm);
+const st0=sessionStorage.getItem('part-tab');
+tab(location.hash.slice(1)?'form':['all','vac','form'].includes(st0)?st0:'all');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'}).catch(()=>{});
 }
 </script>
