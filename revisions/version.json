@@ -1,7 +1,12 @@
 {
- "v": "5.71",
- "build": "20261221225353",
+ "v": "5.81",
+ "build": "20261221232234",
  "notes": [
+  {
+   "b": "20261221232234",
+   "v": "5.81",
+   "t": "Partiels : l'énoncé et le corrigé complet de l'exercice du jour sont dans la séance, avec indices question par question (annale 2022 de Méthodes numériques, exercice II)"
+  },
   {
    "b": "20261221225353",
    "v": "5.71",
@@ -196,11 +201,6 @@
    "b": "20261220195329",
    "v": "4.1",
    "t": "Objectifs et accueil : design plus clair, fini le fond sombre"
-  },
-  {
-   "b": "20261220193432",
-   "v": "4.0",
-   "t": "Nouvel accueil : salutation selon l'heure et carte « Objectifs du jour » avec mini-compteur"
   }
  ]
 }

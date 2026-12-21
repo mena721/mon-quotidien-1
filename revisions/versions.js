@@ -2,6 +2,13 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "5.81",
+   "d": "2026-12-21",
+   "n": [
+    "Partiels : l'énoncé et le corrigé complet de l'exercice du jour sont dans la séance, avec indices question par question (annale 2022 de Méthodes numériques, exercice II)"
+   ]
+  },
+  {
    "v": "5.71",
    "d": "2026-12-21",
    "n": [
