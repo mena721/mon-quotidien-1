@@ -19,6 +19,8 @@
 <script src="../lib/katex/katex.min.js"></script>
 <script src="data.js"></script>
 <script src="plan.js"></script>
+<script src="../matieres/fiches.js"></script>
+<script src="../matieres/mat.js"></script>
 <script src="../objectifs/obj.js"></script>
 <style>
 :root{color-scheme:light dark;
@@ -85,6 +87,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .it .s:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
 .it .h{font-size:12.5px;color:var(--mute);margin-left:6px;font-weight:500}
 .it p{margin:3px 0 0;font-size:15px;line-height:1.4}
+.it .co{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--c);text-decoration:none}
+.co.big{display:block;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 10%,transparent)}
 .it.done p{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1.5px}
 .it.exam{background:linear-gradient(var(--card),var(--card)) padding-box,var(--foil) border-box;border:1.5px solid transparent;grid-template-columns:26px minmax(0,1fr)}
 .it.exam p{font-weight:650}
@@ -193,6 +197,7 @@ const KEY='part-v1';
 let ST=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{k:{},at:0}}catch(e){return{k:{},at:0}}})();
 const isDone=k=>!!ST.k[k]?.v;
 function setDone(k,v){ST.k[k]={v:v?1:0,u:Date.now()};ST.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}window.REVSYNC?.dirty?.()}
+addEventListener('pageshow',e=>{if(e.persisted){try{ST=JSON.parse(localStorage.getItem(KEY))||ST}catch(x){}draw()}});
 addEventListener('revsync:updated',e=>{if(e.detail?.keys?.includes(KEY)){try{ST=JSON.parse(localStorage.getItem(KEY))}catch(x){}draw()}});
 
 /* planning v2 (plan.js) : séances + examens du formulaire */
@@ -200,6 +205,7 @@ const P2=window.PLAN2;
 const SN=id=>id==='all'?'Toutes matières':(subj(id)?.n||id);
 const EX=[];for(const s of D.S)(D.P[s.id]?.d||[]).forEach(d=>{if(d[4])EX.push({s,date:d[0],label:d[1],t:d[3],exam:true})});
 const TASKS=P2.tasks;
+const M_OK=sid=>{const m=window.MAT?.subj?.(P2.MAT[sid]);return !!m&&!m.soon};
 const dt=d=>new Date(d+'T12:00:00');
 const days=(a,b)=>Math.round((dt(a)-dt(b))/864e5);
 const done=x=>P2.done(ST.k,x.id,D);
@@ -215,7 +221,7 @@ function item(x,withDate){
   const c=x.exam?COL[x.s.id]:(COL[x.sid]||'var(--gold)');
   if(x.exam)return `<div class="it exam" style="--c:${c}"><span class="ex">!</span><div><span class="s">${esc(x.s.n)}</span><span class="h">${esc(x.label)}</span><p>${esc(x.t)}</p></div></div>`;
   const ok=done(x);
-  return `<label class="it${ok?' done':''}" style="--c:${c}"><input type="checkbox" data-k="${x.k}"${ok?' checked':''}><div><span class="s">${esc(SN(x.sid))}</span><span class="h">${withDate?esc(fd(x.date,{weekday:'short',day:'numeric',month:'short'}))+' · ':''}${P2.hm(x.min)}${x.short?'':' · version normale'}</span>${x.ex?'<span class="xo">exo</span>':''}<p>${esc(x.t)}</p></div></label>`}
+  return `<label class="it${ok?' done':''}" style="--c:${c}"><input type="checkbox" data-k="${x.k}"${ok?' checked':''}><div><span class="s">${esc(SN(x.sid))}</span><span class="h">${withDate?esc(fd(x.date,{weekday:'short',day:'numeric',month:'short'}))+' · ':''}${P2.hm(x.min)}${x.short?'':' · version normale'}</span>${x.ex?'<span class="xo">exo</span>':''}<p>${esc(x.t)}</p>${P2.MAT[x.sid]&&M_OK(x.sid)?`<a class="co" href="../matieres/?s=${P2.MAT[x.sid]}">Ouvrir le cours →</a>`:''}</div></label>`}
 
 /* bascule Normale / Courte d'une journée */
 function modeBar(d){
@@ -277,7 +283,7 @@ function form(){
   for(const s of list){const c=COL[s.id];
     const secs=s.sec.map(([t,fs])=>[t,fs.filter(f=>!term||(f[0]+' '+(f[2]||'')+' '+t+' '+s.n+(f[3]==='py'?' '+f[1]:'')).toLowerCase().includes(term))]).filter(x=>x[1].length);
     if(term&&!secs.length)continue;
-    h+=`<div class="sj" style="--c:${c}"><h2>${esc(s.n)}</h2><div class="exm">📅 <span>${esc(s.exam)}</span></div>${!term&&D.P[s.id]?.warn?`<p class="warn">${esc(D.P[s.id].warn)}</p>`:''}`;
+    h+=`<div class="sj" style="--c:${c}"><h2>${esc(s.n)}</h2>${!term&&M_OK(s.id)?`<a class="co big" href="../matieres/?s=${P2.MAT[s.id]}">📚 Fiches, cartes et quiz de la matière →</a>`:''}<div class="exm">📅 <span>${esc(s.exam)}</span></div>${!term&&D.P[s.id]?.warn?`<p class="warn">${esc(D.P[s.id].warn)}</p>`:''}`;
     if(!term){const ps=[...TASKS.filter(x=>x.sid===s.id),...EX.filter(x=>x.s.id===s.id)];h+=`<h3>Planning</h3><div class="its">${ps.map(x=>item(x,true)).join('')}</div>`}
     for(const [t,fs] of secs)h+=`<h3>${esc(t)}</h3><div class="fs">`+fs.map(f=>`<div class="f"><b>${esc(f[0])}</b>${f[3]==='py'?`<pre>${esc(f[1])}</pre>`:`<div class="m" data-tex="${esc(f[1])}"></div>`}${f[2]?`<p>${esc(f[2])}</p>`:''}</div>`).join('')+'</div>';
     h+='</div>'}

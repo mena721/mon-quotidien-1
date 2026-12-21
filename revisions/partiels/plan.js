@@ -132,5 +132,10 @@ days:[
   P.day=date=>P.days.find(x=>x.d===date);
   P.shown=(st,date)=>{const d=P.day(date);if(!d)return[];const s=P.short(st,date);return P.tasks.filter(x=>x.date===date&&(!s||x.short))};
   P.late=(st,today,D)=>P.tasks.filter(x=>x.date<today&&!P.done(st,x.id,D));
+  /* lien avec l'onglet Cours : matière du planning -> fiche de la matière */
+  P.MAT={methodes:'methodes-numeriques',fourier:'analyse-de-fourier',bdd:'bdd',python:'python',structures:'calcul-des-structures',optimisation:'optimisation',marches:'marche-financier',eco:'eco-conception'};
+  P.sidOf=mat=>Object.keys(P.MAT).find(k=>P.MAT[k]===mat);
+  P.load=()=>{try{return JSON.parse(localStorage.getItem('part-v1'))||{k:{},at:0}}catch(e){return{k:{},at:0}}};
+  P.set=(k,v)=>{const S=P.load();S.k[k]={v:v?1:0,u:Date.now()};S.at=Date.now();try{localStorage.setItem('part-v1',JSON.stringify(S))}catch(e){}window.REVSYNC?.dirty?.()};
   P.hm=min=>min<60?min+' min':Math.floor(min/60)+'h'+(min%60?String(min%60).padStart(2,'0'):'');
 })(window.PLAN2);

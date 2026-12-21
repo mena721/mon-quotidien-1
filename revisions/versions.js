@@ -2,6 +2,15 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "5.1",
+   "d": "2026-12-21",
+   "n": [
+    "Partiels et Cours sont reliés : chaque séance de Partiels a un lien « Ouvrir le cours » vers les fiches, cartes et quiz de la matière",
+    "Dans chaque matière, une carte Partiels montre les séances du jour, à rattraper ou à venir, et on peut les cocher directement",
+    "Dans Cours : une carte « Partiels · aujourd’hui » et l'avancement des partiels sous chaque matière"
+   ]
+  },
+  {
    "v": "5.0",
    "d": "2026-12-21",
    "n": [

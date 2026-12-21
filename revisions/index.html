@@ -125,6 +125,8 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 .pl small{display:block;opacity:.8;font-size:14px;margin-top:3px}
 .pl .j{position:absolute;right:18px;top:16px;text-align:right;color:#f3d27a;font-weight:750;font-size:24px;font-variant-numeric:tabular-nums;line-height:1}
 .pl .j span{display:block;font-size:11.5px;font-weight:600;color:#fbf3e2;opacity:.7;margin-top:3px}
+.ptk{color:#8a5aa0!important;font-weight:700;margin-top:4px}
+#ptl{margin-bottom:6px}
 </style>
 <link rel="stylesheet" href="halo.css">
 </head>
@@ -147,6 +149,7 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
   </section>
   <section id="vCours" hidden>
     <button class="bk" id="bk">‹ Accueil</button>
+    <a class="td" id="ptl" href="partiels/" hidden style="--sc:#7a3592"><span class="w">◆ Partiels · aujourd’hui</span><b id="ptT">Séances du jour</b><small id="ptS"></small><span class="cta">Ouvrir le planning →</span></a>
     <section id="plan" hidden>
       <h2>Planning des partiels</h2>
       <a class="td" id="tday"></a>
@@ -177,11 +180,23 @@ if(r!=null){$('#ent').textContent='Préparation : '+r+' %';requestAnimationFrame
 $('#en').onclick=()=>{location.href='anglais/'};
 /* ---------- matières + planning (depuis le document de fiches) ---------- */
 const M=window.MAT,arrow='<span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
+/* lien Partiels <-> Cours */
+function ptSt(){try{return JSON.parse(localStorage.getItem('part-v1'))?.k||{}}catch(e){return{}}}
+function ptOf(mat){const P=window.PLAN2,D=window.PARTIELS;if(!P?.sidOf||!D?.visible?.())return null;const ps=P.sidOf(mat);if(!ps)return null;
+  const st=ptSt(),t=OBJ.today(),mine=P.tasks.filter(x=>x.sid===ps);
+  return{n:mine.length,k:mine.filter(x=>P.done(st,x.id,D)).length,today:P.shown(st,t).filter(x=>x.sid===ps&&!P.done(st,x.id,D)).length}}
+function rPtl(){const P=window.PLAN2,D=window.PARTIELS,a=$('#ptl');if(!P||!D?.visible?.()){a.hidden=true;return}a.hidden=false;
+  const st=ptSt(),t=OBJ.today(),vis=P.shown(st,t),left=vis.filter(x=>!P.done(st,x.id,D)),late=P.late(st,t,D).length;
+  const nm=id=>id==='all'?'Rattrapage':(D.S.find(s=>s.id===id)?.n||id);
+  $('#ptT').textContent=P.day(t)?.rest?'Repos aujourd’hui':!vis.length?'Pas de séance aujourd’hui':left.length?[...new Set(left.map(x=>nm(x.sid)))].join(' · '):'Séances du jour faites ✓';
+  $('#ptS').textContent=(left.length?left.length+' séance'+(left.length>1?'s':'')+' · '+P.hm(left.reduce((a,x)=>a+x.min,0))+' restantes':'')+(late?(left.length?' · ':'')+late+' à rattraper':'')}
 function rMat(){
+  rPtl();
   const box=$('#subj');box.querySelectorAll('.sj').forEach(x=>x.remove());
   M.F.subjects.forEach((sj,i)=>{const p=M.progress(sj.id),nd=M.days(sj.id).length,b=document.createElement('button');
     b.className='s sj'+(sj.soon?' soonr':'');b.style.setProperty('--sc',sj.color);b.style.setProperty('--n',i+1);
-    b.innerHTML=`<span class="ic">${sj.icon}</span><span><b>${sj.name}</b><small>${sj.soon?'Fiches en préparation':nd+' fiche'+(nd>1?'s':'')+' · '+p.n+' cartes · '+p.due+' à revoir'}</small>${sj.soon?'':`<span class="pr"><i style="width:${Math.max(p.pct,2)}%"></i></span>`}</span>${sj.soon?'<span class="soon">Bientôt</span>':arrow}`;
+    const pp=ptOf(sj.id);
+    b.innerHTML=`<span class="ic">${sj.icon}</span><span><b>${sj.name}</b><small>${sj.soon?'Fiches en préparation':nd+' fiche'+(nd>1?'s':'')+' · '+p.n+' cartes · '+p.due+' à revoir'}</small>${pp?`<small class="ptk">◆ Partiels : ${pp.k}/${pp.n} séances${pp.today?' · '+pp.today+' aujourd’hui':''}</small>`:''}${sj.soon?'':`<span class="pr"><i style="width:${Math.max(p.pct,2)}%"></i></span>`}</span>${sj.soon?'<span class="soon">Bientôt</span>':arrow}`;
     b.onclick=()=>{if(sj.soon){$('#msg').textContent=sj.name+' arrive dès que sa fiche est ajoutée au document.';return}location.href='matieres/?s='+sj.id};
     box.appendChild(b)});
   const days=M.F.days;if(!days.length)return;
@@ -232,7 +247,7 @@ function rPart(){const D=window.PARTIELS;if(!D||!D.visible()){$('#part').hidden=
   const dy=P2.day(t),vis=P2.shown(st,t),left=vis.filter(x=>!P2.done(st,x.id,D)),late=P2.late(st,t,D).length;
   const nm=id=>id==='all'?'rattrapage':(D.S.find(s=>s.id===id)?.n||id);
   $('#plS').textContent=(dy?.rest?'Repos aujourd’hui':vis.length?(left.length?'Aujourd’hui'+(P2.short(st,t)?' (courte)':'')+' : '+[...new Set(left.map(x=>nm(x.sid)))].join(', '):'Révisions du jour faites ✓'):'Pas de nouvelle séance aujourd’hui')+(late?' · '+late+' à rattraper':'')}
-rPart();addEventListener('revsync:updated',rPart);addEventListener('pageshow',rPart);addEventListener('pageshow',e=>{if(e.persisted)rObj()});
+rPart();addEventListener('revsync:updated',rPart);addEventListener('revsync:updated',rMat);addEventListener('pageshow',e=>{if(e.persisted)rMat()});addEventListener('pageshow',rPart);addEventListener('pageshow',e=>{if(e.persisted)rObj()});
 function route(){const c=location.hash==='#cours';$('#vHome').hidden=c;$('#vCours').hidden=!c;if(c)rMat()}
 $('#bk').onclick=()=>{history.pushState(null,'',location.pathname);route();scrollTo({top:0})};
 addEventListener('hashchange',()=>{route();scrollTo({top:0})});route();addEventListener('pageshow',e=>{if(e.persisted)rSport()});addEventListener('pageshow',e=>{if(e.persisted)rMat()});

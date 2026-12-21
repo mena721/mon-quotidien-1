@@ -19,6 +19,8 @@
 <script src="../lib/katex/katex.min.js" defer></script>
 <script src="fiches.js"></script>
 <script src="mat.js"></script>
+<script src="../partiels/data.js"></script>
+<script src="../partiels/plan.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--line:light-dark(#dde0ee,#28315e);--ok:#25b463;--ko:#e0243c;--sc:var(--c2)}
 *{box-sizing:border-box;min-width:0}
@@ -98,6 +100,19 @@ ul.todo input:checked+span{color:var(--mute);text-decoration:line-through}
 .opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
 .opt.bad{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 12%,var(--bg))}
 .score{font-size:46px;font-weight:800;text-align:center;margin:10px 0 0;color:var(--sc)}
+/* lien avec l'onglet Partiels */
+#pt{margin:4px 0 16px;padding:16px;border-radius:22px;background:var(--card,#fff);box-shadow:0 0 0 1px var(--line)}
+#pt .ey{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#a77d2a}
+#pt h2{margin:4px 0 2px;font-size:19px}
+#pt .ex{margin:0 0 10px;font-size:13.5px;color:var(--mute)}
+#pt label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+#pt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--sc)}
+#pt label small{display:block;font-size:12.5px;color:var(--mute);font-weight:600}
+#pt label small.lt{color:#c2410c}
+#pt label span{font-size:15px;line-height:1.35}
+#pt label.ok span{color:var(--mute);text-decoration:line-through}
+#pt .ok0{padding:10px 0 2px;border-top:1px solid var(--line);color:var(--mute);font-size:14.5px}
+#pt a{display:block;margin-top:10px;font-weight:700;font-size:14.5px;color:var(--sc);text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="../halo.css">
@@ -114,6 +129,7 @@ ul.todo input:checked+span{color:var(--mute);text-decoration:line-through}
   <button role="tab" data-p="quiz" aria-selected="false">Quiz</button>
 </nav>
 <main>
+  <section id="pt" hidden></section>
   <section id="p-fiches"></section>
   <section id="p-cartes" hidden></section>
   <section id="p-quiz" hidden></section>
@@ -134,7 +150,7 @@ function head(){const p=M.progress(sid);
 /* ---------- onglets ---------- */
 let pane='fiches';
 function show(p){pane=p;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));
-  for(const k of ['fiches','cartes','quiz'])$('#p-'+k).hidden=k!==p;
+  for(const k of ['fiches','cartes','quiz'])$('#p-'+k).hidden=k!==p;$('#pt').hidden=p!=='fiches'||!$('#pt').innerHTML;
   if(p==='cartes')deck();if(p==='quiz')quiz();scrollTo({top:0})}
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{history.replaceState(null,'',b.dataset.p==='fiches'?location.pathname+location.search:'#'+b.dataset.p);show(b.dataset.p)});
 /* ---------- fiches ---------- */
@@ -150,6 +166,23 @@ function fiches(){
   const o=document.getElementById('day-'+open);M.texAll(o);
   if(location.hash.startsWith('#day-'))setTimeout(()=>o?.scrollIntoView({block:'start'}),60);
 }
+/* ---------- lien Partiels : séances de cette matière ---------- */
+function partiels(){const P=window.PLAN2,D=window.PARTIELS,el=$('#pt');
+  const ps=P&&P.sidOf(sid);if(!ps||!D||!D.visible?.()){el.hidden=true;return}
+  const st=P.load().k,t=M.today(),ds=D.S.find(x=>x.id===ps);
+  const mine=P.tasks.filter(x=>x.sid===ps),dn=x=>P.done(st,x.id,D);
+  const late=mine.filter(x=>x.date<t&&!dn(x)),now=mine.filter(x=>x.date===t&&(!P.short(st,t)||x.short));
+  const next=mine.filter(x=>x.date>t&&!dn(x)).slice(0,Math.max(0,3-late.length-now.length));
+  const k=mine.filter(dn).length;
+  const fdt=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+  const row=(x,lab,cl)=>`<label class="${dn(x)?'ok':''}"><input type="checkbox" data-k="${x.k}" data-id="${x.id}"${dn(x)?' checked':''}><span><small class="${cl||''}">${lab} · ${P.hm(x.min)}${x.ex?' · exo':''}</small>${x.t}</span></label>`;
+  el.hidden=pane!=='fiches';
+  el.innerHTML=`<span class="ey">◆ Partiels · ${k}/${mine.length} séances faites</span><h2>${now.length?'Au programme aujourd’hui':late.length?'À rattraper':'Prochaines séances'}</h2>${ds?.exam?`<p class="ex">📅 ${ds.exam.split('.')[0]}</p>`:''}`+
+    late.map(x=>row(x,'À rattraper · '+fdt(x.date),'lt')).join('')+now.map(x=>row(x,'Aujourd’hui')).join('')+next.map(x=>row(x,fdt(x.date))).join('')+
+    (!late.length&&!now.length&&!next.length?'<p class="ok0">✓ Toutes les séances de cette matière sont faites.</p>':'')+
+    `<a href="../partiels/#${ps}">Tout le planning et le formulaire →</a>`;
+  el.querySelectorAll('input').forEach(i=>i.onchange=()=>{P.set(i.dataset.k,i.checked);setTimeout(partiels,250)})}
+partiels();addEventListener('revsync:updated',partiels);addEventListener('pageshow',e=>{if(e.persisted)partiels()});
 /* ---------- cartes ---------- */
 let filter='due',queue=[],qi=0;
 function pool(f){const all=M.cards(sid);
