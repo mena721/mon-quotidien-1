@@ -2,6 +2,14 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "5.71",
+   "d": "2026-12-21",
+   "n": [
+    "Accueil : une languette « Versions » sur le côté pour passer de la version actuelle à la bêta",
+    "Partiels : mardi 22 = version courte de lundi + version courte de mardi (3h30), le reste est réparti sur les jours suivants"
+   ]
+  },
+  {
    "v": "5.61",
    "d": "2026-12-21",
    "n": [

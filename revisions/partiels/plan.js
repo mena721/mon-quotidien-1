@@ -9,32 +9,31 @@ window.PLAN2={phases:[
  {from:'2027-01-04',to:'2027-01-15',n:'Semaines de cours : 30 min par jour',d:'Un exercice sans aide chaque jour, en tournant sur les matières pour ne rien oublier.'},
  {from:'2027-01-16',to:'2027-01-20',n:'Dernière ligne droite',d:'Le dernier week-end, puis les relectures la veille de chaque examen.'}],
 days:[
-{d:'2026-12-21',note:'Journée allégée : juste un exercice, le reste passe à demain en version condensée.',t:[
+{d:'2026-12-21',note:'Journée allégée : juste un exercice, le reste de la version courte passe à demain.',t:[
  ['m2a','methodes','Annale 2022 avec le corrigé : le premier exercice',30,1,1]]},
-{d:'2026-12-22',note:'Avec le rattrapage condensé de lundi en Méthodes numériques (1h15).',t:[
- ['m1','methodes','Condensé de lundi : chapitres 4 et 5, seulement les schémas à connaître et les définitions de consistance, stabilité et ordre',45,0,0],
- ['m2b','methodes','Condensé de lundi : reste de l’annale 2022, lire le corrigé et refaire seulement les étapes clés (sujet complet refait le 17 janvier)',30,0,1],
+{d:'2026-12-22',note:'Version courte de lundi + version courte de mardi. Le reste est réparti sur les jours suivants.',t:[
+ ['m1','methodes','Survol des slides des chapitres 4 et 5 (schémas, consistance, stabilité, ordre)',90,1,0],
  ['f1','fourier','Outils de Lebesgue : convergence dominée, Fubini-Tonelli, dérivation sous l’intégrale',90,1,0],
- ['f3a','fourier','TD2 : refaire un exercice en s’aidant du corrigé',30,1,1],
- ['f3b','fourier','TD2 : le reste du corrigé',30,0,1],
- ['f2','fourier','Chapitre 3 : la convolution (définition, Young, approximation de l’identité)',90,0,0],
- ['e1','eco','Cours 1 à 4 et consignes du QCM (« Que réviser »)',120,0,0]]},
+ ['f3a','fourier','TD2 : refaire un exercice en s’aidant du corrigé',30,1,1]]},
 {d:'2026-12-23',t:[
  ['b1','bdd','Transactions et concurrence : conflits, graphe de précédence, verrous, estampilles',90,1,0],
  ['b2a','bdd','Examen blanc : questions 1 à 5',30,1,1],
  ['b2b','bdd','Examen blanc : questions 6 à 15',30,0,1],
+ ['f3b','fourier','TD2 : le reste du corrigé',30,0,1],
  ['b3','bdd','TD5',90,0,1],
  ['q1','marches','Marchés financiers (cours IMF) : capitalisation, obligations, forwards, options',120,0,0]]},
 {d:'2026-12-24',note:'Réveillon : journée plus légère.',t:[
  ['y1','python','Cours d’introduction',60,1,0],
  ['y2','python','TD1 : listes et chaînes',60,1,1],
  ['y3','python','TD2 : dict, set et fichiers',60,0,1],
- ['y4','python','TD3 : classes (Point3D, Mass3D, méthodes spéciales)',60,0,1]]},
+ ['y4','python','TD3 : classes (Point3D, Mass3D, méthodes spéciales)',60,0,1],
+ ['f2','fourier','Chapitre 3 : la convolution (définition, Young, approximation de l’identité)',90,0,0]]},
 {d:'2026-12-25',rest:'Noël : repos complet. Le repos fait partie de la réussite.',t:[]},
 {d:'2026-12-26',t:[
  ['s1a','structures','Chapitres 1 et 2 : traction, compression, flexion',90,1,0],
  ['m3a','methodes','Annale 2024 : le premier exercice',30,1,1],
  ['s1b','structures','Chapitre 3 : Navier, déformée',60,0,0],
+ ['m2b','methodes','Annale 2022 : le reste du sujet en condensé, lire le corrigé et refaire les étapes clés (sujet complet refait le 17 janvier)',30,0,1],
  ['m3b','methodes','Annale 2024 : le reste du sujet',120,0,1],
  ['m4','methodes','Retravailler ce qui a coincé dans l’annale 2024',60,0,0]]},
 {d:'2026-12-27',t:[
@@ -48,14 +47,16 @@ days:[
  ['f5a','fourier','TD3 : le premier exercice',30,1,1],
  ['f5b','fourier','TD3 : le reste',30,0,1],
  ['f6','fourier','TD4',90,0,1],
- ['f7','fourier','Final de mai 2024',90,0,1]]},
+ ['f7','fourier','Final de mai 2024',90,0,1],
+ ['e1','eco','Cours 1 et 2, et consignes du QCM (« Que réviser »)',60,0,0]]},
 {d:'2026-12-29',t:[
  ['b4','bdd','Récupération : journal, undo / redo, points de reprise',90,1,0],
  ['b5a','bdd','TD4 : le premier exercice',30,1,1],
  ['b5b','bdd','TD4 : le reste',30,0,1],
  ['b6','bdd','Document « Système de récupération »',45,0,0],
  ['b7','bdd','Examen blanc complet',60,0,1],
- ['o2','optimisation','Examen 2025 avec le corrigé',90,0,1]]},
+ ['o2','optimisation','Examen 2025 avec le corrigé',90,0,1],
+ ['e1b','eco','Cours 3 et 4',60,0,0]]},
 {d:'2026-12-30',t:[
  ['y5','python','Cours pandas',60,1,0],
  ['y6a','python','TP5 : NumPy',60,1,1],
@@ -124,7 +125,7 @@ days:[
   [['methodes',[['m1','m2a','m2b'],['m3a','m3b','m4'],['m6'],['m5'],['m10']]],['fourier',[['f1','f2','f3a','f3b'],['f4','f5a','f5b','f6','f7'],['f8'],['f9','f10'],['f12']]],
    ['bdd',[['b1','b2a','b2b','b3'],['b4','b5a','b5b','b6','b7'],['b8'],['b9'],['b10']]],['python',[['y1','y2','y3','y4'],['y5','y6a','y6b','y7'],['y8a','y8b'],['y9'],['y11']]],
    ['structures',[['s1a','s1b','s2a','s2b'],['s3','s4'],['s6']]],['optimisation',[['o1a','o1b','o2'],['o3','o4'],['o5'],['o7']]],
-   ['marches',[['q1','q2'],['q3'],['q5']]],['eco',[['e1'],['e3']]]].forEach(([s,l])=>l.forEach((ids,i)=>m(s,i,ids)));
+   ['marches',[['q1','q2'],['q3'],['q5']]],['eco',[['e1','e1b'],['e3']]]].forEach(([s,l])=>l.forEach((ids,i)=>m(s,i,ids)));
   P.tasks=[];for(const d of P.days)for(const t of d.t)P.tasks.push({id:t[0],sid:t[1],t:t[2],min:t[3],short:!!t[4],ex:!!t[5],date:d.d,d0:d.d,s0:!!t[4],k:'p2:'+t[0]});
   P.done=(st,id,D)=>{const r=st['p2:'+id];if(r)return !!r.v;const o=OLD[id];if(!o||!D)return false;
     const d=D.P[o[0]]?.d?.[o[1]];return !!(d&&st[`plan:${o[0]}:${d[0]}:${o[1]}`]?.v)};

@@ -1,7 +1,17 @@
 {
- "v": "5.61",
- "build": "20261221225048",
+ "v": "5.71",
+ "build": "20261221225353",
  "notes": [
+  {
+   "b": "20261221225353",
+   "v": "5.71",
+   "t": "Accueil : une languette « Versions » sur le côté pour passer de la version actuelle à la bêta"
+  },
+  {
+   "b": "20261221225353",
+   "v": "5.71",
+   "t": "Partiels : mardi 22 = version courte de lundi + version courte de mardi (3h30), le reste est réparti sur les jours suivants"
+  },
   {
    "b": "20261221225048",
    "v": "5.61",
@@ -191,16 +201,6 @@
    "b": "20261220193432",
    "v": "4.0",
    "t": "Nouvel accueil : salutation selon l'heure et carte « Objectifs du jour » avec mini-compteur"
-  },
-  {
-   "b": "20261220193432",
-   "v": "4.0",
-   "t": "Nouvel onglet Objectifs du jour (bêta) : compteur façon tableau de bord de voiture qui se remplit"
-  },
-  {
-   "b": "20261220193432",
-   "v": "4.0",
-   "t": "Objectifs obligatoires (valident la journée) et bonus (font monter le compteur)"
   }
  ]
 }
