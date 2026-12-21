@@ -2,6 +2,15 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "6.01",
+   "d": "2026-12-21",
+   "n": [
+    "Partiels : toutes les séances courtes des vacances (24 décembre au 3 janvier) ont leurs énoncés, corrigés et « À savoir »",
+    "Méthodes numériques : « À savoir » ajouté à l’annale 2022, et ouvert d’office partout",
+    "Racines carrées mieux affichées dans les corrigés"
+   ]
+  },
+  {
    "v": "5.91",
    "d": "2026-12-21",
    "n": [

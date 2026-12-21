@@ -31,20 +31,20 @@ days:[
 {d:'2026-12-25',rest:'Noël : repos complet. Le repos fait partie de la réussite.',t:[]},
 {d:'2026-12-26',t:[
  ['s1a','structures','Chapitres 1 et 2 : traction, compression, flexion',90,1,0],
- ['m3a','methodes','Annale 2024 : le premier exercice',30,1,1],
+ ['m3a','methodes','Annale 2024, question 3, et deux exercices de TD',30,1,1],
  ['s1b','structures','Chapitre 3 : Navier, déformée',60,0,0],
  ['m2b','methodes','Annale 2022, exercice I (dérivée numérique) en condensé : lire le corrigé et refaire les étapes clés (sujet complet refait le 17 janvier)',30,0,1],
  ['m3b','methodes','Annale 2024 : le reste du sujet',120,0,1],
  ['m4','methodes','Retravailler ce qui a coincé dans l’annale 2024',60,0,0]]},
 {d:'2026-12-27',t:[
  ['o1a','optimisation','CM1 et CM2 : programmation linéaire, dual',90,1,0],
- ['s2a','structures','Examen de janvier 2026 : le premier exercice',30,1,1],
+ ['s2a','structures','Examen de janvier 2026 : exercices 1 et 4',30,1,1],
  ['s2b','structures','Examen de janvier 2026 : le reste du sujet',60,0,1],
  ['o1b','optimisation','CM3 et CM4 : transport, non linéaire',60,0,0],
  ['q2','marches','Quantique : qubits, mesure, produit tensoriel, Pauli',120,0,0]]},
 {d:'2026-12-28',t:[
  ['f4','fourier','Chapitre 4 : la transformée de Fourier (Riemann-Lebesgue, inversion, Plancherel)',90,1,0],
- ['f5a','fourier','TD3 : le premier exercice',30,1,1],
+ ['f5a','fourier','TD3, exercice 3 : convolution sur [0, +∞[',30,1,1],
  ['f5b','fourier','TD3 : le reste',30,0,1],
  ['f6','fourier','TD4',90,0,1],
  ['f7','fourier','Final de mai 2024',90,0,1],

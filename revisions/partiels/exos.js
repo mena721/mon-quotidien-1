@@ -1,12 +1,21 @@
 /* Exercices complets (énoncé + corrigé) affichés dans la séance. Clé = id de la tâche du planning.
    Dire d'où vient l'exercice dans src ; ne jamais présenter un exercice inventé comme un vrai sujet.
-   Texte : $…$ = maths en ligne, $$…$$ = maths centrées, ~~~…~~~ = code. q : [question, indice, corrigé, figure facultative] */
+   Texte : $…$ = maths en ligne, $$…$$ = maths centrées, ~~~…~~~ = code. q : [question, indice, corrigé, figure facultative]. no : « À savoir » en HTML, comme dans jours.js */
 const LOGLOG=(()=>{const X=v=>44+(v-2)*118,Y=v=>8+(-4-v)*38;let g='';
   for(let i=0;i<=5;i++){const v=2+i*.4;g+=`<path d="M${X(v)} 8V179" class="g"/><text x="${X(v)}" y="194" text-anchor="middle">${String(+v.toFixed(1)).replace('.',',')}</text>`}
   for(let v=-4;v>=-8;v--)g+=`<path d="M44 ${Y(v)}H280" class="g"/><text x="38" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
   return`<svg viewBox="0 0 290 214" role="img" aria-label="Droite décroissante passant environ par les points (2 ; −4,2) et (4 ; −8,2)">${g}<path d="M${X(2)} ${Y(-4.2)}L${X(4)} ${Y(-8.2)}" class="l"/><text x="162" y="210" text-anchor="middle">log(N)</text></svg><div class="xm">En ordonnée : log(max |erreur|). Courbe redessinée d’après le sujet.</div>`})();
 window.EXOS={
 m2a:{t:'Annale 2022, exercice II : Simpson et prédicteur-correcteur',m:'12 points sur 20 · sans documents ni calculatrice · environ 30 min',
+no:String.raw`<ul>
+<li><b>Point de départ</b> : $y'=f(t,y)$, donc $y(t_{i+2})-y(t_i)=\displaystyle\int_{t_i}^{t_{i+2}}f(s,y(s))\,ds$.</li>
+<li><b>Interpolation</b> : on remplace $f(s,y(s))$ par son polynôme de Lagrange aux points du schéma, puis on l’intègre.</li>
+<li><b>Base de Lagrange</b> aux points $-h,0,h$ : $\dfrac{x(x-h)}{2h^2}$, $\ -\dfrac{(x-h)(x+h)}{h^2}$, $\ \dfrac{x(x+h)}{2h^2}$.</li>
+<li><b>Simpson</b> : $\displaystyle\int_{-h}^{h}P(x)\,dx=\frac h3\big[P(-h)+4P(0)+P(h)\big]$.</li>
+<li><b>Implicite ou explicite</b> : si l’inconnue apparaît aussi à droite, dans $f$, le schéma est <b>implicite</b>.</li>
+<li><b>Prédicteur-correcteur</b> : un schéma explicite donne une valeur provisoire $y^{app}$, puis on la met dans $f$ à droite du schéma implicite.</li>
+<li><b>Démarrage</b> : un schéma à 2 pas a besoin de $y_0$ <b>et</b> $y_1$. On calcule $y_1$ avec un schéma à un pas (Euler ou Heun).</li>
+<li><b>Ordre $k$</b> : l’erreur se comporte comme $Ch^k$. En log-log, en fonction de $N$, c’est une droite de pente $-k$.</li></ul>`,
 intro:String.raw`On considère le problème de Cauchy $y'=f(t,y)$ pour $t\in[a,b]$, avec $y(a)=\alpha$.
 On découpe $[a,b]$ avec $N+1$ points équidistants $t_i$, de pas $h$, et on cherche à approcher les valeurs $y(t_i)$.`,
 q:[

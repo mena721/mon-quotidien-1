@@ -21,6 +21,7 @@
 <script src="plan.js"></script>
 <script src="exos.js"></script>
 <script src="jours.js"></script>
+<script src="vacances.js"></script>
 <script src="../matieres/fiches.js"></script>
 <script src="../matieres/mat.js"></script>
 <script src="../objectifs/obj.js"></script>
@@ -110,14 +111,14 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .exo .q details summary{font-size:14.5px}.exo .q details>div{padding:2px 0 8px}
 .exo .cr{padding:10px 12px!important;border-radius:12px;background:color-mix(in srgb,var(--c) 7%,transparent)}
 .exo .tl{margin:0 0 8px}.exo .dm{overflow-x:auto;overflow-y:hidden;padding:2px 0;margin:4px 0 8px}.exo .dm .katex-display{margin:.3em 0}.exo .dm .katex{font-size:1.02em}
-.exo pre{margin:4px 0 10px;padding:12px;border-radius:12px;background:light-dark(#f1f2f7,#11131f);font:13px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto}
-.exo svg{width:100%;max-width:340px;display:block;margin:6px auto 0}.exo svg text{font-size:11px;fill:var(--mute)}.exo svg .g{stroke:var(--line);stroke-width:1}.exo svg .l{stroke:var(--c);stroke-width:2.5;fill:none}
+.exo pre{margin:4px 0 10px;padding:11px 10px;border-radius:12px;background:light-dark(#f1f2f7,#11131f);font:12px/1.55 ui-monospace,Menlo,monospace;overflow-x:auto}
+.exo svg[role=img]{width:100%;max-width:340px;display:block;margin:6px auto 0}.exo svg text{font-size:11px;fill:var(--mute)}.exo svg .g{stroke:var(--line);stroke-width:1}.exo svg .l{stroke:var(--c);stroke-width:2.5;fill:none}
 #late .its:has(.exo[open]){max-height:none;overflow:visible}
 .exo ul,.exo ol{margin:0 0 10px;padding-left:1.35em}.exo li{margin:5px 0}.exo .jx p{margin:0 0 10px;font-size:inherit;line-height:inherit}
 .exo .katex-display{overflow-x:auto;overflow-y:hidden;margin:.6em 0;padding:3px 0}.exo .cr .pi{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--gold) 15%,transparent)}
 .exo .jx .katex{font-size:1.06em}.exo .cr .katex-display{margin-left:-10px;margin-right:-10px}
 .exo code{font:13.5px/1.5 ui-monospace,Menlo,monospace;background:var(--soft);border-radius:6px;padding:2px 6px;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.exo .tw{overflow-x:auto;margin:0 0 12px}.exo table{border-collapse:collapse;font-size:14px;line-height:1.4;width:100%}.exo th,.exo td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}.exo th{color:var(--mute)}
+.exo .tw{overflow-x:auto;margin:0 0 12px}.exo table{border-collapse:collapse;font-size:14px;line-height:1.4;width:100%}.exo th,.exo td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}.exo th{color:var(--mute)}.exo .sx table{font-size:13px}.exo .sx th,.exo .sx td{padding:6px 3px;text-align:center}
 .exo .qc{padding:10px 0;border-top:1px dashed var(--line)}.exo .qc label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;line-height:1.4;cursor:pointer}.exo .qc input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--c)}
 .exj{display:flex;align-items:center;gap:12px;margin:8px 0 0;padding:11px 14px;border-radius:14px;background:var(--plum);color:var(--bg);font-weight:700;text-decoration:none;line-height:1.3}.exj span{flex:1}.exj small{display:block;font-weight:500;font-size:13px}
 .exo .fin{border-top:1px solid var(--line);margin:14px 0 0;padding-top:12px;font-weight:600}
@@ -259,22 +260,22 @@ function xt(s){const M=(t,d)=>{try{return katex.renderToString(t,{displayMode:d,
 /* séances préparées dans jours.js : notions, énoncés et corrigés, au même endroit que la séance */
 const xq=new Map(),jT=(t,d)=>{try{return katex.renderToString(t,{displayMode:d,throwOnError:false})}catch(e){return esc(t)}};
 const jI=x=>{const n=x.lastIndexOf('$'),e=x.slice(n+1),h=jT(x.slice(1,n),false)+e;return e&&n<24?`<span style="white-space:nowrap">${h}</span>`:h};
-const jM=h=>h.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$[.,;)]*)/).map((x,i)=>i%2?(x.startsWith('$$')?jT(x.slice(2,-2),true):jI(x)):x.replace(/ ([?:;!»])/g,'\u00a0$1').replace(/« /g,'«\u00a0')).join('');
+const jM=h=>h.split(/(<pre[\s\S]+?<\/pre>|<code>.+?<\/code>|\$\$[\s\S]+?\$\$|\$[^$]+?\$(?: [:;?]|[.,;)]*))/).map((x,i)=>i%2?(x[0]==='<'?x:x.startsWith('$$')?jT(x.slice(2,-2),true):jI(x)):x.replace(/ ([?:;!»])/g,'\u00a0$1').replace(/« /g,'«\u00a0')).join('');
 const jS={};for(const j of Object.values(window.JOURS||{}))for(const s of j.s)jS[s.id]=s;
 function exoJ(x,ok,c){const s=jS[x.id];if(!s)return'';const k=x.id;
   const dt=(k,def,lab,body,cl)=>`<details data-xo="${k}"${(xo.get(k)??def)?' open':''}><summary>${lab}</summary><div class="${cl}">${body}</div></details>`;
   const qc=(q,n)=>q.map(([t,o,w],i)=>`<div class="qc"><p><b>${i+1}.</b> ${jM(t)}</p>${o.map(([a],m)=>{const id=k+n+'.'+i+'.'+m;return`<label><input type="checkbox" data-xq="${id}"${xq.get(id)?' checked':''}>${a}</label>`}).join('')}${dt(k+n+'q'+i,false,'Corrigé',`<p>À cocher :</p><ul>${o.filter(a=>a[1]).map(a=>`<li><b>${a[0]}</b></li>`).join('')}</ul><p>${jM(w)}</p>`,'cr')}</div>`).join('');
-  return `<details class="exo" style="--c:${c}" data-xo="${k}"${(xo.get(k)??(!ok&&x.ex&&x.date<=TODAY))?' open':''}><summary>Énoncés et corrigés · ${s.ex.length} exercice${s.ex.length>1?'s':''}</summary><div class="jx"><div class="xm">${esc(s.src)}</div>${dt(k+'n',false,'À savoir avant de commencer',jM(s.no),'')}
+  return `<details class="exo" style="--c:${c}" data-xo="${k}"${(xo.get(k)??(!ok&&x.ex&&x.date<=TODAY))?' open':''}><summary>Énoncés et corrigés · ${s.ex.length} exercice${s.ex.length>1?'s':''}</summary><div class="jx"><div class="xm">${esc(s.src)}</div>${dt(k+'n',true,'À savoir avant de commencer',jM(s.no),'')}
   ${s.ex.map((e,n)=>`<div class="q"><b>${esc(e.n)}</b><div class="xm">${e.min} min</div>${e.qcm?qc(e.qcm,n):jM(e.e)+dt(k+n+'c',false,'Corrigé',jM(e.c),'cr')}</div>`).join('')}</div></details>`}
 document.addEventListener('change',e=>{const k=e.target.dataset?.xq;if(k)xq.set(k,e.target.checked)});
 const exLink=d=>window.JOURS?.[d]?`<a class="exj" href="jour.html#${d}"><span>Tous les exercices du jour<small>Les mêmes, sur une seule page</small></span>→</a>`:'';
 function exo(x,ok,c){const X=window.EXOS?.[x.id];if(!X)return exoJ(x,ok,c);
   const dt=(k,def,lab,body,cl='')=>`<details data-xo="${k}"${(xo.get(k)??def)?' open':''}><summary>${lab}</summary><div class="${cl}">${body}</div></details>`;
-  const k=x.id;return `<details class="exo" style="--c:${c}" data-xo="${k}"${(xo.get(k)??(!ok&&x.date<=TODAY))?' open':''}><summary>Énoncé et corrigé</summary><b>${esc(X.t)}</b><div class="xm">${esc(X.m)}</div>${xt(X.intro)}
+  const k=x.id;return `<details class="exo" style="--c:${c}" data-xo="${k}"${(xo.get(k)??(!ok&&x.date<=TODAY))?' open':''}><summary>Énoncé et corrigé</summary><b>${esc(X.t)}</b><div class="xm">${esc(X.m)}</div>${X.no?`<div class="jx">${dt(k+'n',true,'À savoir avant de commencer',jM(X.no))}</div>`:''}${xt(X.intro)}
   ${X.q.map(([q,i,r,g],n)=>`<div class="q"><b>Question ${n+1}</b>${xt(q)}${g||''}${dt(k+n+'i',false,'Indice',xt(i))}${dt(k+n+'c',false,'Corrigé',xt(r),'cr')}</div>`).join('')}<p class="fin">${esc(X.fin)}</p></details>`}
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.xo;if(!k||!e.target.isConnected)return;xo.set(k,e.target.open);if(e.target.open)xfit(e.target)},true);
 /* une formule trop large est réduite pour tenir sur le téléphone */
-function xfit(el){el.querySelectorAll('.dm,.jx .katex-display').forEach(m=>{m.style.fontSize='';if(m.clientWidth&&m.scrollWidth>m.clientWidth)m.style.fontSize=Math.max(.74,m.clientWidth/m.scrollWidth*.98)+'em'})}
+function xfit(el){el.querySelectorAll('.katex-display').forEach(m=>{m.style.fontSize='';if(m.clientWidth&&m.scrollWidth>m.clientWidth)m.style.fontSize=Math.max(.74,m.clientWidth/m.scrollWidth*.98)+'em'})}
 document.fonts?.ready.then(()=>document.querySelectorAll('.exo[open]').forEach(xfit));
 function item(x,withDate){
   const c=x.exam?COL[x.s.id]:(COL[x.sid]||'var(--gold)');

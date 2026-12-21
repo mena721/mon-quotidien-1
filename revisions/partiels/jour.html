@@ -14,6 +14,7 @@
 <script src="data.js"></script>
 <script src="plan.js"></script>
 <script src="jours.js"></script>
+<script src="vacances.js"></script>
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#f4f0e8,#0d0c10);--card:light-dark(#fffdf9,#17151b);--ink:light-dark(#1a1720,#efebe3);--mute:light-dark(#6f6876,#9a93a2);
@@ -43,8 +44,11 @@ p{margin:0 0 10px}ul,ol{margin:0 0 10px;padding-left:1.35em}li{margin:5px 0}
 .katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;padding:3px 0}
 .katex{font-size:1.1em}
 code{font:14.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);border-radius:6px;padding:2px 6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+pre{margin:4px 0 12px;padding:11px 10px;border-radius:12px;background:var(--soft);font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+svg[role=img]{display:block;width:100%;max-width:440px;margin:0 auto 10px}
 .tw{overflow-x:auto;margin:0 0 12px}table{border-collapse:collapse;font-size:15px;line-height:1.4;width:100%}
 th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{font-weight:650;color:var(--mute)}td:first-child{white-space:nowrap}
+.sx th,.sx td{padding:7px 3px;text-align:center}
 details{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ok);list-style:none}
 summary::-webkit-details-marker{display:none}
@@ -70,7 +74,7 @@ const COL={methodes:'light-dark(#b8431f,#f08a66)',fourier:'light-dark(#3b5bdb,#9
 const SN=id=>D.S.find(s=>s.id===id)?.n||id;
 /* $$…$$ et $…$ deviennent des formules ; le reste est du HTML écrit dans jours.js */
 const tex=(s,d)=>katex.renderToString(s,{displayMode:d,throwOnError:false});
-const M=h=>h.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/).map((x,i)=>i%2?(x.startsWith('$$')?tex(x.slice(2,-2),true):tex(x.slice(1,-1),false)):x.replace(/ ([?:;!»])/g,'\u00a0$1').replace(/« /g,'«\u00a0')).join('');
+const M=h=>h.split(/(<pre[\s\S]+?<\/pre>|<code>.+?<\/code>|\$\$[\s\S]+?\$\$|\$[^$]+?\$)/).map((x,i)=>i%2?(x[0]==='<'?x:x.startsWith('$$')?tex(x.slice(2,-2),true):tex(x.slice(1,-1),false)):x.replace(/ ([?:;!»])/g,'\u00a0$1').replace(/« /g,'«\u00a0')).join('');
 /* sur téléphone, une formule trop large est réduite pour tenir ; au-delà, elle défile */
 const fit=()=>document.querySelectorAll('.katex-display').forEach(e=>{e.style.fontSize='';const w=e.clientWidth,s=e.scrollWidth;if(w&&s>w+1)e.style.fontSize=Math.max(.68,w/s*.98)+'em'});
 const fd=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
