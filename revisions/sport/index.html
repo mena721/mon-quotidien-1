@@ -16,6 +16,7 @@
 <script src="../sync-config.js"></script>
 <script src="../sync.js" defer></script>
 <script src="../ia.js"></script>
+<script src="../objectifs/obj.js"></script>
 <script src="sport.js"></script>
 <script src="figures.js"></script>
 <script src="poses.js"></script>
@@ -60,6 +61,42 @@ h2:first-child{margin-top:0}
 .exl b{display:block;font-size:15px;line-height:1.25}.exl small{color:var(--mute);font-size:13px}
 .big{display:block;width:100%;border:0;border-radius:16px;padding:15px;font-weight:700;font-size:17px;background:var(--sc);color:#fff;text-align:center;text-decoration:none}
 .big.alt{background:var(--bg);color:var(--ink)}
+.dur{display:flex;align-items:center;gap:10px;margin:12px 0 0;flex-wrap:wrap}
+.dur span{font-size:14px;color:var(--mute)}
+.dur div{display:inline-flex;background:var(--bg);border-radius:12px;padding:3px}
+.dur button{border:0;background:none;border-radius:9px;padding:6px 11px;font-size:14px;font-weight:650;color:var(--mute)}
+.dur button[aria-pressed=true]{background:var(--sc);color:#fff}
+.tog{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:14.5px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--sc);flex:none}
+.prog .top2{display:flex;align-items:center;gap:16px}
+.prog .rg{flex:none;width:96px;height:96px;position:relative}
+.prog .rg svg{width:100%;height:100%;transform:rotate(-90deg)}
+.prog .rg circle{fill:none;stroke-width:10;stroke-linecap:round}
+.prog .rg .b0{stroke:var(--line)}.prog .rg .b1{stroke:var(--sc);transition:stroke-dashoffset 1s cubic-bezier(.22,1,.36,1)}
+.prog .rg div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:800;font-size:22px;line-height:1}
+.prog .rg small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:2px}
+.prog .eta b{display:block;font-size:17px;line-height:1.3}
+.prog .eta p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.ms{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:0}
+.ms li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;position:relative;padding-bottom:12px}
+.ms li:before{content:"";position:absolute;left:10px;top:20px;bottom:0;width:2px;background:var(--line)}
+.ms li:last-child:before{display:none}
+.ms i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:#fff;position:relative;z-index:1}
+.ms li.ok i{background:var(--ok);border-color:var(--ok)}
+.ms li.cur i{border-color:var(--sc);box-shadow:0 0 0 4px color-mix(in srgb,var(--sc) 22%,transparent)}
+.ms b{display:block;font-size:14.5px}.ms small{display:block;font-size:13.5px;color:var(--mute);line-height:1.35}
+.ms li:not(.ok):not(.cur){opacity:.7}
+.mz{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.mz h3{margin:0 0 4px;font-size:15px}
+.mz .row2{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px}
+.mz input{width:100%;min-width:0;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;font:inherit;font-size:16px}
+.mz .row2 button{border:0;border-radius:12px;padding:0 14px;background:var(--sc);color:#fff;font-weight:700}
+.mz svg{width:100%;height:90px;margin-top:10px;overflow:visible}
+.mz .ml{display:grid;gap:4px;margin-top:8px;font-size:14px}
+.mz .ml div{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mz .ml button{border:0;background:none;color:var(--mute);font-size:13px}
+.tips{margin-top:14px}.tips summary{font-weight:700;cursor:pointer;font-size:15px}
+.tips ol{margin:8px 0 0;padding-left:20px;font-size:14.5px;display:grid;gap:6px}
 .kinds{display:flex;gap:8px;overflow-x:auto;margin:12px 0 0;scrollbar-width:none}
 .kinds button{flex:none;border:1.5px solid var(--line);background:none;border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--mute)}
 .kinds button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -169,6 +206,9 @@ details.card>div{padding:0 18px 18px}
   <h2>Séance du jour</h2>
   <section class="card today" id="today"></section>
 
+  <h2>Ma progression</h2>
+  <section class="card prog" id="prog"></section>
+
   <button class="card cteaser" id="cOpen2"><span class="cav">✨</span><span><b>Coach IA</b><small id="cLast">Raconte ce que tu as fait en plus ou demande un conseil : il adapte ton programme.</small></span><span class="go2">›</span></button>
 
   <h2>Cette semaine</h2>
@@ -232,6 +272,7 @@ function rGoals(){const G=SP.GOALS,g=SP.goal(),key=g;if(goalsDone===key)return;g
   requestAnimationFrame(()=>$('#goals [aria-pressed=true]')?.scrollIntoView({inline:'nearest',block:'nearest'}));
 }
 function render(){
+  SP.syncObj();
   $('#h1').textContent='Sport · '+SP.GOALS[SP.goal()].n;rGoals();
   const w=SP.week();$('#stW').textContent=w.filter(l=>K[l.kind]).length;$('#stS').textContent=SP.streak();$('#stT').textContent=w.reduce((a,l)=>a+(+l.min||0),0);
   const n=SP.next(),kind=pick||n.kind;
@@ -245,7 +286,11 @@ function render(){
       <button class="big" id="go">Commencer</button>
       <div class="kinds">${[...SP.rot(),'L'].map(id=>`<button data-k="${id}" aria-pressed="${id===kind}">${K[id].s}</button>`).join('')}</div>
       <button class="adapt" data-adapt>✨ Pas en forme ou envie d’autre chose ? Demande au coach</button>
-      <p class="muted" style="margin:10px 0 0">2 tours de 4 exercices : 40 s d’effort, 20 s de pause, avec 1 min d’échauffement et 1 min d’étirements.</p>`;
+      ${k.light?'':`<div class="dur"><span>Durée</span><div>${[2,3,4].map(r=>`<button data-r="${r}" aria-pressed="${SP.rounds()===r}">${r} tours</button>`).join('')}</div></div>`}
+      <label class="tog"><input type="checkbox" id="toObj"${SP.state().obj?' checked':''}>Mettre ma séance dans mes objectifs du jour (cochée toute seule une fois finie)</label>
+      <p class="muted" style="margin:10px 0 0">${k.light?2:SP.rounds()} tours de 4 exercices : ${k.light?35:40} s d’effort, ${k.light?25:20} s de pause, avec 1 min d’échauffement et 1 min d’étirements.${!k.light&&SP.rounds()===2&&SP.goal()==='bras'?' Pour des bras qui grossissent plus vite, passe à 3 tours dès que 2 deviennent faciles.':''}</p>`;
+    $('#today').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{SP.setCfg({rounds:+b.dataset.r});render()});
+    $('#toObj').onchange=e=>{SP.setCfg({obj:e.target.checked?1:0});toastS(e.target.checked?'Ta séance est dans tes objectifs du jour':'La séance ne sera plus ajoutée aux objectifs')};
     $('#today').querySelectorAll('[data-fig]').forEach(el=>thumb(el,el.dataset.fig));
     $('#go').onclick=()=>start(kind);
     $('#today').querySelector('[data-adapt]').onclick=()=>openCoach('Adapte ma séance d’aujourd’hui : ');
@@ -262,6 +307,7 @@ function render(){
   const done=new Set(SP.logs().filter(l=>K[l.kind]).map(l=>l.d+l.kind));
   $('#plan').innerHTML=rows.map(r=>`<div class="${r.k==='repos'?'rep':''}"><b>${r.d===t?"Aujourd'hui":fmtD(r.d)}</b><span>${r.k==='repos'?'Repos':K[r.k].s+' · '+K[r.k].n}${done.has(r.d+r.k)?' ✓':''}${r.why?`<small>${esc(r.why)}</small>`:''}</span></div>`).join('');
   rGym();
+  rProg();
   /* niveaux */
   const used=new Set([...SP.rot(),'L'].flatMap(k=>K[k].ex));
   $('#lvl').innerHTML=Object.entries(E).filter(([id])=>used.has(id)).map(([id,e])=>`<div><span><b>${e.n}</b><small>${esc(e.v[SP.lv(id)])} · niveau ${SP.lv(id)+1}/${e.v.length}</small></span><span class="pm"><button data-l="${id}" data-d="-1" aria-label="Plus facile">−</button><button data-l="${id}" data-d="1" aria-label="Plus dur">+</button></span></div>`).join('');
@@ -273,6 +319,47 @@ function render(){
   /* coach : dernière réponse */
   if(S.coach?.r)$('#cLast').textContent='« '+S.coach.r+' »';
 }
+/* ---------- progression vers des résultats visibles ---------- */
+const MS=[[0,'Départ','Tu as choisi ton objectif.'],[6,'≈ 2 semaines · l’habitude','Les courbatures diminuent, les séances deviennent un réflexe.'],
+  [12,'≈ 4 semaines · plus fort','Plus de répétitions, les premiers niveaux montent : c’est surtout le système nerveux qui progresse.'],
+  [24,'≈ 8 semaines · bras plus fermes','Les bras sont plus durs et plus « pleins » au toucher et en t‑shirt.'],
+  [36,'≈ 12 semaines · résultats visibles','Différence nette en photo. Un débutant régulier gagne souvent 0,5 à 1 cm de tour de bras.'],
+  [72,'≈ 6 mois · ça se voit','Les autres le remarquent. Continue à monter les niveaux.']];
+let mRange=null;
+function rProg(){
+  const p=SP.progress(),C=2*Math.PI*42,M=SP.meas(),gl=SP.GOALS[SP.goal()].n;
+  const ci=MS.findIndex(m=>m[0]>p.n);
+  const eta=p.n>=p.goal?`<b>Tu as atteint le cap des résultats visibles 🎉</b><p>Compare tes photos et tes mesures. Prochain cap : ${MS[5][0]} séances.</p>`
+    :p.eta?`<b>Résultats visibles dans ≈ ${p.eta} semaine${p.eta>1?'s':''}</b><p>À ton rythme actuel (${String(p.rate).replace('.',',')} séance${p.rate>1?'s':''} par semaine). À 4 par semaine : ≈ ${Math.ceil((p.goal-p.n)/4)} semaines.</p>`
+    :`<b>Environ 12 semaines à 3 séances par semaine</b><p>${p.n?'Pas de séance ces 2 dernières semaines : reprends et l’estimation reviendra.':'Fais ta première séance : l’estimation se calcule sur ton rythme.'}</p>`;
+  const first=M[0],last=M.at(-1),dB=first&&last&&first!==last&&first.bras&&last.bras?Math.round((last.bras-first.bras)*10)/10:null,dP=first&&last&&first!==last&&first.pompes!=null&&last.pompes!=null?last.pompes-first.pompes:null;
+  $('#prog').innerHTML=`<div class="top2"><div class="rg"><svg viewBox="0 0 100 100"><circle class="b0" cx="50" cy="50" r="42"/><circle class="b1" cx="50" cy="50" r="42" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div><span>${p.n}<small>/ ${p.goal} séances</small></span></div></div>
+    <div class="eta">${eta}</div></div>
+    <p class="muted" style="margin:10px 0 0">Comptent : les séances « ${esc(gl)} » (pas les séances légères) et la salle.${p.ups?` Niveaux gagnés depuis le début : +${p.ups}.`:''}</p>
+    <ul class="ms">${MS.map((m,i)=>`<li class="${p.n>=m[0]?'ok':i===ci?'cur':''}"><i>${p.n>=m[0]?'✓':''}</i><span><b>${m[1]}${m[0]?` · ${m[0]} séances`:''}</b><small>${m[2]}</small></span></li>`).join('')}</ul>
+    <div class="mz"><h3>Mes mesures</h3><p class="muted" style="margin:0">Toutes les 2 semaines, le matin : tour de bras contracté (même bras) et pompes d’affilée. C’est ce qui montre les vrais résultats.</p>
+      <div class="row2"><input id="mB" type="number" inputmode="decimal" step="0.1" min="15" max="70" placeholder="Bras (cm)" aria-label="Tour de bras en cm"><input id="mP" type="number" inputmode="numeric" min="0" max="300" placeholder="Pompes" aria-label="Pompes d’affilée"><button id="mGo">Noter</button></div>
+      ${M.length?`${M.length>1?chart(M):''}${dB!=null||dP!=null?`<p style="margin:8px 0 0;font-weight:650">Depuis le ${fmtD(first.d)} : ${dB!=null?(dB>=0?'+':'')+String(dB).replace('.',',')+' cm de bras':''}${dB!=null&&dP!=null?' · ':''}${dP!=null?(dP>=0?'+':'')+dP+' pompes':''}</p>`:''}
+      <div class="ml">${M.slice(-4).reverse().map(m=>`<div><span>${fmtD(m.d)} · ${m.bras?String(m.bras).replace('.',',')+' cm':'–'} · ${m.pompes!=null?m.pompes+' pompes':'–'}</span><button data-dm="${m.id}">Suppr.</button></div>`).join('')}</div>`
+      :'<p class="muted" style="margin:8px 0 0">Note ta première mesure aujourd’hui : c’est ton point de départ. Prends aussi une photo de face et de profil, même lumière.</p>'}</div>
+    <details class="tips"><summary>Pour que ça pousse vraiment</summary><ol>
+      <li>Les dernières secondes de chaque exercice doivent être dures. Si c’est facile, mets « Facile » à la fin : le niveau monte.</li>
+      <li>3 à 4 séances par semaine, et jamais les mêmes muscles deux jours de suite : le muscle grossit pendant le repos.</li>
+      <li>Des protéines à chaque repas (œufs, viande, poisson, laitages, lentilles) : environ 1,6 g par kilo de poids par jour.</li>
+      <li>Dormir 7 à 9 h : c’est là que le muscle se construit.</li>
+      <li>Quand 2 tours deviennent faciles, passe à 3 tours : plus de volume, plus de résultats.</li></ol></details>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=$('#prog .b1');if(c)c.style.strokeDashoffset=C*(1-p.pct)}));
+  $('#mGo').onclick=()=>{const b=parseFloat(($('#mB').value||'').replace(',','.')),pp=parseInt($('#mP').value,10);
+    if(!(b>=15&&b<=70)&&!(pp>=0)){toastS('Entre ton tour de bras ou ton nombre de pompes');return}
+    SP.addMeas({bras:b>=15&&b<=70?Math.round(b*10)/10:null,pompes:pp>=0?pp:null});rProg();toastS('Mesure notée 💪')};
+  $('#prog').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{if(confirm('Supprimer cette mesure ?')){SP.delMeas(b.dataset.dm);rProg()}});
+}
+function chart(M){const W=300,H=44,t0=new Date(M[0].d).getTime(),rt=(new Date(M.at(-1).d).getTime()-t0)||1;
+  const one=(key,col,lab,u)=>{const pts=M.filter(m=>m[key]!=null);if(pts.length<2)return'';const v=pts.map(m=>m[key]),lo=Math.min(...v),hi=Math.max(...v),r=hi-lo||1;
+    const xy=pts.map(m=>[(new Date(m.d).getTime()-t0)/rt*W,H-5-(m[key]-lo)/r*(H-10)]);
+    return `<p class="muted" style="margin:10px 0 0;font-size:12.5px"><span style="color:${col}">●</span> ${lab} : ${String(v[0]).replace('.',',')} → <b style="color:var(--ink)">${String(v.at(-1)).replace('.',',')}${u}</b></p><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px;margin-top:4px" role="img" aria-label="${lab}"><polyline points="${xy.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`};
+  return one('bras','var(--sc)','Tour de bras',' cm')+one('pompes','#2f6df0','Pompes d’affilée','')}
+let tS;function toastS(m){let t=$('#toastS');if(!t){t=document.createElement('div');t.id='toastS';t.style.cssText='position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:#0c1330;color:#fff;padding:10px 16px;border-radius:14px;font-size:14.5px;transition:opacity .3s;pointer-events:none';document.body.appendChild(t)}t.textContent=m;t.style.opacity=1;clearTimeout(tS);tS=setTimeout(()=>t.style.opacity=0,2400)}
 /* ---------- coach : bouton flottant + conversation ---------- */
 const CHIPS=['J’ai fait de la salle aujourd’hui','Je suis fatigué, adapte ma séance','La séance était trop facile','J’ai des courbatures','Que manger pour progresser ?','Refais mon planning de la semaine','Explique-moi l’exercice du jour'];
 function rChat(busy){

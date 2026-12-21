@@ -2,6 +2,15 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "4.5",
+   "d": "2026-12-21",
+   "n": [
+    "Sport : la séance du programme s'ajoute toute seule aux objectifs du jour (obligatoire) et se coche une fois finie",
+    "Sport : durée réglable, 2, 3 ou 4 tours, pour faire grossir les bras plus vite",
+    "Sport : nouvelle carte Ma progression, avec les étapes jusqu'aux résultats visibles, l'estimation selon ton rythme, les mesures (tour de bras, pompes) et des conseils"
+   ]
+  },
+  {
    "v": "4.4",
    "d": "2026-12-21",
    "n": [

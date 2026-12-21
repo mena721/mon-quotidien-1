@@ -91,7 +91,7 @@ const WORK=40,REST=20,ROUNDS=2;
 /* ---------- état ---------- */
 const today=(o=0)=>{const d=new Date(Date.now()+o*DAY);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const diff=(a,b)=>Math.round((new Date(a)-new Date(b))/DAY);
-function load(){let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{};s.lv=s.lv||{};s.log=s.log||[];s.plan=s.plan||[];s.gym=s.gym||null;s.goal=s.goal||'bras';return s}
+function load(){let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{};s.lv=s.lv||{};s.log=s.log||[];s.plan=s.plan||[];s.gym=s.gym||null;s.goal=s.goal||'bras';s.meas=s.meas||[];if(s.obj===undefined)s.obj=1;return s}
 let S=load();
 function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.REVSYNC?.dirty?.()}
 addEventListener('revsync:updated',e=>{if(e.detail?.keys?.includes(KEY)){S=load();dispatchEvent(new Event('sport:changed'))}});
@@ -125,9 +125,10 @@ function nom(m){return NOMS[m]||m}
 /* déroulé minuté d'une séance (≈10 min) */
 function steps(kind){
   const K=KINDS[kind],out=[{...WARM,type:'warm'}];
-  for(let r=0;r<ROUNDS;r++)K.ex.forEach((id,i)=>{
+  const RN=K.light?2:rounds();
+  for(let r=0;r<RN;r++)K.ex.forEach((id,i)=>{
     out.push({type:'work',id,n:EX[id].n,v:EX[id].v[lv(id)],c:EX[id].c,d:K.light?35:WORK,round:r+1});
-    if(!(r===ROUNDS-1&&i===K.ex.length-1))out.push({type:'rest',d:K.light?25:REST});
+    if(!(r===RN-1&&i===K.ex.length-1))out.push({type:'rest',d:K.light?25:REST});
   });
   out.push({...COOL,type:'cool'});
   return out;
@@ -139,7 +140,9 @@ function streak(){const days=new Set(logs().map(l=>l.d));let n=0;for(let i=days.
 function context(){
   const t=today();
   return {aujourdhui:t,jour:new Date().toLocaleDateString('fr-FR',{weekday:'long'}),
-    objectif:'Objectif choisi : '+GOALS[goal()].n+' ('+GOALS[goal()].d+'). Pas de matériel à la maison, séances d’environ 10 minutes. Va rarement à la salle.',
+    objectif:'Objectif choisi : '+GOALS[goal()].n+' ('+GOALS[goal()].d+'). Pas de matériel à la maison, séances de '+Math.round(total(rot()[0])/60)+' minutes ('+rounds()+' tours). Va rarement à la salle.',
+    progression:(()=>{const p=progress();return{seances_qui_comptent:p.n,cible_resultats_visibles:p.goal,seances_par_semaine:p.rate,semaines_restantes_estimees:p.eta}})(),
+    mesures:meas().slice(-6).map(m=>({date:m.d,tour_de_bras_cm:m.bras,pompes_max:m.pompes})),
     seances_maison:Object.fromEntries([...rot(),'L'].map(k=>[k,KINDS[k].n+' : '+KINDS[k].ex.map(id=>EX[id].n).join(', ')])),
     exercices:Object.fromEntries(Object.entries(EX).filter(([id])=>[...rot(),'L'].some(k=>KINDS[k].ex.includes(id))).map(([id,e])=>[id,{nom:e.n,niveau_actuel:e.v[lv(id)],niveau:lv(id),max:e.v.length-1}])),
     historique_14_jours:logs().filter(l=>diff(t,l.d)<=14).map(l=>({date:l.d,quoi:l.label||KINDS[l.kind]?.n||l.kind,type:KINDS[l.kind]?'maison':l.kind,minutes:l.min,muscles:musclesOf(l),intensite:l.int,ressenti:l.rate})),
@@ -179,13 +182,40 @@ function apply(r,text){
 }
 /* sans IA : on enregistre l'activité, la prochaine séance s'adapte toute seule (règles) */
 function manual(a){return addLog({kind:a.kind,label:a.label,min:a.min,m:a.m,int:a.int,src:'manuel'})}
+/* réglages : nombre de tours (2 ≈ 11 min, 3 ≈ 15 min, 4 ≈ 19 min) et séance ajoutée aux objectifs du jour */
+const rounds=()=>[2,3,4].includes(S.rounds)?S.rounds:ROUNDS;
+function setCfg(p){Object.assign(S,p,{cfgU:Date.now()});save();syncObj()}
+/* ---------- objectifs du jour : la séance du programme devient un objectif obligatoire, cochée toute seule une fois faite ---------- */
+function syncObj(){const O=window.OBJ;if(!O||!S.obj)return;
+  const t=today(),id='sp-'+t,st=O.state(),cur=st.d?.[t]?.items?.[id];
+  const done=logs().some(l=>l.d===t&&(KINDS[l.kind]||l.kind==='salle'));
+  const lab=()=>{const n=next(),k=KINDS[n.kind];return n.kind==='repos'?null:'Sport · '+GOALS[goal()].n+' : séance '+(n.kind==='L'||!k?'du jour':k.s.toLowerCase())+' ('+Math.round(total(k?n.kind:'L')/60)+' min)'};
+  if(!cur){const L=lab();if(L)O.add(t,L,1,id)}
+  else if(!cur.del&&!cur.x&&!done){const L=lab();if(L&&L!==cur.t)O.upd(t,id,{t:L})}
+  const it=O.state().d?.[t]?.items?.[id];
+  if(it&&!it.del&&done&&!it.x)O.upd(t,id,{x:1})}
+/* ---------- mesures et progression ---------- */
+function addMeas(m){const x={id:uid(),d:today(),u:Date.now(),...m};S.meas.push(x);save();return x}
+function delMeas(id){const x=S.meas.find(m=>m.id===id);if(x){x.del=1;x.u=Date.now();save()}}
+const meas=()=>S.meas.filter(m=>!m.del).sort((a,b)=>a.d.localeCompare(b.d)||a.u-b.u);
+/* séances « qui comptent » pour l'objectif : celles du programme (pas les légères) et la salle */
+const GOAL_N=36; /* ≈ 12 semaines à 3 séances : le moment où un débutant régulier voit d'habitude la différence */
+function progress(){
+  const ROT=rot(),L=logs().filter(l=>ROT.includes(l.kind)||l.kind==='salle');
+  const first=L[0]?.d||null,t=today(),n=L.length;
+  const r14=L.filter(l=>diff(t,l.d)<14).length/2;      /* séances par semaine sur les 2 dernières semaines */
+  const weeks=first?Math.floor(diff(t,first)/7)+1:0;
+  const left=Math.max(0,GOAL_N-n),eta=left&&r14>0?Math.ceil(left/r14):null;
+  const ups=Object.keys(S.lv).filter(id=>ROT.some(k=>KINDS[k].ex.includes(id))).reduce((a,id)=>a+Math.max(0,lv(id)-1),0);
+  return{n,goal:GOAL_N,first,weeks,rate:r14,eta,ups,pct:Math.min(1,n/GOAL_N)}}
 function clearChat(){S.chat=[];S.chatU=Date.now();save()}
-function setGoal(g){if(GOALS[g]){S.goal=g;S.goalU=Date.now();S.plan=S.plan.filter(p=>p.kind==='repos'||rot().includes(p.kind)||p.kind==='L');save()}}
+function setGoal(g){if(GOALS[g]){S.goal=g;S.goalU=Date.now();S.obj=1;S.cfgU=Date.now();S.plan=S.plan.filter(p=>p.kind==='repos'||rot().includes(p.kind)||p.kind==='L');save();syncObj()}}
 function merge(A,B){if(!A||!B)return A||B;
   const lvl={...A.lv};for(const k in B.lv||{})if(!lvl[k]||(B.lv[k].u||0)>(lvl[k].u||0))lvl[k]=B.lv[k];
   const byId=new Map();for(const l of [...(A.log||[]),...(B.log||[])]){const o=byId.get(l.id);if(!o||(l.u||0)>(o.u||0)||l.del)byId.set(l.id,o&&o.del&&!l.del?o:l)}
   const newer=(A.at||0)>=(B.at||0)?A:B;
-  const gA=(A.goalU||0)>=(B.goalU||0)?A:B;
-  return{lv:lvl,log:[...byId.values()].sort((a,b)=>a.d.localeCompare(b.d)||a.t-b.t),plan:newer.plan||[],coach:newer.coach,gym:newer.gym,goal:gA.goal,goalU:gA.goalU,chat:(((A.chat||[]).at(-1)?.at||A.chatU||0)>=((B.chat||[]).at(-1)?.at||B.chatU||0)?A.chat:B.chat)||[],chatU:Math.max(A.chatU||0,B.chatU||0),at:Math.max(A.at||0,B.at||0)}}
-window.SPORT={clearChat,KEY,EX,KINDS,GOALS,goal,rot,setGoal,gym:()=>GYMS[goal()]||GYM,GYM,WARM,COOL,state:()=>S,save,lv,setLv,addLog,delLog,logs,next,steps,total,week,streak,coach,manual,merge,today,diff,nom,NOMS};
+  const gA=(A.goalU||0)>=(B.goalU||0)?A:B,cA=(A.cfgU||0)>=(B.cfgU||0)?A:B;
+  const mm=new Map();for(const m of [...(A.meas||[]),...(B.meas||[])]){const o=mm.get(m.id);if(!o||(m.u||0)>(o.u||0))mm.set(m.id,m)}
+  return{meas:[...mm.values()],rounds:cA.rounds,obj:cA.obj,cfgU:cA.cfgU,lv:lvl,log:[...byId.values()].sort((a,b)=>a.d.localeCompare(b.d)||a.t-b.t),plan:newer.plan||[],coach:newer.coach,gym:newer.gym,goal:gA.goal,goalU:gA.goalU,chat:(((A.chat||[]).at(-1)?.at||A.chatU||0)>=((B.chat||[]).at(-1)?.at||B.chatU||0)?A.chat:B.chat)||[],chatU:Math.max(A.chatU||0,B.chatU||0),at:Math.max(A.at||0,B.at||0)}}
+window.SPORT={rounds,setCfg,syncObj,addMeas,delMeas,meas,progress,clearChat,KEY,EX,KINDS,GOALS,goal,rot,setGoal,gym:()=>GYMS[goal()]||GYM,GYM,WARM,COOL,state:()=>S,save,lv,setLv,addLog,delLog,logs,next,steps,total,week,streak,coach,manual,merge,today,diff,nom,NOMS};
 })();

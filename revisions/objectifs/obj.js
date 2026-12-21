@@ -17,7 +17,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const dayObj=day=>(S.d[day]||(S.d[day]={items:{}}));
 function list(day){const it=S.d[day]?.items||{};
   return Object.entries(it).filter(([,x])=>!x.del).map(([id,x])=>({id,...x})).sort((a,b)=>(b.r-a.r)||(a.o-b.o))}
-function add(day,t,r){t=String(t||'').trim().slice(0,140);if(!t)return null;const L=list(day),id=uid();
+function add(day,t,r,fixed){t=String(t||'').trim().slice(0,140);if(!t)return null;const L=list(day),id=fixed||uid();if(fixed&&S.d[day]?.items?.[fixed])return null;
   dayObj(day).items[id]={t,r:r?1:0,x:0,o:(L.length?Math.max(...L.map(i=>i.o)):0)+1,u:Date.now()};save();return id}
 function upd(day,id,p){const x=S.d[day]?.items?.[id];if(!x)return;Object.assign(x,p,{u:Date.now()});save()}
 const toggle=(day,id)=>{const x=S.d[day]?.items?.[id];if(x)upd(day,id,{x:x.x?0:1})};

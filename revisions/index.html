@@ -219,6 +219,7 @@ function rObj(){const O=window.OBJ;if(!O||!window.Gauge)return;if(!OG)OG=Gauge($
   L.textContent=!s.n?'Fixe-toi tes objectifs : les obligatoires valident la journée.':s.valid?(s.all?'Tout est fait. Belle journée.':'Journée validée · le reste est du bonus'):left?left+' obligatoire'+(left>1?'s':'')+' avant de valider':'Encore '+(s.n-s.k)+' à faire';
   const T=$('#ogT');T.hidden=!(h>=17||tm.n);T.textContent=tm.n?'Demain : '+tm.n+' objectif'+(tm.n>1?'s':'')+' prêt'+(tm.n>1?'s':''):'Ce soir : prépare demain →';
   const k=O.streak();$('#hs').textContent=k>1?k+' jours validés d’affilée':'Mes révisions'}
+try{window.SPORT?.syncObj()}catch(e){}
 rObj();addEventListener('obj:changed',rObj);
 /* Partiels : édition limitée, masquée automatiquement après le 20/01/2027 */
 function rPart(){const D=window.PARTIELS;if(!D||!D.visible()){$('#part').hidden=true;return}$('#part').hidden=false;
