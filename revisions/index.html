@@ -24,6 +24,7 @@
 <script src="objectifs/obj.js"></script>
 <script src="objectifs/gauge.js"></script>
 <script src="partiels/data.js"></script>
+<script src="partiels/plan.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--hot:var(--hot);--line:light-dark(#dde0ee,#28315e)}
 *{box-sizing:border-box;min-width:0}
@@ -222,11 +223,13 @@ rObj();addEventListener('obj:changed',rObj);
 /* Partiels : édition limitée, masquée automatiquement après le 20/01/2027 */
 function rPart(){const D=window.PARTIELS;if(!D||!D.visible()){$('#part').hidden=true;return}$('#part').hidden=false;
   const t=OBJ.today(),ds=[];let st={};try{st=JSON.parse(localStorage.getItem('part-v1'))?.k||{}}catch(e){}
-  for(const s of D.S)(D.P[s.id]?.d||[]).forEach((d,i)=>ds.push({s,d,k:`plan:${s.id}:${d[0]}:${i}`}));
-  const ex=ds.filter(x=>x.d[4]).map(x=>x.d[0]).sort()[0],j=Math.round((new Date(ex+'T12:00')-new Date(t+'T12:00'))/864e5);
+  for(const s of D.S)(D.P[s.id]?.d||[]).forEach(d=>{if(d[4])ds.push(d[0])});
+  const ex=ds.sort()[0],j=Math.round((new Date(ex+'T12:00')-new Date(t+'T12:00'))/864e5);
   $('#plJ').innerHTML=j>0?'J‑'+j+'<span>1er examen</span>':j===0?'Jour J<span>courage</span>':'<span>examens en cours</span>';
-  const td=ds.filter(x=>x.d[0]===t&&!x.d[4]),left=td.filter(x=>!st[x.k]?.v);
-  $('#plS').textContent=td.length?(left.length?'Aujourd’hui : '+left.map(x=>x.s.n).join(', '):'Révisions du jour faites ✓'):'Pas de révision prévue aujourd’hui'}
+  const P2=window.PLAN2;if(!P2){$('#plS').textContent='';return}
+  const dy=P2.day(t),vis=P2.shown(st,t),left=vis.filter(x=>!P2.done(st,x.id,D)),late=P2.late(st,t,D).length;
+  const nm=id=>id==='all'?'rattrapage':(D.S.find(s=>s.id===id)?.n||id);
+  $('#plS').textContent=(dy?.rest?'Repos aujourd’hui':vis.length?(left.length?'Aujourd’hui'+(P2.short(st,t)?' (courte)':'')+' : '+[...new Set(left.map(x=>nm(x.sid)))].join(', '):'Révisions du jour faites ✓'):'Pas de nouvelle séance aujourd’hui')+(late?' · '+late+' à rattraper':'')}
 rPart();addEventListener('revsync:updated',rPart);addEventListener('pageshow',rPart);addEventListener('pageshow',e=>{if(e.persisted)rObj()});
 function route(){const c=location.hash==='#cours';$('#vHome').hidden=c;$('#vCours').hidden=!c;if(c)rMat()}
 $('#bk').onclick=()=>{history.pushState(null,'',location.pathname);route();scrollTo({top:0})};

@@ -2,6 +2,15 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "4.3",
+   "d": "2026-12-21",
+   "n": [
+    "Partiels : chaque jour a une version normale et une version courte (bouton pour choisir)",
+    "Partiels : nouveau planning, tout le contenu gardé, premier passage complet fini pendant les vacances, examens blancs et révisions espacées ensuite",
+    "Partiels : liste « À rattraper » pour les séances non faites des jours passés, et jours de rattrapage prévus"
+   ]
+  },
+  {
    "v": "4.2",
    "d": "2026-12-21",
    "n": [

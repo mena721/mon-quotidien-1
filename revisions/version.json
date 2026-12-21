@@ -1,7 +1,22 @@
 {
- "v": "4.2",
- "build": "20261221174755",
+ "v": "4.3",
+ "build": "20261221175737",
  "notes": [
+  {
+   "b": "20261221175737",
+   "v": "4.3",
+   "t": "Partiels : chaque jour a une version normale et une version courte (bouton pour choisir)"
+  },
+  {
+   "b": "20261221175737",
+   "v": "4.3",
+   "t": "Partiels : nouveau planning, tout le contenu gardé, premier passage complet fini pendant les vacances, examens blancs et révisions espacées ensuite"
+  },
+  {
+   "b": "20261221175737",
+   "v": "4.3",
+   "t": "Partiels : liste « À rattraper » pour les séances non faites des jours passés, et jours de rattrapage prévus"
+  },
   {
    "b": "20261221174755",
    "v": "4.2",

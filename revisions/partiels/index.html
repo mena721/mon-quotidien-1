@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="../lib/katex/katex.min.css">
 <script src="../lib/katex/katex.min.js"></script>
 <script src="data.js"></script>
+<script src="plan.js"></script>
 <script src="../objectifs/obj.js"></script>
 <style>
 :root{color-scheme:light dark;
@@ -89,6 +90,21 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .it.exam p{font-weight:650}
 .it .ex{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--plum);color:var(--bg);font-size:12px;font-weight:800}
 .hide-done .it.done{display:none}
+.ph{margin:26px 0 12px;padding:0 2px}
+.ph:first-child{margin-top:4px}
+.ph b{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--goldd)}
+.ph p{margin:3px 0 0;font-size:14.5px;color:var(--mute);line-height:1.4}
+.mode{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mode .tg{display:inline-flex;padding:3px;border-radius:11px;background:var(--soft)}
+.mode .tg button{min-height:34px;padding:0 12px;border-radius:9px;font-size:13.5px;font-weight:650;color:var(--mute);transition:background .25s,color .25s}
+.mode .tg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mode .nt{font-size:13px;color:var(--mute);line-height:1.35}
+.skip{font-size:13.5px;color:var(--mute);padding:2px 4px;line-height:1.4}
+.restd{padding:12px 14px;border-radius:16px;border:1px dashed var(--line);color:var(--mute);font-size:15px}
+.late{border-radius:20px;background:var(--card);border:1.5px solid color-mix(in srgb,#d0532f 55%,transparent);padding:14px 16px;margin-bottom:18px}
+.late h2{margin:0 0 4px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#c2492a}
+.late>p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.late .its{max-height:340px;overflow:auto}
 .hide-done .day:not(:has(.it:not(.done))){display:none}
 
 /* ---------- formulaire ---------- */
@@ -135,6 +151,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
     </section>
     <div class="seg" role="tablist"><button role="tab" id="t1" aria-selected="true">Planning</button><button role="tab" id="t2" aria-selected="false">Formulaire</button></div>
     <section id="vPlan">
+      <div class="late" id="late" hidden></div>
       <div class="today" id="today"></div>
       <div class="tools"><label><input type="checkbox" id="hd">Masquer ce qui est fait</label></div>
       <div id="tl"></div>
@@ -164,35 +181,67 @@ const isDone=k=>!!ST.k[k]?.v;
 function setDone(k,v){ST.k[k]={v:v?1:0,u:Date.now()};ST.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}window.REVSYNC?.dirty?.()}
 addEventListener('revsync:updated',e=>{if(e.detail?.keys?.includes(KEY)){try{ST=JSON.parse(localStorage.getItem(KEY))}catch(x){}draw()}});
 
-/* toutes les séances, triées par date */
-const ALL=[];for(const s of D.S)(D.P[s.id]?.d||[]).forEach((d,i)=>ALL.push({s,date:d[0],label:d[1],h:d[2],t:d[3],exam:!!d[4],k:`plan:${s.id}:${d[0]}:${i}`}));
-ALL.sort((a,b)=>a.date.localeCompare(b.date)||(a.exam-b.exam)||a.label.localeCompare(b.label));
+/* planning v2 (plan.js) : séances + examens du formulaire */
+const P2=window.PLAN2;
+const SN=id=>id==='all'?'Toutes matières':(subj(id)?.n||id);
+const EX=[];for(const s of D.S)(D.P[s.id]?.d||[]).forEach(d=>{if(d[4])EX.push({s,date:d[0],label:d[1],t:d[3],exam:true})});
+const TASKS=P2.tasks;
 const dt=d=>new Date(d+'T12:00:00');
 const days=(a,b)=>Math.round((dt(a)-dt(b))/864e5);
+const done=x=>P2.done(ST.k,x.id,D);
+const fd=(d,o)=>dt(d).toLocaleDateString('fr-FR',o);
 
 function hero(){
-  const first=ALL.filter(x=>x.exam).map(x=>x.date).sort()[0],tasks=ALL.filter(x=>!x.exam),k=tasks.filter(x=>isDone(x.k)).length;
+  const first=EX.map(x=>x.date).sort()[0],k=TASKS.filter(done).length;
   const j=days(first,TODAY),left=days(D.until,TODAY);
-  $('#cd').innerHTML=`<div><b>${j>0?'J‑'+j:j===0?'Jour J':'En cours'}</b><small>${j>0?'avant le 1er examen':'examens'}</small></div><div><b>${k}/${tasks.length}</b><small>séances faites</small></div><div><b>${left+1} j</b><small>restants</small></div>`;
-  requestAnimationFrame(()=>$('#pb').style.width=(k/tasks.length*100)+'%')}
+  $('#cd').innerHTML=`<div><b>${j>0?'J‑'+j:j===0?'Jour J':'En cours'}</b><small>${j>0?'avant le 1er examen':'examens'}</small></div><div><b>${k}/${TASKS.length}</b><small>séances faites</small></div><div><b>${left+1} j</b><small>restants</small></div>`;
+  requestAnimationFrame(()=>$('#pb').style.width=(k/TASKS.length*100)+'%')}
 
 function item(x,withDate){
-  const c=COL[x.s.id]||'#888',done=isDone(x.k);
+  const c=x.exam?COL[x.s.id]:(COL[x.sid]||'var(--gold)');
   if(x.exam)return `<div class="it exam" style="--c:${c}"><span class="ex">!</span><div><span class="s">${esc(x.s.n)}</span><span class="h">${esc(x.label)}</span><p>${esc(x.t)}</p></div></div>`;
-  return `<label class="it${done?' done':''}" style="--c:${c}"><input type="checkbox" data-k="${x.k}"${done?' checked':''}><div><span class="s">${esc(x.s.n)}</span><span class="h">${withDate?esc(x.label)+' · ':''}${esc(x.h)}</span><p>${esc(x.t)}</p></div></label>`}
+  const ok=done(x);
+  return `<label class="it${ok?' done':''}" style="--c:${c}"><input type="checkbox" data-k="${x.k}"${ok?' checked':''}><div><span class="s">${esc(SN(x.sid))}</span><span class="h">${withDate?esc(fd(x.date,{weekday:'short',day:'numeric',month:'short'}))+' · ':''}${P2.hm(x.min)}${x.short?'':' · version normale'}</span><p>${esc(x.t)}</p></div></label>`}
+
+/* bascule Normale / Courte d'une journée */
+function modeBar(d){
+  const all=TASKS.filter(x=>x.date===d);if(!all.length)return'';
+  const sh=all.filter(x=>x.short),tn=all.reduce((a,x)=>a+x.min,0),ts=sh.reduce((a,x)=>a+x.min,0);
+  if(sh.length===all.length)return `<div class="mode"><span class="nt">${P2.hm(tn)} · même contenu en version courte</span></div>`;
+  const s=P2.short(ST.k,d);
+  return `<div class="mode"><div class="tg" role="group" aria-label="Version de la journée"><button data-m="${d}" data-v="0" aria-pressed="${!s}">Normale · ${P2.hm(tn)}</button><button data-m="${d}" data-v="1" aria-pressed="${s}">Courte · ${P2.hm(ts)}</button></div></div>`}
+function dayItems(d,withEx){
+  const all=TASKS.filter(x=>x.date===d),s=P2.short(ST.k,d),vis=P2.shown(ST.k,d),hid=all.filter(x=>!vis.includes(x));
+  let h=(withEx?EX.filter(x=>x.date===d):[]).map(x=>item(x)).join('')+vis.map(x=>item(x)).join('');
+  if(s&&hid.length){const nd=hid.filter(x=>!done(x)).length,m=hid.reduce((a,x)=>a+x.min,0);
+    h+=`<div class="skip">${nd?`Version courte : ${hid.length} séance${hid.length>1?'s':''} (${P2.hm(m)}) mise${hid.length>1?'s':''} de côté. Rien n’est supprimé : ${hid.length>1?'elles passeront':'elle passera'} dans « À rattraper » demain.`:'Version courte · le reste de la journée est déjà fait ✓'}</div>`}
+  return h}
+
+function late(){
+  const L=P2.late(ST.k,TODAY,D),E=$('#late');
+  if(!L.length){E.hidden=true;return}
+  const m=L.reduce((a,x)=>a+x.min,0);E.hidden=false;
+  E.innerHTML=`<h2>À rattraper · ${L.length}</h2><p>${P2.hm(m)} au total. Les jours « Rattrapage » sont prévus pour ça, sinon glisse-les quand tu as un moment.</p><div class="its">${L.map(x=>item(x,true)).join('')}</div>`}
 
 function plan(){
-  const td=ALL.filter(x=>x.date===TODAY);
-  const T=$('#today');
-  if(td.length){const todo=td.filter(x=>!x.exam);
-    T.innerHTML=`<h2>Aujourd’hui</h2><div class="its">${td.map(x=>item(x)).join('')}</div>${todo.length&&O?`<button class="obj" id="toObj">◆ Ajouter à mes objectifs du jour</button>`:''}`;
-    const b=$('#toObj');if(b){const have=new Set(O.list(TODAY).map(i=>i.t.toLowerCase()));const lab=x=>{let t=x.t.replace(/\.$/,'');if(t.length>110)t=t.slice(0,108).replace(/\s+\S*$/,'')+'…';return x.s.n+' : '+t};
-      if(todo.every(x=>have.has(lab(x).toLowerCase()))){b.disabled=true;b.textContent='✓ Déjà dans tes objectifs'}
+  late();
+  const T=$('#today'),dy=P2.day(TODAY),ex=EX.filter(x=>x.date===TODAY),vis=P2.shown(ST.k,TODAY);
+  if(dy&&dy.rest){T.innerHTML=`<h2>Aujourd’hui</h2><p class="rest">${esc(dy.rest)}</p>`}
+  else if(vis.length||ex.length){
+    T.innerHTML=`<h2>Aujourd’hui</h2>${dy?.note?`<p class="rest" style="margin-bottom:8px">${esc(dy.note)}</p>`:''}${modeBar(TODAY)}<div class="its" style="margin-top:10px">${dayItems(TODAY,true)}</div>${vis.length&&O?`<button class="obj" id="toObj">◆ Ajouter à mes objectifs du jour</button>`:''}`;
+    const b=$('#toObj');if(b){const have=new Set(O.list(TODAY).map(i=>i.t.toLowerCase()));const lab=x=>{let t=x.t.replace(/\.$/,'');if(t.length>110)t=t.slice(0,108).replace(/\s+\S*$/,'')+'…';return SN(x.sid)+' : '+t};
+      const todo=vis.filter(x=>!done(x));
+      if(!todo.length){b.disabled=true;b.textContent='✓ Séances du jour faites'}
+      else if(todo.every(x=>have.has(lab(x).toLowerCase()))){b.disabled=true;b.textContent='✓ Déjà dans tes objectifs'}
       b.onclick=()=>{let n=0;for(const x of todo){if(!have.has(lab(x).toLowerCase())){O.add(TODAY,lab(x),1);n++}}toast(n?n+' objectif'+(n>1?'s':'')+' obligatoire'+(n>1?'s':'')+' ajouté'+(n>1?'s':''):'Déjà ajouté');plan()}}}
-  else{const nx=ALL.find(x=>x.date>TODAY);T.innerHTML=`<h2>Aujourd’hui</h2><p class="rest">Pas de révision prévue : repos.${nx?` Prochaine séance ${days(nx.date,TODAY)===1?'demain':'le '+dt(nx.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} : ${esc(nx.s.n)}.`:''}</p>`}
-  const by=new Map();for(const x of ALL){if(!by.has(x.date))by.set(x.date,[]);by.get(x.date).push(x)}
-  let h='';for(const [d,xs] of by){const D0=dt(d);
-    h+=`<div class="day${d===TODAY?' now':''}${d<TODAY?' past':''}" data-d="${d}"><div class="dd"><span class="w">${D0.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}</span><span class="n">${D0.getDate()}</span><span class="m">${D0.toLocaleDateString('fr-FR',{month:'short'}).replace('.','')}</span></div><div class="its">${xs.map(x=>item(x)).join('')}</div></div>`}
+  else{const nx=TASKS.find(x=>x.date>TODAY);T.innerHTML=`<h2>Aujourd’hui</h2><p class="rest">${TODAY<P2.days[0].d?'Le planning commence le '+fd(P2.days[0].d,{weekday:'long',day:'numeric',month:'long'})+'.':'Rien de nouveau aujourd’hui'+(P2.late(ST.k,TODAY,D).length?' : avance sur « À rattraper ».':'.')}${nx?` Prochaine séance ${days(nx.date,TODAY)===1?'demain':'le '+fd(nx.date,{weekday:'long',day:'numeric',month:'long'})} : ${esc(SN(nx.sid))}.`:''}</p>`}
+  const dates=[...new Set([...P2.days.map(x=>x.d),...EX.map(x=>x.date)])].sort();
+  let h='',ph=null;
+  for(const d of dates){
+    const p=P2.phases.find(x=>d>=x.from&&d<=x.to);if(p&&p!==ph){ph=p;h+=`<div class="ph"><b>${esc(p.n)}</b><p>${esc(p.d)}</p></div>`}
+    const D0=dt(d),dy=P2.day(d);
+    const body=dy?.rest?`<div class="restd">${esc(dy.rest)}</div>`:(dy?.note?`<div class="skip">${esc(dy.note)}</div>`:'')+(d>=TODAY||TASKS.some(x=>x.date===d)?modeBar(d):'')+dayItems(d,true);
+    h+=`<div class="day${d===TODAY?' now':''}${d<TODAY?' past':''}" data-d="${d}"><div class="dd"><span class="w">${D0.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}</span><span class="n">${D0.getDate()}</span><span class="m">${D0.toLocaleDateString('fr-FR',{month:'short'}).replace('.','')}</span></div><div class="its">${body}</div></div>`}
   $('#tl').innerHTML=h}
 
 /* ---------- formulaire ---------- */
@@ -205,7 +254,7 @@ function form(){
     const secs=s.sec.map(([t,fs])=>[t,fs.filter(f=>!term||(f[0]+' '+(f[2]||'')+' '+t+' '+s.n+(f[3]==='py'?' '+f[1]:'')).toLowerCase().includes(term))]).filter(x=>x[1].length);
     if(term&&!secs.length)continue;
     h+=`<div class="sj" style="--c:${c}"><h2>${esc(s.n)}</h2><div class="exm">📅 <span>${esc(s.exam)}</span></div>${!term&&D.P[s.id]?.warn?`<p class="warn">${esc(D.P[s.id].warn)}</p>`:''}`;
-    if(!term){const ps=ALL.filter(x=>x.s.id===s.id);h+=`<h3>Planning</h3><div class="its">${ps.map(x=>item(x,true)).join('')}</div>`}
+    if(!term){const ps=[...TASKS.filter(x=>x.sid===s.id),...EX.filter(x=>x.s.id===s.id)];h+=`<h3>Planning</h3><div class="its">${ps.map(x=>item(x,true)).join('')}</div>`}
     for(const [t,fs] of secs)h+=`<h3>${esc(t)}</h3><div class="fs">`+fs.map(f=>`<div class="f"><b>${esc(f[0])}</b>${f[3]==='py'?`<pre>${esc(f[1])}</pre>`:`<div class="m" data-tex="${esc(f[1])}"></div>`}${f[2]?`<p>${esc(f[2])}</p>`:''}</div>`).join('')+'</div>';
     h+='</div>'}
   $('#out').innerHTML=h||'<p class="none">Aucune formule ne correspond.</p>';
@@ -214,7 +263,11 @@ $('#q').addEventListener('input',form);
 
 /* ---------- interactions ---------- */
 document.addEventListener('change',e=>{const k=e.target.dataset?.k;if(!k)return;setDone(k,e.target.checked);
-  document.querySelectorAll(`input[data-k="${k}"]`).forEach(i=>{i.checked=e.target.checked;i.closest('.it').classList.toggle('done',e.target.checked)});hero()});
+  document.querySelectorAll(`input[data-k="${k}"]`).forEach(i=>{i.checked=e.target.checked;i.closest('.it').classList.toggle('done',e.target.checked)});hero();
+  if(!$('#vPlan').hidden){clearTimeout(rt);rt=setTimeout(()=>{const y=scrollY;plan();scrollTo(0,y)},900)}});
+let rt;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;setDone('mode:'+b.dataset.m,b.dataset.v==='1');const y=scrollY;plan();scrollTo(0,y);
+  toast(b.dataset.v==='1'?'Version courte : le reste ira dans « À rattraper »':'Version normale')});
 $('#hd').onchange=()=>{$('#tl').classList.toggle('hide-done',$('#hd').checked);try{localStorage.setItem('part-hd',$('#hd').checked?1:'')}catch(e){}};
 try{if(localStorage.getItem('part-hd')){$('#hd').checked=true;$('#tl').classList.add('hide-done')}}catch(e){}
 function tab(f){$('#t1').setAttribute('aria-selected',!f);$('#t2').setAttribute('aria-selected',f);$('#vPlan').hidden=f;$('#vForm').hidden=!f;
