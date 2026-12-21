@@ -2,6 +2,19 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "5.31",
+   "d": "2026-12-21",
+   "n": [
+    "Cartes formules : les formules du formulaire deviennent des cartes à réviser, celles ratées reviennent plus souvent",
+    "Rattrapage automatique : un bouton répartit les séances « À rattraper » sur les prochains jours, jamais après l’examen de la matière (annulable)",
+    "Chrono de séance : ▶ Chrono sur chaque séance, qui continue même si tu quittes l’app et coche la séance à la fin",
+    "Examen blanc par matière : 10 questions en 10 minutes, note sur 20 et parties à retravailler",
+    "Assistant IA dans Partiels : explique une formule, donne un indice, vérifie ta démarche sur une photo de ta copie",
+    "Fiche veille d’examen : la veille et le jour J, l’examen, les 10 formules à relire et une checklist du matériel",
+    "Bilan de la semaine sur l’accueil : heures de révision, séances, sport, objectifs et ta série de jours"
+   ]
+  },
+  {
    "v": "5.1",
    "d": "2026-12-21",
    "n": [

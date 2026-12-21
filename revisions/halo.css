@@ -101,3 +101,4 @@ body.halo .back,body.halo .top a:first-child,body.halo .bk{display:inline-flex;a
 
 /* ======================= RÉGLAGES / MATIÈRES ======================= */
 .pg-regl .card,.pg-mat .card{background:var(--hcard);box-shadow:0 0 0 1px var(--hedge),var(--hsh);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.pg-part .chips button[aria-pressed=true]{background:var(--c)!important;color:#fff!important;border-color:var(--c)!important}

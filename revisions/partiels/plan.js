@@ -125,17 +125,41 @@ days:[
    ['bdd',[['b1','b2a','b2b','b3'],['b4','b5a','b5b','b6','b7'],['b8'],['b9'],['b10']]],['python',[['y1','y2','y3','y4'],['y5','y6a','y6b','y7'],['y8a','y8b'],['y9'],['y11']]],
    ['structures',[['s1a','s1b','s2a','s2b'],['s3','s4'],['s6']]],['optimisation',[['o1a','o1b','o2'],['o3','o4'],['o5'],['o7']]],
    ['marches',[['q1','q2'],['q3'],['q5']]],['eco',[['e1'],['e3']]]].forEach(([s,l])=>l.forEach((ids,i)=>m(s,i,ids)));
-  P.tasks=[];for(const d of P.days)for(const t of d.t)P.tasks.push({id:t[0],sid:t[1],t:t[2],min:t[3],short:!!t[4],ex:!!t[5],date:d.d,k:'p2:'+t[0]});
+  P.tasks=[];for(const d of P.days)for(const t of d.t)P.tasks.push({id:t[0],sid:t[1],t:t[2],min:t[3],short:!!t[4],ex:!!t[5],date:d.d,d0:d.d,s0:!!t[4],k:'p2:'+t[0]});
   P.done=(st,id,D)=>{const r=st['p2:'+id];if(r)return !!r.v;const o=OLD[id];if(!o||!D)return false;
     const d=D.P[o[0]]?.d?.[o[1]];return !!(d&&st[`plan:${o[0]}:${d[0]}:${o[1]}`]?.v)};
   P.short=(st,date)=>!!st['mode:'+date]?.v;
   P.day=date=>P.days.find(x=>x.d===date);
-  P.shown=(st,date)=>{const d=P.day(date);if(!d)return[];const s=P.short(st,date);return P.tasks.filter(x=>x.date===date&&(!s||x.short))};
-  P.late=(st,today,D)=>P.tasks.filter(x=>x.date<today&&!P.done(st,x.id,D));
+  /* rattrapage réparti : clé 'mv:<id>' (v = nouvelle date, '' = date d'origine) */
+  P.mv=st=>{for(const x of P.tasks){const m=st['mv:'+x.id]?.v;x.date=m||x.d0;x.moved=!!m&&m!==x.d0;x.short=x.moved?false:x.s0}return P.tasks};
+  P.PH=d=>d<='2027-01-03'?'vac':d<='2027-01-15'?'cours':'fin';
+  /* capacité supplémentaire d'un jour (minutes en plus de la version normale) */
+  P.cap=d=>{const w=new Date(d+'T12:00').getDay(),we=w===0||w===6,ph=P.PH(d);return ph==='vac'?120:ph==='cours'?(we?120:30):60};
+  P.examOf=(D,sid)=>{const e=(D?.P[sid]?.d||[]).filter(x=>x[4]).map(x=>x[0]).sort();return e[0]||'2027-01-20'};
+  P.spread=(st,today,D)=>{P.mv(st);const L=P.late(st,today,D).sort((a,b)=>a.d0.localeCompare(b.d0));if(!L.length)return[];
+    const extra={};for(const x of P.tasks)if(x.moved&&x.date>today)extra[x.date]=(extra[x.date]||0)+x.min;
+    const C=P.days.filter(d=>d.d>today&&d.d<='2027-01-17'&&!d.rest).map(d=>d.d);const out=[];
+    for(const x of L){const lim=P.examOf(D,x.sid),ok=C.filter(d=>d<lim);if(!ok.length)continue;
+      let t=ok.find(d=>(extra[d]||0)+x.min<=P.cap(d))||ok.find(d=>!(extra[d])&&x.min>P.cap(d)&&P.cap(d)>=60)||ok.slice().sort((a,b)=>(extra[a]||0)-(extra[b]||0))[0];
+      extra[t]=(extra[t]||0)+x.min;out.push([x,t])}
+    return out};
+  P.unspread=(st,today)=>P.tasks.filter(x=>st['mv:'+x.id]?.v&&x.date>today&&!P.done(st,x.id));
+  /* cartes formules (répétition espacée) : clé 'fc:<matière>:<n°>' v={b:boîte,n:prochaine date} */
+  P.GAP=[0,1,2,4,8,16];
+  P.forms=(D,sid)=>{const s=D.S.find(x=>x.id===sid);const r=[];if(!s)return r;s.sec.forEach(([t,fs],i)=>fs.forEach((f,j)=>r.push({sid,sec:t,n:f[0],tex:f[1],note:f[2]||'',py:f[3]==='py',k:'fc:'+sid+':'+i+'.'+j})));return r};
+  P.fcDue=(st,f,today)=>{const r=st[f.k]?.v;return !r||!r.n||r.n<=today};
+  P.addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+  P.fcGrade=(st,f,ok,today)=>{const b0=st[f.k]?.v?.b||0,b=ok?Math.min(b0+1,P.GAP.length-1):0;P.set(f.k,{b,n:ok?P.addDays(today,P.GAP[b]):today})};
+  /* fiche veille : 10 formules clés, en tournant sur les parties */
+  P.keyForms=(D,sid,n=10)=>{const s=D.S.find(x=>x.id===sid);if(!s)return[];const all=P.forms(D,sid).filter(f=>!f.py);const by=s.sec.map(([t])=>all.filter(f=>f.sec===t));const r=[];
+    for(let i=0;r.length<n&&by.some(l=>l[i]);i++)for(const l of by)if(l[i]&&r.length<n)r.push(l[i]);return r};
+  P.shown=(st,date)=>{P.mv(st);const d=P.day(date);if(!d)return[];const s=P.short(st,date);return P.tasks.filter(x=>x.date===date&&(!s||x.short))};
+  P.late=(st,today,D)=>P.mv(st).filter(x=>x.date<today&&!P.done(st,x.id,D));
   /* lien avec l'onglet Cours : matière du planning -> fiche de la matière */
   P.MAT={methodes:'methodes-numeriques',fourier:'analyse-de-fourier',bdd:'bdd',python:'python',structures:'calcul-des-structures',optimisation:'optimisation',marches:'marche-financier',eco:'eco-conception'};
   P.sidOf=mat=>Object.keys(P.MAT).find(k=>P.MAT[k]===mat);
   P.load=()=>{try{return JSON.parse(localStorage.getItem('part-v1'))||{k:{},at:0}}catch(e){return{k:{},at:0}}};
-  P.set=(k,v)=>{const S=P.load();S.k[k]={v:v?1:0,u:Date.now()};S.at=Date.now();try{localStorage.setItem('part-v1',JSON.stringify(S))}catch(e){}window.REVSYNC?.dirty?.()};
+  P.set=(k,v)=>{const S=P.load();S.k[k]={v:typeof v==='boolean'?(v?1:0):v,u:Date.now()};S.at=Date.now();try{localStorage.setItem('part-v1',JSON.stringify(S))}catch(e){}window.REVSYNC?.dirty?.()};
   P.hm=min=>min<60?min+' min':Math.floor(min/60)+'h'+(min%60?String(min%60).padStart(2,'0'):'');
+  P.mv(P.load().k);
 })(window.PLAN2);

@@ -1,7 +1,42 @@
 {
- "v": "5.1",
- "build": "20261221184634",
+ "v": "5.31",
+ "build": "20261221205751",
  "notes": [
+  {
+   "b": "20261221205751",
+   "v": "5.31",
+   "t": "Cartes formules : les formules du formulaire deviennent des cartes à réviser, celles ratées reviennent plus souvent"
+  },
+  {
+   "b": "20261221205751",
+   "v": "5.31",
+   "t": "Rattrapage automatique : un bouton répartit les séances « À rattraper » sur les prochains jours, jamais après l’examen de la matière (annulable)"
+  },
+  {
+   "b": "20261221205751",
+   "v": "5.31",
+   "t": "Chrono de séance : ▶ Chrono sur chaque séance, qui continue même si tu quittes l’app et coche la séance à la fin"
+  },
+  {
+   "b": "20261221205751",
+   "v": "5.31",
+   "t": "Examen blanc par matière : 10 questions en 10 minutes, note sur 20 et parties à retravailler"
+  },
+  {
+   "b": "20261221205751",
+   "v": "5.31",
+   "t": "Assistant IA dans Partiels : explique une formule, donne un indice, vérifie ta démarche sur une photo de ta copie"
+  },
+  {
+   "b": "20261221205751",
+   "v": "5.31",
+   "t": "Fiche veille d’examen : la veille et le jour J, l’examen, les 10 formules à relire et une checklist du matériel"
+  },
+  {
+   "b": "20261221205751",
+   "v": "5.31",
+   "t": "Bilan de la semaine sur l’accueil : heures de révision, séances, sport, objectifs et ta série de jours"
+  },
   {
    "b": "20261221184634",
    "v": "5.1",
@@ -166,41 +201,6 @@
    "b": "20261220160922",
    "v": "3.5",
    "t": "Sport : choisis ton objectif à l’arrivée (gros bras, abdos, pectoraux, jambes, cardio, dos, corps complet), avec un programme pour chacun"
-  },
-  {
-   "b": "20261220160922",
-   "v": "3.5",
-   "t": "18 nouveaux exercices sans matériel"
-  },
-  {
-   "b": "20261220160922",
-   "v": "3.5",
-   "t": "Personnage 3D réaliste qui montre chaque exercice, en grand pendant la séance"
-  },
-  {
-   "b": "20261220155033",
-   "v": "3.4",
-   "t": "Personnages plus réalistes dans les exercices de sport (volume, tenue de sport, ombre, vrais objets)"
-  },
-  {
-   "b": "20261220155033",
-   "v": "3.4",
-   "t": "Historique des versions plus discret : un simple lien en bas des Réglages"
-  },
-  {
-   "b": "20261220150549",
-   "v": "3.3",
-   "t": "Nouvel accueil : tu choisis entre Cours et Sport"
-  },
-  {
-   "b": "20261220150549",
-   "v": "3.3",
-   "t": "Animations qui montrent chaque exercice de sport, dans la liste et pendant la séance"
-  },
-  {
-   "b": "20261220150549",
-   "v": "3.3",
-   "t": "Historique de toutes les versions dans les Réglages"
   }
  ]
 }

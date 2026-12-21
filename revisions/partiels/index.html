@@ -22,6 +22,8 @@
 <script src="../matieres/fiches.js"></script>
 <script src="../matieres/mat.js"></script>
 <script src="../objectifs/obj.js"></script>
+<script src="../ia.js"></script>
+<script src="extra.js"></script>
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#f4f0e8,#0d0c10);--card:light-dark(#fffdf9,#17151b);--ink:light-dark(#1a1720,#efebe3);--mute:light-dark(#6f6876,#9a93a2);
@@ -87,8 +89,16 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .it .s:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
 .it .h{font-size:12.5px;color:var(--mute);margin-left:6px;font-weight:500}
 .it p{margin:3px 0 0;font-size:15px;line-height:1.4}
-.it .co{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--c);text-decoration:none}
-.co.big{display:block;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 10%,transparent)}
+.it .co{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--c);text-decoration:none;border:0;background:none;padding:0;font-family:inherit}
+.it .acts{display:flex;flex-wrap:wrap;gap:4px 16px}
+.mvd{display:inline-block;margin-top:5px;font-size:12px;font-weight:700;color:#a77d2a;background:color-mix(in srgb,#d0a44a 16%,transparent);border-radius:99px;padding:2px 8px}
+.late .lb{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.late .lb button,.mvbar button{border:0;border-radius:99px;padding:9px 14px;font-weight:750;font-size:14px;color:#fff;background:linear-gradient(150deg,#d0a44a,#a77d2a)}
+.late .lb button.g,.mvbar button{background:var(--soft);color:var(--ink)}
+.mvbar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line);font-size:14px}.mvbar span{flex:1}
+.ftools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 12px}.ftools button{border:0;border-radius:14px;padding:10px 6px;font-weight:700;font-size:13.5px;line-height:1.25;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}.ftools button small{display:block;font-weight:600;color:var(--mute);font-size:12px;margin-top:2px}
+.fall{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;border:0;border-radius:18px;padding:14px 16px;text-align:left;color:#fff;font-weight:750;font-size:15.5px;background:linear-gradient(150deg,#b07ad0,#7a3592);box-shadow:0 12px 24px -14px #7a3592}.fall span{flex:1}.fall small{display:block;font-weight:600;opacity:.85;font-size:13px}
+.f .xp{float:right;border:0;background:none;color:var(--goldd);font-weight:700;font-size:13px;padding:2px 0 4px 8px}
+.co.big{text-decoration:none;font-weight:700;font-size:14px;display:block;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 10%,transparent)}
 .it.done p{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1.5px}
 .it.exam{background:linear-gradient(var(--card),var(--card)) padding-box,var(--foil) border-box;border:1.5px solid transparent;grid-template-columns:26px minmax(0,1fr)}
 .it.exam p{font-weight:650}
@@ -169,6 +179,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
     <div class="seg" role="tablist"><button role="tab" id="t1" aria-selected="true">Complet</button><button role="tab" id="t3" aria-selected="false">Vacances</button><button role="tab" id="t2" aria-selected="false">Formulaire</button></div>
     <section id="vPlan">
       <div class="vs" id="vs" hidden></div>
+      <div id="veille"></div>
       <div class="late" id="late" hidden></div>
       <div class="today" id="today"></div>
       <div class="tools"><label><input type="checkbox" id="hd">Masquer ce qui est fait</label></div>
@@ -212,6 +223,7 @@ const done=x=>P2.done(ST.k,x.id,D);
 const fd=(d,o)=>dt(d).toLocaleDateString('fr-FR',o);
 
 function hero(){
+  P2.mv(ST.k);
   const first=EX.map(x=>x.date).sort()[0],k=TASKS.filter(done).length;
   const j=days(first,TODAY),left=days(D.until,TODAY);
   $('#cd').innerHTML=`<div><b>${j>0?'J‑'+j:j===0?'Jour J':'En cours'}</b><small>${j>0?'avant le 1er examen':'examens'}</small></div><div><b>${k}/${TASKS.length}</b><small>séances faites</small></div><div><b>${left+1} j</b><small>restants</small></div>`;
@@ -221,7 +233,8 @@ function item(x,withDate){
   const c=x.exam?COL[x.s.id]:(COL[x.sid]||'var(--gold)');
   if(x.exam)return `<div class="it exam" style="--c:${c}"><span class="ex">!</span><div><span class="s">${esc(x.s.n)}</span><span class="h">${esc(x.label)}</span><p>${esc(x.t)}</p></div></div>`;
   const ok=done(x);
-  return `<label class="it${ok?' done':''}" style="--c:${c}"><input type="checkbox" data-k="${x.k}"${ok?' checked':''}><div><span class="s">${esc(SN(x.sid))}</span><span class="h">${withDate?esc(fd(x.date,{weekday:'short',day:'numeric',month:'short'}))+' · ':''}${P2.hm(x.min)}${x.short?'':' · version normale'}</span>${x.ex?'<span class="xo">exo</span>':''}<p>${esc(x.t)}</p>${P2.MAT[x.sid]&&M_OK(x.sid)?`<a class="co" href="../matieres/?s=${P2.MAT[x.sid]}">Ouvrir le cours →</a>`:''}</div></label>`}
+  return `<label class="it${ok?' done':''}" style="--c:${c}"><input type="checkbox" data-k="${x.k}"${ok?' checked':''}><div><span class="s">${esc(SN(x.sid))}</span><span class="h">${withDate?esc(fd(x.date,{weekday:'short',day:'numeric',month:'short'}))+' · ':''}${P2.hm(x.min)}${x.short?'':' · version normale'}</span>${x.ex?'<span class="xo">exo</span>':''}<p>${esc(x.t)}</p>${x.moved?`<span class="mvd">↪ reportée du ${esc(fd(x.d0,{weekday:'short',day:'numeric',month:'short'}))}</span>`:''}<span class="acts">${!ok?`<button class="co" data-px="chrono" data-id="${x.id}">▶ Chrono${TM(x)}</button>`:TM(x)?`<span class="co" style="color:var(--mute)">⏱${TM(x)}</span>`:''}${P2.MAT[x.sid]&&M_OK(x.sid)?`<a class="co" href="../matieres/?s=${P2.MAT[x.sid]}">Ouvrir le cours →</a>`:''}</span></div></label>`}
+function TM(x){const s=ST.k['tm:'+x.id]?.v?.s;return s?' · '+Math.max(1,Math.round(s/60))+' min faites':''}
 
 /* bascule Normale / Courte d'une journée */
 function modeBar(d){
@@ -241,7 +254,10 @@ function late(){
   const L=P2.late(ST.k,TODAY,D),E=$('#late');
   if(!L.length){E.hidden=true;return}
   const m=L.reduce((a,x)=>a+x.min,0);E.hidden=false;
-  E.innerHTML=`<h2>À rattraper · ${L.length}</h2><p>${P2.hm(m)} au total. Les jours « Rattrapage » sont prévus pour ça, sinon glisse-les quand tu as un moment.</p><div class="its">${L.map(x=>item(x,true)).join('')}</div>`}
+  E.innerHTML=`<h2>À rattraper · ${L.length}</h2><p>${P2.hm(m)} au total. Répartis-les sur les prochains jours (jamais après l’examen de la matière), ou fais-les quand tu as un moment.</p><div class="lb"><button data-px="spread">↪ Répartir sur les prochains jours</button></div><div class="its">${L.map(x=>item(x,true)).join('')}</div>`}
+function mvBar(){const n=P2.unspread(ST.k,TODAY).length;return n?`<div class="mvbar"><span>↪ ${n} séance${n>1?'s':''} de rattrapage réparties dans les prochains jours.</span><button data-px="unspread">Annuler</button></div>`:''}
+function spread(){const r=P2.spread(ST.k,TODAY,D);if(!r.length){toast('Aucun jour disponible avant les examens');return}for(const [x,d] of r)P2.set('mv:'+x.id,d);ST=P2.load();const last=r.map(x=>x[1]).sort().pop();draw();toast(r.length+' séance'+(r.length>1?'s':'')+' réparties jusqu’au '+fd(last,{weekday:'short',day:'numeric',month:'short'}))}
+function unspread(){const l=P2.unspread(ST.k,TODAY);for(const x of l)P2.set('mv:'+x.id,'');ST=P2.load();draw();toast('Répartition annulée')}
 
 function vac(){
   const E=$('#vs');if(VIEW!=='vac'){E.hidden=true;return}E.hidden=false;
@@ -252,7 +268,8 @@ function vac(){
   <div class="sb">${Object.entries(by).map(([id,v])=>`<div style="--c:${COL[id]}"><span>${esc(SN(id))}</span><i><u style="width:${v.k/v.n*100}%"></u></i><span>${v.k}/${v.n}</span></div>`).join('')}</div>`}
 
 function plan(){
-  late();
+  P2.mv(ST.k);late();
+  const vs=PX.soon();$('#veille').innerHTML=mvBar()+vs.map(id=>`<div class="vl">${PX.veilleHTML(id,true)}</div>`).join('');
   const T=$('#today'),dy=P2.day(TODAY),ex=EX.filter(x=>x.date===TODAY),vis=P2.shown(ST.k,TODAY);
   if(dy&&dy.rest){T.innerHTML=`<h2>Aujourd’hui</h2><p class="rest">${esc(dy.rest)}</p>`}
   else if(vis.length||ex.length){
@@ -283,13 +300,15 @@ function form(){
   for(const s of list){const c=COL[s.id];
     const secs=s.sec.map(([t,fs])=>[t,fs.filter(f=>!term||(f[0]+' '+(f[2]||'')+' '+t+' '+s.n+(f[3]==='py'?' '+f[1]:'')).toLowerCase().includes(term))]).filter(x=>x[1].length);
     if(term&&!secs.length)continue;
-    h+=`<div class="sj" style="--c:${c}"><h2>${esc(s.n)}</h2>${!term&&M_OK(s.id)?`<a class="co big" href="../matieres/?s=${P2.MAT[s.id]}">📚 Fiches, cartes et quiz de la matière →</a>`:''}<div class="exm">📅 <span>${esc(s.exam)}</span></div>${!term&&D.P[s.id]?.warn?`<p class="warn">${esc(D.P[s.id].warn)}</p>`:''}`;
+    h+=`<div class="sj" style="--c:${c}"><h2>${esc(s.n)}</h2>${!term?ftools(s.id):''}${!term&&M_OK(s.id)?`<a class="co big" href="../matieres/?s=${P2.MAT[s.id]}">📚 Fiches, cartes et quiz de la matière →</a>`:''}<div class="exm">📅 <span>${esc(s.exam)}</span></div>${!term&&D.P[s.id]?.warn?`<p class="warn">${esc(D.P[s.id].warn)}</p>`:''}`;
     if(!term){const ps=[...TASKS.filter(x=>x.sid===s.id),...EX.filter(x=>x.s.id===s.id)];h+=`<h3>Planning</h3><div class="its">${ps.map(x=>item(x,true)).join('')}</div>`}
-    for(const [t,fs] of secs)h+=`<h3>${esc(t)}</h3><div class="fs">`+fs.map(f=>`<div class="f"><b>${esc(f[0])}</b>${f[3]==='py'?`<pre>${esc(f[1])}</pre>`:`<div class="m" data-tex="${esc(f[1])}"></div>`}${f[2]?`<p>${esc(f[2])}</p>`:''}</div>`).join('')+'</div>';
+    for(const [t,fs] of secs)h+=`<h3>${esc(t)}</h3><div class="fs">`+fs.map(f=>`<div class="f"><button class="xp" data-px="ai" data-s="${s.id}" data-q="${esc('Explique-moi « '+f[0]+' » ('+t+') : à quoi ça sert, quand l’utiliser, et un exemple rapide.')}">✨ Expliquer</button><b>${esc(f[0])}</b>${f[3]==='py'?`<pre>${esc(f[1])}</pre>`:`<div class="m" data-tex="${esc(f[1])}"></div>`}${f[2]?`<p>${esc(f[2])}</p>`:''}</div>`).join('')+'</div>';
     h+='</div>'}
-  $('#out').innerHTML=h||'<p class="none">Aucune formule ne correspond.</p>';
+  const dn=D.S.reduce((a,s)=>a+PX.dueN(s.id),0);
+  $('#out').innerHTML=(term?'':`<button class="fall" data-px="cards" data-s=""><span>🃏 Cartes formules · toutes les matières<small>${dn} à revoir aujourd’hui · 5 minutes suffisent</small></span>→</button>`)+(h||'<p class="none">Aucune formule ne correspond.</p>');
   $('#out').querySelectorAll('.m').forEach(el=>{try{katex.render(el.dataset.tex,el,{displayMode:true,throwOnError:false})}catch(e){el.textContent=el.dataset.tex}})}
 $('#q').addEventListener('input',form);
+function ftools(id){const eb=PX.lastExam(id);return `<div class="ftools"><button data-px="cards" data-s="${id}">🃏 Cartes<small>${PX.dueN(id)} à revoir</small></button><button data-px="exam" data-s="${id}">⏱ Examen blanc<small>${eb?'dernier : '+String(eb.s).replace('.',',')+'/20':'10 min'}</small></button><button data-px="veille" data-s="${id}">🌙 Fiche veille<small>${fd(P2.examOf(D,id),{day:'numeric',month:'short'})}</small></button></div>`}
 
 /* ---------- interactions ---------- */
 document.addEventListener('change',e=>{const k=e.target.dataset?.k;if(!k)return;setDone(k,e.target.checked);
@@ -306,7 +325,9 @@ function tab(v){VIEW=v;const f=v==='form';$('#t1').setAttribute('aria-selected',
   if(f)form();else plan()}
 $('#t1').onclick=()=>tab('all');$('#t3').onclick=()=>tab('vac');$('#t2').onclick=()=>tab('form');
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
-function draw(){hero();if($('#vForm').hidden)plan();else form()}
+function draw(){ST=P2.load();hero();if($('#vForm').hidden)plan();else form();PX.bar()}
+PX.init({D,P2,SN,COL,TODAY,days,fd,M_OK,toast,draw,spread,unspread,getST:()=>ST,reload:()=>{ST=P2.load()},put:(k,v)=>{P2.set(k,v);ST=P2.load()},setDone:(k,v)=>{setDone(k,v)},
+  curSid:()=>!$('#vForm').hidden?cur:(P2.shown(ST.k,TODAY).find(x=>x.sid!=='all')?.sid||null)});
 hero();
 const st0=sessionStorage.getItem('part-tab');
 tab(location.hash.slice(1)?'form':['all','vac','form'].includes(st0)?st0:'all');

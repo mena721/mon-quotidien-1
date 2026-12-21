@@ -127,6 +127,19 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 .pl .j span{display:block;font-size:11.5px;font-weight:600;color:#fbf3e2;opacity:.7;margin-top:3px}
 .ptk{color:#8a5aa0!important;font-weight:700;margin-top:4px}
 #ptl{margin-bottom:6px}
+.wkb{margin-top:22px;padding:18px 16px 16px;border-radius:26px;background:var(--hcard,var(--bg));box-shadow:0 0 0 1px var(--hedge,var(--line)),var(--hsh,none);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.wkb .ey{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--a,var(--c2))}
+.wkb h2{margin:4px 0 12px!important;font-size:22px}
+.wkb .g4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wkb .g4 div{border-radius:18px;padding:12px 14px;background:color-mix(in srgb,var(--sc) 9%,transparent)}
+.wkb .g4 b{display:block;font-size:26px;font-weight:850;color:var(--sc);line-height:1.1}
+.wkb .g4 small{color:var(--mute);font-size:13px;font-weight:600}
+.wkb .dots{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0 4px;text-align:center}
+.wkb .dots span{font-size:12px;font-weight:700;color:var(--mute)}
+.wkb .dots i{display:block;height:30px;border-radius:10px;margin-top:4px;background:var(--line);position:relative;overflow:hidden}
+.wkb .dots i u{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#d0a44a,#7a3592);border-radius:10px}
+.wkb .dots .td0 span{color:var(--ink)}
+.wkb p{margin:10px 0 0;font-size:14.5px;line-height:1.45}
 </style>
 <link rel="stylesheet" href="halo.css">
 </head>
@@ -146,6 +159,7 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
     <a class="td big2" id="cours" href="#cours" style="--sc:var(--c2)"><span class="art">∫</span><span class="w" id="coW">Révisions</span><b>Cours</b><small id="coS">Fiches, cartes et quiz</small><small id="coE"></small><span class="cta">Réviser →</span></a>
   <a class="td big2" id="sport" href="sport/" style="--sc:#ff5a36"><span class="art fig" id="spFig"></span><span class="w" id="spW">Bras · 10 min · sans matériel</span><b id="spT">Séance du jour</b><small id="spS"></small><span class="cta">Commencer →</span></a>
     </div>
+    <section class="wkb" id="wkb"></section>
   </section>
   <section id="vCours" hidden>
     <button class="bk" id="bk">‹ Accueil</button>
@@ -217,6 +231,35 @@ function rSport(){const SP=window.SPORT;if(!SP)return;const n=SP.next(),w=SP.wee
   $('#spS').textContent=w+' séance'+(w>1?'s':'')+' cette semaine'+(SP.streak()>1?' · '+SP.streak()+' jours d’affilée':'')}
 rSport();addEventListener('sport:changed',rSport);
 
+/* ---------- bilan de la semaine ---------- */
+function rWeek(){const el=$('#wkb');if(!el)return;
+  const ds=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const now=new Date(),wd=(now.getDay()+6)%7,last=wd===0,mon=new Date(now);mon.setHours(12,0,0,0);mon.setDate(mon.getDate()-wd-(last?7:0));
+  const W=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(d.getDate()+i);return ds(d)}),inW=d=>d>=W[0]&&d<=W[6],T=ds(now);
+  const dOf=u=>ds(new Date(u));
+  let pk={};try{pk=JSON.parse(localStorage.getItem('part-v1'))?.k||{}}catch(e){}
+  let mc={};try{mc=JSON.parse(localStorage.getItem('mat-v1'))?.c||{}}catch(e){}
+  const P=window.PLAN2,act={},add=(d,n)=>{act[d]=(act[d]||0)+n};
+  let pn=0,pm=0,cards=0;
+  for(const x of (P?.tasks||[])){const r=pk['p2:'+x.id],tm=pk['tm:'+x.id]?.v;
+    if(r?.v&&r.u){const d=dOf(r.u);add(d,x.min);if(inW(d)){pn++;pm+=tm?.s?tm.s/60:x.min}}
+    else if(tm?.s&&inW(tm.d)){pm+=tm.s/60;add(tm.d,tm.s/60)}}
+  for(const k in pk)if(k.startsWith('fc:')&&pk[k].u){const d=dOf(pk[k].u);add(d,2);if(inW(d))cards++}
+  for(const k in mc)if(mc[k]?.u){const d=dOf(mc[k].u);add(d,2);if(inW(d))cards++}
+  const SP=window.SPORT,sl=SP?SP.logs():[];let sn=0,sm=0;for(const l of sl){add(l.d,l.min||10);if(inW(l.d)){sn++;sm+=l.min||0}}
+  let ov=0;for(const d of W){if(d>T)continue;try{if(OBJ.score(d).valid){ov++;add(d,20)}}catch(e){}}
+  let st=0;for(let i=act[T]?0:1;i<400;i++){const d=new Date(now);d.setDate(d.getDate()-i);if(act[ds(d)])st++;else break}
+  const mx=Math.max(60,...W.map(d=>act[d]||0)),h=Math.round(pm/60*10)/10,L='LMMJVSD';
+  const f=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','');
+  const sun=wd===6,ttl=last?'Bilan de la semaine dernière':sun?'Bilan de ta semaine':'Ta semaine';
+  const msg=pn+sn+ov===0?(last?'Semaine calme. Cette semaine, une séance par jour suffit à relancer la machine.':'Pas encore d’activité cette semaine : une première séance et c’est lancé.')
+    :`${pn?pn+' séance'+(pn>1?'s':'')+' de partiels':''}${pn&&sn?', ':''}${sn?sn+' séance'+(sn>1?'s':'')+' de sport':''}${cards?' et '+cards+' cartes revues':''}. ${st>=3?'Continue comme ça, ta série tient bon.':'Garde le rythme : un peu chaque jour vaut mieux que beaucoup une fois.'}`;
+  el.innerHTML=`<span class="ey">◆ ${f(W[0])} → ${f(W[6])}</span><h2>${ttl}</h2>
+   <div class="g4"><div style="--sc:#7a3592"><b>${pm<60?Math.round(pm)+" min":String(h).replace(".",",")+" h"}</b><small>de révision partiels</small></div><div style="--sc:#a77d2a"><b>${pn}</b><small>séance${pn>1?'s':''} de partiels</small></div>
+   <div style="--sc:#f0502c"><b>${sn}</b><small>séance${sn>1?'s':''} de sport${sm?' · '+sm+' min':''}</small></div><div style="--sc:#d9820b"><b>${ov}/7</b><small>jours d’objectifs validés</small></div></div>
+   <div class="dots">${W.map((d,i)=>`<div class="${d===T?'td0':''}"><span>${L[i]}</span><i><u style="height:${d>T?0:Math.round((act[d]||0)/mx*100)}%"></u></i></div>`).join('')}</div>
+   <p>${st>1?'🔥 <b>'+st+' jours d’affilée</b> · ':''}${msg}</p>`}
+rWeek();addEventListener('pageshow',rWeek);addEventListener('revsync:updated',rWeek);
 /* accueil : Cours ou Sport */
 function rCours(){const c=M.current(),n=M.F.subjects.filter(s=>!s.soon).length+1;
   $('#coW').textContent='Révisions · '+n+' matières';

@@ -169,7 +169,7 @@ function fiches(){
 /* ---------- lien Partiels : séances de cette matière ---------- */
 function partiels(){const P=window.PLAN2,D=window.PARTIELS,el=$('#pt');
   const ps=P&&P.sidOf(sid);if(!ps||!D||!D.visible?.()){el.hidden=true;return}
-  const st=P.load().k,t=M.today(),ds=D.S.find(x=>x.id===ps);
+  const st=P.load().k,t=M.today(),ds=D.S.find(x=>x.id===ps);P.mv(st);
   const mine=P.tasks.filter(x=>x.sid===ps),dn=x=>P.done(st,x.id,D);
   const late=mine.filter(x=>x.date<t&&!dn(x)),now=mine.filter(x=>x.date===t&&(!P.short(st,t)||x.short));
   const next=mine.filter(x=>x.date>t&&!dn(x)).slice(0,Math.max(0,3-late.length-now.length));
