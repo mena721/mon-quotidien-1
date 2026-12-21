@@ -10,16 +10,30 @@ window.JOURS={
 '2026-12-22':{t:'Méthodes numériques et outils de Lebesgue',s:[
 
 {id:'m1',src:'Exercices créés à partir de ta fiche, au format de l’examen : sans calculatrice.',
-no:R`
+no:R`<h4>Exercice 1 : consistance, stabilité, ordre</h4>
 <ul>
-<li><b>Schéma à un pas</b> : $y_{i+1}=y_i+h\,\Phi(t_i,y_i,h)$. Première chose à faire dans un exercice : écrire $\Phi$.</li>
-<li><b>Erreur de troncature</b> : $\varepsilon_i=\dfrac{y(t_{i+1})-y(t_i)}{h}-\Phi\big(t_i,y(t_i),h\big)$, avec $y$ la solution <b>exacte</b>.</li>
-<li><b>Consistant</b> $\iff\Phi(t,y,0)=f(t,y)$ pour tous $t,y$ (th. 5.2).</li>
-<li><b>Stable</b> dès que $\Phi$ est lipschitzienne en $y$, avec une constante qui ne dépend pas de $h\in\,]0,h_0]$ (th. 5.4).</li>
+<li><b>Schéma à un pas</b> : $y_{i+1}=y_i+h\,\Phi(t_i,y_i,h)$. On commence toujours par écrire $\Phi$.</li>
+<li><b>Consistant</b> $\iff\Phi(t,y,0)=f(t,y)$ (th. 5.2).</li>
+<li><b>Stable</b> si $|\Phi(t,y_1,h)-\Phi(t,y_2,h)|\le K|y_1-y_2|$, avec $K$ indépendante de $h\in\,]0,h_0]$ (th. 5.4).</li>
 <li><b>Consistant et stable</b> $\Rightarrow$ <b>convergent</b> (th. 5.6 et 5.7).</li>
-<li><b>Ordre $p$</b> : $\max|\varepsilon_i|=O(h^p)$. Si $\Phi$ est lipschitzienne, l’erreur $\max|y_i-y(t_i)|$ est aussi en $O(h^p)$ (th. 5.9).</li>
-<li><b>Dérivée seconde le long d’une solution</b> : $y''=\dfrac{\partial f}{\partial t}+\dfrac{\partial f}{\partial y}\,f$. C’est elle qui donne l’ordre 2.</li>
-<li><b>A-stable</b> : pour $y'=-Ay$ avec $\operatorname{Re}(A)>0$, $y_i\to0$ pour <b>tout</b> $h>0$.</li>
+<li><b>Erreur de troncature</b>, avec $y$ la solution exacte : $\varepsilon_i=\dfrac{y(t_{i+1})-y(t_i)}h-\Phi(t_i,y(t_i),h)$. <b>Ordre $p$</b> : $\varepsilon_i=O(h^p)$. Si $\Phi$ est lipschitzienne, $\max|y_i-y(t_i)|=O(h^p)$ aussi (th. 5.9).</li>
+<li><b>Taylor</b> : $\dfrac{y(t+h)-y(t)}h=y'+\frac h2y''+O(h^2)$, avec $y'=f$ et $y''=f_t+f_y\,f$.</li>
+<li><b>Taylor à deux variables</b> : $f(t+a,y+b)=f+a\,f_t+b\,f_y+O(h^2)$ si $a,b$ sont en $O(h)$.</li>
+</ul>
+<h4>Exercice 2 : calculs à la main</h4>
+<ul>
+<li><b>Euler</b> : $y_{i+1}=y_i+hf(t_i,y_i)$.</li>
+<li><b>Heun</b> : $y^*=y_i+hf(t_i,y_i)$, puis $y_{i+1}=y_i+\frac h2\big[f(t_i,y_i)+f(t_{i+1},y^*)\big]$.</li>
+</ul>
+<h4>Exercice 3 : A-stabilité</h4>
+<ul>
+<li><b>A-stable</b> : pour $y'=-Ay$, $\operatorname{Re}(A)>0$, on a $y_i\to0$ pour <b>tout</b> $h>0$.</li>
+<li>Si $y_{i+1}=r\,y_i$, alors $y_i=r^iy_0$, et $y_i\to0\iff|r|<1$.</li>
+</ul>
+<h4>Exercice 4 : Adams-Bashforth</h4>
+<ul>
+<li><b>Recette</b> : intégrer $y'=f$, remplacer $f$ par la droite de Lagrange $P(s)=f_i\,\dfrac{s-t_{i+1}}{t_i-t_{i+1}}+f_{i+1}\,\dfrac{s-t_i}{t_{i+1}-t_i}$, poser $s=t_i+uh$ et intégrer.</li>
+<li><b>Troncature</b> : même idée, avec $\dfrac{y(t_{i+2})-y(t_{i+1})}h$ et $f_i=y'(t_i)$. On développe tout autour de $t_i$.</li>
 </ul>`,
 ex:[
 {n:'Consistance, stabilité et ordre du schéma du point milieu',min:25,
@@ -93,14 +107,28 @@ $$\begin{aligned}&\frac12\big(3y'(t+h)-y'(t)\big)\\&\quad=y'+\frac32h\,y''+\frac
 ]},
 
 {id:'f1',src:'Exercices créés à partir de ta fiche. À l’examen, le nom du théorème et ses hypothèses rapportent des points : écris-les à chaque fois.',
-no:R`
+no:R`<h4>Exercice 1 : limites d’intégrales</h4>
 <ul>
-<li><b>Convergence dominée</b> : si $f_n\to f$ p.p. et s’il existe $g\in L^1$, <b>indépendante de $n$</b>, avec $|f_n|\le g$ p.p. pour tout $n$, alors $\int f_n\to\int f$.</li>
-<li><b>Tonelli</b> : si $F\ge0$ est mesurable, on peut toujours intervertir (valeurs dans $[0,+\infty]$).</li>
-<li><b>Fubini</b> : si $F\in L^1(\mathbb R^N\times\mathbb R^N)$, on peut intervertir. L’ordre à suivre : <b>d’abord Tonelli sur $|F|$</b> pour montrer que $F\in L^1$, <b>ensuite Fubini</b> sur $F$.</li>
-<li><b>Dérivation sous l’intégrale</b>, pour $F(\lambda)=\int f(x,\lambda)\,dx$. Trois points à vérifier : $x\mapsto f(x,\lambda)$ intégrable ; $f$ dérivable en $\lambda$ ; $\Big|\dfrac{\partial f}{\partial\lambda}(x,\lambda)\Big|\le h(x)$ avec $h\in L^1$ <b>indépendante de $\lambda$</b>. Si la majoration n’est pas possible partout, on la fait sur $\lambda\ge a$, pour tout $a>0$.</li>
+<li><b>Convergence dominée</b> : $f_n\to f$ p.p. et $|f_n|\le g$ avec $g\in L^1$ <b>indépendante de $n$</b> $\Rightarrow\int f_n\to\int f$.</li>
+<li><b>Domaine qui dépend de $n$</b> : le mettre dans la fonction avec une indicatrice $\mathbf 1_{[0,n]}$.</li>
+<li><b>Limites</b> : $\dfrac{\sin u}u\to1$ en 0 ; $\big(1-\frac xn\big)^n\to e^{-x}$.</li>
+<li><b>Majorations</b> : $|\sin u|\le|u|$ ; $|\cos|\le1$ ; $1-u\le e^{-u}$.</li>
+<li><b>Intégrales</b> : $\displaystyle\int_0^\infty\frac{dx}{1+x^2}=\frac\pi2$ ; $\displaystyle\int_0^\infty e^{-zx}dx=\frac1z$ si $\operatorname{Re}z>0$ ; $\cos x=\operatorname{Re}e^{ix}$.</li>
 </ul>
-<p><b>Majorations à avoir en tête</b> : $|\sin u|\le|u|$ ; $1-u\le e^{-u}$ ; $|\cos|\le1$ ; $\dfrac1{1+x^2}\in L^1(\mathbb R)$ ; $|x|^ke^{-x^2/2}\in L^1(\mathbb R)$.</p>`,
+<h4>Exercice 2 : intervertir deux intégrales</h4>
+<ul>
+<li><b>Tonelli</b> : si $F\ge0$ est mesurable, on peut toujours intervertir.</li>
+<li><b>Fubini</b> : si $F\in L^1$, on peut intervertir. On montre <b>d’abord</b> $F\in L^1$ avec Tonelli sur $|F|$.</li>
+<li><b>Définitions</b> : $(f*g)(x)=\displaystyle\int f(x-y)g(y)\,dy$ et $\hat f(\xi)=\displaystyle\int f(x)e^{-ix\xi}\,dx$.</li>
+<li><b>Changement de variable</b> $u=x-y$ à $y$ fixé : $\displaystyle\int|f(x-y)|\,dx=\|f\|_1$, et $e^{-ix\xi}=e^{-iu\xi}e^{-iy\xi}$.</li>
+</ul>
+<h4>Exercice 3 : dériver sous l’intégrale</h4>
+<ul>
+<li><b>Trois points à vérifier</b> : $f(\cdot,\lambda)$ intégrable ; $f$ dérivable en $\lambda$ ; $\Big|\dfrac{\partial f}{\partial\lambda}\Big|\le h(x)$, $h\in L^1$ indépendante de $\lambda$. Si c’est impossible partout, le faire sur $\lambda\ge a$, pour tout $a>0$.</li>
+<li>$|x|^ke^{-x^2/2}\in L^1(\mathbb R)$, et $\big(e^{-x^2/2}\big)'=-x\,e^{-x^2/2}$ (utile pour l’intégration par parties).</li>
+<li>$F'=-\lambda F\Rightarrow F(\lambda)=F(0)\,e^{-\lambda^2/2}$.</li>
+<li>$e^{-ix\xi}=\cos x\xi-i\sin x\xi$ ; l’intégrale d’une fonction impaire vaut 0.</li>
+</ul>`,
 ex:[
 {n:'Convergence dominée : deux limites et un contre-exemple',min:25,
 e:R`<ol><li>Calculer $\displaystyle\lim_{n\to\infty}\int_0^{+\infty}\frac{n\sin(x/n)}{x\,(1+x^2)}\,dx$.</li>
@@ -150,12 +178,25 @@ $$\widehat{e^{-x^2/2}}(\xi)=\int_{\mathbb R}e^{-x^2/2}\cos(x\xi)\,dx=\sqrt{2\pi}
 ]},
 
 {id:'f3a',src:'D’après les exercices 1 et 2 de ton TD2 (convolution). Le corrigé suit celui du TD, avec les étapes détaillées.',
-no:R`
+no:R`<h4>Les deux exercices</h4>
 <ul>
-<li><b>Définition</b> : $(f*g)(x)=\displaystyle\int_{\mathbb R}f(x-y)\,g(y)\,dy$, et $f*g=g*f$.</li>
-<li><b>Convolables ?</b> Il suffit que $f$ et $g$ soient mesurables et <b>positives</b>, ou bien toutes les deux dans $L^1$.</li>
-<li><b>Support</b> : $\operatorname{supp}(f*g)\subset\overline{\operatorname{supp}f+\operatorname{supp}g}$.</li>
-<li><b>Méthode avec des indicatrices</b> : chercher pour quels $y$ les deux indicatrices valent 1, puis distinguer les cas selon $x$.</li>
+<li><b>Définition</b> : $(f*g)(x)=\displaystyle\int f(x-y)\,g(y)\,dy$, et $f*g=g*f$.</li>
+<li><b>Convolables</b> : il suffit que $f,g$ soient mesurables et <b>positives</b>, ou toutes les deux dans $L^1$.</li>
+<li><b>Méthode</b> : $\mathbf 1_{[a,b]}(x-y)=1\iff x-b\le y\le x-a$. Chercher pour quels $y$ les deux indicatrices valent 1, puis distinguer les cas selon $x$.</li>
+<li><b>Support</b> : $\operatorname{supp}(f*g)\subset\overline{\operatorname{supp}f+\operatorname{supp}g}$. Pour vérifier où le résultat est nul.</li>
+<li>$\displaystyle\int_0^xe^{cy}dy=\frac{e^{cx}-1}c$ si $c\ne0$, et $x$ si $c=0$.</li>
+</ul>
+<h4>Convolution de deux indicatrices</h4>
+<ul>
+<li><b>Normes</b> : $\|f\|_p=\big(\int|f|^p\big)^{1/p}$, et $\|f\|_\infty$ = plus grande valeur de $|f|$ (hors ensemble négligeable).</li>
+<li><b>Paire</b> : montrer $(f*g)(-x)=(f*g)(x)$ en posant $z=-y$.</li>
+<li>$\int\mathbf 1_I\mathbf 1_J$ = longueur de $I\cap J$.</li>
+</ul>
+<h4>Bonus : intégrale à paramètre</h4>
+<ul>
+<li><b>Continuité et limite</b> : prendre une suite $t_n\to t$ et appliquer la convergence dominée ($f_n\to f$, $|f_n|\le g\in L^1$).</li>
+<li><b>Dériver sous l’intégrale</b> : dominer la dérivée en $t$ par une fonction de $L^1$ sans $t$. Ici, travailler sur $t\ge a>0$.</li>
+<li>$\dfrac x{1+x^2}\le\dfrac12$ ; $\dfrac{x^2}{1+x^2}\le1$ ; $\displaystyle\int_0^\infty e^{-tx}dx=\frac1t$.</li>
 </ul>`,
 ex:[
 {n:'TD2, exercice 2 : convolution de deux exponentielles',min:12,
@@ -219,22 +260,30 @@ $$\begin{aligned}F''(t)+F(t)&=\int_0^{+\infty}\frac{(x^2+1)\,e^{-tx}}{1+x^2}\,dx
 '2026-12-23':{t:'BDD : transactions et concurrence',s:[
 
 {id:'b1',src:'Exercices créés à partir de ta fiche, au format des questions de concurrence du QCM.',
-no:R`
+no:R`<h4>Graphe de précédence</h4>
 <ul>
 <li><b>Conflit</b> : transactions <b>différentes</b>, <b>même</b> donnée, <b>au moins une écriture</b>.</li>
-<li><b>Graphe de précédence</b> : arc $T_i\to T_j$ si une opération de $T_i$ est en conflit avec une opération <b>postérieure</b> de $T_j$. Sérialisable par conflits $\iff$ pas de cycle. L’ordre série est un tri topologique.</li>
-<li><b>Verrous</b> : seul S avec S est compatible. Dès qu’il y a un X, on attend.</li>
-<li><b>2PL de base</b> : après le premier UNLOCK, plus aucun LOCK. <b>Strict</b> : en plus, les verrous X sont gardés jusqu’au COMMIT. <b>Rigoureux</b> : tous les verrous sont gardés jusqu’au COMMIT.</li>
-<li><b>Interblocage</b> $\iff$ cycle dans le graphe d’<b>attente</b> (arc $T_i\to T_j$ si $T_i$ attend un verrou de $T_j$).</li>
+<li><b>Arc $T_i\to T_j$</b> : l’opération de $T_i$ vient <b>avant</b> celle de $T_j$ et elles sont en conflit.</li>
+<li><b>Pas de cycle</b> $\iff$ sérialisable par conflits. Ordre série : on place chaque transaction après toutes celles qui pointent vers elle.</li>
 </ul>
-<div class="tw"><table><tr><th>Schéma</th><th>L’ancienne demande à la jeune</th><th>La jeune demande à l’ancienne</th></tr>
-<tr><td>Wait-die</td><td>elle attend</td><td>elle meurt (rollback)</td></tr>
-<tr><td>Wound-wait</td><td>elle blesse la jeune, qui est annulée</td><td>elle attend</td></tr></table></div>
-<p>La plus ancienne est celle qui a la plus <b>petite</b> estampille.</p>
+<h4>Type de 2PL</h4>
 <ul>
-<li><b>Estampilles, $T_i$ lit $X$</b> : accepté si $ST(T_i)\ge E\_ST(X)$. Alors $L\_ST(X)=\max\big(L\_ST(X),ST(T_i)\big)$.</li>
-<li><b>Estampilles, $T_i$ écrit $X$</b> : accepté si $ST(T_i)\ge L\_ST(X)$ <b>et</b> $ST(T_i)\ge E\_ST(X)$. Alors $E\_ST(X)=ST(T_i)$.</li>
-<li>Sinon, $T_i$ est annulée et relancée avec une <b>nouvelle</b> estampille, plus grande.</li>
+<li><b>Base</b> : après le premier UNLOCK, plus aucun LOCK. À vérifier <b>en premier</b>.</li>
+<li><b>Strict</b> : en plus, les verrous X sont gardés jusqu’au COMMIT. <b>Rigoureux</b> : <b>tous</b> les verrous.</li>
+</ul>
+<h4>Interblocage</h4>
+<ul>
+<li><b>S</b> = lecture, <b>X</b> = écriture. Seul S avec S est compatible ; sinon, on attend.</li>
+<li><b>Graphe d’attente</b> : arc $T_i\to T_j$ si $T_i$ attend un verrou de $T_j$. <b>Cycle</b> $\iff$ interblocage. On en sort en annulant une transaction <b>du cycle</b>.</li>
+<li>La plus <b>ancienne</b> a la plus <b>petite</b> estampille. Une transaction annulée ici repart avec la <b>même</b> estampille.</li>
+</ul>
+<div class="tw sx"><table><tr><th></th><th>L’ancienne demande à la jeune</th><th>La jeune demande à l’ancienne</th></tr><tr><td>Wait-die</td><td>elle attend</td><td>elle meurt (rollback)</td></tr><tr><td>Wound-wait</td><td>elle fait annuler la jeune</td><td>elle attend</td></tr></table></div>
+<h4>Protocole à estampilles</h4>
+<ul>
+<li>$L\_ST(X)$ et $E\_ST(X)$ : plus grande estampille ayant lu, ou écrit, $X$.</li>
+<li><b>$T_i$ lit $X$</b> : accepté si $ST(T_i)\ge E\_ST(X)$. Alors $L\_ST(X)=\max(L\_ST(X),ST(T_i))$.</li>
+<li><b>$T_i$ écrit $X$</b> : accepté si $ST(T_i)\ge L\_ST(X)$ <b>et</b> $ST(T_i)\ge E\_ST(X)$. Alors $E\_ST(X)=ST(T_i)$.</li>
+<li>Sinon, $T_i$ est annulée et repart avec une <b>nouvelle</b> estampille, plus grande.</li>
 </ul>`,
 ex:[
 {n:'Graphe de précédence',min:15,
@@ -298,11 +347,23 @@ c:R`<p><b>1.</b></p>
 
 {id:'b2a',src:'D’après les questions 1 à 5 de ton examen blanc, légèrement reformulées. Le sujet n’a pas de corrigé : les réponses et explications sont de moi, vérifiées avec le cours.',
 no:R`<p>Format de l’examen : <b>plusieurs bonnes réponses possibles, et tout ou rien</b>. Juge chaque proposition séparément, comme un vrai ou faux.</p>
-<div class="tw"><table><tr><th>Niveau</th><th>Lecture sale</th><th>Non répétable</th><th>Fantôme</th></tr>
-<tr><td>read uncommitted</td><td>possible</td><td>possible</td><td>possible</td></tr>
-<tr><td>read committed</td><td>interdite</td><td>possible</td><td>possible</td></tr>
-<tr><td>repeatable read</td><td>interdite</td><td>interdite</td><td>possible</td></tr>
-<tr><td>serializable</td><td>interdite</td><td>interdite</td><td>interdite</td></tr></table></div>`,
+<h4>Pannes et transactions</h4>
+<ul>
+<li><b>Atomicité</b> : tout ou rien ; sans COMMIT, une panne annule tout. <b>Cohérence</b> : d’un état correct à un autre.</li>
+<li><b>Isolation</b> : comme si elle était seule. <b>Durabilité</b> : après le COMMIT, c’est définitif, même avec une panne.</li>
+<li><b>MySQL</b> : CREATE, ALTER, DROP font un <b>COMMIT implicite</b>. Un ROLLBACK placé après n’annule plus rien de ce qui précède.</li>
+</ul>
+<h4>Anomalies et niveaux</h4>
+<ul>
+<li><b>Lecture sale</b> : lire une valeur <b>pas encore validée</b>.</li>
+<li><b>Non répétable</b> : relire la <b>même ligne</b>, modifiée et validée entre-temps par une autre.</li>
+<li><b>Fantôme</b> : relancer la même requête et trouver des <b>lignes</b> en plus ou en moins.</li>
+</ul>
+<div class="tw sx"><table><tr><th>Possible ?</th><th>Sale</th><th>Non répétable</th><th>Fantôme</th></tr><tr><td>read uncommitted</td><td>oui</td><td>oui</td><td>oui</td></tr><tr><td>read committed</td><td><b>non</b></td><td>oui</td><td>oui</td></tr><tr><td>repeatable read</td><td><b>non</b></td><td><b>non</b></td><td>oui</td></tr><tr><td>serializable</td><td><b>non</b></td><td><b>non</b></td><td><b>non</b></td></tr></table></div>
+<h4>Conflits</h4>
+<ul>
+<li>Deux opérations sont en conflit si : transactions <b>différentes</b>, <b>même</b> donnée, <b>au moins une écriture</b>.</li>
+</ul>`,
 ex:[
 {n:'Examen blanc, questions 1 à 5',min:20,qcm:[
 [R`<b>(0,5 pt)</b> Une commande retire 3 unités au stock de l’article 7, puis doit insérer la ligne de commande. Une panne arrive entre les deux. Au redémarrage, le SGBD annule le retrait. Qu’est-ce qui est exact ?`,

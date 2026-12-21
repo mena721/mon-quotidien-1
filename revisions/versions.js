@@ -2,6 +2,13 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "6.11",
+   "d": "2026-12-21",
+   "n": [
+    "Partiels : les « À savoir » sont réécrits, rangés par exercice, avec juste ce qu’il faut pour faire les exos sans ouvrir le cours"
+   ]
+  },
+  {
    "v": "6.01",
    "d": "2026-12-21",
    "n": [

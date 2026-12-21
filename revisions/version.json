@@ -1,7 +1,12 @@
 {
- "v": "6.01",
- "build": "20261221234734",
+ "v": "6.11",
+ "build": "20261221235337",
  "notes": [
+  {
+   "b": "20261221235337",
+   "v": "6.11",
+   "t": "Partiels : les « À savoir » sont réécrits, rangés par exercice, avec juste ce qu’il faut pour faire les exos sans ouvrir le cours"
+  },
   {
    "b": "20261221234734",
    "v": "6.01",
@@ -196,11 +201,6 @@
    "b": "20261221175737",
    "v": "4.3",
    "t": "Partiels : liste « À rattraper » pour les séances non faites des jours passés, et jours de rattrapage prévus"
-  },
-  {
-   "b": "20261221174755",
-   "v": "4.2",
-   "t": "Nouvel onglet Partiels en édition limitée (visible jusqu'au 20/01/2027, puis masqué automatiquement)"
   }
  ]
 }

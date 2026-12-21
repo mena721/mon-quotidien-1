@@ -24,15 +24,31 @@ Object.assign(window.JOURS,{
 
 '2026-12-24':{t:'Python : les bases, puis listes et chaînes',s:[
 {id:'y1',src:'Exercices 1, 2, 7, 8, 10, 11 et 15 à 18 de ton TD1. Le TD n’a pas de corrigé : le code est de moi, et je l’ai exécuté.',
-no:`<ul>
-<li><b>Types</b> : <code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code>, <code>list</code>, <code>tuple</code>, <code>dict</code>, <code>set</code>. <code>input()</code> renvoie toujours une <b>chaîne</b> : il faut écrire <code>int(input())</code>.</li>
-<li><b>Division</b> : <code>/</code> donne un float, <code>//</code> le quotient entier, <code>%</code> le reste. <code>x % 2 == 0</code> teste la parité, même pour x négatif.</li>
-<li><b>Tranches</b> : <code>l[i:j]</code> va de i à j <b>exclu</b> ; <code>l[::-1]</code> renverse ; <code>l[::3]</code> prend un élément sur trois.</li>
-<li><b>range</b> : <code>range(a, b, pas)</code>, et b est <b>exclu</b>.</li>
-<li><b>Affichage</b> : <code>f"{v:.2f}"</code> donne 2 décimales ; <code>print(x, end=" ")</code> évite le retour à la ligne.</li>
-<li><b>Modifiable ou non</b> : listes, dicts et sets se modifient sur place. Une chaîne ou un tuple, non.</li>
-<li><b>dict</b> : <code>d[k]</code> lève <code>KeyError</code> si la clé manque ; <code>d.get(k, 0)</code> renvoie 0. <code>k in d</code> teste les <b>clés</b>.</li>
-<li><b>set</b> : pas de doublon, pas d’ordre. L’ensemble vide s’écrit <code>set()</code>, car <code>{}</code> est un dict vide.</li>
+no:R`<h4>Variables et tests</h4>
+<ul>
+<li><b>Types</b> : <code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code>, <code>list</code>, <code>tuple</code>, <code>dict</code>, <code>set</code>. <code>input()</code> donne une <b>chaîne</b> : <code>int(input())</code> pour un entier.</li>
+<li><b>Deux décimales</b> : <code>f"{v:.2f}"</code>.</li>
+<li><b>Ternaire</b> : <code>x = A if condition else B</code>.</li>
+<li><b>Division</b> : <code>/</code> donne un float, <code>//</code> le quotient, <code>%</code> le reste. Pair : <code>x % 2 == 0</code>.</li>
+</ul>
+<h4>Lire une fonction</h4>
+<ul>
+<li><code>a, b = b, a</code> échange deux valeurs.</li>
+<li>Sans <code>return</code>, une fonction renvoie <code>None</code>.</li>
+<li>Une liste, un dict ou un set se modifie <b>sur place</b>, même dans une fonction. Une chaîne ou un tuple, non.</li>
+</ul>
+<h4>Boucles et tranches</h4>
+<ul>
+<li><code>range(a, b, pas)</code> : b est <b>exclu</b>. Pour descendre, pas = −1.</li>
+<li><code>print(x, end=" ")</code> n’ajoute pas de retour à la ligne.</li>
+<li><code>l[i:j]</code> va de i à j exclu ; <code>l[::-1]</code> renverse ; <code>l[::k]</code> prend un élément sur k.</li>
+<li><code>l1 + l2</code> colle deux listes ; <code>l * 3</code> répète la liste 3 fois.</li>
+</ul>
+<h4>Dictionnaires et ensembles</h4>
+<ul>
+<li><code>d = {"cle": valeur}</code> ; <code>d[k] = v</code> ajoute ou remplace ; <code>del d[k]</code> supprime.</li>
+<li><code>k in d</code> teste les <b>clés</b>. Si la clé manque, <code>d[k]</code> plante et <code>d.get(k, 0)</code> renvoie 0.</li>
+<li><code>{1, 2}</code> est un set ; <code>set(x)</code> en crée un à partir d’une liste, d’une chaîne ou d’un range. Pas de doublon, pas d’ordre. L’ensemble vide s’écrit <code>set()</code>.</li>
 </ul>`,
 ex:[
 {n:'Variables et tests (exos 1, 2 et 11)',min:15,
@@ -112,13 +128,28 @@ s4 = set(range(5, 16))`)}
 <p class="pi">Le piège : <code>range(5, 15)</code> s’arrête à 14. Pour avoir 15, il faut écrire 16.</p>`}
 ]},
 {id:'y2',src:'Exercices 3, 4, 5, 6, 9, 12, 13 et 14 de ton TD1. Code écrit par moi et exécuté.',
-no:`<ul>
-<li><b>Paramètre facultatif</b> : <code>def f(a, b=None)</code>. On teste avec <code>is None</code>. Les paramètres avec défaut se placent <b>après</b> les autres.</li>
-<li><b>Argument nommé</b> : <code>f(l, fin=3, debut=1)</code>, dans n’importe quel ordre.</li>
-<li><b>Parcourir deux listes ensemble</b> : <code>for a, b in zip(l1, l2)</code>. Avec l’indice : <code>for i, x in enumerate(l)</code>.</li>
-<li><b>Ajouter</b> : <code>append(x)</code> ajoute un élément, <code>extend([x, y])</code> en ajoute plusieurs.</li>
-<li><b>Chaînes</b> : <code>s.split()</code> coupe aux espaces, <code>"".join(l)</code> recolle, <code>s.upper()</code>, <code>s.lower()</code>, <code>s.count(c)</code>. Ces méthodes renvoient une <b>nouvelle</b> chaîne.</li>
+no:R`<h4>Paramètres facultatifs</h4>
+<ul>
+<li><code>def f(a, b=None)</code> : b est facultatif. On teste avec <code>if b is None</code>. Ces paramètres se placent en dernier.</li>
+<li>Appel nommé : <code>f(l, fin=3, debut=1)</code>, dans n’importe quel ordre.</li>
+<li><b>Chercher un maximum</b> : partir du premier élément, parcourir, remplacer si on trouve plus grand.</li>
+<li><code>l[a:b]</code> : de a à b exclu. <code>len(l)</code> : la longueur.</li>
+</ul>
+<h4>Listes, inverser, palindrome</h4>
+<ul>
+<li><code>for a, b in zip(l1, l2)</code> parcourt deux listes ensemble ; <code>for i, x in enumerate(l)</code> donne aussi l’indice.</li>
+<li><code>append(x)</code> ajoute un élément, <code>extend([x, y])</code> en ajoute plusieurs.</li>
+<li><code>s[::-1]</code> renverse une chaîne. Avec une boucle : partir de <code>""</code> et coller les lettres une par une.</li>
+<li><b>Palindrome</b> : se lit pareil dans les deux sens.</li>
+</ul>
+<h4>Acronyme et comptages</h4>
+<ul>
+<li><code>s.split()</code> coupe aux espaces ; <code>"".join(l)</code> recolle ; <code>m[0]</code> est la première lettre.</li>
+<li><code>s.upper()</code>, <code>s.lower()</code> : renvoient une <b>nouvelle</b> chaîne.</li>
+<li><b>Compter</b> : <code>n = 0</code>, puis <code>n += 1</code> si la condition est vraie. Ou <code>s.count(c)</code>.</li>
+<li><code>x in "abc"</code> teste si le caractère est dans la chaîne.</li>
 <li><b>Compréhension</b> : <code>[f(x) for x in l if condition]</code>.</li>
+<li>Guillemets dans une chaîne : <code>\"</code>.</li>
 </ul>`,
 ex:[
 {n:'Paramètres facultatifs (exos 3 et 4)',min:20,
@@ -195,16 +226,30 @@ def vowel_count(s):
 
 '2026-12-26':{t:'Structures : réactions et contraintes. Méthodes numériques : annale 2024',s:[
 {id:'s1a',src:'Exercices de tes TD1 et TD2. Ces TD n’ont pas de corrigé : les calculs sont de moi, refaits par ordinateur.',
-no:R`<ul>
-<li><b>Équilibre (PFS)</b> : $\sum F_x=0$, $\sum F_y=0$, $\sum M_A=0$. On prend le moment en $A$ pour éliminer les réactions en $A$.</li>
-<li><b>Appuis</b> : appui simple = 1 inconnue (verticale) ; articulation = 2 ; encastrement = 3 ($R_x$, $R_y$, $M_A$).</li>
-<li><b>Charge répartie</b> $q$ sur une longueur $\ell$ : une force $q\ell$ placée au <b>milieu</b>.</li>
-<li><b>Traction, compression</b> : $\sigma=\dfrac NS$, $\ \sigma=E\varepsilon$, $\ \varepsilon=\dfrac{\Delta L}{L_0}$, donc $\Delta L=\dfrac{N\,L_0}{E\,S}$. $N>0$ en traction, $N<0$ en compression.</li>
-<li><b>Plusieurs tronçons</b> : on coupe chaque tronçon, on trouve son $N$, et on <b>additionne</b> les $\Delta L$.</li>
-<li><b>Résistance</b> : $\sigma\le\sigma_{adm}=\dfrac{\sigma_e}{s}$, avec $s$ le coefficient de sécurité.</li>
-<li><b>Concentration de contraintes</b> : $\sigma_{max}=K_t\,\sigma_{nom}$, avec $\sigma_{nom}$ calculée sur la <b>petite</b> section.</li>
-<li><b>Flexion</b> : $T=-\dfrac{dM_f}{dx}$ et $\sigma_{max}=\dfrac{|M_f|_{max}\,y_{max}}{I_{Gz}}$. $|M_f|$ peut être maximal là où $T$ s’annule. Rectangle : $I_{Gz}=\dfrac{bh^3}{12}$.</li>
-<li><b>Unités</b> : N et mm donnent des <b>MPa</b>. 1 GPa = 1000 MPa.</li></ul>`,
+no:R`<h4>TD1 : réactions d’appui</h4>
+<ul>
+<li><b>Équilibre</b> : $\sum F_x=0$, $\sum F_y=0$, $\sum M_A=0$. Moment = force × distance ; un sens compte +, l’autre −.</li>
+<li><b>Appuis</b> : appui simple = 1 réaction verticale ; articulation = 2 ($R_x$, $R_y$) ; encastrement = 3 ($R_x$, $R_y$, $M_A$).</li>
+<li><b>Force inclinée de $\theta$</b> : $F\cos\theta$ à l’horizontale, $F\sin\theta$ à la verticale.</li>
+<li><b>Charge répartie</b> $q$ sur $\ell$ : une force $q\ell$ placée au <b>milieu</b>.</li>
+</ul>
+<h4>TD2 : traction et compression</h4>
+<ul>
+<li>$\sigma=\dfrac NS$, $\ \sigma=E\varepsilon$, $\ \varepsilon=\dfrac{\Delta L}{L_0}$, donc $\Delta L=\dfrac{N\,L_0}{E\,S}$.</li>
+<li><b>Sections</b> : disque $\dfrac{\pi D^2}4$ ; tube $\dfrac\pi4(D^2-d^2)$ ; rectangle $b\times h$.</li>
+<li><b>Plusieurs tronçons</b> : $N$ = somme des forces à droite de la coupe, + si elles tirent, − si elles poussent. Puis on additionne les $\Delta L$.</li>
+<li><b>Unités</b> : avec des N et des mm, on obtient des <b>MPa</b>. 1 GPa = 1000 MPa.</li>
+<li><b>Résistance</b> : $\sigma\le\dfrac{\sigma_e}s$, avec $s$ le coefficient de sécurité.</li>
+</ul>
+<h4>TD2 : plaque percée</h4>
+<ul>
+<li><b>Section au niveau du trou</b> : largeur $h-d$ au lieu de $h$.</li>
+<li><b>Contrainte réelle</b> : $\sigma_{max}=K_t\,\sigma_{nom}$, avec $\sigma_{nom}$ sur la <b>petite</b> section et $K_t$ lu sur l’abaque selon $d/h$.</li>
+</ul>
+<h4>Flexion (pas d’exercice aujourd’hui, tout revient le 27)</h4>
+<ul>
+<li>$\sigma_{max}=\dfrac{|M_f|_{max}\,y_{max}}{I_{Gz}}$, $\ T=-\dfrac{dM_f}{dx}$, et pour un rectangle $I_{Gz}=\dfrac{bh^3}{12}$.</li>
+</ul>`,
 ex:[
 {n:'TD1, exercice 1 (a) : poutre encastrée',min:15,
 e:R`<p>Poutre encastrée en $A$, de longueur 1 m. Une force de 5 kN vers le bas en $B$, et en $C$ une force de 2 kN inclinée à 45°, dirigée <b>vers le bas et vers la gauche</b>. Calculer les réactions en $A$.</p>${poutre(1,{enc:1,P:[[.4,'5 kN']],I:[[1,'2 kN, 45°']],pts:[[0,'A'],[.4,'B'],[1,'C']]})}`,
@@ -241,13 +286,28 @@ c:R`<p><b>1.</b> $S_1=20\times6=120$ mm², donc $\sigma_1=\dfrac{1200}{120}=10$ 
 <p class="pi">Le piège : $K_t$ multiplie $\sigma_2$ (la petite section), pas $\sigma_1$.</p>`}
 ]},
 {id:'m3a',src:'Question 3 de l’annale 2024 et deux exercices de tes feuilles de TD. Les exercices 1 et 2 de cette annale (quadrature, différences finies) ne font pas partie des chapitres 4 et 5 annoncés pour l’examen : le premier est en bonus.',
-no:R`<ul>
-<li><b>Système</b> : on met les inconnues dans un vecteur $Y=\binom xy$, et on a $Y'=F(t,Y)$. Les schémas s’écrivent pareil, avec des vecteurs.</li>
-<li><b>Euler</b> : $Y_{i+1}=Y_i+h\,F(t_i,Y_i)$. On calcule <b>toutes</b> les composantes avec les anciennes valeurs.</li>
-<li><b>Équation d’ordre 2</b> : $u''=g(t,u,u')$ devient un système avec $Y=\binom u{u'}$.</li>
-<li><b>Dans le code</b> : <code>y[i,:]</code> est la ligne i, donc l’approximation à $t_i$ ; <code>N</code> pas donnent <code>N+1</code> lignes.</li>
-<li><b>Nyström à 2 pas</b> : $y_{i+2}=y_i+2h\,f(t_{i+1},y_{i+1})$. Il faut $y_0$ <b>et</b> $y_1$ pour démarrer.</li>
-<li><b>Heun</b> : $y_{i+1}=y_i+\frac h2\big[f(t_i,y_i)+f(t_{i+1},y_i+hf(t_i,y_i))\big]$.</li></ul>`,
+no:R`<h4>Lire le programme</h4>
+<ul>
+<li>$Y=\binom{y_1}{y_2}$ et $Y'=F(t,Y)$. <b>Euler</b> : $Y_{i+1}=Y_i+h\,F(t_i,Y_i)$, avec les <b>anciennes</b> valeurs pour toutes les composantes.</li>
+<li><b>Python</b> : <code>y[i,:]</code> = ligne i = valeurs à $t_i$ ; <code>y[0]</code>, <code>y[1]</code> dans F = $y_1$, $y_2$. <code>N</code> pas donnent <code>N+1</code> lignes, et $h=\frac{b-a}N$.</li>
+</ul>
+<h4>Comparer à la vraie solution</h4>
+<ul>
+<li><b>Résoudre</b> : dériver une équation et y mettre l’autre. $x''=-x$ a pour solutions $A\cos t+B\sin t$ ; $A$ et $B$ viennent de $x(0)$ et $x'(0)$.</li>
+<li>$x^2+y^2=1$ : cercle unité. Distance à l’origine : $\sqrt{x^2+y^2}$.</li>
+<li>À l’inverse, $u''=g(t,u,u')$ devient un système avec $Y=\binom u{u'}$.</li>
+</ul>
+<h4>Schéma à 2 pas</h4>
+<ul>
+<li><b>Nyström</b> : $y_{i+2}=y_i+2h\,f(t_{i+1},y_{i+1})$. Il faut $y_0$ <b>et</b> $y_1$.</li>
+<li><b>Heun</b>, pour $y_1$ : $y_{i+1}=y_i+\frac h2\big[f(t_i,y_i)+f(t_{i+1},y_i+hf(t_i,y_i))\big]$.</li>
+</ul>
+<h4>Bonus : formule de quadrature</h4>
+<ul>
+<li><b>Degré de précision $n$</b> : exacte pour $1,x,\dots,x^n$, mais pas pour $x^{n+1}$.</li>
+<li>$\displaystyle\int_{-1}^1x^k\,dx=\frac2{k+1}$ si $k$ est pair, $0$ si $k$ est impair.</li>
+<li><b>Passer de $[-1,1]$ à $[a,b]$</b> : $t=\frac{b-a}2x+\frac{a+b}2$, $dt=\frac{b-a}2dx$.</li>
+</ul>`,
 ex:[
 {n:'Annale 2024, question 3 : lire un programme (2 points)',min:10,
 e:`${py(`def Euler_Sys(a, b, N, alpha, F):
@@ -306,14 +366,30 @@ $$\begin{aligned}\int_a^bf(t)\,dt\approx\frac{b-a}2\Big[&f\Big(\tfrac{a+b}2-\tfr
 
 '2026-12-27':{t:'Optimisation : programmation linéaire et dual. Structures : examen 2026',s:[
 {id:'o1a',src:'Exercices de ton fascicule de TD (volet 2, exercices 1 et 4 ; dualité, exercice 3). Le corrigé est de moi, refait par ordinateur.',
-no:R`<ul>
-<li><b>Forme standard d’un max</b> : $\max c^Tx$ sous $Ax\le b$, $x\ge0$. On ajoute une variable d’écart $e_i\ge0$ par contrainte.</li>
-<li><b>Résolution graphique</b> : l’optimum est sur un <b>sommet</b> du domaine. On compare $Z$ aux sommets.</li>
-<li><b>Simplexe (max)</b> : variable <b>entrante</b> = plus grand coefficient positif sur la ligne $Z$ ; variable <b>sortante</b> = plus petit rapport $b/a$ avec $a>0$. On s’arrête quand la ligne $Z$ est $\le0$.</li>
-<li><b>Lire le tableau final</b> : les variables de base valent la colonne $b$, les autres valent 0. La case en bas à droite est $-Z$.</li>
-<li><b>Dual d’un max</b> : $\min b^Tu$ sous $A^Tu\ge c$, $u\ge0$. Une contrainte du primal donne une variable du dual, et inversement.</li>
-<li><b>Dualité forte</b> : $\max=\min$. <b>Écarts complémentaires</b> : $x_j>0\Rightarrow$ contrainte duale $j$ saturée ; $e_i>0\Rightarrow u_i=0$.</li>
-<li><b>Prix dual $u_i$</b> : gain de $Z$ pour une unité de plus de la ressource $i$. On le lit, au signe près, sous $e_i$ sur la ligne $Z$ finale.</li></ul>`,
+no:R`<h4>Écrire et résoudre à la main</h4>
+<ul>
+<li><b>Modéliser</b> : 1) les variables, 2) la fonction à maximiser, 3) une contrainte par ressource, 4) les signes. Tout dans la même unité.</li>
+<li><b>Graphique</b> : l’optimum est sur un <b>sommet</b> du domaine. On calcule $Z$ à chaque sommet. Un sommet = deux contraintes à égalité.</li>
+</ul>
+<h4>Simplexe (max)</h4>
+<ul>
+<li>Ajouter un <b>écart</b> $e_i\ge0$ à chaque contrainte $\le$. Base de départ : les $e_i$.</li>
+<li><b>Entre</b> : la variable au plus grand coefficient positif sur la ligne $Z$.</li>
+<li><b>Sort</b> : la ligne au plus petit rapport $b/a$, avec $a>0$ dans la colonne entrante.</li>
+<li><b>Pivot</b> : diviser la ligne du pivot par le pivot, puis soustraire aux autres lignes (et à $Z$) ce qu’il faut pour avoir 0 dans la colonne.</li>
+<li><b>Stop</b> quand la ligne $Z$ est $\le0$. Variables de base = colonne $b$, les autres = 0, et la case en bas à droite vaut $-Z$.</li>
+</ul>
+<h4>Si une ressource change de Δ</h4>
+<ul>
+<li>Nouvelle colonne $b$ = $b+\Delta\times$ (colonne de $e_i$ du tableau final). Valable tant que tout reste $\ge0$.</li>
+<li><b>Prix dual $u_i$</b> : gain de $Z$ par unité en plus. C’est l’opposé du coefficient de $e_i$ sur la ligne $Z$ finale. Il vaut 0 s’il reste de la ressource.</li>
+</ul>
+<h4>Dual</h4>
+<ul>
+<li>$\max c^Tx$, $Ax\le b$, $x\ge0$ devient $\min b^Tu$, $A^Tu\ge c$, $u\ge0$ : les colonnes de $A$ deviennent des lignes.</li>
+<li><b>Dualité forte</b> : les deux optimums sont égaux.</li>
+<li><b>Écarts complémentaires</b> : $x_j>0\Rightarrow$ la contrainte duale $j$ est une égalité ; $e_i>0\Rightarrow u_i=0$.</li>
+</ul>`,
 ex:[
 {n:'Volet 2, exercice 1 : les caisses de champagne',min:40,
 e:R`<p>Un grossiste achète $x_1$ caisses de catégorie 1 et $x_2$ de catégorie 2, chaque jour.</p>
@@ -351,12 +427,26 @@ c:R`<p><b>1.</b></p>$$\max\,40x_A+30x_B\quad\text{s.c.}\begin{cases}x_A+\frac12x
 <p class="pi">Le piège : 30 secondes = 0,5 minute. Mets tout dans la même unité avant d’écrire la contrainte.</p>`}
 ]},
 {id:'s2a',src:'Examen de janvier 2026, exercices 1 et 4 (12 points sur 20). D’après le corrigé officiel. Calculatrice autorisée.',
-no:R`<ul>
-<li><b>Encastrement</b> : 3 inconnues, $R_{Ax}$, $R_{Ay}$ et le <b>moment</b> $M_A$. Ne pas oublier les moments donnés dans l’énoncé : ils comptent tels quels, sans bras de levier.</li>
-<li><b>Coupures</b> : une nouvelle coupure à chaque changement de charge. On isole la partie gauche.</li>
-<li><b>Convention de ton cours</b> : $T=-\dfrac{dM_f}{dx}$. Elle sert à vérifier les calculs.</li>
-<li><b>Contrainte</b> : $\sigma_{max}=\dfrac{|M_f|_{max}\,y_{max}}{I_{Gz}}$, avec $M_f$ en N·mm, $I$ en mm⁴ et $y$ en mm.</li>
-<li><b>Conversions</b> : 1 kN·m = 10⁶ N·mm ; 1 cm⁴ = 10⁴ mm⁴.</li></ul>`,
+no:R`<h4>Exercice 1 : réactions</h4>
+<ul>
+<li>$\sum F_x=0$, $\sum F_y=0$, $\sum M_A=0$. Encastrement : $R_{Ax}$, $R_{Ay}$ et $M_A$.</li>
+<li>Charge répartie $q$ sur $\ell$ : force $q\ell$ au <b>milieu</b>.</li>
+<li>Un <b>moment</b> donné s’ajoute tel quel, sans distance. Une force compte force × distance.</li>
+</ul>
+<h4>Exercice 4 : efforts et contrainte</h4>
+<ul>
+<li><b>Coupures</b> : une par changement de charge. On garde la partie <b>gauche</b>, à la distance $x$.</li>
+<li><b>Effort tranchant</b> (signe de ton cours) : $T$ = forces vers le bas − forces vers le haut, à gauche de la coupe.</li>
+<li><b>Moment fléchissant</b> : $M_f$ = somme des forces à gauche × leur distance à la coupe, + vers le haut, − vers le bas. Une charge $q$ commencée en $a$ compte $-\dfrac{q(x-a)^2}2$.</li>
+<li><b>Pour vérifier</b> : $T=-\dfrac{dM_f}{dx}$. $M_f$ est maximal là où $T=0$ ou change de signe : c’est la <b>section critique</b>.</li>
+<li><b>Moment quadratique</b> : rectangle $I=\dfrac{bh^3}{12}$. Section en I : grand rectangle moins les vides (même axe).</li>
+<li>$\sigma_{max}=\dfrac{|M_f|_{max}\,y_{max}}{I}$, avec $y_{max}$ = demi-hauteur. En N·mm, mm et mm⁴, on obtient des MPa.</li>
+<li>1 kN·m = 10⁶ N·mm ; 1 cm⁴ = 10⁴ mm⁴.</li>
+</ul>
+<h4>Bonus : la vis</h4>
+<ul>
+<li>$\sigma=\dfrac FS$, $S=\dfrac{\pi D^2}4$, $\Delta L=\dfrac{\sigma L}E$, et $\sigma\le\dfrac{\sigma_e}s$.</li>
+</ul>`,
 ex:[
 {n:'Exercice 1 : réactions d’une poutre encastrée (4 points)',min:10,
 e:R`<p>Poutre encastrée en $A$, libre en $B$. Elle porte 5 kN/m de $A$ à $C$, 15 kN/m de $C$ à $D$, une force de 20 kN et un moment de 18 kN·m (sens horaire) en $E$. Calculer les réactions en $A$.</p>${poutre(12,{enc:1,Q:[[0,3,'5 kN/m'],[3,6,'15 kN/m']],P:[[9,'20 kN']],M:[[9,'18 kN·m']],pts:[[0,'A'],[3,'C'],[6,'D'],[9,'E'],[12,'B']]})}`,
@@ -389,15 +479,30 @@ c:R`<p><b>1.</b> Traction.</p><p><b>2.</b> $S=\dfrac{\pi\,16^2}4=201{,}1$ mm², 
 
 '2026-12-28':{t:'Fourier : transformée de Fourier et convolution',s:[
 {id:'f4',src:'Exercices 1, 2 et 7 de ton TD4. Le dossier ne contient pas de corrigé du TD4 : il est de moi, et les formules sont vérifiées par calcul numérique.',
-no:R`<ul>
-<li><b>Définition</b> ($f\in L^1$) : $\hat f(\xi)=\displaystyle\int_{\mathbb R}f(x)e^{-ix\xi}\,dx$. <b>À justifier d’abord</b> : $f\in L^1$.</li>
-<li><b>Riemann-Lebesgue</b> : $f\in L^1\Rightarrow\hat f$ continue, $\hat f\to0$ à l’infini et $\|\hat f\|_\infty\le\|f\|_1$.</li>
-<li><b>Convolution</b> : $f,g\in L^1\Rightarrow\widehat{f*g}=\hat f\,\hat g$.</li>
-<li><b>Dérivée</b> : $f$ et $f'\in L^1$ ($f$ de classe $C^1$) $\Rightarrow\widehat{f'}=i\xi\hat f$. Et $xf\in L^1\Rightarrow(\hat f)'=\widehat{-ixf}$.</li>
-<li><b>Inversion</b> : si $f$ <b>et</b> $\hat f\in L^1$, alors $f(x)=\dfrac1{2\pi}\displaystyle\int\hat f(\xi)e^{ix\xi}\,d\xi$ p.p., et partout si $f$ est continue.</li>
-<li><b>Conséquence pratique</b> : dans ce cas, $\widehat{\hat f}(x)=2\pi f(-x)$.</li>
-<li><b>Plancherel</b> : $\|\hat f\|_2^2=2\pi\|f\|_2^2$.</li>
-<li><b>Parité</b> : si $f$ est paire, $\hat f(\xi)=2\displaystyle\int_0^\infty f(x)\cos(x\xi)\,dx$.</li></ul>`,
+no:R`<h4>Exercice 1 : les règles</h4>
+<ul>
+<li><b>Définition</b> : $\hat f(\xi)=\displaystyle\int f(x)e^{-ix\xi}\,dx$. À justifier d’abord : $f\in L^1$, donc $\int|f|<\infty$.</li>
+<li>$|e^{i\theta}|=1$ ; $\overline{e^{i\theta}}=e^{-i\theta}$ ; $\overline{\int f}=\int\overline f$.</li>
+<li><b>Changement de variable</b> sur $\mathbb R^N$ : $y=\lambda x$ donne $dx=\dfrac{dy}{|\lambda|^N}$ ; $y=x-\alpha$ et $y=-x$ ne changent rien.</li>
+</ul>
+<h4>Exercice 2 : la fonction triangle</h4>
+<ul>
+<li>$f$ <b>paire</b> : $\hat f(\xi)=2\displaystyle\int_0^\infty f(x)\cos(x\xi)\,dx$. Puis intégration par parties.</li>
+<li>$1-\cos\xi=2\sin^2\frac\xi2$. Traiter $\xi=0$ à part : $\hat f(0)=\int f$.</li>
+</ul>
+<h4>Exercice 7 : enchaîner</h4>
+<ul>
+<li>$\displaystyle\int_0^\infty e^{-zx}dx=\frac1z$ si $\operatorname{Re}z>0$. Avec $|x|$ : couper en 0.</li>
+<li><b>Inversion</b> : si $f$ <b>et</b> $\hat f\in L^1$, avec $f$ continue, alors $\widehat{\hat f}(x)=2\pi f(-x)$. C’est ce qui donne la transformée d’une fonction qui <b>est déjà</b> une transformée.</li>
+<li><b>Convolution</b> : $(f*f)(x)=\displaystyle\int f(x-y)f(y)\,dy$, et $\widehat{f*g}=\hat f\,\hat g$ si $f,g\in L^1$.</li>
+<li><b>Dérivée</b> : $f\in C^1$, $f,f'\in L^1\Rightarrow\widehat{f'}=i\xi\hat f$. Chercher si la fonction est une dérivée connue.</li>
+</ul>
+<h4>Aussi dans ce chapitre (à connaître)</h4>
+<ul>
+<li><b>Riemann-Lebesgue</b> : $\hat f$ est continue, tend vers 0, et $\|\hat f\|_\infty\le\|f\|_1$.</li>
+<li>$xf\in L^1\Rightarrow(\hat f)'=\widehat{-ixf}$. <b>Plancherel</b> : $\|\hat f\|_2^2=2\pi\|f\|_2^2$.</li>
+<li><b>Formule d’inversion</b> : $f(x)=\dfrac1{2\pi}\displaystyle\int\hat f(\xi)e^{ix\xi}\,d\xi$.</li>
+</ul>`,
 ex:[
 {n:'TD4, exercice 1 : les règles de calcul',min:25,
 e:R`<p>Soit $f\in L^1(\mathbb R^N)$, $\alpha\in\mathbb R^N$, $\lambda\in\mathbb R^*$. Montrer que chaque fonction est dans $L^1$ et calculer sa transformée.</p>
@@ -430,11 +535,18 @@ $$\begin{aligned}\mathcal F\Big(\frac x{(1+x^2)^3}\Big)(\xi)&=-\frac14\,i\xi\,\h
 <p class="pi">Pour vérifier : la fonction du 4 est réelle et impaire, donc sa transformée doit être imaginaire pure et impaire. C’est le cas.</p>`}
 ]},
 {id:'f5a',src:'Exercice 3 de ta feuille de TD3 (convolution), d’après le corrigé manuscrit de ton dossier, qui s’appelle « Corrigé TD 2 ». Les exercices 1 et 2 de cette feuille sont ceux du 22 décembre.',
-no:R`<ul>
-<li><b>$L^\infty_{loc}$</b> : mesurable et bornée sur chaque compact. Elle peut être non bornée sur $[0,+\infty[$ tout entier.</li>
-<li><b>Convolution sur $[0,+\infty[$</b> : on prolonge par 0 sur $]-\infty,0[$. Il reste $(f*g)(x)=\displaystyle\int_0^xf(x-y)g(y)\,dy$ pour $x\ge0$.</li>
-<li><b>Idée</b> : à $x$ fixé, $y$ et $x-y$ restent dans le compact $[0,x]$, donc tout est borné.</li>
-<li><b>$L^p*L^{q}$ conjugués</b> avec $1<p<\infty$ : $f*g$ est continue et tend vers 0 à l’infini.</li></ul>`,
+no:R`<h4>Exercice 3</h4>
+<ul>
+<li><b>$L^\infty_{loc}$</b> : mesurable et bornée sur chaque compact (intervalle fermé borné).</li>
+<li><b>Convolution sur $[0,+\infty[$</b> : prolonger par 0 avant 0. Il reste $(f*g)(x)=\displaystyle\int_0^xf(x-y)g(y)\,dy$. Alors $y$ et $x-y$ restent dans $[0,x]$, où tout est borné.</li>
+<li><b>Récurrence</b> : vérifier $n=1$, puis partir de $K_{n+1}=K*K_n$ et utiliser l’inégalité au rang $n$.</li>
+<li>$\displaystyle\int_0^xy^{n-1}dy=\frac{x^n}n$, et $n\times(n-1)!=n!$.</li>
+</ul>
+<h4>Bonus : exercice 4</h4>
+<ul>
+<li><b>Faire apparaître une convolution</b> : écrire $e^{-t}=e^{-x}e^{x-t}$, et mettre les bornes dans des indicatrices.</li>
+<li><b>Théorème</b> : $g\in L^p$, $k\in L^q$, $\frac1p+\frac1q=1$, $1<p<\infty$ $\Rightarrow g*k$ est continue et tend vers 0 à l’infini. Marche avec $p=q=2$.</li>
+</ul>`,
 ex:[
 {n:'TD3, exercice 3 : fonctions de [0, +∞[',min:30,
 e:R`<ol><li>Soit $f,g$ mesurables et localement bornées sur $[0,+\infty[$. Montrer que $f*g$ a un sens.</li><li>Soit $K\in L^\infty_{loc}(\mathbb R^+)$ et $K_n=K*\dots*K$ ($n$ facteurs). Montrer que pour tout $a>0$, $n\ge1$ et presque tout $x\in[0,a]$ :</li></ol>
@@ -460,15 +572,26 @@ c:R`<p><b>1.</b> $h(x)=e^{-x}\displaystyle\int_x^{+\infty}e^{x-t}f(t)\,dt$. La c
 
 '2026-12-29':{t:'BDD : récupération et transactions',s:[
 {id:'b4',src:'Exercices M3.1, M3.2 et M4.1 du TD6 (récupération) et questions 16 à 21 de ton examen blanc. Aucun des deux n’a de corrigé dans ton dossier : les réponses sont de moi, d’après le cours (CM6).',
-no:R`<ul>
-<li><b>Pannes</b> : échec de transaction, crash du système (mémoire perdue, disque intact), défaillance du disque.</li>
-<li><b>Journal</b> : ⟨T, X, V1, V2⟩ = ancienne valeur, puis nouvelle. ⟨T, X, V1⟩ = enregistrement de <b>compensation</b>, écrit pendant une annulation.</li>
-<li><b>WAL</b> : le journal va sur stockage stable <b>avant</b> la donnée. Une transaction est <b>validée</b> quand ⟨T commit⟩ est sur stockage stable.</li>
-<li><b>Après un crash</b> : start avec commit <b>ou</b> abort → <b>redo</b>. Start sans commit ni abort → <b>undo</b>.</li>
-<li><b>Phase 1, redo</b> (vers l’avant, depuis le dernier checkpoint) : undo-list = L au départ ; on refait <b>toutes</b> les mises à jour, compensations comprises ; start ajoute à la liste, commit ou abort retire. Rien n’est écrit dans le journal.</li>
-<li><b>Phase 2, undo</b> (vers l’arrière, depuis la fin) : pour chaque T de la liste, on remet V1 et on écrit ⟨T, X, V1⟩. Au ⟨T start⟩, on écrit ⟨T abort⟩. On s’arrête quand la liste est vide.</li>
-<li><b>Checkpoint L</b> : journal sur stockage stable, puis blocs modifiés sur disque, puis ⟨checkpoint L⟩. Une transaction finie avant est <b>ignorée</b>.</li></ul>
-<div class="tw sx"><table><tr><th></th><th>undo nécessaire ?</th><th></th><th>redo nécessaire ?</th></tr><tr><td>Steal</td><td>oui</td><td>No-Force</td><td>oui</td></tr><tr><td>No-Steal</td><td>non</td><td>Force</td><td>non</td></tr></table></div>`,
+no:R`<h4>Lire le journal</h4>
+<ul>
+<li>⟨T, X, V1, V2⟩ : T fait passer X de V1 (ancienne) à V2 (nouvelle).</li>
+<li>⟨T, X, V1⟩ : <b>compensation</b>, X remis à V1 pendant une annulation.</li>
+<li><b>Transaction annulée normalement</b> : on remonte ses mises à jour, de la dernière à la première, avec une compensation à chaque fois, puis ⟨T abort⟩.</li>
+</ul>
+<h4>Récupérer après un crash</h4>
+<ul>
+<li><b>Qui ?</b> start + (commit <b>ou</b> abort) → <b>redo</b>. Start seul → <b>undo</b>. Finie avant le checkpoint → <b>ignorée</b>.</li>
+<li><b>1. Redo</b>, du dernier checkpoint vers la fin : undo-list = L au départ. On refait <b>toutes</b> les mises à jour et compensations. start → ajouter ; commit ou abort → retirer. On n’écrit rien.</li>
+<li><b>2. Undo</b>, de la fin vers le début : pour chaque T de la liste, remettre V1 et écrire ⟨T, X, V1⟩. Au ⟨T start⟩ : écrire ⟨T abort⟩ et retirer T. Stop quand la liste est vide, même si c’est avant le checkpoint.</li>
+<li><b>Checkpoint L</b> : tout est copié sur disque, L = transactions encore actives. <b>Effaçable</b> : ce qui précède le plus ancien start de L.</li>
+</ul>
+<h4>QCM</h4>
+<ul>
+<li><b>Stockage</b> : volatil (mémoire) perdu au crash ; non volatil (disque) survit au crash, mais peut tomber en panne ; stable = idéal, approché par des copies.</li>
+<li><b>WAL</b> : le journal va sur stockage stable <b>avant</b> la donnée. <b>Validée</b> = ⟨T commit⟩ sur stockage stable.</li>
+<li><b>Steal</b> : un bloc non validé peut aller sur disque → <b>undo</b> nécessaire. No-Steal : non.</li>
+<li><b>Force</b> : tout va sur disque au commit (lent), pas de redo. <b>No-Force</b> : commit rapide, mais <b>redo</b> nécessaire.</li>
+</ul>`,
 ex:[
 {n:'M3.1 : trois photographies du journal',min:15,
 e:`<p>X = 100, Y = 200, Z = 300 au départ. Journal complet :</p>${py(`1 <T1 start>
@@ -577,11 +700,23 @@ c:`<p><b>1.</b> T0 remonte ses propres mises à jour, de la dernière à la prem
 ]}
 ]},
 {id:'b5a',src:'10 des 20 questions du QCM de ton TD4 (questions 4, 7, 8, 9, 10, 12, 13, 14, 16 et 18), légèrement raccourcies. Pas de corrigé dans le dossier : réponses et explications de moi, d’après le cours CM4.',
-no:`<ul><li><b>ACID</b> : atomicité (tout ou rien), cohérence, isolation (comme si elle était seule), durabilité (après COMMIT, c’est définitif).</li>
-<li><b>Mise à jour perdue</b> : deux transactions lisent la même valeur, puis la seconde écriture écrase la première.</li>
-<li><b>Lecture sale</b> : lire une valeur <b>non validée</b>.</li><li><b>Non répétable</b> : la <b>même ligne</b> change entre deux lectures.</li><li><b>Fantôme</b> : des <b>lignes</b> apparaissent ou disparaissent dans la même requête.</li>
-<li><b>MySQL</b> : CREATE, DROP, ALTER et START TRANSACTION provoquent un COMMIT implicite.</li></ul>
-<div class="tw sx"><table><tr><th>Niveau</th><th>Sale</th><th>Non répétable</th><th>Fantôme</th></tr><tr><td>read uncom­mitted</td><td>possible</td><td>possible</td><td>possible</td></tr><tr><td>read committed</td><td>interdite</td><td>possible</td><td>possible</td></tr><tr><td>repeatable read</td><td>interdite</td><td>interdite</td><td>possible</td></tr><tr><td>serializable</td><td>interdite</td><td>interdite</td><td>interdite</td></tr></table></div>`,
+no:R`<h4>ACID et MySQL</h4>
+<ul>
+<li><b>Atomicité</b> : tout ou rien. <b>Cohérence</b> : d’un état correct à un autre. <b>Isolation</b> : comme si elle était seule, même si d’autres tournent en même temps. <b>Durabilité</b> : définitif après COMMIT.</li>
+<li><b>COMMIT implicite</b> : CREATE, DROP, ALTER, et START TRANSACTION si une transaction est déjà ouverte. INSERT, UPDATE, DELETE s’annulent avec ROLLBACK.</li>
+</ul>
+<h4>Les anomalies</h4>
+<ul>
+<li><b>Mise à jour perdue</b> : deux transactions lisent la même valeur, puis la seconde écriture écrase la première. On l’évite en les exécutant l’une après l’autre, ou en lisant et écrivant en <b>une seule</b> instruction.</li>
+<li><b>Lecture sale</b> : lire une valeur <b>pas encore validée</b>.</li>
+<li><b>Non répétable</b> : la <b>même ligne</b> change entre deux lectures (autre transaction validée).</li>
+<li><b>Fantôme</b> : des <b>lignes</b> apparaissent ou disparaissent dans la même requête.</li>
+</ul>
+<h4>Les niveaux (norme SQL)</h4>
+<div class="tw sx"><table><tr><th>Possible ?</th><th>Sale</th><th>Non répétable</th><th>Fantôme</th></tr><tr><td>read uncommitted</td><td>oui</td><td>oui</td><td>oui</td></tr><tr><td>read committed</td><td><b>non</b></td><td>oui</td><td>oui</td></tr><tr><td>repeatable read</td><td><b>non</b></td><td><b>non</b></td><td>oui</td></tr><tr><td>serializable</td><td><b>non</b></td><td><b>non</b></td><td><b>non</b></td></tr></table></div>
+<ul>
+<li>Plus c’est strict, plus les transactions s’attendent : moins de concurrence.</li>
+</ul>`,
 ex:[{n:'TD4, exercice 1 : 10 questions, tout ou rien',min:30,qcm:[
 [`Quelles définitions des propriétés ACID sont correctes ?`,[['Atomicité : validée complètement ou pas du tout',1],['Cohérence : mène d’un état cohérent à un autre',1],['Isolation : s’exécute comme si elle était seule',1],['Durabilité : après le COMMIT, les résultats sont définitifs',1],['Isolation : deux transactions ne sont jamais actives en même temps',0]],
 `L’isolation n’interdit pas la concurrence : elle garantit que le résultat est le même que si chacune était seule.`],
@@ -608,14 +743,31 @@ ex:[{n:'TD4, exercice 1 : 10 questions, tout ou rien',min:30,qcm:[
 
 '2026-12-30':{t:'Python : pandas et NumPy',s:[
 {id:'y5',src:'Exercices créés à partir de ton cours pandas (il n’y a pas de TD papier dessus dans ton dossier). Tout le code a été exécuté : les résultats affichés sont les vrais.',
-no:`<ul><li><b>Series</b> = une colonne avec un index. <b>DataFrame</b> = un tableau. <code>df["a"]</code> donne une Series, <code>df[["a","b"]]</code> un DataFrame.</li>
-<li><b>Lire</b> : <code>pd.read_csv("f.csv", sep=";", decimal=",")</code> pour un fichier « à la française ».</li>
-<li><b>Explorer</b> : <code>head()</code>, <code>shape</code>, <code>info()</code>, <code>describe()</code>.</li>
-<li><b>loc</b> = par étiquette, fin <b>incluse</b>. <b>iloc</b> = par position, fin <b>exclue</b>.</li>
-<li><b>Filtrer</b> : <code>df[(cond1) &amp; (cond2)]</code>. On utilise <code>&amp;</code>, <code>|</code>, <code>~</code> avec des parenthèses, jamais <code>and</code>.</li>
-<li><b>Données manquantes</b> : <code>isna().sum()</code>, <code>dropna()</code>, <code>fillna(v)</code>. <code>mean()</code> ignore les NaN.</li>
-<li><b>Regrouper</b> : <code>df.groupby("g")["note"].mean()</code>. <code>size()</code> compte les lignes, <code>count()</code> les valeurs présentes.</li>
-<li><b>Nouvelle colonne</b> : <code>df["c"] = …</code>, et <code>np.where(cond, a, b)</code> pour un choix.</li></ul>`,
+no:R`<h4>Explorer et sélectionner</h4>
+<ul>
+<li><b>DataFrame</b> = tableau, <b>Series</b> = une colonne : <code>df["a"]</code>. Plusieurs colonnes : <code>df[["a", "b"]]</code>.</li>
+<li><code>df.shape</code> = (lignes, colonnes) ; <code>head()</code>, <code>info()</code>, <code>describe()</code> pour un aperçu.</li>
+<li><code>df["a"].isna().sum()</code> compte les valeurs manquantes. <code>mean()</code> les <b>ignore</b>. Comparer NaN donne False.</li>
+<li><b>loc</b> = par étiquette, fin <b>incluse</b> ; <b>iloc</b> = par position, fin <b>exclue</b>.</li>
+<li><b>Filtrer</b> : <code>df.loc[(cond1) &amp; (cond2), "colonne"]</code>. Parenthèses obligatoires ; <code>&amp;</code> et, <code>|</code> ou, <code>~</code> non.</li>
+</ul>
+<h4>Nettoyer et créer des colonnes</h4>
+<ul>
+<li><code>fillna(v)</code> remplace les manquantes, <code>dropna()</code> enlève les lignes.</li>
+<li><code>df["new"] = …</code> crée une colonne ; <code>mean(axis=1)</code> = moyenne <b>par ligne</b>.</li>
+<li><code>np.where(cond, a, b)</code> : a si vrai, b sinon.</li>
+<li><code>df.sort_values("a", ascending=False)</code> : tri décroissant.</li>
+</ul>
+<h4>Regrouper</h4>
+<ul>
+<li><code>df.groupby("g")["a"].mean()</code> : une moyenne par groupe.</li>
+<li><code>size()</code> compte les lignes, <code>count()</code> les valeurs <b>présentes</b>.</li>
+<li>Plusieurs calculs : <code>.agg(nom=("colonne", "max"))</code>. Barres : <code>.plot.bar()</code>.</li>
+</ul>
+<h4>Lire un fichier</h4>
+<ul>
+<li><code>pd.read_csv("f.csv", sep=";", decimal=",")</code> pour un fichier « à la française ».</li>
+</ul>`,
 ex:[
 {n:'Explorer et sélectionner',min:20,
 e:`${py(`import pandas as pd, numpy as np
@@ -652,11 +804,26 @@ c:`<p><b>1.</b></p>${py(`df.groupby("grp")["py"].mean()
 # B      14   2`)}<p><b>4.</b> <code>df.groupby("grp")["py"].mean().plot.bar()</code></p>`}
 ]},
 {id:'y6a',src:'Exercices 2, 3 et 4 et partie 2 de ton TP5. Le fichier de données du TP n’est pas dans ton dossier : je l’ai testé sur des données au hasard.',
-no:`<ul><li><b>Vectorisation</b> : <code>a1 + a2</code> additionne terme à terme, sans boucle. Dans ton TP : 7 µs contre 1,4 ms avec des listes. Et <code>l1 + l2</code> avec des listes <b>colle</b> les listes.</li>
-<li><b>arange(a, b, pas)</b> : on choisit le <b>pas</b>, b exclu. <b>linspace(a, b, n)</b> : on choisit le <b>nombre</b> de points, b inclus.</li>
-<li><b>axis=0</b> : un résultat par colonne. <b>axis=1</b> : un résultat par ligne.</li>
-<li><b>Broadcasting</b> : un tableau (n, 3) moins un vecteur (3,) retire la bonne valeur à chaque colonne.</li>
-<li><b>Matrices</b> : <code>m.T</code> = transposée ; <code>a @ b</code> ou <code>a.dot(b)</code> = produit matriciel ; <code>a * b</code> = terme à terme.</li></ul>`,
+no:R`<h4>Tableaux et tracé</h4>
+<ul>
+<li><code>np.arange(a, b, pas)</code> : on choisit le <b>pas</b>, b exclu. <code>np.linspace(a, b, n)</code> : on choisit le <b>nombre</b> de points, b inclus.</li>
+<li><code>np.sin(x)</code> s’applique à tout le tableau, sans boucle. <code>a1 + a2</code> additionne terme à terme (avec des listes, <code>+</code> les colle).</li>
+<li><code>plt.plot(x, y, 'ro-')</code> : courbe, points rouges ; <code>plt.scatter(x, y)</code> : nuage ; puis <code>plt.show()</code>.</li>
+</ul>
+<h4>Normaliser</h4>
+<ul>
+<li><code>np.genfromtxt("fichier")</code> charge un fichier de nombres.</li>
+<li><code>data.mean(axis=0)</code>, <code>data.std(axis=0)</code> : un résultat <b>par colonne</b>.</li>
+<li><b>Normaliser</b> : (valeur − moyenne) / écart-type, colonne par colonne. NumPy le fait d’un coup pour toutes les lignes.</li>
+</ul>
+<h4>Covariance et ACP</h4>
+<ul>
+<li><b>Covariance</b> de données centrées : $C=\dfrac1nX^TX$. <code>X.T</code> = transposée, <code>@</code> = produit matriciel (<code>*</code> = terme à terme).</li>
+<li><code>np.cov(X, rowvar=False, bias=True)</code> : variables en <b>colonnes</b>, division par n.</li>
+<li><code>valp, vecp = np.linalg.eig(C)</code> : les vecteurs propres sont les <b>colonnes</b> de <code>vecp</code>.</li>
+<li><code>np.argsort(v)[::-1]</code> : indices du tri décroissant. <code>M[:, ordre]</code> réordonne les colonnes, <code>M[:, :2]</code> garde les 2 premières.</li>
+<li><b>Projeter</b> : <code>X @ pca</code>.</li>
+</ul>`,
 ex:[
 {n:'arange, linspace et tracé (exos 2, 3 et 4)',min:15,
 e:`<ol><li>Que donnent <code>np.arange(0, 1, 0.25)</code> et <code>np.linspace(0, 1, 5)</code> ?</li><li>Tracer sin(x) entre 0 et 2π avec 10 échantillons.</li><li>Le tracer avec un pas de 0,2.</li></ol>`,
@@ -704,16 +871,34 @@ plt.show()`)}
 
 '2026-12-31':{t:'Quantique et marchés financiers',s:[
 {id:'q3',src:'Quantique : exercices 1, 2, 3, 4, 6, 9, 12, 13 et 14 de ta feuille d’exercices. Finance : QCM créé à partir de ton cours IMF, car il n’y a pas d’exercice de finance dans ton dossier. Les corrigés sont de moi, refaits par ordinateur.',
-no:R`<ul>
-<li><b>Mesure</b> : $P(0)=\dfrac{|\alpha|^2}{|\alpha|^2+|\beta|^2}$. Si l’état n’est pas normalisé, on <b>divise</b> par la norme au carré.</li>
-<li><b>Produit scalaire</b> : $\langle u|v\rangle=\sum\overline{u_i}\,v_i$. On <b>conjugue</b> le premier.</li>
-<li><b>Produit tensoriel</b> : $(a,b)\otimes(c,d)=(ac,ad,bc,bd)$ sur $|00\rangle,|01\rangle,|10\rangle,|11\rangle$.</li>
-<li><b>Intriqué</b> $\iff ad-bc\neq0$ pour $a|00\rangle+b|01\rangle+c|10\rangle+d|11\rangle$.</li>
-<li><b>Hermitienne</b> : $A^\dagger=\overline A^{\,T}=A$. La diagonale est alors <b>réelle</b>.</li>
-<li><b>Pauli</b> : $\sigma_x=\begin{pmatrix}0&1\\1&0\end{pmatrix}$, $\sigma_y=\begin{pmatrix}0&-i\\i&0\end{pmatrix}$, $\sigma_z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$, et $\sigma^2=I$.</li>
-<li><b>Intérêts</b> : simple $C(1+rt)$, composé $C(1+r)^t$, continu $Ce^{rt}$. Valeur présente : on divise.</li>
-<li><b>Obligation</b> : $P=\sum_{i=1}^T\dfrac c{(1+r)^i}+\dfrac R{(1+r)^T}$. Si $r$ monte, $P$ baisse.</li>
-<li><b>Forward</b> = <b>obligation</b> d’acheter ; gain $S_T-K$. <b>Option</b> = <b>droit</b>, payé par une prime ; call $(S_T-K)^+$, put $(K-S_T)^+$.</li></ul>`,
+no:R`<h4>Nombres complexes et mesure</h4>
+<ul>
+<li>$|a+ib|^2=a^2+b^2$ ; $\overline{a+ib}=a-ib$ ; $\dfrac1z=\dfrac{\overline z}{|z|^2}$ ; $e^{i\pi/2}=i$ ; $i^2=-1$.</li>
+<li><b>Mesure</b> de $\alpha|0\rangle+\beta|1\rangle$ : $P(0)=\dfrac{|\alpha|^2}{|\alpha|^2+|\beta|^2}$.</li>
+<li>$|z-z_0|=r$ : cercle de centre $z_0$ et de rayon $r$, soit $z=z_0+re^{i\theta}$.</li>
+</ul>
+<h4>Orthogonalité, produit tensoriel, intrication</h4>
+<ul>
+<li>$\langle u|v\rangle=\overline{u_1}v_1+\overline{u_2}v_2$ : on <b>conjugue</b> le premier. Orthogonaux $\iff$ 0. Norme 1 : diviser par $\sqrt{|v_1|^2+|v_2|^2}$.</li>
+<li>$(a,b)\otimes(c,d)=(ac,ad,bc,bd)$ sur $|00\rangle,|01\rangle,|10\rangle,|11\rangle$.</li>
+<li>$a|00\rangle+b|01\rangle+c|10\rangle+d|11\rangle$ est <b>intriqué</b> (pas un produit) $\iff ad-bc\ne0$.</li>
+<li><b>Hermitienne</b> : $\overline A^{\,T}=A$. Diagonale réelle, coefficients symétriques conjugués.</li>
+</ul>
+<h4>Valeurs propres et exponentielle</h4>
+<ul>
+<li>$\sigma_x=\begin{pmatrix}0&1\\1&0\end{pmatrix}$, $\sigma_y=\begin{pmatrix}0&-i\\i&0\end{pmatrix}$, $\sigma_z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$, et $\sigma^2=I$.</li>
+<li><b>Matrice 2×2</b> : $\lambda^2-\operatorname{tr}(A)\lambda+\det A=0$, puis résoudre $(A-\lambda I)v=0$.</li>
+<li>$Av=\lambda v\Rightarrow A^kv=\lambda^kv$.</li>
+<li>$e^A=\displaystyle\sum_k\frac{A^k}{k!}$ ; $\cosh1=\displaystyle\sum\frac1{(2k)!}$ ; $\sinh1=\displaystyle\sum\frac1{(2k+1)!}$.</li>
+</ul>
+<h4>Finance</h4>
+<ul>
+<li><b>Intérêts</b> : simple $C(1+rt)$, composé $C(1+r)^t$, continu $Ce^{rt}$. Taux trimestriel → annuel : $(1+r)^4-1$.</li>
+<li><b>Obligation</b> = prêt : $P=\sum_{i=1}^T\dfrac c{(1+r)^i}+\dfrac R{(1+r)^T}$. Si $r$ monte, $P$ baisse. $P$ dépasse le pair si le coupon dépasse $r$.</li>
+<li><b>Action</b> = part d’une entreprise. En cas de faillite, l’obligataire passe avant l’actionnaire.</li>
+<li><b>Forward</b> = <b>obligation</b> d’acheter à $K$ : gain $S_T-K$. Sans dividende, sa valeur est $f_0=S_0-Ke^{-rT}$.</li>
+<li><b>Option</b> = <b>droit</b>, payé par une prime. Payoff : call $(S_T-K)^+$, put $(K-S_T)^+$. <b>P&amp;L</b> = payoff − prime. Call : pari à la hausse ; put : à la baisse.</li>
+</ul>`,
 ex:[
 {n:'Mesure (exos 1 et 2)',min:15,
 e:R`<ol><li>$|\psi\rangle=2i|0\rangle-(1-2i)|1\rangle$. Probabilités d’observer $|0\rangle$ et $|1\rangle$ ?</li><li>$|\psi\rangle=-i|0\rangle-\sin\!\big(\frac\pi3\big)e^{i\pi/2}|1\rangle$ et $|\psi'\rangle=|0\rangle-a|1\rangle$, avec $a\in\mathbb C$. On pose $|\varphi\rangle=|\psi\rangle+|\psi'\rangle$. Trouver $a$ pour que la probabilité d’observer $|0\rangle$ soit $\frac13$.</li></ol>`,
@@ -758,12 +943,27 @@ $$\begin{aligned}e^{\sigma_x}&=\sum_k\frac1{(2k)!}I+\sum_k\frac1{(2k+1)!}\sigma_
 
 '2027-01-02':{t:'Méthodes numériques : annale 2025',s:[
 {id:'m6',src:'Examen de janvier 2025, sujet complet (20 points), d’après le corrigé officiel. Fais-le en 1h30, sans calculatrice, sans ouvrir les corrigés. Puis 30 min de correction.',
-no:R`<p class="pi">À lire <b>avant</b> de lancer le chronomètre, puis à refermer.</p><ul>
-<li><b>Construire un schéma à pas multiples</b> : $y(t_{i+1})-y(t_i)=\int f$, on remplace $f$ par son polynôme de Lagrange, puis on intègre avec $x=s-t_i$.</li>
-<li><b>Prédicteur-correcteur</b> : un schéma explicite donne $y^{app}$, qu’on met dans le schéma implicite.</li>
-<li><b>Erreur d’Euler</b> : Taylor, soustraction, Lipschitz, récurrence, somme géométrique, $1+x\le e^x$.</li>
+no:R`<p class="pi">À lire <b>avant</b> de lancer le chronomètre, puis à refermer.</p>
+<h4>Exercice 1 : prédiction-correction</h4>
+<ul>
+<li><b>Construire</b> : $y(t_{i+1})-y(t_i)=\displaystyle\int_{t_i}^{t_{i+1}}f$. On remplace $f$ par son polynôme de Lagrange, puis on intègre avec $x=s-t_i$.</li>
+<li><b>Lagrange</b> : $P(x)=\sum_kf_k\displaystyle\prod_{j\ne k}\frac{x-x_j}{x_k-x_j}$. Ici, les points sont $-h,0,h$.</li>
+<li><b>Prédicteur-correcteur</b> : le schéma explicite donne $y^{app}$, qu’on met à droite dans le schéma implicite. Ne pas oublier l’initialisation ($y_0$, $y_1$, $t_i$, $h$).</li>
+<li><b>Calcul à la main</b> : simplifier le schéma pour le $f$ donné <b>avant</b> de remplacer par des nombres.</li>
+</ul>
+<h4>Exercice 2 : erreur d’Euler</h4>
+<ul>
+<li><b>Taylor</b> : $y(t_{i+1})=y(t_i)+hy'(t_i)+\frac{h^2}2y''(\theta_i)$, avec $y'=f(t,y)$.</li>
 <li><b>Lipschitzienne en $y$</b> : $|f(t,y_1)-f(t,y_2)|\le L|y_1-y_2|$.</li>
-<li><b>Python</b> : <code>y[i+1,:] = y[i,:] + h*F(t[i], y[i,:])</code>.</li></ul>`,
+<li><b>Plan</b> : soustraire Euler à Taylor, majorer, faire la récurrence depuis $e_0=0$.</li>
+<li>$\displaystyle\sum_{k=0}^{i-1}q^k=\frac{q^i-1}{q-1}$ ; $\ 1+x\le e^x$ ; $\ ih=t_i-a$.</li>
+</ul>
+<h4>Exercice 3 : Python</h4>
+<ul>
+<li>$Y_{i+1}=Y_i+h\,F(t_i,Y_i)$. <code>y[i,:]</code> = ligne i ; <code>y[:,0]</code> = première composante à tous les temps.</li>
+<li><b>Lire F</b> : la première composante de F est $x'$, la deuxième est $y'$. <code>alpha</code> donne la condition initiale.</li>
+<li><code>plt.plot(abscisses, ordonnées)</code> relie les points.</li>
+</ul>`,
 ex:[
 {n:'Exercice 1 : une méthode de prédiction-correction (10 points)',min:45,
 e:R`<p>On considère $y'=f(t,y)$ sur $[a,b]$, $y(a)=\alpha$, avec $N+1$ points équidistants $t_i$ et un pas $h$.</p>
@@ -823,14 +1023,24 @@ ${py(`y =  [[ 1.   0. ]
 
 '2027-01-03':{t:'Fourier : le TD4 avec toutes les justifications',s:[
 {id:'f8',src:'Exercices 3, 4 et 5 de ton TD4 (les exercices 1, 2 et 7 sont au 28 décembre). Corrigé de moi, avec le nom des théorèmes ; formules vérifiées par calcul numérique.',
-no:R`<ul>
-<li><b>Méthode</b> : à chaque ligne, écrire <b>le nom du théorème</b> et <b>ses hypothèses vérifiées</b>.</li>
-<li><b>$xf\in L^1$ et $f\in L^1$</b> $\Rightarrow\hat f$ dérivable et $(\hat f)'=\widehat{-ixf}$ (dérivation sous l’intégrale).</li>
-<li><b>$f\in C^1$, $f,f'\in L^1$</b> $\Rightarrow\widehat{f'}=i\xi\hat f$ (intégration par parties).</li>
-<li><b>Approximation de l’identité</b> : $h_\lambda\ge0$, $\int h_\lambda=1$, et $\displaystyle\int_{|x|\ge\delta}h_\lambda\to0$ quand $\lambda\to0$, pour tout $\delta>0$.</li>
-<li><b>$L^1\cap L^\infty\subset L^p$</b> : $\|f\|_p^p\le\|f\|_\infty^{p-1}\|f\|_1$.</li>
-<li><b>Injectivité</b> : $f,g\in L^1$ et $\hat f=\hat g\Rightarrow f=g$ p.p.</li>
-<li><b>Gaussienne</b> : $\widehat{e^{-x^2/2}}=\sqrt{2\pi}\,e^{-\xi^2/2}$ et $\widehat{e^{-\lambda x^2}}=\sqrt{\dfrac\pi\lambda}\,e^{-\xi^2/4\lambda}$.</li></ul>`,
+no:R`<p><b>Méthode</b> : à chaque ligne, écrire le <b>nom du théorème</b> et ses <b>hypothèses vérifiées</b>.</p>
+<h4>Exercice 3 : noyau de Poisson</h4>
+<ul>
+<li><b>Bien définie</b> : l’intégrande est dans $L^1$. $\displaystyle\int_0^\infty e^{-zt}dt=\frac1z$ si $\operatorname{Re}z>0$.</li>
+<li>$\displaystyle\int_{\mathbb R}\frac{du}{1+u^2}=\pi$, et $\displaystyle\int_A^\infty\frac{du}{1+u^2}=\frac\pi2-\arctan A$.</li>
+<li><b>$L^1\cap L^\infty\subset L^p$</b> : $\int|f|^p\le\|f\|_\infty^{p-1}\|f\|_1$.</li>
+<li><b>Approximation de l’identité</b> : $h_\lambda\ge0$ ; $\int h_\lambda=1$ ; $\displaystyle\int_{|x|\ge\delta}h_\lambda\to0$ quand $\lambda\to0$, pour tout $\delta>0$.</li>
+</ul>
+<h4>Exercices 4 et 5 : gaussiennes</h4>
+<ul>
+<li><b>Dériver $f$</b> : $f\in C^1$, $f,f'\in L^1\Rightarrow\widehat{f'}=i\xi\hat f$.</li>
+<li><b>Multiplier par $x$</b> : $f,xf\in L^1\Rightarrow(\hat f)'=\widehat{-ixf}$, donc $\widehat{xf}=i(\hat f)'$.</li>
+<li><b>Équation</b> : $u'=-c\,\xi\,u\Rightarrow u(\xi)=u(0)e^{-c\xi^2/2}$, avec $\hat f(0)=\int f$.</li>
+<li>$\displaystyle\int_{\mathbb R}e^{-\lambda x^2}dx=\sqrt{\frac\pi\lambda}$. <b>Échelle</b> : $\widehat{f(\lambda\,\cdot)}(\xi)=\dfrac1{|\lambda|^N}\hat f\Big(\dfrac\xi\lambda\Big)$.</li>
+<li><b>Plusieurs variables</b> : Tonelli sur $|f|$ pour avoir $f\in L^1$, puis Fubini pour séparer en produit d’intégrales.</li>
+<li><b>Convolution</b> : $f,g\in L^1\Rightarrow\widehat{f*g}=\hat f\,\hat g$. <b>Injectivité</b> : $\hat f=\hat g\Rightarrow f=g$ p.p.</li>
+<li><b>À retrouver</b> : $\widehat{e^{-x^2/2}}=\sqrt{2\pi}\,e^{-\xi^2/2}$ et $\widehat{e^{-\lambda x^2}}=\sqrt{\dfrac\pi\lambda}\,e^{-\xi^2/4\lambda}$.</li>
+</ul>`,
 ex:[
 {n:'TD4, exercice 3 : le noyau de Poisson',min:40,
 e:R`<p>Soit $H(t)=e^{-|t|}$ et, pour $\lambda>0$, $h_\lambda(x)=\dfrac1{2\pi}\displaystyle\int_{\mathbb R}H(\lambda t)e^{itx}\,dt$.</p><ol><li>Montrer que $h_\lambda$ est bien définie.</li><li>Montrer que $h_\lambda(x)=\dfrac\lambda{\pi(x^2+\lambda^2)}$.</li><li>Montrer que $\int h_\lambda=1$.</li><li>Montrer que $h_\lambda\in L^p(\mathbb R)$ pour tout $1\le p\le\infty$.</li><li>Relier $h_\lambda$ à $h=h_1$.</li><li>Montrer que $(h_\lambda)$ est une approximation de l’identité.</li></ol>`,

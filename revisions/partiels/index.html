@@ -116,6 +116,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 #late .its:has(.exo[open]){max-height:none;overflow:visible}
 .exo ul,.exo ol{margin:0 0 10px;padding-left:1.35em}.exo li{margin:5px 0}.exo .jx p{margin:0 0 10px;font-size:inherit;line-height:inherit}
 .exo .katex-display{overflow-x:auto;overflow-y:hidden;margin:.6em 0;padding:3px 0}.exo .cr .pi{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--gold) 15%,transparent)}
+.exo h4{margin:12px 0 4px;font-size:14.5px;line-height:1.35;color:var(--c)}.exo h4+ul{margin-bottom:4px}.exo h4+ul li{margin:4px 0}
 .exo .jx .katex{font-size:1.06em}.exo .cr .katex-display{margin-left:-10px;margin-right:-10px}
 .exo code{font:13.5px/1.5 ui-monospace,Menlo,monospace;background:var(--soft);border-radius:6px;padding:2px 6px;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .exo .tw{overflow-x:auto;margin:0 0 12px}.exo table{border-collapse:collapse;font-size:14px;line-height:1.4;width:100%}.exo th,.exo td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}.exo th{color:var(--mute)}.exo .sx table{font-size:13px}.exo .sx th,.exo .sx td{padding:6px 3px;text-align:center}
@@ -265,13 +266,13 @@ const jS={};for(const j of Object.values(window.JOURS||{}))for(const s of j.s)jS
 function exoJ(x,ok,c){const s=jS[x.id];if(!s)return'';const k=x.id;
   const dt=(k,def,lab,body,cl)=>`<details data-xo="${k}"${(xo.get(k)??def)?' open':''}><summary>${lab}</summary><div class="${cl}">${body}</div></details>`;
   const qc=(q,n)=>q.map(([t,o,w],i)=>`<div class="qc"><p><b>${i+1}.</b> ${jM(t)}</p>${o.map(([a],m)=>{const id=k+n+'.'+i+'.'+m;return`<label><input type="checkbox" data-xq="${id}"${xq.get(id)?' checked':''}>${a}</label>`}).join('')}${dt(k+n+'q'+i,false,'Corrigé',`<p>À cocher :</p><ul>${o.filter(a=>a[1]).map(a=>`<li><b>${a[0]}</b></li>`).join('')}</ul><p>${jM(w)}</p>`,'cr')}</div>`).join('');
-  return `<details class="exo" style="--c:${c}" data-xo="${k}"${(xo.get(k)??(!ok&&x.ex&&x.date<=TODAY))?' open':''}><summary>Énoncés et corrigés · ${s.ex.length} exercice${s.ex.length>1?'s':''}</summary><div class="jx"><div class="xm">${esc(s.src)}</div>${dt(k+'n',true,'À savoir avant de commencer',jM(s.no),'')}
+  return `<details class="exo" style="--c:${c}" data-xo="${k}"${(xo.get(k)??(!ok&&x.ex&&x.date<=TODAY))?' open':''}><summary>Énoncés et corrigés · ${s.ex.length} exercice${s.ex.length>1?'s':''}</summary><div class="jx"><div class="xm">${esc(s.src)}</div>${dt(k+'n',true,'À savoir : tout pour faire les exos',jM(s.no),'')}
   ${s.ex.map((e,n)=>`<div class="q"><b>${esc(e.n)}</b><div class="xm">${e.min} min</div>${e.qcm?qc(e.qcm,n):jM(e.e)+dt(k+n+'c',false,'Corrigé',jM(e.c),'cr')}</div>`).join('')}</div></details>`}
 document.addEventListener('change',e=>{const k=e.target.dataset?.xq;if(k)xq.set(k,e.target.checked)});
 const exLink=d=>window.JOURS?.[d]?`<a class="exj" href="jour.html#${d}"><span>Tous les exercices du jour<small>Les mêmes, sur une seule page</small></span>→</a>`:'';
 function exo(x,ok,c){const X=window.EXOS?.[x.id];if(!X)return exoJ(x,ok,c);
   const dt=(k,def,lab,body,cl='')=>`<details data-xo="${k}"${(xo.get(k)??def)?' open':''}><summary>${lab}</summary><div class="${cl}">${body}</div></details>`;
-  const k=x.id;return `<details class="exo" style="--c:${c}" data-xo="${k}"${(xo.get(k)??(!ok&&x.date<=TODAY))?' open':''}><summary>Énoncé et corrigé</summary><b>${esc(X.t)}</b><div class="xm">${esc(X.m)}</div>${X.no?`<div class="jx">${dt(k+'n',true,'À savoir avant de commencer',jM(X.no))}</div>`:''}${xt(X.intro)}
+  const k=x.id;return `<details class="exo" style="--c:${c}" data-xo="${k}"${(xo.get(k)??(!ok&&x.date<=TODAY))?' open':''}><summary>Énoncé et corrigé</summary><b>${esc(X.t)}</b><div class="xm">${esc(X.m)}</div>${X.no?`<div class="jx">${dt(k+'n',true,'À savoir : tout pour faire l’exo',jM(X.no))}</div>`:''}${xt(X.intro)}
   ${X.q.map(([q,i,r,g],n)=>`<div class="q"><b>Question ${n+1}</b>${xt(q)}${g||''}${dt(k+n+'i',false,'Indice',xt(i))}${dt(k+n+'c',false,'Corrigé',xt(r),'cr')}</div>`).join('')}<p class="fin">${esc(X.fin)}</p></details>`}
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.xo;if(!k||!e.target.isConnected)return;xo.set(k,e.target.open);if(e.target.open)xfit(e.target)},true);
 /* une formule trop large est réduite pour tenir sur le téléphone */

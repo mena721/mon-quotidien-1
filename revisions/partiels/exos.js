@@ -7,15 +7,27 @@ const LOGLOG=(()=>{const X=v=>44+(v-2)*118,Y=v=>8+(-4-v)*38;let g='';
   return`<svg viewBox="0 0 290 214" role="img" aria-label="Droite décroissante passant environ par les points (2 ; −4,2) et (4 ; −8,2)">${g}<path d="M${X(2)} ${Y(-4.2)}L${X(4)} ${Y(-8.2)}" class="l"/><text x="162" y="210" text-anchor="middle">log(N)</text></svg><div class="xm">En ordonnée : log(max |erreur|). Courbe redessinée d’après le sujet.</div>`})();
 window.EXOS={
 m2a:{t:'Annale 2022, exercice II : Simpson et prédicteur-correcteur',m:'12 points sur 20 · sans documents ni calculatrice · environ 30 min',
-no:String.raw`<ul>
-<li><b>Point de départ</b> : $y'=f(t,y)$, donc $y(t_{i+2})-y(t_i)=\displaystyle\int_{t_i}^{t_{i+2}}f(s,y(s))\,ds$.</li>
-<li><b>Interpolation</b> : on remplace $f(s,y(s))$ par son polynôme de Lagrange aux points du schéma, puis on l’intègre.</li>
-<li><b>Base de Lagrange</b> aux points $-h,0,h$ : $\dfrac{x(x-h)}{2h^2}$, $\ -\dfrac{(x-h)(x+h)}{h^2}$, $\ \dfrac{x(x+h)}{2h^2}$.</li>
-<li><b>Simpson</b> : $\displaystyle\int_{-h}^{h}P(x)\,dx=\frac h3\big[P(-h)+4P(0)+P(h)\big]$.</li>
-<li><b>Implicite ou explicite</b> : si l’inconnue apparaît aussi à droite, dans $f$, le schéma est <b>implicite</b>.</li>
-<li><b>Prédicteur-correcteur</b> : un schéma explicite donne une valeur provisoire $y^{app}$, puis on la met dans $f$ à droite du schéma implicite.</li>
-<li><b>Démarrage</b> : un schéma à 2 pas a besoin de $y_0$ <b>et</b> $y_1$. On calcule $y_1$ avec un schéma à un pas (Euler ou Heun).</li>
-<li><b>Ordre $k$</b> : l’erreur se comporte comme $Ch^k$. En log-log, en fonction de $N$, c’est une droite de pente $-k$.</li></ul>`,
+no:String.raw`<h4>Question 1 : construire le schéma</h4>
+<ul>
+<li><b>Intégrer</b> $y'=f(t,y)$ : $y(t_{i+2})-y(t_i)=\displaystyle\int_{t_i}^{t_{i+2}}f(s,y(s))\,ds$.</li>
+<li><b>Remplacer $f$ par son polynôme de Lagrange</b> : $P(s)=\sum_kf_k\,\ell_k(s)$, avec $\ell_k(s)=\displaystyle\prod_{j\ne k}\frac{s-t_j}{t_k-t_j}$. Puis intégrer chaque $\ell_k$.</li>
+<li><b>Pour simplifier</b> : poser $s=t_i+x$. Les trois points deviennent $0,h,2h$, et $x$ va de $0$ à $2h$.</li>
+</ul>
+<h4>Question 2 : prédiction-correction</h4>
+<ul>
+<li><b>Implicite</b> : l’inconnue apparaît aussi à droite, dans $f$. On ne peut pas la calculer directement.</li>
+<li><b>Recette</b> : un schéma explicite donne une valeur provisoire $y^*$, puis on la met à droite dans le schéma implicite.</li>
+<li><b>Démarrage</b> : un schéma à 2 pas a besoin de $y_0$ <b>et</b> $y_1$. On calcule $y_1$ avec un schéma à un pas.</li>
+</ul>
+<h4>Question 3 : Python</h4>
+<ul>
+<li><code>np.zeros(N+1)</code> crée les tableaux ; <code>range(n)</code> va de 0 à n − 1.</li>
+</ul>
+<h4>Question 4 : lire l’ordre</h4>
+<ul>
+<li><b>Ordre $k$</b> : erreur $\approx Ch^k$, avec $h=\frac{b-a}N$.</li>
+<li><b>Logarithme</b> : $\log(ab)=\log a+\log b$ et $\log N^{-k}=-k\log N$. Pente d’une droite : $\frac{\Delta y}{\Delta x}$.</li>
+</ul>`,
 intro:String.raw`On considère le problème de Cauchy $y'=f(t,y)$ pour $t\in[a,b]$, avec $y(a)=\alpha$.
 On découpe $[a,b]$ avec $N+1$ points équidistants $t_i$, de pas $h$, et on cherche à approcher les valeurs $y(t_i)$.`,
 q:[
