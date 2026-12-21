@@ -2,6 +2,16 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "4.2",
+   "d": "2026-12-21",
+   "n": [
+    "Nouvel onglet Partiels en édition limitée (visible jusqu'au 20/01/2027, puis masqué automatiquement)",
+    "Planning de révision jour par jour avec cases à cocher, compte à rebours jusqu'au 1er examen",
+    "Formulaire des 8 matières en LaTeX, avec recherche (Plancherel, RK4, Navier…)",
+    "Bouton pour ajouter les révisions du jour à tes objectifs"
+   ]
+  },
+  {
    "v": "4.1",
    "d": "2026-12-20",
    "n": [

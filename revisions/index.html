@@ -23,6 +23,7 @@
 <script src="sport/sport.js"></script>
 <script src="objectifs/obj.js"></script>
 <script src="objectifs/gauge.js"></script>
+<script src="partiels/data.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--hot:var(--hot);--line:light-dark(#dde0ee,#28315e)}
 *{box-sizing:border-box;min-width:0}
@@ -112,6 +113,17 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 .duo{display:grid;gap:14px}
 .duo .td{margin:0;min-height:150px}
 @media (min-width:620px){.duo{grid-template-columns:1fr 1fr}.duo .big2{padding-right:18px;padding-bottom:110px}.duo .big2 .art{top:auto;bottom:6px;transform:none;width:96px;font-size:76px}.duo .big2 .art.fig{width:130px}}
+.pl{position:relative;overflow:hidden;display:block;border-radius:24px;padding:18px 18px 16px;margin:-8px 0 22px;color:#fbf3e2;text-decoration:none;
+  background:radial-gradient(120% 90% at 100% 0%,#7a3a8c 0%,transparent 55%),linear-gradient(150deg,#3b1450 0%,#25103a 55%,#1a0d2b 100%);animation:rise .55s .06s cubic-bezier(.2,.8,.2,1) both;transition:transform .2s}
+.pl:active{transform:scale(.98)}
+.pl[hidden]{display:none}
+.pl:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(110deg,#b8862b,#f3d27a 22%,#c3923a 40%,#fff1c2 52%,#c3923a 64%,#e9c46a 82%,#a8741f);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.pl .bd{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.16em;padding:4px 8px;border-radius:5px;color:#2a1a04;background:linear-gradient(110deg,#b8862b,#f3d27a 22%,#c3923a 40%,#fff1c2 52%,#c3923a 64%,#e9c46a 82%,#a8741f);background-size:250% 100%;animation:foil 5s linear infinite}
+@keyframes foil{from{background-position:100% 0}to{background-position:-150% 0}}
+.pl b{display:block;font-size:26px;letter-spacing:-.02em;margin:8px 0 0;line-height:1.1}
+.pl small{display:block;opacity:.8;font-size:14px;margin-top:3px}
+.pl .j{position:absolute;right:18px;top:16px;text-align:right;color:#f3d27a;font-weight:750;font-size:24px;font-variant-numeric:tabular-nums;line-height:1}
+.pl .j span{display:block;font-size:11.5px;font-weight:600;color:#fbf3e2;opacity:.7;margin-top:3px}
 </style>
 </head>
 <body>
@@ -124,6 +136,7 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 <main>
   <section id="vHome">
     <a class="og" id="obj" href="objectifs/"><span id="ogG"></span><span><span class="cp">Objectifs du jour <span class="bt">BÊTA</span></span><span class="nb" id="ogN">–</span><span class="ln" id="ogL"></span><span class="tm" id="ogT" hidden></span></span><span class="ar">›</span></a>
+    <a class="pl" id="part" href="partiels/" hidden><span class="bd">◆ ÉDITION LIMITÉE</span><span class="j" id="plJ"></span><b>Partiels</b><small id="plS">Planning et formulaire · jusqu’au 20 janvier</small></a>
     <h2>Que veux-tu faire ?</h2>
     <div class="duo">
     <a class="td big2" id="cours" href="#cours" style="--sc:var(--c2)"><span class="art">∫</span><span class="w" id="coW">Révisions</span><b>Cours</b><small id="coS">Fiches, cartes et quiz</small><small id="coE"></small><span class="cta">Réviser →</span></a>
@@ -200,12 +213,21 @@ let OG=null;
 function rObj(){const O=window.OBJ;if(!O||!window.Gauge)return;if(!OG)OG=Gauge($('#ogG'),{mini:true});
   const t=O.today(),s=O.score(t),tm=O.score(O.shift(t,1)),left=s.req.n-s.req.k;
   OG.set({pct:s.pct,req:s.req.list,valid:s.valid,state:s.n?(s.valid?'Validée':'En cours'):'Vide',label:s.n?null:'–',unit:s.n?'%':''});
-  $('#ogN').innerHTML=s.n?s.k+'<small> / '+s.n+' faits</small>':'Rien de prévu';
+  $('#ogN').innerHTML=s.n?s.k+'<small> / '+s.n+' faits</small>':'<span style="font-size:24px;font-weight:500">Rien de prévu</span>';
   const L=$('#ogL');L.className='ln'+(s.valid?' ok':'');
   L.textContent=!s.n?'Fixe-toi tes objectifs : les obligatoires valident la journée.':s.valid?(s.all?'Tout est fait. Belle journée.':'Journée validée · le reste est du bonus'):left?left+' obligatoire'+(left>1?'s':'')+' avant de valider':'Encore '+(s.n-s.k)+' à faire';
   const T=$('#ogT');T.hidden=!(h>=17||tm.n);T.textContent=tm.n?'Demain : '+tm.n+' objectif'+(tm.n>1?'s':'')+' prêt'+(tm.n>1?'s':''):'Ce soir : prépare demain →';
   const k=O.streak();$('#hs').textContent=k>1?k+' jours validés d’affilée':'Mes révisions'}
-rObj();addEventListener('obj:changed',rObj);addEventListener('pageshow',e=>{if(e.persisted)rObj()});
+rObj();addEventListener('obj:changed',rObj);
+/* Partiels : édition limitée, masquée automatiquement après le 20/01/2027 */
+function rPart(){const D=window.PARTIELS;if(!D||!D.visible()){$('#part').hidden=true;return}$('#part').hidden=false;
+  const t=OBJ.today(),ds=[];let st={};try{st=JSON.parse(localStorage.getItem('part-v1'))?.k||{}}catch(e){}
+  for(const s of D.S)(D.P[s.id]?.d||[]).forEach((d,i)=>ds.push({s,d,k:`plan:${s.id}:${d[0]}:${i}`}));
+  const ex=ds.filter(x=>x.d[4]).map(x=>x.d[0]).sort()[0],j=Math.round((new Date(ex+'T12:00')-new Date(t+'T12:00'))/864e5);
+  $('#plJ').innerHTML=j>0?'J‑'+j+'<span>1er examen</span>':j===0?'Jour J<span>courage</span>':'<span>examens en cours</span>';
+  const td=ds.filter(x=>x.d[0]===t&&!x.d[4]),left=td.filter(x=>!st[x.k]?.v);
+  $('#plS').textContent=td.length?(left.length?'Aujourd’hui : '+left.map(x=>x.s.n).join(', '):'Révisions du jour faites ✓'):'Pas de révision prévue aujourd’hui'}
+rPart();addEventListener('revsync:updated',rPart);addEventListener('pageshow',rPart);addEventListener('pageshow',e=>{if(e.persisted)rObj()});
 function route(){const c=location.hash==='#cours';$('#vHome').hidden=c;$('#vCours').hidden=!c;if(c)rMat()}
 $('#bk').onclick=()=>{history.pushState(null,'',location.pathname);route();scrollTo({top:0})};
 addEventListener('hashchange',()=>{route();scrollTo({top:0})});route();addEventListener('pageshow',e=>{if(e.persisted)rSport()});addEventListener('pageshow',e=>{if(e.persisted)rMat()});

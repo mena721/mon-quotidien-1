@@ -1,7 +1,27 @@
 {
- "v": "4.1",
- "build": "20261220195329",
+ "v": "4.2",
+ "build": "20261221174755",
  "notes": [
+  {
+   "b": "20261221174755",
+   "v": "4.2",
+   "t": "Nouvel onglet Partiels en édition limitée (visible jusqu'au 20/01/2027, puis masqué automatiquement)"
+  },
+  {
+   "b": "20261221174755",
+   "v": "4.2",
+   "t": "Planning de révision jour par jour avec cases à cocher, compte à rebours jusqu'au 1er examen"
+  },
+  {
+   "b": "20261221174755",
+   "v": "4.2",
+   "t": "Formulaire des 8 matières en LaTeX, avec recherche (Plancherel, RK4, Navier…)"
+  },
+  {
+   "b": "20261221174755",
+   "v": "4.2",
+   "t": "Bouton pour ajouter les révisions du jour à tes objectifs"
+  },
   {
    "b": "20261220195329",
    "v": "4.1",
