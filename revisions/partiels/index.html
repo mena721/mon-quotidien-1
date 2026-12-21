@@ -109,6 +109,9 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .exo .q details summary{font-size:14.5px}.exo .q details>div{padding:2px 0 8px}
 .exo .cr{padding:10px 12px!important;border-radius:12px;background:color-mix(in srgb,var(--c) 7%,transparent)}
 .exo .tl{margin:0 0 8px}.exo .dm{overflow-x:auto;overflow-y:hidden;padding:2px 0;margin:4px 0 8px}.exo .dm .katex-display{margin:.3em 0}.exo .dm .katex{font-size:1.02em}
+.exo pre{margin:4px 0 10px;padding:12px;border-radius:12px;background:light-dark(#f1f2f7,#11131f);font:13px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto}
+.exo svg{width:100%;max-width:340px;display:block;margin:6px auto 0}.exo svg text{font-size:11px;fill:var(--mute)}.exo svg .g{stroke:var(--line);stroke-width:1}.exo svg .l{stroke:var(--c);stroke-width:2.5;fill:none}
+#late .its:has(.exo[open]){max-height:none;overflow:visible}
 .exo .fin{border-top:1px solid var(--line);margin:14px 0 0;padding-top:12px;font-weight:600}
 .co.big{text-decoration:none;font-weight:700;font-size:14px;display:block;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 10%,transparent)}
 .it.done p{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1.5px}
@@ -244,11 +247,11 @@ function hero(){
 /* énoncé + corrigé dans la séance (exos.js) ; on garde ce qui est ouvert quand la page se redessine */
 const xo=new Map();
 function xt(s){const M=(t,d)=>{try{return katex.renderToString(t,{displayMode:d,throwOnError:false})}catch(e){return esc(t)}};
-  return s.split(/(\$\$[\s\S]+?\$\$)/).map(b=>b.startsWith('$$')?`<div class="dm">${M(b.slice(2,-2),true)}</div>`:b.trim().split('\n').filter(l=>l.trim()).map(l=>`<div class="tl">${l.split(/(\$[^$]+\$)/).map(p=>p[0]==='$'?M(p.slice(1,-1),false):esc(p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')).join('')}</div>`).join('')).join('')}
+  return s.split(/(~~~[\s\S]+?~~~|\$\$[\s\S]+?\$\$)/).map(b=>b.startsWith('~~~')?`<pre tabindex="0">${esc(b.slice(3,-3).trim())}</pre>`:b.startsWith('$$')?`<div class="dm">${M(b.slice(2,-2),true)}</div>`:b.trim().split('\n').filter(l=>l.trim()).map(l=>`<div class="tl">${l.split(/(\$[^$]+\$)/).map(p=>p[0]==='$'?M(p.slice(1,-1),false):esc(p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')).join('')}</div>`).join('')).join('')}
 function exo(x,ok,c){const X=window.EXOS?.[x.id];if(!X)return'';
   const dt=(k,def,lab,body,cl='')=>`<details data-xo="${k}"${(xo.get(k)??def)?' open':''}><summary>${lab}</summary><div class="${cl}">${body}</div></details>`;
   const k=x.id;return `<details class="exo" style="--c:${c}" data-xo="${k}"${(xo.get(k)??(!ok&&x.date<=TODAY))?' open':''}><summary>Énoncé et corrigé</summary><b>${esc(X.t)}</b><div class="xm">${esc(X.m)}</div>${xt(X.intro)}
-  ${X.q.map(([q,i,r],n)=>`<div class="q"><b>Question ${n+1}</b>${xt(q)}${dt(k+n+'i',false,'Indice',xt(i))}${dt(k+n+'c',false,'Corrigé',xt(r),'cr')}</div>`).join('')}<p class="fin">${esc(X.fin)}</p></details>`}
+  ${X.q.map(([q,i,r,g],n)=>`<div class="q"><b>Question ${n+1}</b>${xt(q)}${g||''}${dt(k+n+'i',false,'Indice',xt(i))}${dt(k+n+'c',false,'Corrigé',xt(r),'cr')}</div>`).join('')}<p class="fin">${esc(X.fin)}</p></details>`}
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.xo;if(!k||!e.target.isConnected)return;xo.set(k,e.target.open);if(e.target.open)xfit(e.target)},true);
 /* une formule trop large est réduite pour tenir sur le téléphone */
 function xfit(el){el.querySelectorAll('.dm').forEach(m=>{m.style.fontSize='';if(m.clientWidth&&m.scrollWidth>m.clientWidth)m.style.fontSize=Math.max(.74,m.clientWidth/m.scrollWidth*.98)+'em'})}

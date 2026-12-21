@@ -1,50 +1,78 @@
 /* Exercices complets (énoncé + corrigé) affichés dans la séance. Clé = id de la tâche du planning.
-   Exercices rédigés pour l'appli, dans le style des examens : ce ne sont pas les sujets officiels.
-   Texte : $…$ = maths en ligne, $$…$$ = maths centrées. q : [question, indice, corrigé] */
+   Dire d'où vient l'exercice dans src ; ne jamais présenter un exercice inventé comme un vrai sujet.
+   Texte : $…$ = maths en ligne, $$…$$ = maths centrées, ~~~…~~~ = code. q : [question, indice, corrigé, figure facultative] */
+const LOGLOG=(()=>{const X=v=>44+(v-2)*118,Y=v=>8+(-4-v)*38;let g='';
+  for(let i=0;i<=5;i++){const v=2+i*.4;g+=`<path d="M${X(v)} 8V179" class="g"/><text x="${X(v)}" y="194" text-anchor="middle">${String(+v.toFixed(1)).replace('.',',')}</text>`}
+  for(let v=-4;v>=-8;v--)g+=`<path d="M44 ${Y(v)}H280" class="g"/><text x="38" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  return`<svg viewBox="0 0 290 214" role="img" aria-label="Droite décroissante passant environ par les points (2 ; −4,2) et (4 ; −8,2)">${g}<path d="M${X(2)} ${Y(-4.2)}L${X(4)} ${Y(-8.2)}" class="l"/><text x="162" y="210" text-anchor="middle">log(N)</text></svg><div class="xm">En ordonnée : log(max |erreur|). Courbe redessinée d’après le sujet.</div>`})();
 window.EXOS={
-m2a:{t:'Étude complète d’un schéma à un pas',m:'Sans calculatrice · environ 30 min',
-intro:String.raw`On considère le problème de Cauchy $y'(t)=f(t,y(t))$ sur $[a,b]$, $y(a)=\alpha$, avec $f$ de classe $C^2$ et $L$-lipschitzienne en $y$. On pose $h=\frac{b-a}{N}$, $t_i=a+ih$, et on étudie le schéma :
-$$\begin{aligned}K_1&=f(t_i,y_i)\\K_2&=f\left(t_i+\tfrac{2h}{3},\;y_i+\tfrac{2h}{3}K_1\right)\\y_{i+1}&=y_i+\tfrac h4\left(K_1+3K_2\right)\end{aligned}$$`,
+m2a:{t:'Annale 2022, exercice II : Simpson et prédicteur-correcteur',m:'12 points sur 20 · sans documents ni calculatrice · environ 30 min',
+intro:String.raw`On considère le problème de Cauchy $y'=f(t,y)$ pour $t\in[a,b]$, avec $y(a)=\alpha$.
+On découpe $[a,b]$ avec $N+1$ points équidistants $t_i$, de pas $h$, et on cherche à approcher les valeurs $y(t_i)$.`,
 q:[
-[String.raw`Écrire le schéma sous la forme $y_{i+1}=y_i+h\,\Phi(t_i,y_i,h)$, puis montrer qu’il est consistant.`,
- String.raw`Il suffit de comparer $\Phi(t,y,0)$ et $f(t,y)$.`,
- String.raw`On lit directement :
-$$\begin{aligned}\Phi(t,y,h)&=\tfrac14 f(t,y)\\&\;+\tfrac34 f\left(t+\tfrac{2h}3,\;y+\tfrac{2h}3f(t,y)\right)\end{aligned}$$
-En $h=0$ : $\Phi(t,y,0)=\tfrac14f(t,y)+\tfrac34f(t,y)=f(t,y)$ pour tous $t,y$.
-D’après le théorème 5.2, le schéma est **consistant**.`],
-[String.raw`Montrer que $\Phi$ est lipschitzienne en $y$ pour $h\in\,]0,h_0]$. Que peut-on en conclure ?`,
- String.raw`Écrire $|\Phi(t,y,h)-\Phi(t,z,h)|$ et utiliser deux fois que $f$ est $L$-lipschitzienne.`,
- String.raw`Soient $y,z$ réels. Comme $f$ est $L$-lipschitzienne en $y$ :
-$$\begin{aligned}|\Phi(t,y,h)-\Phi(t,z,h)|&\le\tfrac L4|y-z|\\&\;+\tfrac{3L}4\left|y-z+\tfrac{2h}3\big(f(t,y)-f(t,z)\big)\right|\end{aligned}$$
-Or $\left|y-z+\tfrac{2h}3(f(t,y)-f(t,z))\right|\le\left(1+\tfrac{2hL}3\right)|y-z|$, donc :
-$$|\Phi(t,y,h)-\Phi(t,z,h)|\le L\left(1+\tfrac{hL}2\right)|y-z|$$
-Pour $h\le h_0$, la constante $L'=L\left(1+\tfrac{h_0L}2\right)$ convient et ne dépend pas de $h$. Le schéma est donc **stable** (th. 5.4).
-Consistant et stable : il est **convergent** (th. 5.6–5.7).`],
-[String.raw`Montrer que le schéma est d’ordre au moins 2.`,
- String.raw`Développer $\Phi(t,y(t),h)$ et $\frac{y(t+h)-y(t)}h$ jusqu’au terme en $h$. Rappel : $y''=\frac{\partial f}{\partial t}+\frac{\partial f}{\partial y}f$.`,
- String.raw`Toutes les dérivées sont prises en $(t,y(t))$.
-**La solution exacte.** Comme $f$ est $C^2$, $y$ est $C^3$ et :
-$$\begin{aligned}\frac{y(t+h)-y(t)}h&=y'(t)+\tfrac h2y''(t)+O(h^2)\\&=f+\tfrac h2\left(\tfrac{\partial f}{\partial t}+f\tfrac{\partial f}{\partial y}\right)+O(h^2)\end{aligned}$$
-**Le schéma.** Par la formule de Taylor à deux variables :
-$$\begin{aligned}&f\left(t+\tfrac{2h}3,y+\tfrac{2h}3f\right)\\&=f+\tfrac{2h}3\left(\tfrac{\partial f}{\partial t}+f\tfrac{\partial f}{\partial y}\right)+O(h^2)\end{aligned}$$
-Comme $\tfrac34\times\tfrac23=\tfrac12$ :
-$$\Phi(t,y(t),h)=f+\tfrac h2\left(\tfrac{\partial f}{\partial t}+f\tfrac{\partial f}{\partial y}\right)+O(h^2)$$
-**Différence.** Les termes en $1$ et en $h$ se compensent : $\varepsilon_i=O(h^2)$, uniformément en $i$ car les dérivées sont bornées sur $[a,b]$. Le schéma étant stable, l’erreur globale est aussi en $O(h^2)$ (th. 5.9) : il est **d’ordre au moins 2**.`],
-[String.raw`Application : $y'(t)=t-y(t)$, $y(0)=1$, $h=\frac12$. Calculer $y_1$ avec ce schéma, puis avec Euler. Comparer à $y(\tfrac12)$, sachant que $y(t)=t-1+2e^{-t}$ et $e^{-1/2}\approx0{,}607$.`,
- String.raw`Ici $f(t,y)=t-y$ et $\frac{2h}3=\frac13$.`,
- String.raw`$K_1=f(0,1)=0-1=-1$.
-$K_2=f\left(\tfrac13,\;1-\tfrac13\right)=\tfrac13-\tfrac23=-\tfrac13$.
-$$y_1=1+\tfrac18\left(-1+3\times\left(-\tfrac13\right)\right)=1-\tfrac14=\mathbf{0{,}75}$$
-Euler : $y_1=1+\tfrac12\times(-1)=\mathbf{0{,}5}$.
-Valeur exacte : $y(\tfrac12)=-\tfrac12+2\times0{,}607\approx0{,}714$.
-Erreurs : environ $0{,}04$ pour notre schéma contre $0{,}21$ pour Euler. C’est cohérent avec un ordre 2 contre un ordre 1.`],
-[String.raw`On applique le schéma à $y'=-Ay$ avec $A>0$. Pour quelles valeurs de $h$ a-t-on $y_i\to0$ ? Le schéma est-il A-stable ?`,
- String.raw`Poser $x=Ah$ et écrire $y_{i+1}=R(x)\,y_i$. Il faut $|R(x)|<1$.`,
- String.raw`$K_1=-Ay_i$ et $K_2=-A\left(y_i-\tfrac{2h}3Ay_i\right)=-Ay_i\left(1-\tfrac{2x}3\right)$, avec $x=Ah$. Donc :
-$$y_{i+1}=y_i-\tfrac x4\left(1+3-2x\right)y_i=\left(1-x+\tfrac{x^2}2\right)y_i$$
-On veut $|R(x)|<1$ avec $R(x)=1-x+\tfrac{x^2}2$.
-$R(x)>-1$ : $x^2-2x+4>0$, toujours vrai car le discriminant vaut $4-16<0$.
-$R(x)<1$ : $\tfrac{x^2}2-x<0$, soit $x(x-2)<0$, donc $0<x<2$.
-Pour $y_0\neq0$, $y_i\to0$ si et seulement si $\mathbf{0<h<\tfrac2A}$. La condition porte sur $h$, donc le schéma **n’est pas A-stable**.`]],
-fin:'À retenir : consistance avec Φ(t, y, 0) = f ; stabilité avec Φ lipschitzienne ; ordre avec Taylor ; A-stabilité en testant y′ = −Ay.'}
+['**4 points.** '+String.raw`Expliquer comment on construit la méthode suivante, avec $y_0=\alpha$, $y_1=\beta$ et $i=0,\dots,N-2$ :
+$$\begin{aligned}y_{i+2}=y_i+\tfrac h3\big[&f(t_{i+2},y_{i+2})\\&+4f(t_{i+1},y_{i+1})+f(t_i,y_i)\big]\end{aligned}$$`,
+ String.raw`Intégrer $y'=f(t,y)$ entre $t_i$ et $t_{i+2}$, puis remplacer $f$ par son polynôme d’interpolation aux 3 points $t_i,t_{i+1},t_{i+2}$.`,
+ String.raw`**1. On intègre l’équation** entre $t_i$ et $t_{i+2}$ :
+$$y(t_{i+2})-y(t_i)=\int_{t_i}^{t_{i+2}}f(t,y(t))\,dt$$
+**2. On approche** $f(t,y(t))$ par $P_2(t)$, son polynôme de Lagrange aux points $t_i,t_{i+1},t_{i+2}$. En notant $F_k=f(t_k,y(t_k))$ :
+$$\begin{aligned}P_2(t)&=F_i\,\tfrac{(t-t_{i+1})(t-t_{i+2})}{(t_i-t_{i+1})(t_i-t_{i+2})}\\&+F_{i+1}\,\tfrac{(t-t_i)(t-t_{i+2})}{(t_{i+1}-t_i)(t_{i+1}-t_{i+2})}\\&+F_{i+2}\,\tfrac{(t-t_i)(t-t_{i+1})}{(t_{i+2}-t_i)(t_{i+2}-t_{i+1})}\end{aligned}$$
+**3. On intègre terme à terme** avec $s=t-t_i$. Coefficient de $F_i$ :
+$$\begin{aligned}\int_0^{2h}\tfrac{(s-h)(s-2h)}{2h^2}ds&=\tfrac1{2h^2}\left[\tfrac{s^3}3-\tfrac{3hs^2}2+2h^2s\right]_0^{2h}\\&=\tfrac h3\end{aligned}$$
+Coefficient de $F_{i+1}$ :
+$$\int_0^{2h}\tfrac{s(s-2h)}{-h^2}ds=-\tfrac1{h^2}\left(\tfrac{8h^3}3-4h^3\right)=\tfrac{4h}3$$
+Coefficient de $F_{i+2}$ :
+$$\int_0^{2h}\tfrac{s(s-h)}{2h^2}ds=\tfrac1{2h^2}\left(\tfrac{8h^3}3-2h^3\right)=\tfrac h3$$
+**4. On obtient** $y(t_{i+2})\approx y(t_i)+\tfrac h3\left(F_{i+2}+4F_{i+1}+F_i\right)$. On remplace les valeurs exactes $y(t_k)$ par les valeurs approchées $y_k$ : c’est le schéma demandé.`],
+['**3 points.** '+String.raw`Ce schéma est implicite : on l’utilise comme correcteur. Le prédicteur est le schéma du point milieu :
+$$y_{i+1}=y_i+h f\left(t_i+\tfrac h2,\;y_i+\tfrac h2f(t_i,y_i)\right)$$
+Écrire l’algorithme de prédiction-correction obtenu.`,
+ String.raw`Le prédicteur doit donner une valeur approchée de $y_{i+2}$ : il faut donc le décaler d’un indice et partir de $y_{i+1}$.`,
+ String.raw`**Initialisation**
+$h=\frac{b-a}N$, $t_0=a$, $t_1=a+h$, $y_0=\alpha$, $y_1=\beta$.
+En pratique, $\beta$ est calculé avec une méthode à un pas précise, par exemple RK4.
+**Itération**, pour $i=0,\dots,N-2$ :
+$t_{i+2}=t_{i+1}+h$
+Prédiction :
+$$\begin{aligned}y^{*}_{i+2}=y_{i+1}+hf\big(&t_{i+1}+\tfrac h2,\\&y_{i+1}+\tfrac h2f(t_{i+1},y_{i+1})\big)\end{aligned}$$
+Correction :
+$$\begin{aligned}y_{i+2}=y_i+\tfrac h3\big[&f(t_{i+2},y^{*}_{i+2})\\&+4f(t_{i+1},y_{i+1})+f(t_i,y_i)\big]\end{aligned}$$
+La valeur prédite n’apparaît que dans $f(t_{i+2},\cdot)$ : le calcul est devenu explicite.`],
+['**3 points.** '+String.raw`Programmer cet algorithme en Python dans une fonction de paramètres $(a,b,N,\alpha,\beta,f)$.`,
+ String.raw`Deux tableaux de taille $N+1$, et une boucle qui remplit la case $i+2$ : le dernier $i$ vaut $N-2$, donc range(N-1).`,
+ `~~~
+import numpy as np
+
+def pred_corr(a, b, N,
+              alpha, beta, f):
+  h = (b - a) / N
+  t = np.zeros(N + 1)
+  y = np.zeros(N + 1)
+  t[0], t[1] = a, a + h
+  y[0], y[1] = alpha, beta
+  for i in range(N - 1):
+    t[i+2] = t[i+1] + h
+    # prédiction (point milieu)
+    k0 = f(t[i], y[i])
+    k1 = f(t[i+1], y[i+1])
+    km = f(t[i+1] + h/2,
+           y[i+1] + h/2*k1)
+    yp = y[i+1] + h*km
+    # correction (Simpson)
+    k2 = f(t[i+2], yp)
+    y[i+2] = y[i] + h/3*(
+        k2 + 4*k1 + k0)
+  return t, y
+~~~
+**Pièges :** les indices, et range(N-1) et non range(N), sinon la case y[N+1] n’existe pas.`],
+['**2 points.** '+String.raw`On lance la méthode pour plusieurs valeurs de $N$ et on trace le maximum des erreurs en échelle log-log. En se basant uniquement sur la courbe, quel est l’ordre le plus probable ? Justifier.`,
+ String.raw`Si l’ordre est $k$, l’erreur se comporte comme $C\,h^k$ avec $h=\frac{b-a}N$. Prendre le logarithme.`,
+ String.raw`Si la méthode est d’ordre $k$ :
+$$\max|\text{erreur}|\approx C\,h^k=\frac{C'}{N^k}$$
+En passant au logarithme :
+$$\log(\max|\text{erreur}|)\approx\log C'-k\log N$$
+C’est une droite de pente $-k$, ce que montre bien la courbe. On lit deux points : environ $(2\,;-4{,}2)$ et $(4\,;-8{,}2)$.
+$$-k\approx\frac{-8{,}2-(-4{,}2)}{4-2}=-2$$
+L’ordre le plus probable est donc **2**.`,LOGLOG]],
+fin:'À retenir : intégrer l’équation, interpoler f, intégrer le polynôme ; prédire puis corriger ; la pente en log-log donne l’ordre.'}
 };
