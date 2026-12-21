@@ -112,6 +112,30 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 .og .tm{display:block;font-size:13px;color:light-dark(#c46a00,#ffb24d);font-weight:600;margin-top:6px}
 .og .ar{font-size:26px;color:var(--mute)}
 .duo{display:grid;gap:14px}
+#sport.big2{padding-right:18px}
+#sport .w,#sport>b,#sport>small{margin-right:118px}#sport>b{font-size:26px;overflow-wrap:anywhere;hyphens:auto}
+#sport .art.fig{top:12px;bottom:auto;transform:none;right:0;width:132px;height:96px}
+#sport .art.fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(.94);transition:opacity .7s,transform .9s cubic-bezier(.22,1,.36,1)}
+#sport .art.fig img.on{opacity:1;transform:none}
+.spp{display:block;margin-top:14px;padding:12px 12px 10px;border-radius:16px;background:color-mix(in srgb,var(--sc) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc) 16%,transparent)}
+.spp .sh{display:flex;align-items:baseline;gap:6px;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:var(--sc)}
+.spp .sh b{display:inline;margin:0 0 0 auto;font-size:20px;letter-spacing:-.01em;text-transform:none;color:var(--ink,#fff);line-height:1}
+.spp .sh b small{display:inline;font-size:12px;font-weight:600;color:var(--mute)}
+.spp .bar{position:relative;display:block;height:12px;margin-top:8px;border-radius:99px;background:color-mix(in srgb,var(--ink,#000) 9%,transparent)}
+.spp .bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,#e0243c,var(--sc) 70%,#ff9466);transition:width 1.3s cubic-bezier(.22,1,.36,1);overflow:hidden}
+.spp .bar i:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:220% 100%;animation:spsh 2.8s ease-in-out infinite}
+@keyframes spsh{0%{background-position:160% 0}100%{background-position:-60% 0}}
+.spp .bar u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink,#000);opacity:.5}
+.spp .bar s{position:absolute;top:2px;bottom:2px;width:2px;margin-left:-1px;background:color-mix(in srgb,var(--ink,#000) 22%,transparent);border-radius:1px;text-decoration:none}
+.spp .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;font-size:12.5px;color:var(--mute);font-weight:600}
+.spp .wd{display:flex;gap:4px}
+.spp .wd span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:9.5px;font-weight:800;color:var(--mute);background:color-mix(in srgb,var(--ink,#000) 7%,transparent)}
+.spp .wd span.on{background:var(--sc);color:#fff;box-shadow:0 3px 8px -3px var(--sc)}
+.spp .wd span.td0{box-shadow:0 0 0 2px var(--sc)}
+.spp .wd span.on.td0{box-shadow:0 0 0 2px color-mix(in srgb,var(--sc) 35%,transparent),0 3px 8px -3px var(--sc)}
+.spp .ok{color:var(--ok,#25b463)}
+@media (min-width:620px){#sport.big2{padding-bottom:18px}}
+@media (prefers-reduced-motion:reduce){.spp .bar i:after{animation:none}}
 .duo .td{margin:0;min-height:150px}
 @media (min-width:620px){.duo{grid-template-columns:1fr 1fr}.duo .big2{padding-right:18px;padding-bottom:110px}.duo .big2 .art{top:auto;bottom:6px;transform:none;width:96px;font-size:76px}.duo .big2 .art.fig{width:130px}}
 .pl{position:relative;overflow:hidden;display:block;border-radius:24px;padding:18px 18px 16px;margin:-8px 0 22px;color:#fbf3e2;text-decoration:none;
@@ -157,7 +181,7 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
     <h2>Que veux-tu faire ?</h2>
     <div class="duo">
     <a class="td big2" id="cours" href="#cours" style="--sc:var(--c2)"><span class="art">∫</span><span class="w" id="coW">Révisions</span><b>Cours</b><small id="coS">Fiches, cartes et quiz</small><small id="coE"></small><span class="cta">Réviser →</span></a>
-  <a class="td big2" id="sport" href="sport/" style="--sc:#ff5a36"><span class="art fig" id="spFig"></span><span class="w" id="spW">Bras · 10 min · sans matériel</span><b id="spT">Séance du jour</b><small id="spS"></small><span class="cta">Commencer →</span></a>
+  <a class="td big2" id="sport" href="sport/" style="--sc:#ff5a36"><span class="art fig" id="spFig"></span><span class="w" id="spW">Bras · 10 min · sans matériel</span><b id="spT">Séance du jour</b><small id="spS"></small><span class="spp" id="spP"></span><span class="cta">Commencer →</span></a>
     </div>
     <section class="wkb" id="wkb"></section>
   </section>
@@ -224,11 +248,24 @@ function rMat(){
   requestAnimationFrame(()=>$('#strip .now')?.scrollIntoView({inline:'start',block:'nearest'}));
 }
 rMat();addEventListener('mat:changed',rMat);
+let spTm=null;
 function rSport(){const SP=window.SPORT;if(!SP)return;const n=SP.next(),w=SP.week().filter(l=>SP.KINDS[l.kind]).length;
-  const gn=SP.GOALS[SP.goal()].n;
-  if(n.kind==='repos'){$('#spW').textContent=gn+' · jour de repos';$('#spT').textContent='Repos aujourd’hui 😌'}
-  else{const k=SP.KINDS[n.kind];$('#spW').textContent=gn+' · '+Math.round(SP.total(n.kind)/60)+' min';$('#spT').textContent=k.n;$('#spFig').innerHTML='<img alt="" src="sport/img/'+(SP.KINDS[n.kind].ex[0])+'.webp">'}
-  $('#spS').textContent=w+' séance'+(w>1?'s':'')+' cette semaine'+(SP.streak()>1?' · '+SP.streak()+' jours d’affilée':'')}
+  const gn=SP.GOALS[SP.goal()].n,k=SP.KINDS[n.kind],F=$('#spFig');clearInterval(spTm);
+  const ids=k?k.ex:['cool'];if(F.dataset.k!==ids.join()){F.dataset.k=ids.join();F.innerHTML=ids.map((id,i)=>`<img alt="" src="sport/img/${id}.webp"${i?'':' class="on"'}>`).join('')}
+  if(ids.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches){let i=0;spTm=setInterval(()=>{const im=F.querySelectorAll('img');if(!im.length||document.hidden)return;im[i%im.length].classList.remove('on');i++;im[i%im.length].classList.add('on')},2600)}
+  if(n.kind==='repos'||!k){$('#spW').textContent=gn+' · jour de repos';$('#spT').textContent='Repos aujourd’hui 😌'}
+  else{$('#spW').textContent=gn+' · '+Math.round(SP.total(n.kind)/60)+' min';$('#spT').textContent=k.n}
+  
+  const p=SP.progress(),cap=p.pts>=p.goalPts?p.goalPts*2:p.goalPts,pc=x=>Math.min(100,x/cap*100).toFixed(1);
+  const exp=p.first?Math.min(cap,p.days/7*3*p.ps):0,gap=Math.round(p.pts-exp);
+  const now=new Date(),dw=(now.getDay()+6)%7,days=new Set(SP.logs().map(l=>l.d));
+  const wd=['L','M','M','J','V','S','D'].map((l,i)=>{const d=new Date(now);d.setDate(now.getDate()-dw+i);const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return`<span class="${days.has(iso)?'on':''}${i===dw?' td0':''}">${l}</span>`}).join('');
+  const mon=new Date(now);mon.setDate(now.getDate()-dw);const m0=mon.getFullYear()+'-'+String(mon.getMonth()+1).padStart(2,'0')+'-'+String(mon.getDate()).padStart(2,'0'),wn=SP.logs().filter(l=>l.d>=m0&&(SP.KINDS[l.kind]||l.kind==='salle')).length,st=SP.streak();
+  $('#spS').textContent=(st>1?'🔥 '+st+' jours d’affilée · ':'')+(wn?wn+' séance'+(wn>1?'s':'')+' cette semaine':w?w+' séance'+(w>1?'s':'')+' ces 7 derniers jours':'Aucune séance cette semaine');
+  const msg=!p.first?'Lance ta 1ʳᵉ séance':p.pts>=p.goalPts?'Résultats visibles atteints 🎉':gap>=0?'<span class="ok">En avance 🔥</span>':p.eta&&gap>-p.ps?'Résultats ≈ '+p.eta+' sem.':Math.ceil(-gap/p.ps)+' séance'+(-gap>p.ps?'s':'')+' de retard';
+  const ticks=[6,12,24].filter(m=>m*p.ps<cap).map(m=>`<s style="left:${pc(m*p.ps)}%"></s>`).join('');
+  $('#spP').innerHTML=`<span class="sh">Progression<b>${p.pts}<small> / ${cap} pts</small></b></span><span class="bar"><i></i>${ticks}${p.first?`<u style="left:${pc(exp)}%" title="où tu devrais être aujourd’hui"></u>`:''}</span><span class="ft"><span>${msg}</span><span class="wd" aria-label="Séances cette semaine">${wd}</span></span>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('#spP .bar i');if(b)b.style.width=pc(p.pts)+'%'}))}
 rSport();addEventListener('sport:changed',rSport);
 
 /* ---------- bilan de la semaine ---------- */

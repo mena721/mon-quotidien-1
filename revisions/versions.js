@@ -2,6 +2,15 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "5.51",
+   "d": "2026-12-21",
+   "n": [
+    "Accueil : nouvelle carte Sport avec ta barre de progression (points, repère « aujourd’hui »)",
+    "Accueil : tes séances de la semaine en pastilles L M M J V S D et ta série 🔥",
+    "Accueil : le personnage enchaîne les exercices de la séance du jour"
+   ]
+  },
+  {
    "v": "5.41",
    "d": "2026-12-21",
    "n": [

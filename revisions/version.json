@@ -1,7 +1,22 @@
 {
- "v": "5.41",
- "build": "20261221213444",
+ "v": "5.51",
+ "build": "20261221214808",
  "notes": [
+  {
+   "b": "20261221214808",
+   "v": "5.51",
+   "t": "Accueil : nouvelle carte Sport avec ta barre de progression (points, repère « aujourd’hui »)"
+  },
+  {
+   "b": "20261221214808",
+   "v": "5.51",
+   "t": "Accueil : tes séances de la semaine en pastilles L M M J V S D et ta série 🔥"
+  },
+  {
+   "b": "20261221214808",
+   "v": "5.51",
+   "t": "Accueil : le personnage enchaîne les exercices de la séance du jour"
+  },
   {
    "b": "20261221213444",
    "v": "5.41",
@@ -186,21 +201,6 @@
    "b": "20261220193432",
    "v": "4.0",
    "t": "Prépare tes objectifs la veille ou plus tôt, reprends la liste de la veille en un geste"
-  },
-  {
-   "b": "20261220193432",
-   "v": "4.0",
-   "t": "Glisser pour supprimer (avec Annuler), mode Modifier, série de jours validés, synchro entre appareils"
-  },
-  {
-   "b": "20261220162250",
-   "v": "3.7",
-   "t": "Coach IA toujours accessible : bouton « ✨ Coach » en bas à droite de la page Sport"
-  },
-  {
-   "b": "20261220162250",
-   "v": "3.7",
-   "t": "Vraie discussion avec le coach : il se souvient de vos derniers échanges"
   }
  ]
 }
