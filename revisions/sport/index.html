@@ -68,13 +68,29 @@ h2:first-child{margin-top:0}
 .dur button[aria-pressed=true]{background:var(--sc);color:#fff}
 .tog{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:14.5px;cursor:pointer}
 .tog input{width:20px;height:20px;accent-color:var(--sc);flex:none}
-.prog .top2{display:flex;align-items:center;gap:16px}
-.prog .rg{flex:none;width:96px;height:96px;position:relative}
-.prog .rg svg{width:100%;height:100%;transform:rotate(-90deg)}
-.prog .rg circle{fill:none;stroke-width:10;stroke-linecap:round}
-.prog .rg .b0{stroke:var(--line)}.prog .rg .b1{stroke:var(--sc);transition:stroke-dashoffset 1s cubic-bezier(.22,1,.36,1)}
-.prog .rg div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:800;font-size:22px;line-height:1}
-.prog .rg small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:2px}
+.jr{margin:2px 0 0}
+.jr .jh{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.jr .jh b{font-size:30px;font-weight:850;letter-spacing:-.02em;line-height:1}.jr .jh span{color:var(--mute);font-weight:600;font-size:14px}
+.jr .jh em{margin-left:auto;font-style:normal;font-weight:800;font-size:15px;color:var(--sc)}
+.jr .tr{position:relative;height:18px;border-radius:99px;background:color-mix(in srgb,var(--ink) 9%,transparent);margin:34px 0 0;box-shadow:inset 0 1px 2px rgb(0 0 0 / .1)}
+.jr .fl{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,var(--sc2),var(--sc));transition:width 1.2s cubic-bezier(.22,1,.36,1);overflow:hidden}
+.jr .fl:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgb(255 255 255 / .35) 50%,transparent 70%);background-size:200% 100%;animation:shine 2.6s ease-in-out infinite}
+@keyframes shine{0%{background-position:150% 0}100%{background-position:-50% 0}}
+.jr .fw{position:absolute;top:0;bottom:0;border-radius:0 99px 99px 0;background:#ffb08f;opacity:0;transition:opacity .6s 1.1s}
+.jr .tk{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:color-mix(in srgb,var(--ink) 22%,transparent);z-index:1}
+.jr .tk.ok{background:#fff;box-shadow:0 0 0 1px rgb(0 0 0 / .08)}
+.jr .td{position:absolute;top:-25px;transform:translateX(-50%);font-size:11px;font-weight:750;color:var(--ink);white-space:nowrap;z-index:2}
+.jr .td:after{content:"";position:absolute;left:50%;top:15px;width:2px;height:28px;margin-left:-1px;background:var(--ink);opacity:.55;border-radius:1px}
+.jr .tl{position:relative;height:30px;margin-top:6px;font-size:11.5px;color:var(--mute);font-weight:600}
+.jr .tl span{position:absolute;top:0;transform:translateX(-50%);text-align:center;line-height:1.2;white-space:nowrap}
+.jr .tl span:first-child{left:0;transform:none;text-align:left}.jr .tl span:last-child{left:auto;right:0;transform:none;text-align:right}
+.jr .pace{margin:8px 0 0;font-size:14px;font-weight:650}
+.jr .pace.up{color:var(--ok)}
+.wk{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:54px;margin:14px 0 0}
+.wk i{display:block;border-radius:4px 4px 2px 2px;background:color-mix(in srgb,var(--sc) 38%,var(--soft));min-height:3px;height:0;transition:height .9s cubic-bezier(.22,1,.36,1)}
+.wk i.now{background:var(--sc)}
+.wkl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:4px}
+.prog .eta{margin-top:14px}
 .prog .eta b{display:block;font-size:17px;line-height:1.3}
 .prog .eta p{margin:4px 0 0;font-size:14px;color:var(--mute)}
 .ms{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:0}
@@ -328,16 +344,27 @@ const MS=[[0,'Départ','Tu as choisi ton objectif.'],[6,'≈ 2 semaines · l’h
   [72,'≈ 6 mois · ça se voit','Les autres le remarquent. Continue à monter les niveaux.']];
 let mRange=null;
 function rProg(){
-  const p=SP.progress(),C=2*Math.PI*42,M=SP.meas(),gl=SP.GOALS[SP.goal()].n;
-  const ci=MS.findIndex(m=>m[0]>p.n);
-  const eta=p.n>=p.goal?`<b>Tu as atteint le cap des résultats visibles 🎉</b><p>Compare tes photos et tes mesures. Prochain cap : ${MS[5][0]} séances.</p>`
-    :p.eta?`<b>Résultats visibles dans ≈ ${p.eta} semaine${p.eta>1?'s':''}</b><p>À ton rythme actuel (${String(p.rate).replace('.',',')} séance${p.rate>1?'s':''} par semaine). À 4 par semaine : ≈ ${Math.ceil((p.goal-p.n)/4)} semaines.</p>`
+  const p=SP.progress(),M=SP.meas(),gl=SP.GOALS[SP.goal()].n;
+  const ci=MS.findIndex(m=>m[0]*p.ps>p.pts);
+  const eta=p.pts>=p.goalPts?`<b>Tu as atteint le cap des résultats visibles 🎉</b><p>Compare tes photos et tes mesures. Prochain cap : ${MS[5][0]*p.ps} points (≈ 6 mois).</p>`
+    :p.eta?`<b>Résultats visibles dans ≈ ${p.eta} semaine${p.eta>1?'s':''}</b><p>À ton rythme actuel (${String(p.rate).replace('.',',')} séance${p.rate>1?'s':''} et ${Math.round(p.p14)} points par semaine). À 4 séances par semaine : ≈ ${Math.ceil((p.goalPts-p.pts)/(4*p.ps))} semaines.</p>`
     :`<b>Environ 12 semaines à 3 séances par semaine</b><p>${p.n?'Pas de séance ces 2 dernières semaines : reprends et l’estimation reviendra.':'Fais ta première séance : l’estimation se calcule sur ton rythme.'}</p>`;
   const first=M[0],last=M.at(-1),dB=first&&last&&first!==last&&first.bras&&last.bras?Math.round((last.bras-first.bras)*10)/10:null,dP=first&&last&&first!==last&&first.pompes!=null&&last.pompes!=null?last.pompes-first.pompes:null;
-  $('#prog').innerHTML=`<div class="top2"><div class="rg"><svg viewBox="0 0 100 100"><circle class="b0" cx="50" cy="50" r="42"/><circle class="b1" cx="50" cy="50" r="42" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div><span>${p.n}<small>/ ${p.goal} séances</small></span></div></div>
-    <div class="eta">${eta}</div></div>
+  const cap=p.pts>=p.goalPts?p.goalPts*2:p.goalPts,P=x=>Math.min(100,x/cap*100).toFixed(1),dd=(d,o)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+o);return x.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+  const exp=p.first?Math.min(cap,p.days/7*3*p.ps):0,gap=Math.round(p.pts-exp),tdy=new Date().toISOString().slice(0,10);
+  const pace=!p.first?'Fais ta première séance : la barre démarre.':gap>=0?`En avance de ${gap} point${gap>1?'s':''} sur le rythme 3 séances par semaine 🔥`:`${-gap} point${gap<-1?'s':''} de retard sur le rythme 3 séances par semaine : ${Math.ceil(-gap/p.ps)} séance${-gap>p.ps?'s':''} et tu es dans les temps.`;
+  const ticks=MS.filter(m=>m[0]&&m[0]*p.ps<=cap).map(m=>`<i class="tk${p.pts>=m[0]*p.ps?' ok':''}" style="left:${P(m[0]*p.ps)}%" title="${esc(m[1])}"></i>`).join('');
+  const wmax=Math.max(p.ps*3,...p.wk);
+  $('#prog').innerHTML=`<div class="jr"><div class="jh"><b>${p.pts}</b><span>/ ${cap} points · ${p.n} séance${p.n>1?'s':''}</span><em>${Math.round(p.pts/cap*100)} %</em></div>
+    <div class="tr" role="img" aria-label="Progression : ${p.pts} points sur ${cap}"><div class="fl"></div><div class="fw"></div>${ticks}${p.first?`<span class="td" style="left:${P(exp)}%">aujourd’hui</span>`:''}</div>
+    <div class="tl"><span>${p.first?'Départ<br>'+dd(p.first,0):'Départ'}</span>${MS.filter(m=>m[0]&&m[0]*p.ps<cap&&m[0]*p.ps/cap>.22).map(m=>`<span style="left:${P(m[0]*p.ps)}%">${m[1].split(' · ')[0].replace('≈ ','').replace('semaines','sem.')}</span>`).join('')}<span>${p.pts>=p.goalPts?'6 mois':'Résultats<br>visibles'}</span></div>
+    <p class="pace${gap>=0&&p.first?' up':''}">${pace}</p>
+    <div class="wk" aria-label="Points par semaine, 12 dernières semaines">${p.wk.map((v,i)=>`<i class="${i===11?'now':''}" data-h="${Math.round(v/wmax*100)}" title="${v} points"></i>`).join('')}</div>
+    <div class="wkl"><span>il y a 12 semaines</span><span>cette semaine : ${p.p7} pts</span></div></div>
+    <div class="eta">${eta}</div>
+    <p class="muted" style="margin:10px 0 0">1 exercice fait sur un tour = 1 point, +2 par niveau gagné. 3 tours au lieu de 2 = la barre avance plus vite.</p>
     <p class="muted" style="margin:10px 0 0">Comptent : les séances « ${esc(gl)} » (pas les séances légères) et la salle.${p.ups?` Niveaux gagnés depuis le début : +${p.ups}.`:''}</p>
-    <ul class="ms">${MS.map((m,i)=>`<li class="${p.n>=m[0]?'ok':i===ci?'cur':''}"><i>${p.n>=m[0]?'✓':''}</i><span><b>${m[1]}${m[0]?` · ${m[0]} séances`:''}</b><small>${m[2]}</small></span></li>`).join('')}</ul>
+    <ul class="ms">${MS.map((m,i)=>`<li class="${p.pts>=m[0]*p.ps?'ok':i===ci?'cur':''}"><i>${p.pts>=m[0]*p.ps?'✓':''}</i><span><b>${m[1]}${m[0]?` · ${m[0]*p.ps} pts`:''}</b><small>${m[2]}</small></span></li>`).join('')}</ul>
     <div class="mz"><h3>Mes mesures</h3><p class="muted" style="margin:0">Toutes les 2 semaines, le matin : tour de bras contracté (même bras) et pompes d’affilée. C’est ce qui montre les vrais résultats.</p>
       <div class="row2"><input id="mB" type="number" inputmode="decimal" step="0.1" min="15" max="70" placeholder="Bras (cm)" aria-label="Tour de bras en cm"><input id="mP" type="number" inputmode="numeric" min="0" max="300" placeholder="Pompes" aria-label="Pompes d’affilée"><button id="mGo">Noter</button></div>
       ${M.length?`${M.length>1?chart(M):''}${dB!=null||dP!=null?`<p style="margin:8px 0 0;font-weight:650">Depuis le ${fmtD(first.d)} : ${dB!=null?(dB>=0?'+':'')+String(dB).replace('.',',')+' cm de bras':''}${dB!=null&&dP!=null?' · ':''}${dP!=null?(dP>=0?'+':'')+dP+' pompes':''}</p>`:''}
@@ -349,7 +376,7 @@ function rProg(){
       <li>Des protéines à chaque repas (œufs, viande, poisson, laitages, lentilles) : environ 1,6 g par kilo de poids par jour.</li>
       <li>Dormir 7 à 9 h : c’est là que le muscle se construit.</li>
       <li>Quand 2 tours deviennent faciles, passe à 3 tours : plus de volume, plus de résultats.</li></ol></details>`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=$('#prog .b1');if(c)c.style.strokeDashoffset=C*(1-p.pct)}));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=$('#prog .fl'),w=$('#prog .fw');if(f)f.style.width=P(p.pts)+'%';if(w&&p.p7){w.style.left=P(Math.max(0,p.pts-p.p7))+'%';w.style.width=(P(p.pts)-P(Math.max(0,p.pts-p.p7))).toFixed(1)+'%';w.style.opacity=.55}$('#prog').querySelectorAll('.wk i').forEach(i=>i.style.height=i.dataset.h+'%')}));
   $('#mGo').onclick=()=>{const b=parseFloat(($('#mB').value||'').replace(',','.')),pp=parseInt($('#mP').value,10);
     if(!(b>=15&&b<=70)&&!(pp>=0)){toastS('Entre ton tour de bras ou ton nombre de pompes');return}
     SP.addMeas({bras:b>=15&&b<=70?Math.round(b*10)/10:null,pompes:pp>=0?pp:null});rProg();toastS('Mesure notée 💪')};
@@ -404,7 +431,7 @@ $('#aGo').onclick=()=>{
 /* ---------- séance salle ---------- */
 function rGym(){$('#gym').innerHTML=SP.gym().map((g,i)=>`<li><label><input type="checkbox" data-g="${i}"><span><b>${esc(g.n)}</b><small>${g.s}</small></span></label></li>`).join('')}
 $('#gymGo').onclick=()=>{const ok=[...$('#gym').querySelectorAll('input:checked')].map(i=>SP.gym()[+i.dataset.g]);const list=ok.length?ok:SP.gym();
-  SP.addLog({kind:'salle',label:'Séance salle · '+SP.GOALS[SP.goal()].n,min:Math.max(10,list.length*6),m:[...new Set(list.flatMap(g=>g.m))],int:'forte',src:'app'});
+  SP.addLog({kind:'salle',label:'Séance salle · '+SP.GOALS[SP.goal()].n,min:Math.max(10,list.length*6),ex:list.length*3,m:[...new Set(list.flatMap(g=>g.m))],int:'forte',src:'app'});
   $('#gym').querySelectorAll('input').forEach(i=>i.checked=false);$('#gymBox').open=false;pick=null;render();scrollTo({top:0,behavior:'smooth'})};
 /* ---------- lecteur de séance ---------- */
 let P=null,ac=null,lock=null;
@@ -446,12 +473,12 @@ $('#pSkip').onclick=()=>go(1);$('#pPrev').onclick=()=>go(-1);
 $('#pX').onclick=()=>{if(P&&P.i>P.st.length/2&&confirm('Tu as fait plus de la moitié : enregistrer la séance ?'))return finish();if(!P||confirm('Arrêter la séance ?'))close()};
 function close(){P?.stopFig?.();P=null;window.REV_BUSY=false;$('#cFab').hidden=false;$('#play').hidden=true;document.body.style.overflow='';wake(false);render()}
 function finish(){
-  const kind=P.kind,ids=K[kind].ex,secs=P.st.slice(0,Math.min(P.i+1,P.st.length)).reduce((a,s)=>a+s.d,0);P.paused=true;
+  const kind=P.kind,ids=K[kind].ex,exN=P.st.slice(0,Math.min(P.i+1,P.st.length)).filter(s=>s.type==='work').length,secs=P.st.slice(0,Math.min(P.i+1,P.st.length)).reduce((a,s)=>a+s.d,0);P.paused=true;
   $('#pRun').style.display='none';const R=$('#pRate');R.hidden=false;$('#pBar').style.width='100%';
   R.innerHTML='<h3>Bien joué 💪</h3><p style="text-align:center;opacity:.8;margin:0 0 6px">Comment c’était ? Ça règle la difficulté de la prochaine fois.</p>'+ids.map(id=>`<div class="r"><b>${E[id].n}</b><div class="seg" data-r="${id}"><button data-v="1">Facile</button><button data-v="0" aria-pressed="true">Bien</button><button data-v="-1">Trop dur</button></div></div>`).join('')+'<button class="big" id="pEnd" style="margin-top:6px">Enregistrer</button><button class="big alt" id="pCoach" style="margin-top:0;background:rgba(255,255,255,.12);color:#fff">✨ Enregistrer et en parler au coach</button>';
   R.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))));
   $('#pEnd').onclick=()=>{const rate={};R.querySelectorAll('.seg').forEach(g=>{const v=+g.querySelector('[aria-pressed=true]').dataset.v;rate[g.dataset.r]=v;if(v)SP.setLv(g.dataset.r,v)});
-    SP.addLog({kind,label:K[kind].n,min:Math.max(1,Math.round(secs/60)),rate,src:'app'});pick=null;close();beep(990,.25)};
+    SP.addLog({kind,label:K[kind].n,min:Math.max(1,Math.round(secs/60)),ex:exN,rate,src:'app'});pick=null;close();beep(990,.25)};
   $('#pCoach').onclick=()=>{$('#pEnd').click();openCoach('Je viens de finir ma séance « '+K[kind].n+' ». ')};
 }
 render();addEventListener('sport:changed',render);

@@ -10,7 +10,7 @@ const tmpV=new THREE.Vector3(),tmpV2=new THREE.Vector3(),tmpQ=new THREE.Quaterni
 const POSES=()=>window.POSES3D||{};
 
 let R=null,scene,cam,model,bones={},bind={},lens={},ready,propsG,floor,blob,curId=null,curEl=null,raf=0,t0=0,dirty=true;
-const MODEL=new URL('models/athlete.glb',document.currentScript?.src||location.href).href;
+const MODEL=new URL(window.SPORT3D_MODEL||'models/athlete.glb',document.currentScript?.src||location.href).href;
 
 function setup(){
   R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
@@ -30,12 +30,18 @@ function setup(){
   const mat=new THREE.Mesh(new THREE.BoxGeometry(.75,.012,1.95),new THREE.MeshStandardMaterial({color:0x2f3a56,roughness:.9}));mat.position.y=.006;mat.receiveShadow=true;mat.name='tapis';scene.add(mat);
   propsG=new THREE.Group();scene.add(propsG);
   ready=new Promise((ok,ko)=>new GLTFLoader().load(MODEL,g=>{
-    model=g.scene;model.traverse(o=>{
+    model=g.scene;let tex=false;model.traverse(o=>{if(o.isMesh&&[].concat(o.material).some(m=>m.map))tex=true});
+    model.traverse(o=>{
       if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
-        const joint=/joint/i.test(o.name);
-        o.material=new THREE.MeshPhysicalMaterial({color:joint?0x30343f:0xd7dbe3,roughness:joint?.35:.42,metalness:joint?.15:0,clearcoat:joint?.4:.25,clearcoatRoughness:.4,sheen:joint?0:.3,sheenColor:new THREE.Color(0xffffff)})}
-      if(o.isBone)bones[o.name.replace('mixamorig','')]=o});
+        if(tex){for(const m of [].concat(o.material)){if(m.envMapIntensity!==undefined)m.envMapIntensity=.55;if(m.roughness!==undefined)m.roughness=Math.max(m.roughness,.55)}}
+        else{const joint=/joint/i.test(o.name);
+        o.material=new THREE.MeshPhysicalMaterial({color:joint?0x30343f:0xd7dbe3,roughness:joint?.35:.42,metalness:joint?.15:0,clearcoat:joint?.4:.25,clearcoatRoughness:.4,sheen:joint?0:.3,sheenColor:new THREE.Color(0xffffff)})}}
+      if(o.isBone)bones[o.name.replace(/^mixamorig:?/,'')]=o});
+    {const al={HeadTop_End:'Head',LeftToe_End:'LeftToeBase',RightToe_End:'RightToeBase'};for(const k in al)if(!bones[k])bones[k]=bones[al[k]]}
     scene.add(model);model.updateMatrixWorld(true);
+    /* personnage humain : même taille et même orientation que le modèle d'origine */
+    {const w=n=>bones[n].getWorldPosition(new THREE.Vector3());if(w('LeftUpLeg').x<w('RightUpLeg').x){model.rotation.y+=Math.PI;model.updateMatrixWorld(true)}
+     const hy=w('Hips').y-Math.min(w('LeftToeBase').y,w('RightToeBase').y)+.05;const k=1.0/hy;if(Math.abs(k-1)>.03){model.scale.multiplyScalar(k);model.updateMatrixWorld(true)}}
     for(const[k,b]of Object.entries(bones)){bind[k]={q:b.quaternion.clone(),p:b.position.clone()}}
     const wp=n=>bones[n].getWorldPosition(new THREE.Vector3());
     lens.arm=wp('LeftArm').distanceTo(wp('LeftForeArm'));lens.fore=wp('LeftForeArm').distanceTo(wp('LeftHand'));

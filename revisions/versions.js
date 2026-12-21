@@ -2,6 +2,16 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "5.41",
+   "d": "2026-12-21",
+   "n": [
+    "Sport : un vrai personnage humain montre les mouvements (à la place du robot)",
+    "Sport : nouvelle barre de progression qui avance avec chaque exercice fait, repères 2/4/8/12 semaines et marqueur « aujourd’hui »",
+    "Sport : tu vois si tu es en avance ou en retard sur le rythme 3 séances par semaine",
+    "Sport : histogramme des points des 12 dernières semaines"
+   ]
+  },
+  {
    "v": "5.31",
    "d": "2026-12-21",
    "n": [

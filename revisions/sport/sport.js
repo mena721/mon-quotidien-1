@@ -200,14 +200,21 @@ function delMeas(id){const x=S.meas.find(m=>m.id===id);if(x){x.del=1;x.u=Date.no
 const meas=()=>S.meas.filter(m=>!m.del).sort((a,b)=>a.d.localeCompare(b.d)||a.u-b.u);
 /* séances « qui comptent » pour l'objectif : celles du programme (pas les légères) et la salle */
 const GOAL_N=36; /* ≈ 12 semaines à 3 séances : le moment où un débutant régulier voit d'habitude la différence */
+/* points de progression : 1 point par exercice fait (un exercice × un tour), +2 par niveau gagné */
+function exOf(l){if(l.ex>=0)return l.ex;const K=KINDS[l.kind];return K?K.ex.length*2:l.kind==='salle'?10:0}
 function progress(){
   const ROT=rot(),L=logs().filter(l=>ROT.includes(l.kind)||l.kind==='salle');
   const first=L[0]?.d||null,t=today(),n=L.length;
-  const r14=L.filter(l=>diff(t,l.d)<14).length/2;      /* séances par semaine sur les 2 dernières semaines */
+  const r14=L.filter(l=>diff(t,l.d)<14).length/2;
   const weeks=first?Math.floor(diff(t,first)/7)+1:0;
-  const left=Math.max(0,GOAL_N-n),eta=left&&r14>0?Math.ceil(left/r14):null;
   const ups=Object.keys(S.lv).filter(id=>ROT.some(k=>KINDS[k].ex.includes(id))).reduce((a,id)=>a+Math.max(0,lv(id)-1),0);
-  return{n,goal:GOAL_N,first,weeks,rate:r14,eta,ups,pct:Math.min(1,n/GOAL_N)}}
+  const ps=Math.round(ROT.reduce((a,k)=>a+KINDS[k].ex.length,0)/Math.max(1,ROT.length)*2)||8;
+  const goalPts=GOAL_N*ps,exN=L.reduce((a,l)=>a+exOf(l),0),pts=exN+ups*2;
+  const p14=L.filter(l=>diff(t,l.d)<14).reduce((a,l)=>a+exOf(l),0)/2,p7=L.filter(l=>diff(t,l.d)<7).reduce((a,l)=>a+exOf(l),0);
+  const left=Math.max(0,goalPts-pts),eta=left&&p14>0?Math.ceil(left/p14):null;
+  const days=first?diff(t,first)+1:0,tPct=Math.min(1,days/(GOAL_N/3*7));
+  const wk=[];for(let i=11;i>=0;i--)wk.push(L.filter(l=>{const d=diff(t,l.d);return d>=i*7&&d<i*7+7}).reduce((a,l)=>a+exOf(l),0));
+  return{n,goal:GOAL_N,first,weeks,rate:r14,eta,ups,ps,pts,exN,goalPts,p7,p14,days,tPct,wk,pct:Math.min(1,pts/goalPts)}}
 function clearChat(){S.chat=[];S.chatU=Date.now();save()}
 function setGoal(g){if(GOALS[g]){S.goal=g;S.goalU=Date.now();S.obj=1;S.cfgU=Date.now();S.plan=S.plan.filter(p=>p.kind==='repos'||rot().includes(p.kind)||p.kind==='L');save();syncObj()}}
 function merge(A,B){if(!A||!B)return A||B;
@@ -217,5 +224,5 @@ function merge(A,B){if(!A||!B)return A||B;
   const gA=(A.goalU||0)>=(B.goalU||0)?A:B,cA=(A.cfgU||0)>=(B.cfgU||0)?A:B;
   const mm=new Map();for(const m of [...(A.meas||[]),...(B.meas||[])]){const o=mm.get(m.id);if(!o||(m.u||0)>(o.u||0))mm.set(m.id,m)}
   return{meas:[...mm.values()],rounds:cA.rounds,obj:cA.obj,cfgU:cA.cfgU,lv:lvl,log:[...byId.values()].sort((a,b)=>a.d.localeCompare(b.d)||a.t-b.t),plan:newer.plan||[],coach:newer.coach,gym:newer.gym,goal:gA.goal,goalU:gA.goalU,chat:(((A.chat||[]).at(-1)?.at||A.chatU||0)>=((B.chat||[]).at(-1)?.at||B.chatU||0)?A.chat:B.chat)||[],chatU:Math.max(A.chatU||0,B.chatU||0),at:Math.max(A.at||0,B.at||0)}}
-window.SPORT={rounds,setCfg,syncObj,addMeas,delMeas,meas,progress,clearChat,KEY,EX,KINDS,GOALS,goal,rot,setGoal,gym:()=>GYMS[goal()]||GYM,GYM,WARM,COOL,state:()=>S,save,lv,setLv,addLog,delLog,logs,next,steps,total,week,streak,coach,manual,merge,today,diff,nom,NOMS};
+window.SPORT={exOf,rounds,setCfg,syncObj,addMeas,delMeas,meas,progress,clearChat,KEY,EX,KINDS,GOALS,goal,rot,setGoal,gym:()=>GYMS[goal()]||GYM,GYM,WARM,COOL,state:()=>S,save,lv,setLv,addLog,delLog,logs,next,steps,total,week,streak,coach,manual,merge,today,diff,nom,NOMS};
 })();

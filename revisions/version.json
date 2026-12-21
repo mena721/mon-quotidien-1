@@ -1,7 +1,27 @@
 {
- "v": "5.31",
- "build": "20261221205751",
+ "v": "5.41",
+ "build": "20261221213444",
  "notes": [
+  {
+   "b": "20261221213444",
+   "v": "5.41",
+   "t": "Sport : un vrai personnage humain montre les mouvements (à la place du robot)"
+  },
+  {
+   "b": "20261221213444",
+   "v": "5.41",
+   "t": "Sport : nouvelle barre de progression qui avance avec chaque exercice fait, repères 2/4/8/12 semaines et marqueur « aujourd’hui »"
+  },
+  {
+   "b": "20261221213444",
+   "v": "5.41",
+   "t": "Sport : tu vois si tu es en avance ou en retard sur le rythme 3 séances par semaine"
+  },
+  {
+   "b": "20261221213444",
+   "v": "5.41",
+   "t": "Sport : histogramme des points des 12 dernières semaines"
+  },
   {
    "b": "20261221205751",
    "v": "5.31",
@@ -181,26 +201,6 @@
    "b": "20261220162250",
    "v": "3.7",
    "t": "Vraie discussion avec le coach : il se souvient de vos derniers échanges"
-  },
-  {
-   "b": "20261220162250",
-   "v": "3.7",
-   "t": "Suggestions en un clic : salle, fatigue, courbatures, alimentation, planning…"
-  },
-  {
-   "b": "20261220162250",
-   "v": "3.7",
-   "t": "Bouton « Demande au coach » sur la séance du jour et à la fin d'une séance"
-  },
-  {
-   "b": "20261220161600",
-   "v": "3.6",
-   "t": "Minuteur de séance bien cadré sur tous les écrans : sur ordi, le personnage est à gauche et le minuteur à droite, et les boutons ne sont plus coupés"
-  },
-  {
-   "b": "20261220160922",
-   "v": "3.5",
-   "t": "Sport : choisis ton objectif à l’arrivée (gros bras, abdos, pectoraux, jambes, cardio, dos, corps complet), avec un programme pour chacun"
   }
  ]
 }
