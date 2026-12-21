@@ -2,6 +2,13 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "5.61",
+   "d": "2026-12-21",
+   "n": [
+    "Partiels : lundi 21 allégé à un seul exercice (annale 2022 de Méthodes), le reste passe à mardi en version condensée (1h15 au lieu de 3h30)"
+   ]
+  },
+  {
    "v": "5.51",
    "d": "2026-12-21",
    "n": [

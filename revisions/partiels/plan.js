@@ -9,11 +9,11 @@ window.PLAN2={phases:[
  {from:'2027-01-04',to:'2027-01-15',n:'Semaines de cours : 30 min par jour',d:'Un exercice sans aide chaque jour, en tournant sur les matières pour ne rien oublier.'},
  {from:'2027-01-16',to:'2027-01-20',n:'Dernière ligne droite',d:'Le dernier week-end, puis les relectures la veille de chaque examen.'}],
 days:[
-{d:'2026-12-21',t:[
- ['m1','methodes','Survol des slides des chapitres 4 et 5 (schémas, consistance, stabilité, ordre)',90,1,0],
- ['m2a','methodes','Annale 2022 avec le corrigé : le premier exercice',30,1,1],
- ['m2b','methodes','Annale 2022 avec le corrigé : le reste du sujet',120,0,1]]},
-{d:'2026-12-22',t:[
+{d:'2026-12-21',note:'Journée allégée : juste un exercice, le reste passe à demain en version condensée.',t:[
+ ['m2a','methodes','Annale 2022 avec le corrigé : le premier exercice',30,1,1]]},
+{d:'2026-12-22',note:'Avec le rattrapage condensé de lundi en Méthodes numériques (1h15).',t:[
+ ['m1','methodes','Condensé de lundi : chapitres 4 et 5, seulement les schémas à connaître et les définitions de consistance, stabilité et ordre',45,0,0],
+ ['m2b','methodes','Condensé de lundi : reste de l’annale 2022, lire le corrigé et refaire seulement les étapes clés (sujet complet refait le 17 janvier)',30,0,1],
  ['f1','fourier','Outils de Lebesgue : convergence dominée, Fubini-Tonelli, dérivation sous l’intégrale',90,1,0],
  ['f3a','fourier','TD2 : refaire un exercice en s’aidant du corrigé',30,1,1],
  ['f3b','fourier','TD2 : le reste du corrigé',30,0,1],

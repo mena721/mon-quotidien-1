@@ -36,7 +36,7 @@ if hf.exists():
         if n not in e['n']:
             e['n'].append(n)
     hf.write_text(head + 'window.REV_VERSIONS=' + json.dumps(H, ensure_ascii=False, indent=1) + ';\n')
-msg = ("Révisions " if normal else "Bêta ") + f"{v} : " + ' ; '.join(notes) + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_019Qgs71R53UaqvGEUKDDZWB"
+msg = ("Révisions " if normal else "Bêta ") + f"{v} : " + ' ; '.join(notes) + "\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_019Qgs71R53UaqvGEUKDDZWB"
 subprocess.run(['git', '-C', root, 'add', '-A'], check=True)
 subprocess.run(['git', '-C', root, '-c', 'user.name=mena721', '-c', 'user.email=mena721@users.noreply.github.com', 'commit', '-qm', msg], check=True)
 subprocess.run(['git', '-C', root, 'push', '-q', 'origin', 'main'], check=True)
