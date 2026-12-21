@@ -2,6 +2,16 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "5.0",
+   "d": "2026-12-21",
+   "n": [
+    "Nouveau look « Halo » sur tous les onglets : fond clair avec un halo de la couleur de l'onglet, cartes en verre, grands titres",
+    "Chaque onglet garde sa couleur : Sport orange, Objectifs ambre, Partiels prune et or, Anglais rouge, Cours bleu",
+    "Boutons retour en pastille et boutons d'action en dégradé, partout pareil",
+    "Mode sombre harmonisé sur tous les onglets, Réglages compris"
+   ]
+  },
+  {
    "v": "4.5",
    "d": "2026-12-21",
    "n": [

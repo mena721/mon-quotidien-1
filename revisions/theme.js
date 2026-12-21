@@ -18,7 +18,7 @@ function set(patch){const v={...get(),...patch};try{localStorage.setItem(KEY,JSO
 function apply(v){
   v=v||get();const r=document.documentElement,p=PRESETS[v.preset]||PRESETS.ocean,night=v.mode==='nuit';
   if(v.mode==='clair')r.dataset.theme='light';else if(v.mode==='sombre'||night)r.dataset.theme='dark';else delete r.dataset.theme;
-  r.dataset.motion=v.motion;
+  r.dataset.motion=v.motion;r.dataset.night=night?'1':'';
   const mix=(c,k)=>night?`color-mix(in srgb,${c} ${k}%,#000)`:c;
   r.style.setProperty('--c0',mix(p.c0,60));r.style.setProperty('--c1',mix(p.c1,60));r.style.setProperty('--c2',mix(p.c2,60));
   r.style.setProperty('--hot',mix(p.hot,80));r.style.setProperty('--hot2',mix(p.hot2,80));r.style.setProperty('--hot3',mix(p.hot3,80));r.style.setProperty('--hotl',p.hotl);
@@ -33,7 +33,7 @@ apply();
 addEventListener('storage',e=>{if(e.key===KEY)apply()});
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…). Passer au chiffre entier suivant (5.0…) seulement après l'accord de l'utilisateur */
-window.REV_VERSION='4.5';window.REV_BUILD='20261221181632';
+window.REV_VERSION='5.0';window.REV_BUILD='20261221183128';
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
 /* Mise à jour en direct : dès qu'une nouvelle version est en ligne, la page se recharge toute seule

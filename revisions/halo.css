@@ -1,0 +1,103 @@
+/* ==========================================================================
+   Version 5.0 · direction « Halo » : la même ossature dans tous les onglets.
+   Fond clair (ou sombre) avec un halo de la couleur de l'onglet, cartes
+   translucides, grand titre, bouton retour en pastille, boutons pleins.
+   Chaque page met sur <body> : class="halo pg-xxx" ; --a et --a2 = ses couleurs.
+   Chargé après le <style> de la page : il en reprend les variables.
+   ========================================================================== */
+:root{--h0:light-dark(#f6f6f9,#0b0c14);--hcard:light-dark(rgba(255,255,255,.74),rgba(32,34,52,.66));--hedge:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.07));
+  --hsh:0 10px 26px -18px light-dark(rgba(18,19,32,.38),rgba(0,0,0,.8));--hink:light-dark(#121320,#f1f1f6);--hmute:light-dark(#5e6075,#a3a5b8)}
+:root[data-night="1"]{--h0:#000;--hcard:rgba(26,23,19,.82);--hedge:rgba(255,255,255,.05);--hink:#ece4d6;--hmute:#a69d8b}
+html{background:var(--h0)}
+body.halo{background:transparent!important;--bg:light-dark(#ffffff,#1a1c2b);--soft:var(--hcard);--ink:var(--hink);--mute:var(--hmute);--line:light-dark(rgba(18,19,32,.1),rgba(255,255,255,.1));color:var(--ink)}
+:root[data-night="1"] body.halo{--bg:#14110e}
+body.halo:before{content:"";position:fixed;inset:-10vh 0 auto 0;height:80vh;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 62% at 88% 0%,color-mix(in srgb,var(--a) 34%,transparent),transparent 72%),radial-gradient(80% 50% at 0% 12%,color-mix(in srgb,var(--a2) 22%,transparent),transparent 72%)}
+:root[data-night="1"] body.halo:before{opacity:.55}
+
+/* couleurs des onglets */
+.pg-home,.pg-cours,.pg-regl{--a:var(--c2);--a2:var(--hot)}
+.pg-mat{--a:var(--sc,var(--c2));--a2:var(--hot)}
+.pg-ang{--a:var(--hot);--a2:var(--c2)}
+.pg-sport{--a:#f0502c;--a2:#ff9a3d}
+.pg-obj{--a:#d9820b;--a2:#f2b33d}
+.pg-part{--a:#7a3592;--a2:#d0a44a}
+
+/* ---------- en-tête commun : plus de bandeau, le titre se pose sur le halo ---------- */
+body.halo header{background:none!important;color:var(--ink)!important;box-shadow:none!important;overflow:visible}
+body.halo header:before,body.halo header:after{display:none!important}
+body.halo h1{color:var(--ink);letter-spacing:-.03em}
+body.halo header p{opacity:1;color:var(--mute)}
+/* surtitre (date, matière…) */
+.hx-ey{display:block;font-size:12px!important;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--a)!important}
+
+/* ---------- bouton retour en pastille, identique partout ---------- */
+body.halo .back,body.halo .top a:first-child,body.halo .bk{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 15px 0 11px;margin:4px 0 8px;border-radius:99px;
+  background:var(--hcard);box-shadow:0 0 0 1px var(--hedge),var(--hsh);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink)!important;opacity:1;font-weight:650;font-size:15px;text-decoration:none}
+
+/* ---------- cartes translucides ---------- */
+.hx-card{background:var(--hcard)!important;box-shadow:0 0 0 1px var(--hedge),var(--hsh)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--hcard:light-dark(rgba(255,255,255,.93),rgba(32,34,52,.95))}}
+
+/* ---------- boutons pleins dans la couleur de l'onglet ---------- */
+.hx-btn{background:linear-gradient(150deg,var(--a2),var(--a))!important;color:#fff!important;box-shadow:0 8px 18px -10px var(--a)!important;border:0!important}
+
+/* ======================= ACCUEIL (et vue Cours) ======================= */
+.pg-home header{padding-bottom:6px!important}
+.pg-home #gear{background:var(--hcard);box-shadow:0 0 0 1px var(--hedge),var(--hsh);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pg-home #gear svg{stroke:var(--ink)}
+.pg-home .og,.pg-home .s.ma,.pg-home .s.sj,.pg-home .strip a,.pg-home .td,.pg-home .s.en{background:var(--hcard)!important;box-shadow:0 0 0 1px var(--hedge),var(--hsh)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--ink)}
+.pg-home .strip a.now{box-shadow:0 0 0 2px var(--sc),var(--hsh)!important}
+.pg-home .td:after,.pg-home .en:after{display:none}
+.pg-home .td .w{color:var(--sc);opacity:1}
+.pg-home .td small{color:var(--mute);opacity:1}
+.pg-home .td .pr,.pg-home .en .pr{background:var(--line)}
+.pg-home .td .pr i{background:var(--sc)}
+.pg-home .td .cta{background:linear-gradient(150deg,color-mix(in srgb,var(--sc) 70%,#fff),var(--sc));color:#fff;box-shadow:0 8px 16px -10px var(--sc)}
+.pg-home .big2 .art{color:var(--sc);opacity:.85}
+.pg-home .big2 .art.fig img{filter:drop-shadow(0 8px 12px rgba(0,0,0,.18))}
+.pg-home .s.en .ic{background:linear-gradient(150deg,var(--hot2),var(--hot));color:#fff}
+.pg-home .s.en small{color:var(--mute);opacity:1}
+.pg-home .go{background:var(--bg)!important}.pg-home .go svg{stroke:var(--ink)!important}
+.pg-home .sj .ic{background:linear-gradient(150deg,color-mix(in srgb,var(--sc) 65%,#fff),var(--sc))}
+
+/* ======================= SPORT ======================= */
+.pg-sport header{padding-bottom:6px!important}
+.pg-sport .stats div{background:var(--hcard);box-shadow:0 0 0 1px var(--hedge),var(--hsh);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pg-sport .stats b{color:var(--a)}
+.pg-sport .stats small{color:var(--mute);opacity:1}
+.pg-sport .card{background:var(--hcard);box-shadow:0 0 0 1px var(--hedge),var(--hsh);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.pg-sport .big:not(.alt){background:linear-gradient(150deg,var(--a2),var(--a));box-shadow:0 10px 20px -12px var(--a)}
+.pg-sport .exl i{background:linear-gradient(150deg,var(--a2),var(--a))}
+.pg-sport .goals button{background:var(--hcard);box-shadow:0 0 0 1px var(--hedge),var(--hsh)}
+
+/* ======================= OBJECTIFS ======================= */
+.pg-obj .wrap>.top a{margin:0}
+
+/* ======================= PARTIELS ======================= */
+.pg-part .hero{background:none!important;color:var(--ink);padding:6px 2px 4px!important}
+.pg-part .hero:before,.pg-part .hero:after{display:none!important}
+.pg-part .hero .sub{color:var(--mute);opacity:1}
+.pg-part .cd div{background:var(--hcard)!important;border:0!important;box-shadow:0 0 0 1px var(--hedge),var(--hsh);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pg-part .cd b{color:var(--a)!important}
+.pg-part .cd small{color:var(--mute);opacity:1}
+.pg-part .bar{background:var(--line)!important}
+.pg-part .seg{background:var(--hcard)!important;box-shadow:0 0 0 1px var(--hedge),0 0 0 8px transparent!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pg-part .seg button[aria-selected=true]{background:var(--bg)}
+.pg-part .today,.pg-part .late,.pg-part .vs,.pg-part .it,.pg-part .f,.pg-part .chips button,.pg-part .search{background:var(--hcard)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pg-part .it.exam{background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--foil) border-box!important}
+.pg-part .obj{background:linear-gradient(150deg,var(--a2),var(--a))!important;color:#fff!important}
+.pg-part .top a:first-child{margin:0}
+
+/* ======================= ANGLAIS ======================= */
+.pg-ang header .bt,.pg-ang header button,.pg-ang header a{color:var(--ink)}
+.pg-ang #back,.pg-ang #gear,.pg-ang #menu,.pg-regl #back{background:var(--hcard)!important;color:var(--ink)!important;border-radius:99px!important;box-shadow:0 0 0 1px var(--hedge),var(--hsh);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pg-ang #back svg,.pg-ang #gear svg,.pg-ang #menu svg,.pg-regl #back svg{stroke:var(--ink)!important}
+.pg-ang .hero{color:var(--ink);background:linear-gradient(150deg,color-mix(in srgb,var(--a) 14%,var(--bg)),var(--hcard))!important;box-shadow:0 0 0 1px var(--hedge),var(--hsh)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.pg-ang .hero p{color:var(--mute);opacity:1}
+.pg-ang .hero .big .bg{stroke:var(--line)}
+.pg-ang .fmt span{background:color-mix(in srgb,var(--a) 12%,transparent);color:var(--ink)}
+.pg-ang .cont{background:linear-gradient(150deg,var(--a2),var(--a))}
+
+/* ======================= RÉGLAGES / MATIÈRES ======================= */
+.pg-regl .card,.pg-mat .card{background:var(--hcard);box-shadow:0 0 0 1px var(--hedge),var(--hsh);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}

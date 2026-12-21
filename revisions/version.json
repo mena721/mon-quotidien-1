@@ -1,7 +1,27 @@
 {
- "v": "4.5",
- "build": "20261221181632",
+ "v": "5.0",
+ "build": "20261221183128",
  "notes": [
+  {
+   "b": "20261221183128",
+   "v": "5.0",
+   "t": "Nouveau look « Halo » sur tous les onglets : fond clair avec un halo de la couleur de l'onglet, cartes en verre, grands titres"
+  },
+  {
+   "b": "20261221183128",
+   "v": "5.0",
+   "t": "Chaque onglet garde sa couleur : Sport orange, Objectifs ambre, Partiels prune et or, Anglais rouge, Cours bleu"
+  },
+  {
+   "b": "20261221183128",
+   "v": "5.0",
+   "t": "Boutons retour en pastille et boutons d'action en dégradé, partout pareil"
+  },
+  {
+   "b": "20261221183128",
+   "v": "5.0",
+   "t": "Mode sombre harmonisé sur tous les onglets, Réglages compris"
+  },
   {
    "b": "20261221181632",
    "v": "4.5",
@@ -181,26 +201,6 @@
    "b": "20261220145653",
    "v": "3.2",
    "t": "Coach IA : raconte ce que tu as fait en plus, il adapte ton planning et tes niveaux"
-  },
-  {
-   "b": "20261220131256",
-   "v": "3.1",
-   "t": "Les formules de Méthodes numériques et d'Analyse de Fourier sont maintenant écrites en LaTeX, dans les fiches, les cartes et le quiz"
-  },
-  {
-   "b": "20261220123656",
-   "v": "3.0",
-   "t": "4 nouvelles matières tirées de ton document de fiches : Méthodes numériques, Analyse de Fourier, Bases de données, Python"
-  },
-  {
-   "b": "20261220123656",
-   "v": "3.0",
-   "t": "Nouveau : planning des partiels sur l'accueil, avec la fiche du jour et ses tâches à cocher"
-  },
-  {
-   "b": "20261220123656",
-   "v": "3.0",
-   "t": "Pour chaque matière : fiches, cartes de révision qui reviennent au bon moment, et quiz"
   }
  ]
 }
