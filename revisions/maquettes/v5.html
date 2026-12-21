@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Maquettes 5.0 · harmonisation</title>
+<style>
+*{box-sizing:border-box;margin:0;min-width:0}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:#e9e7e2;color:#16151a;-webkit-font-smoothing:antialiased}
+.page{max-width:1500px;margin:0 auto;padding:28px 18px 60px}
+.page>h1{font-size:30px;letter-spacing:-.02em}
+.page>p{color:#5f5d66;max-width:760px;margin-top:6px}
+.dir{margin-top:40px}
+.dir h2{font-size:24px;letter-spacing:-.02em}
+.dir h2 small{font-size:14px;font-weight:600;color:#7a7782;margin-left:8px;letter-spacing:0}
+.dir>p{color:#5f5d66;max-width:820px;margin:6px 0 16px;font-size:15px}
+.row{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 18px;scroll-snap-type:x mandatory}
+.ph{flex:none;width:300px;height:620px;border-radius:38px;overflow:hidden;position:relative;scroll-snap-align:start;box-shadow:0 0 0 7px #1b1a1f,0 20px 40px -18px rgba(0,0,0,.45);margin:7px;font-size:13px}
+.cap{text-align:center;font-size:13px;font-weight:650;color:#4b4952;margin-top:4px}
+.col{flex:none;display:flex;flex-direction:column}
+.scr{height:100%;overflow:hidden;padding:44px 16px 16px;position:relative}
+.sb{position:absolute;top:12px;left:24px;right:24px;display:flex;justify-content:space-between;font-size:12px;font-weight:650;z-index:3}
+/* ---------- briques communes ---------- */
+.bk{display:inline-flex;align-items:center;gap:4px;font-weight:650;font-size:13px;height:30px;padding:0 11px 0 8px;border-radius:99px}
+.ey{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.tt{font-size:30px;font-weight:780;letter-spacing:-.03em;line-height:1.05;margin-top:4px}
+.st{font-size:13px;opacity:.75;margin-top:2px}
+.cd{border-radius:20px;padding:13px 14px;margin-top:10px;position:relative;overflow:hidden}
+.cd b{display:block;font-size:15.5px;letter-spacing:-.01em}
+.cd small{display:block;font-size:12px;opacity:.7}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.tiles div{border-radius:14px;padding:8px 10px}
+.tiles b{display:block;font-size:19px;font-weight:750}
+.tiles small{font-size:10.5px;opacity:.75;line-height:1.2;display:block}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:99px;font-weight:700;font-size:12.5px;margin-top:9px}
+.li{display:grid;grid-template-columns:20px 1fr;gap:9px;align-items:start;padding:9px 11px;border-radius:14px;margin-top:6px}
+.ck{width:20px;height:20px;border-radius:6px;border:2px solid currentColor;opacity:.35}
+.ck.on{opacity:1;border:0;display:grid;place-items:center;color:#fff}
+.ck.on:after{content:"✓";font-size:12px;font-weight:900}
+.li p{font-size:12.5px;line-height:1.3}
+.li em{font-style:normal;font-size:10.5px;font-weight:750}
+.seg{display:flex;padding:3px;border-radius:12px;margin-top:12px}
+.seg span{flex:1;text-align:center;font-size:12px;font-weight:650;padding:6px 0;border-radius:9px;opacity:.6}
+.seg span.on{opacity:1}
+.bar{height:5px;border-radius:3px;margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px}
+.mark{position:absolute;right:-6px;bottom:-22px;font:italic 800 110px/1 Georgia,serif;opacity:.12;pointer-events:none}
+.gauge{display:block;margin:6px auto 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pill{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.12em;padding:3px 7px;border-radius:5px}
+.foil{background:linear-gradient(110deg,#b8862b,#f3d27a 25%,#c3923a 45%,#fff1c2 55%,#c3923a 65%,#e9c46a 85%,#a8741f);color:#2a1a04}
+.ex{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:13px;margin-top:6px}
+.ex i{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;color:#fff}
+.ex b{font-size:13px;display:block}.ex small{font-size:11px;opacity:.65}
+.ring{flex:none}
+.flex{display:flex;align-items:center;gap:12px}
+.tab{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;justify-content:space-around;align-items:center;font-size:10px;font-weight:650;padding-bottom:6px}
+.tab span{display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.5}
+.tab span.on{opacity:1}
+.tab i{width:20px;height:20px;border-radius:7px;display:block}
+
+/* ============ A · Papier ============ */
+.A .scr{background:#f6f3ec;color:#1a1720}
+.A .bk{background:#fff;box-shadow:0 0 0 1px #e6dfd2}
+.A .ey{color:var(--a)}
+.A .cd{background:#fff;box-shadow:0 0 0 1px #ebe4d8}
+.A .cd.hero{box-shadow:0 0 0 1.5px var(--a)}
+.A .cd.hero:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--a)}
+.A .tiles div{background:#fff;box-shadow:0 0 0 1px #ebe4d8}
+.A .tiles b{color:var(--a)}
+.A .btn{background:#1a1720;color:#f6f3ec}
+.A .li{background:#fff;box-shadow:0 0 0 1px #ebe4d8;color:#1a1720}
+.A .ck.on{background:var(--a)}
+.A .seg{background:#ece6da}.A .seg span.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.A .bar{background:#ece6da}.A .bar i{background:var(--a)}
+.A .ex{background:#fff;box-shadow:0 0 0 1px #ebe4d8}.A .ex i{background:var(--a)}
+.A .mark{color:var(--a);opacity:.1}
+.A .tab{background:rgba(246,243,236,.92);border-top:1px solid #e6dfd2}.A .tab i{background:#cfc6b6}.A .tab .on i{background:var(--a)}
+
+/* ============ B · Bandeau ============ */
+.B .scr{background:#f4f5f9;color:#141626;padding:0}
+.B .hd{background:linear-gradient(150deg,var(--a) 0%,var(--a2) 100%);color:#fff;padding:44px 16px 18px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+.B .hd .mark{color:#fff;opacity:.14;bottom:-30px}
+.B .bd{padding:4px 16px 16px}
+.B .bk{background:rgba(255,255,255,.2);color:#fff}
+.B .hd .ey{color:rgba(255,255,255,.8)}
+.B .bd .ey{color:var(--a)}
+.B .cd{background:#fff;box-shadow:0 6px 16px -10px rgba(20,22,38,.25)}
+.B .cd.hero{background:linear-gradient(150deg,var(--a),var(--a2));color:#fff}
+.B .tiles div{background:rgba(255,255,255,.17)}
+.B .btn{background:var(--a);color:#fff}
+.B .cd.hero .btn{background:#fff;color:var(--a)}
+.B .li{background:#fff;box-shadow:0 4px 12px -9px rgba(20,22,38,.3)}
+.B .ck.on{background:var(--a)}
+.B .seg{background:#e6e8f0}.B .seg span.on{background:#fff}
+.B .bar{background:rgba(255,255,255,.25)}.B .bar i{background:#fff}
+.B .bd .bar{background:#e6e8f0}.B .bd .bar i{background:var(--a)}
+.B .ex{background:#fff}.B .ex i{background:var(--a)}
+.B .cd.hero .ey{color:rgba(255,255,255,.85)}
+.B .cd.hero .ex{background:rgba(255,255,255,.16);color:#fff}.B .cd.hero .ex i{background:#fff;color:var(--a)}
+.B .cd.hero .li{background:rgba(255,255,255,.94);color:#141626}
+.B .cd.hero .seg{background:rgba(255,255,255,.2)}.B .cd.hero .seg span{color:#fff}.B .cd.hero .seg span.on{background:#fff;color:var(--a)}
+.B .bd .tiles div{background:#fff;box-shadow:0 4px 12px -9px rgba(20,22,38,.3)}.B .bd .tiles b{color:var(--a)}
+.B .cd.hero .tiles div{background:rgba(255,255,255,.18)}.B .cd.hero .tiles b{color:#fff}
+.B .cd.hero .mark{color:#fff;opacity:.15}
+.B .tab{background:#fff;border-top:1px solid #e6e8f0}.B .tab i{background:#c9cde0}.B .tab .on i{background:var(--a)}
+
+/* ============ C · Halo ============ */
+.C .scr{background:radial-gradient(130% 55% at 85% 0%,color-mix(in srgb,var(--a) 30%,transparent),transparent 70%),radial-gradient(90% 40% at 0% 8%,color-mix(in srgb,var(--a2) 22%,transparent),transparent 70%),#f7f7fa;color:#121320}
+.C .bk{background:rgba(255,255,255,.65);backdrop-filter:blur(10px);box-shadow:0 0 0 1px rgba(255,255,255,.8)}
+.C .ey{color:var(--a)}
+.C .cd{background:rgba(255,255,255,.72);backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(255,255,255,.9),0 10px 24px -16px rgba(18,19,32,.35)}
+.C .cd.hero{background:linear-gradient(150deg,color-mix(in srgb,var(--a) 16%,#fff),rgba(255,255,255,.75))}
+.C .tiles div{background:rgba(255,255,255,.72);box-shadow:0 0 0 1px rgba(255,255,255,.9)}
+.C .tiles b{color:var(--a)}
+.C .btn{background:var(--a);color:#fff;box-shadow:0 6px 14px -6px var(--a)}
+.C .li{background:rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(255,255,255,.9)}
+.C .ck.on{background:var(--a)}
+.C .seg{background:rgba(255,255,255,.55)}.C .seg span.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.C .bar{background:rgba(18,19,32,.08)}.C .bar i{background:linear-gradient(90deg,var(--a2),var(--a))}
+.C .ex{background:rgba(255,255,255,.75)}.C .ex i{background:linear-gradient(150deg,var(--a2),var(--a))}
+.C .mark{color:var(--a);opacity:.13}
+.C .tab{background:rgba(255,255,255,.7);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.9)}.C .tab i{background:#c9cad6}.C .tab .on i{background:var(--a)}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Version 5.0 : trois façons d’harmoniser l’appli</h1>
+  <p>Même ossature partout (bouton retour, grand titre, cartes, boutons, cases à cocher, compteurs), et chaque onglet garde sa couleur et son signe à lui : ∫ pour les cours, l’anneau pour le sport, la jauge pour les objectifs, l’or pour les partiels, « EN » pour l’anglais. Fais défiler chaque ligne horizontalement.</p>
+  <div id="dirs"></div>
+</div>
+<script>
+const TABS=[
+ {id:'home',n:'Accueil',a:'#24346f',a2:'#3e56b5',mk:'☀'},
+ {id:'cours',n:'Cours',a:'#3b5bdb',a2:'#6a3fc4',mk:'∫'},
+ {id:'sport',n:'Sport',a:'#f0502c',a2:'#ff9a3d',mk:'◎'},
+ {id:'obj',n:'Objectifs',a:'#d9820b',a2:'#f2b33d',mk:'◠'},
+ {id:'part',n:'Partiels',a:'#5a2370',a2:'#9a4fb5',mk:'◆'},
+ {id:'ang',n:'Anglais',a:'#d92b45',a2:'#f0625a',mk:'EN'}];
+const DIRS=[
+ {k:'A',n:'A · Papier',tag:'clair et calme, dans l’esprit de l’onglet Objectifs',d:'Fond papier crème, cartes blanches à filet fin, grands titres. La couleur de l’onglet n’apparaît que par touches : surtitre, liseré de la carte principale, chiffres, cases cochées. C’est la plus sobre et la plus « appli faite main ».'},
+ {k:'B',n:'B · Bandeau',tag:'proche de l’accueil actuel',d:'Chaque onglet a un bandeau de couleur en haut, avec son grand symbole en filigrane, puis des cartes blanches. C’est la plus proche de ce que tu as déjà : on garde l’énergie des couleurs, mais tout le reste devient identique d’un onglet à l’autre.'},
+ {k:'C',n:'C · Halo',tag:'lumineux, un peu plus moderne',d:'Fond clair avec un halo de couleur propre à chaque onglet, cartes translucides qui laissent passer la couleur, boutons en dégradé. Plus doux que B, plus vivant que A.'}];
+const gauge=(a,p,s=110)=>{const r=44,c=Math.PI*r*1.39,o=c*(1-p);return `<svg class="gauge" width="${s}" height="${s*.7}" viewBox="0 0 110 78"><path d="M17 70 A44 44 0 1 1 93 70" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="10" stroke-linecap="round"/><path d="M17 70 A44 44 0 1 1 93 70" fill="none" stroke="${a}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${o}"/><text x="55" y="56" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${Math.round(p*100)}%</text></svg>`};
+const ring=(a,p,t,s=64)=>{const c=2*Math.PI*26;return `<svg class="ring" width="${s}" height="${s}" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${a}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor">${t}</text></svg>`};
+/* contenu de chaque onglet ; h = en-tête (titre), b = corps */
+function screen(D,T){
+  const k=D.k,A=T.a,onHero=k==='B';
+  const back=T.id==='home'?`<span></span>`:`<span class="bk">‹ Accueil</span>`;
+  const H={
+  home:{ey:'Lundi 21 décembre',t:'Bonsoir',s:'3 jours validés d’affilée'},
+  cours:{ey:'Révisions · 5 matières',t:'Cours',s:'Aujourd’hui : Méthodes num.'},
+  sport:{ey:'Programme',t:'Gros bras',s:'Séance du jour · 14 min'},
+  obj:{ey:'Objectifs',t:'Aujourd’hui',s:'Lundi 21 décembre'},
+  part:{ey:'<span class="pill foil">◆ ÉDITION LIMITÉE</span>',t:'Partiels',s:'Jusqu’au 20 janvier'},
+  ang:{ey:'English for Future Engineers',t:'Mon parcours',s:'Étape 3 sur 15'}}[T.id];
+  const tiles=(xs)=>`<div class="tiles">${xs.map(x=>`<div><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div>`;
+  const B={
+  home:`<div class="cd hero" style="--a:#d9820b;--a2:#f2b33d"><div class="flex">${ring(onHero?'#fff':'#d9820b',.66,'66%',56)}<div><span class="ey" ${onHero?'style="color:#fff"':''}>Objectifs du jour</span><b>4 / 6 faits</b><small>1 obligatoire avant de valider</small></div></div></div>
+    <div class="cd" style="background:linear-gradient(150deg,#3b1450,#1f0d30);color:#fbf3e2"><span class="pill foil">◆ ÉDITION LIMITÉE</span><b style="margin-top:6px;font-size:18px">Partiels</b><small>Aujourd’hui : Méthodes num. · J‑28</small></div>
+    <div class="row2"><div class="cd" style="--a:#3b5bdb"><span class="ey" style="color:#3b5bdb">∫ Cours</span><b>Réviser</b><small>Méthodes num.</small></div><div class="cd" style="--a:#f0502c"><span class="ey" style="color:#f0502c">◎ Sport</span><b>14 min</b><small>Séance poussée</small></div></div>
+    <div class="cd"><span class="ey" style="color:#d92b45">EN · Anglais</span><b>Set 1 · AI design</b><small>Prochaine étape</small></div>`,
+  cours:`<div class="cd hero"><span class="ey">Aujourd’hui · lun. 21/12</span><b style="font-size:18px">Méthodes numériques</b><small>Schémas pour les EDO (ch. 4)</small><div class="bar"><i style="width:35%"></i></div><span class="btn">Ouvrir la fiche ›</span><span class="mark">∫</span></div>
+    <div class="row2" style="grid-template-columns:repeat(3,1fr)">${[['LUN.','21/12','Méthodes'],['MAR.','22/12','Fourier'],['MER.','23/12','BDD']].map((x,i)=>`<div class="cd" style="padding:9px 10px${i?'':';box-shadow:0 0 0 2px '+A}"><span class="ey">${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div>
+    <div class="ex"><i>∫</i><span><b>Analyse de Fourier</b><small>12 fiches · 40 %</small></span></div><div class="ex"><i>Σ</i><span><b>Optimisation</b><small>8 fiches · 10 %</small></span></div>`,
+  sport:`${tiles([['3','séances cette semaine'],['2','jours d’affilée'],['31','min cette semaine']])}
+    <div class="cd hero"><span class="ey">Poussée · 14 min</span><b style="font-size:18px">Triceps et pecs</b>${[['Pompes','Pompes classiques'],['Pompes serrées','Mains sous la poitrine'],['Dips sur une chaise','Jambes pliées']].map((x,i)=>`<div class="ex"><i>${i+1}</i><span><b>${x[0]}</b><small>${x[1]}</small></span></div>`).join('')}<span class="btn" style="width:100%;justify-content:center">Commencer</span></div>
+    <div class="cd"><div class="flex">${ring(A,.28,'10',52)}<div><span class="ey">Ma progression</span><b>Résultats visibles ≈ 9 sem.</b><small>10 / 36 séances</small></div></div></div>`,
+  obj:`<div class="cd hero" style="text-align:center">${gauge(onHero?"#fff":A,.66,150)}<small>1 obligatoire avant de valider</small>${tiles([['3/4','obligatoires'],['1/2','bonus'],['3 j','série']])}</div>
+    <span class="ey" style="display:block;margin-top:12px">Obligatoires</span>
+    <div class="li"><span class="ck on"></span><p>Sport · Gros bras : séance poussée</p></div>
+    <div class="li"><span class="ck"></span><p>Méthodes num. : annale 2022, 1er exercice</p></div>`,
+  part:`${tiles([['J‑28','avant le 1er examen'],['12/86','séances faites'],['31 j','restants']])}
+    <div class="seg" style="${k==='B'?'':''}"><span class="on">Complet</span><span>Vacances</span><span>Formulaire</span></div>
+    <div class="cd hero"><span class="ey">Aujourd’hui</span><div class="seg" style="margin-top:6px"><span class="on">Normale · 4h</span><span>Courte · 2h</span></div>
+    <div class="li"><span class="ck on"></span><p><em style="color:#d0532f">● Méthodes num. · 1h30</em><br>Survol des slides des chapitres 4 et 5</p></div>
+    <div class="li"><span class="ck"></span><p><em style="color:#d0532f">● Méthodes num. · 30 min · exo</em><br>Annale 2022 : le premier exercice</p></div><span class="mark" style="font-size:90px">◆</span></div>`,
+  ang:`<div class="cd hero"><div class="flex">${ring(onHero?'#fff':A,.2,'20%',70)}<div><span class="ey">Étape 3</span><b style="font-size:17px">Préparation au test</b><small>20 questions · 30 min</small></div></div><span class="btn">Continuer ›</span><span class="mark" style="font-size:80px">EN</span></div>
+    <span class="ey" style="display:block;margin-top:12px">Vocabulaire · 5 sets</span>
+    ${[['1','Set 1 · AI design','Leçon 2 à faire','40'],['2','Set 2 · Blood pressure','Leçon 3 à faire','10']].map(x=>`<div class="ex"><i>${x[0]}</i><span style="flex:1"><b>${x[1]}</b><small>${x[2]}</small><div class="bar" style="margin-top:5px"><i style="width:${x[3]}%"></i></div></span></div>`).join('')}`};
+  const head=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div>${back}<div style="margin-top:${T.id==='home'?0:10}px"><span class="ey">${H.ey}</span><div class="tt">${H.t}</div><div class="st">${H.s}</div></div>`;
+  const tab=`<div class="tab">${[['home','Accueil'],['cours','Cours'],['sport','Sport'],['obj','Objectifs'],['part','Partiels']].map(([id,n])=>`<span class="${id===T.id?'on':''}"><i></i>${n}</span>`).join('')}</div>`;
+  const body=B[T.id];
+  if(k==='B')return `<div class="scr"><div class="hd">${head}${T.id!=='home'?`<span class="mark">${T.mk}</span>`:''}</div><div class="bd">${body}</div></div>`;
+  return `<div class="scr">${head}${body}</div>`;
+}
+document.getElementById('dirs').innerHTML=DIRS.map(D=>`<section class="dir ${D.k}"><h2>${D.n}<small>${D.tag}</small></h2><p>${D.d}</p><div class="row">${TABS.map(T=>`<div class="col"><div class="ph" style="--a:${T.a};--a2:${T.a2}">${screen(D,T)}</div><div class="cap">${T.n}</div></div>`).join('')}</div></section>`).join('');
+</script>
+</body>
+</html>
