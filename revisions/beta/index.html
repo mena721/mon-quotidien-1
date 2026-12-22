@@ -650,11 +650,16 @@ $('#fab').onclick=()=>{
 /* ================= feuille du bas ================= */
 let onClose=null;
 function sheet(title,body,bind){
+  shA?.();
   $('#sheet').innerHTML=`<div class="grab"></div><div class="sh-h"><b>${esc(title)}</b><button class="ib" data-close aria-label="Fermer">${ICON.x}</button></div>${body}`;
   $('#ov').hidden=false;document.body.style.overflow='hidden';
   bind?.($('#sheet'));
 }
-function closeSheet(){$('#ov').hidden=true;document.body.style.overflow='';onClose?.();onClose=null}
+let shA=null;
+function closeSheet(){document.body.style.overflow='';onClose?.();onClose=null;const o=$('#ov'),end=()=>{o.hidden=true;shA=null;o.style.pointerEvents=''};
+  if(!window.REVDESK?.on||!REVMOB()||RM()||o.hidden){end();return}
+  if(shA)return;o.style.pointerEvents='none';const a=$('#sheet').animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:220,easing:'cubic-bezier(.4,0,.7,.4)',fill:'forwards'}),b=o.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'});
+  shA=()=>{a.cancel();b.cancel();o.style.pointerEvents='';shA=null};a.onfinish=()=>{end();a.cancel();b.cancel()}}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-close]'))closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeSheet()});
 const amount=v=>{const n=parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?Math.round(n*100)/100:NaN};

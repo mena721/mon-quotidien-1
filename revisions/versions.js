@@ -299,6 +299,14 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.15",
+   "d": "2026-12-22",
+   "n": [
+    "Téléphone : transitions douces à chaque clic (onglets, pages, volets, fenêtres, cases)",
+    "Accueil : l'anglais est retiré, remplacé par l'avancée dans tes matières"
+   ]
+  },
+  {
    "v": "3.14",
    "d": "2026-12-22",
    "n": [
