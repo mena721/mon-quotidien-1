@@ -299,6 +299,14 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.7",
+   "d": "2026-12-22",
+   "n": [
+    "Sur ordinateur : nouvelle interface tableau de bord, avec barre latérale, écran d’ouverture et animations qui suivent la fréquence de ton écran",
+    "Accueil, Anglais, Maths et Budget redessinés pour grand écran, en clair et en sombre ; le téléphone ne change pas"
+   ]
+  },
+  {
    "v": "3.6",
    "d": "2026-12-21",
    "n": [
