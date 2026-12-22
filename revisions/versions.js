@@ -299,6 +299,15 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.13",
+   "d": "2026-12-22",
+   "n": [
+    "Téléphone : la même interface que sur ordinateur, avec la barre verte en bas",
+    "Téléphone : les onglets restent ouverts, on passe de l'un à l'autre sans rechargement",
+    "Téléphone : bouton Plus pour objectifs, budget, fichiers, réglages et mode sombre"
+   ]
+  },
+  {
    "v": "3.12",
    "d": "2026-12-22",
    "n": [

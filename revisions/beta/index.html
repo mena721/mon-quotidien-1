@@ -31,7 +31,7 @@
 <script src="jdays.js"></script>
 <link rel="stylesheet" href="desk.css">
 <script>/* ordinateur : tableau de bord (desk.js) ; fond sombre dès le début pour ne pas voir clignoter la page */
-if(matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)').matches){document.documentElement.classList.add('desk');try{if(!sessionStorage.getItem('dk-spl')&&!REVUI.reduced())document.documentElement.classList.add('dk-boot')}catch(e){}}
+if(REVDK){document.documentElement.classList.add('desk');try{if(!REVMOB()&&!sessionStorage.getItem('dk-spl')&&!REVUI.reduced())document.documentElement.classList.add('dk-boot')}catch(e){}}
 /* scènes 3D : tout de suite sur téléphone ; sur ordinateur seulement quand un écran en a besoin */
 window.load3d=()=>{if(window.load3d.on)return;window.load3d.on=1;const s=document.createElement('script');s.type='module';s.src='scene3d.js';document.head.append(s)};
 if(!document.documentElement.classList.contains('desk'))load3d();</script>
@@ -602,7 +602,7 @@ function tab(t,noScroll){
   $('#fab').setAttribute('aria-label',t==='en'?'Poser une question à l\'assistant':t==='bu'?'Ajouter une opération':t==='ma'?'Ajouter un contrôle':'Actions rapides');
   try{localStorage.setItem('hub-tab',t)}catch(e){}
   if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
-  render();if(!noScroll)scrollTo({top:0,behavior:'instant'});
+  if(!window.REVDESK?.later?.(t,render))render();if(!noScroll)scrollTo({top:0,behavior:'instant'});
 }
 $$('.tabbar button').forEach(b=>b.onclick=()=>{if(b.dataset.tab===cur)scrollTo({top:0,behavior:'smooth'});else go(b.dataset.tab)});
 /* changement d'écran animé (View Transitions) ; depuis une carte de l'accueil, la carte s'agrandit en plein écran */
@@ -1071,7 +1071,8 @@ function confetti(){if(RM())return;const C=['#f2a93b','#1f9d55','#e0243c','#4b6b
   const a=Math.random()*Math.PI*2,v=160+Math.random()*220;p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+260}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1200+Math.random()*600,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>p.remove()}}
 
 /* ================= rendu ================= */
-function render(){if(cur==='home'){rHome();rPick()}else if(cur==='co')rCo();else if(cur==='en')rEn();else if(cur==='ma')rMa();else rBu();window.REVDESK?.render(cur);show3d()}
+function render(){const D=window.REVDESK?.on;   /* nouvelle interface : on ne redessine pas les anciens blocs, cachés */
+  if(cur==='home'){if(D){rWord();rTimer()}else{rHome();rPick()}}else if(cur==='co'){if(!D)rCo()}else if(cur==='en'){if(!D)rEn()}else if(cur==='ma')rMa();else rBu();window.REVDESK?.render(cur);show3d()}
 addEventListener('pageshow',e=>{if(e.persisted){H=J(HK,{});norm();render()}});
 addEventListener('revsync:updated',e=>{if(e.detail.keys.includes(HK)){H=J(HK,{});norm()}if(!window.REVDESK?.framed)render()});
 addEventListener('storage',e=>{if(window.REVDESK?.framed){if(e.key===HK){H=J(HK,{});norm()}return}   /* redessiné au retour */
@@ -1083,7 +1084,7 @@ try{window.SPORT?.syncObj()}catch(e){};
 addEventListener('hashchange',()=>{const h=location.hash.slice(1).replace('cours','co');if(TABS[h]&&h!==cur)tab(h)});
 addEventListener('DOMContentLoaded',()=>{if(!window.REVSYNC)return;
   const f=st=>{$('#sdot').hidden=!(st.ready&&(!st.user||st.state==='error'))};f(REVSYNC.status());REVSYNC.onChange(f)});
-window.__hub={acad,acts,subjects,sTxt,sname:SNAME,H:()=>H,evaluate,tab,go,render,monthStats,mergeHub:()=>window.REVSYNC?.mergeHub,VOC,GRAMN,efe,ready,streakOf,exams,nextExam,examSheet,txSheet,budgetSheet,goalNew,goalSheet,catOf,eur,eur0,day,ym,parseDay,esc,fmtT,wordIdx,pickData,wShow:()=>wShow,cur:()=>cur,bm:()=>bm,timer:()=>({mode:tMode,len:tLen,run:T.run,left:T.left()})};
+window.__hub={sheet,closeSheet,acad,acts,subjects,sTxt,sname:SNAME,H:()=>H,evaluate,tab,go,render,monthStats,mergeHub:()=>window.REVSYNC?.mergeHub,VOC,GRAMN,efe,ready,streakOf,exams,nextExam,examSheet,txSheet,budgetSheet,goalNew,goalSheet,catOf,eur,eur0,day,ym,parseDay,esc,fmtT,wordIdx,pickData,wShow:()=>wShow,cur:()=>cur,bm:()=>bm,timer:()=>({mode:tMode,len:tLen,run:T.run,left:T.left()})};
 /* à l'ouverture de l'appli : toujours l'accueil, d'où l'on choisit quoi faire */
 {const r=location.hash.slice(1),h=r.replace('cours','co').replace('anglais','en');tab(TABS[h]?h:'home',true);if(r.startsWith('p='))nav(r.slice(2))}
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});

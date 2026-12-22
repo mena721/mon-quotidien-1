@@ -1,7 +1,22 @@
 {
- "v": "3.12",
- "build": "20261222173036",
+ "v": "3.13",
+ "build": "20261222175009",
  "notes": [
+  {
+   "b": "20261222175009",
+   "v": "3.13",
+   "t": "Téléphone : la même interface que sur ordinateur, avec la barre verte en bas"
+  },
+  {
+   "b": "20261222175009",
+   "v": "3.13",
+   "t": "Téléphone : les onglets restent ouverts, on passe de l'un à l'autre sans rechargement"
+  },
+  {
+   "b": "20261222175009",
+   "v": "3.13",
+   "t": "Téléphone : bouton Plus pour objectifs, budget, fichiers, réglages et mode sombre"
+  },
   {
    "b": "20261222173036",
    "v": "3.12",

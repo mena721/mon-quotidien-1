@@ -133,7 +133,7 @@ document.body.addEventListener('click',e=>{
   const z=e.target.closest('[data-z]');if(z){U.set({zoom:+z.dataset.z});render()}
 });
 $('#mot').onclick=()=>{U.set({motion:U.get().motion==='off'?'on':'off'});render()};
-$('#rz').onclick=()=>{U.set({preset:matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)').matches?'menthe':'ocean',mode:'auto',zoom:1,motion:'on'});render()};
+$('#rz').onclick=()=>{U.set({preset:window.REVDK?'menthe':'ocean',mode:'auto',zoom:1,motion:'on'});render()};
 $('#back').onclick=()=>{if(history.length>1&&document.referrer.startsWith(location.origin))history.back();else location.href='./'};
 
 /* clé Gemini */

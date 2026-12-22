@@ -3,11 +3,15 @@
    dans des cadres. Changer d'onglet ne recharge donc rien. Une page de l'appli sait qu'elle est dans un cadre par REVFRAME. */
 (function(){
 let P=null;try{P=parent!==window&&parent.REVSHELL?parent:null}catch(e){}
-window.REVFRAME=!!P;const B=new URL('./',document.currentScript.src),DESK='(min-width:1000px) and (hover:hover) and (pointer:fine)';
+window.REVFRAME=!!P;const B=new URL('./',document.currentScript.src),W=matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)');
+/* nouvelle interface : toujours sur ordinateur ; sur téléphone (classe « mob ») si le navigateur connaît ces couleurs, sinon l'ancienne reste */
+window.REVMOB=()=>!W.matches;
+window.REVDK=W.matches||!!window.CSS?.supports?.('color','oklch(from red 0.5 calc(min(c,.11)*1) h)')&&CSS.supports('color','light-dark(red,blue)')&&CSS.supports('selector(:has(a))');
+{const m=()=>document.documentElement.classList.toggle('mob',!W.matches&&REVDK);m();W.addEventListener('change',m)}
 /* appelé dans le <head> des pages secondaires */
 window.REVSUB=()=>{const r=document.documentElement;
   if(P){r.classList.add('desk','sub-page','framed');return}
-  if(matchMedia(DESK).matches){r.style.visibility='hidden';location.replace(B.href+'index.html#p='+location.pathname.slice(B.pathname.length)+location.search+location.hash)}};
+  if(REVDK){r.style.visibility='hidden';location.replace(B.href+'index.html#p='+location.pathname.slice(B.pathname.length)+location.search+location.hash)}};
 if(!P)return;
 /* cadre caché : ses animations attendent, tout le temps de calcul va à l'écran visible */
 const raf=window.requestAnimationFrame.bind(window),q=[];let hid=true;
@@ -29,8 +33,8 @@ const SIZES={1:'Normal',1.1:'Grand',1.2:'Très grand'};
 const DEF={preset:'ocean',mode:'auto',zoom:1,motion:'on'};
 const KEY='rev-ui';
 const NIGHT={'--bg':'#000000','--ink':'#ece4d6','--soft':'#15120e','--line':'#2c2721','--mute':'#a69d8b'};
-/* sur ordinateur la couleur de la bêta est rangée à part (desk) : vert menthe au départ, et la version actuelle garde la sienne */
-const DK=()=>matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)').matches,raw=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
+/* avec la nouvelle interface la couleur de la bêta est rangée à part (desk) : vert menthe au départ, et la version actuelle garde la sienne */
+const DK=()=>window.REVDK,raw=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
 function get(){const j=raw(),v={...DEF,...j};if(DK())v.preset=j.desk||'menthe';return v}
 function set(patch){const j={...DEF,...raw(),...patch};if(patch.preset&&DK()){j.desk=patch.preset;j.preset=raw().preset||DEF.preset}try{localStorage.setItem(KEY,JSON.stringify(j))}catch(e){}apply();return get()}
 function apply(v){
@@ -43,6 +47,8 @@ function apply(v){
   for(const k in NIGHT){if(night)r.style.setProperty(k,NIGHT[k]);else r.style.removeProperty(k)}
   r.style.setProperty('--zoom',v.zoom||1);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=night||v.mode==='sombre'||(v.mode==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)?'#000000':'#f2f2f7';
+  if(m&&DK()&&document.body){const e=document.createElement('i');e.style.cssText='position:absolute;background:var(--topc)';document.body.append(e);const c=getComputedStyle(e).backgroundColor;e.remove();
+    try{const x=document.createElement('canvas').getContext('2d',{willReadFrequently:true});x.fillStyle=c;x.fillRect(0,0,1,1);const d=x.getImageData(0,0,1,1).data;if(d[3])m.content=`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){}}
 }
 const css=document.createElement('style');
 css.textContent=':root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}body{zoom:var(--zoom,1)}:root[data-motion=off] *,:root[data-motion=off] *:before,:root[data-motion=off] *:after{animation:none!important;transition:none!important}';
@@ -51,7 +57,7 @@ apply();
 addEventListener('storage',e=>{if(e.key===KEY)apply()});
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…), version suivante entière (2.0) pour un gros changement */
-window.REV_VERSION='3.12';window.REV_BUILD='20261222173036';window.REV_BETA=true;
+window.REV_VERSION='3.13';window.REV_BUILD='20261222175009';window.REV_BETA=true;
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
 /* Mise à jour en direct : dès qu'une nouvelle version est en ligne, la page se recharge toute seule
