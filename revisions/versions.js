@@ -299,6 +299,13 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.17",
+   "d": "2026-12-22",
+   "n": [
+    "Un seul bouton Réglages, avec la synchronisation dedans"
+   ]
+  },
+  {
    "v": "3.16",
    "d": "2026-12-22",
    "n": [

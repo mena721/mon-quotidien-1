@@ -54,13 +54,13 @@ const LOGO='<svg class="dklogo" viewBox="0 0 32 32" aria-hidden="true"><path pat
 const NAV=[['home','Accueil',I.home,'#home'],['co','Cours',I.book,'#co'],['part','Partiels',I.cal,'partiels/index.html'],['obj','Objectifs',I.target,'objectifs/index.html'],['sport','Sport',I.sport,'sport/index.html'],['ma','Calculatrice et formulaire',I.ma,'#ma'],['bu','Budget',I.bu,'#bu'],['files','Mes fichiers',I.file,'reglages.html#fichiers']];
 /* téléphone : cinq onglets et « Plus » */
 const TEL={home:'Accueil',co:'Cours',part:'Partiels',sport:'Sport',ma:'Calcul'};
-const BOT=[['sync','Synchronisation',I.cloud,'reglages.html#acct'],['set','Réglages',I.gear,'reglages.html']];
+const BOT=[['set','Réglages et synchro',I.gear,'reglages.html']];
 let bar=null;
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
 function buildBar(){
   if(bar)return;const bg=document.createElement('div');bg.className='dk-bg';document.body.prepend(bg);
   bar=document.createElement('div');bar.id='dkbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Navigation');
-  const it=([k,n,ic,h])=>`<a class="dki${TEL[k]?' tel':''}" data-n="${k}" href="${h}" aria-label="${n}">${ic}<span class="tip">${n}</span>${TEL[k]?`<span class="lb">${TEL[k]}</span>`:''}${k==='sync'?'<span class="dot2" hidden></span>':''}</a>`;
+  const it=([k,n,ic,h])=>`<a class="dki${TEL[k]?' tel':''}" data-n="${k}" href="${h}" aria-label="${n}">${ic}<span class="tip">${n}</span>${TEL[k]?`<span class="lb">${TEL[k]}</span>`:''}${k==='set'?'<span class="dot2" hidden></span>':''}</a>`;
   bar.innerHTML=`<a class="lg" href="#home" data-n="home" aria-label="Mes révisions, accueil">${LOGO}</a><span class="dkin" aria-hidden="true"></span>${NAV.map(it).join('')}<span class="sp"></span>
    ${BOT.map(it).join('')}<button class="dki" data-a="theme" aria-label="Clair ou sombre">${I.sun}<span class="tip">Clair ou sombre</span></button><button class="dki" data-a="ver" aria-label="Changer de version">${I.swap}<span class="tip">Changer de version</span></button><button class="dki tel plus" data-a="plus" aria-label="Plus : objectifs, budget, fichiers, réglages">${I.dots}<span class="lb">Plus</span><span class="dot2" hidden></span></button>`;
   document.body.append(bar);
@@ -84,9 +84,9 @@ function buildBar(){
 }
 /* téléphone : le reste de l'appli, dans une feuille */
 function more(){
-  const h=__hub,x=[['obj','Objectifs',I.target],['bu','Budget',I.bu],['files','Mes fichiers',I.file],['set','Réglages',I.gear],['sync','Synchro',I.cloud],['theme',dark()?'Mode clair':'Mode sombre',I.sun]];
-  h.sheet('Plus',`<div class="mts more">${x.map(([k,n,ic],i)=>`<button class="mt" data-m="${k}"><span class="av" style="--b:${BGS[i]}">${ic}</span><span>${n}</span></button>`).join('')}</div>
-   <div class="qa"><button data-m="tx"><span class="ic">${I.plus}</span><span>Ajouter une dépense</span></button><button data-m="ex"><span class="ic">${I.cal}</span><span>Ajouter un contrôle</span></button>${$('#revside')?`<button data-m="ver"><span class="ic">${I.swap}</span><span>Changer de version<small>Bêta ${window.REV_VERSION}</small></span></button>`:''}</div>`,s=>{
+  const h=__hub,x=[['obj','Objectifs',I.target],['bu','Budget',I.bu],['files','Mes fichiers',I.file],['set','Réglages',I.gear,'et synchro'],['theme',dark()?'Mode clair':'Mode sombre',I.sun],...$('#revside')?[['ver','Version',I.swap,'Bêta '+window.REV_VERSION]]:[]];
+  h.sheet('Plus',`<div class="mts more">${x.map(([k,n,ic,m],i)=>`<button class="mt" data-m="${k}"><span class="av" style="--b:${BGS[i]}">${ic}</span><span>${n}${m?`<small>${m}</small>`:''}</span></button>`).join('')}</div>
+   <div class="qa"><button data-m="tx"><span class="ic">${I.plus}</span><span>Ajouter une dépense</span></button><button data-m="ex"><span class="ic">${I.cal}</span><span>Ajouter un contrôle</span></button></div>`,s=>{
     s.querySelectorAll('.more,.qa').forEach(b=>b.onclick=e=>{const k=e.target.closest('[data-m]')?.dataset.m;if(!k)return;
       if(k==='tx'){h.txSheet();return}if(k==='ex'){h.examSheet();return}
       h.closeSheet();if(k==='theme'){const s=()=>REVUI.set({mode:dark()?'clair':'sombre'});setTimeout(()=>document.startViewTransition&&!RM()?document.startViewTransition(s):s(),230)}else if(k==='ver')$('#revside')?.shadowRoot?.querySelector('.t')?.click();else if(k==='bu')h.go('bu');else open([...NAV,...BOT].find(n=>n[0]===k)[3])})});
@@ -102,7 +102,7 @@ function mark(k,now){
 /* ================= cadres : les autres pages, gardées ouvertes ================= */
 const FR=new Map();let fcur=null,want=null,ftok=0,box=null,lastIn=0;
 const keyOf=x=>x.pathname.replace(/\/$/,'/index.html')+x.search,rel=x=>x.pathname.slice(new URL(BASE).pathname.length)+x.search+x.hash;
-const nOf=x=>{const p=rel(x);return p.startsWith('partiels')?'part':p.startsWith('sport')?'sport':p.startsWith('objectifs')?'obj':p.startsWith('matieres')?'co':p.startsWith('anglais')?'co':x.hash==='#fichiers'?'files':x.hash==='#acct'?'sync':'set'};
+const nOf=x=>{const p=rel(x);return p.startsWith('partiels')?'part':p.startsWith('sport')?'sport':p.startsWith('objectifs')?'obj':p.startsWith('matieres')?'co':p.startsWith('anglais')?'co':x.hash==='#fichiers'?'files':'set'};
 function frame(url){
   const x=new URL(url,BASE),k=keyOf(x);let f=FR.get(k);if(f)return f;
   if(!box){box=document.createElement('div');box.id='dkfr';document.body.append(box)}
