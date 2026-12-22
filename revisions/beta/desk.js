@@ -38,7 +38,7 @@ const I={
 const LOGO='<svg class="dklogo" viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M7 24V9"/><path pathLength="1" d="M7 24c3-3 6.5-3 9 0V9c-2.5-3-6-3-9 0"/><path pathLength="1" d="M16 24c2.5-3 6-3 9 0V12"/><circle cx="25" cy="6.5" r="2.3"/></svg>';
 
 /* ================= barre latérale ================= */
-const NAV=[['home','Accueil',I.home,'#home'],['co','Cours',I.book,'#co'],['part','Partiels',I.cal,'partiels/index.html'],['obj','Objectifs',I.target,'objectifs/index.html'],['sport','Sport',I.sport,'sport/index.html'],['en','Anglais',I.en,'#en'],['ma','Calculatrice et formulaire',I.ma,'#ma'],['bu','Budget',I.bu,'#bu'],['files','Mes fichiers',I.file,'reglages.html#fichiers']];
+const NAV=[['home','Accueil',I.home,'#home'],['co','Cours',I.book,'#co'],['part','Partiels',I.cal,'partiels/index.html'],['obj','Objectifs',I.target,'objectifs/index.html'],['sport','Sport',I.sport,'sport/index.html'],['ma','Calculatrice et formulaire',I.ma,'#ma'],['bu','Budget',I.bu,'#bu'],['files','Mes fichiers',I.file,'reglages.html#fichiers']];
 const BOT=[['sync','Synchronisation',I.cloud,'reglages.html#acct'],['set','Réglages',I.gear,'reglages.html']];
 let bar=null;
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
@@ -66,6 +66,7 @@ function buildBar(){
   document.readyState==='loading'?addEventListener('DOMContentLoaded',syn):syn();
 }
 function mark(k,now){
+  if(k==='en')k='co';   /* l'anglais est rangé dans Cours */
   if(!bar)return;let t=null;$$('.dki[data-n]',bar).forEach(b=>{if(b.dataset.n===k){b.setAttribute('aria-current','page');t=b}else b.removeAttribute('aria-current')});
   const p=$('.dkin',bar);p.style.opacity=t?1:0;if(!t)return;
   p.style.transition=now?'none':'';p.style.transform=`translateY(${t.offsetTop}px)`;if(now){void p.offsetWidth;p.style.transition=''}
@@ -74,7 +75,7 @@ function mark(k,now){
 /* ================= cadres : les autres pages, gardées ouvertes ================= */
 const FR=new Map();let fcur=null,ftok=0,box=null,lastIn=0;
 const keyOf=x=>x.pathname.replace(/\/$/,'/index.html')+x.search,rel=x=>x.pathname.slice(new URL(BASE).pathname.length)+x.search+x.hash;
-const nOf=x=>{const p=rel(x);return p.startsWith('partiels')?'part':p.startsWith('sport')?'sport':p.startsWith('objectifs')?'obj':p.startsWith('matieres')?'co':p.startsWith('anglais')?'en':x.hash==='#fichiers'?'files':x.hash==='#acct'?'sync':'set'};
+const nOf=x=>{const p=rel(x);return p.startsWith('partiels')?'part':p.startsWith('sport')?'sport':p.startsWith('objectifs')?'obj':p.startsWith('matieres')?'co':p.startsWith('anglais')?'co':x.hash==='#fichiers'?'files':x.hash==='#acct'?'sync':'set'};
 function frame(url){
   const x=new URL(url,BASE),k=keyOf(x);let f=FR.get(k);if(f)return f;
   if(!box){box=document.createElement('div');box.id='dkfr';document.body.append(box)}
@@ -262,7 +263,7 @@ function pCo(v){
    <div class="eng co"><div class="gd" id="c-g"></div><div class="col2 cw2"><section class="dc" data-in data-flat id="c-dc"><div class="dhead"><h2 id="c-dt"></h2><span class="chipg" id="c-dn"></span></div><div class="nl2" id="c-d"></div></section><section class="dc" data-in data-flat id="c-ec"><h2>Examens</h2><div class="clx" id="c-e"></div></section></div></div>`;
   $('#c-s').textContent=`${nf} fiches, ${nc} cartes`+(A?`, ${A.n} séances planifiées`:'')+(A?.next?`. Premier partiel dans ${A.next.n} jour${S1(A.next.n)}.`:'.');
   html($('#c-g'),su.map(x=>`<a class="gc" data-in data-flat href="${x.url}"><span class="im" style="--b:linear-gradient(150deg,color-mix(in srgb,${x.c} 34%,#fff),color-mix(in srgb,${x.c} 62%,#fff))"><span class="sq">${E(x.ic)}</span>${x.j!=null&&x.j>=0?`<span class="tag">${x.j?'J-'+x.j:'Aujourd\'hui'}</span>`:''}</span><b>${E(x.n)}</b><span class="ft">${E(h.sTxt(x))}${x.tot?`<br>${x.k} / ${x.tot} séances de révision`:''}<span class="track"><span class="fillx" data-v="${x.tot?x.k/x.tot:x.p.pct/100}"></span></span></span></a>`).join('')
-   +`<a class="gc" data-in data-flat href="anglais/index.html"><span class="im" style="--b:linear-gradient(150deg,light-dark(#e8f3ee,#1c3a33),light-dark(#cfe2da,#132a25))"><img src="img/3d-en.webp" alt="" decoding="async"></span><b>Anglais</b><span class="ft">15 étapes · ${h.VOC.length} mots<br>Prêt à ${h.ready()} %<span class="track"><span class="fillx" data-v="${h.ready()/100}"></span></span></span></a>`);
+   +`<a class="gc" data-in data-flat href="#en" data-go="en"><span class="im" style="--b:linear-gradient(150deg,light-dark(#e8f3ee,#1c3a33),light-dark(#cfe2da,#132a25))"><img src="img/3d-en.webp" alt="" decoding="async"></span><b>Anglais</b><span class="ft">15 étapes · ${h.VOC.length} mots<br>Prêt à ${h.ready()} %<span class="track"><span class="fillx" data-v="${h.ready()/100}"></span></span></span></a>`);
   $('#c-dc').hidden=$('#c-ec').hidden=!A;if(!A)return;
   const L=A.today,k=L.filter(x=>x.ok).length;$('#c-dt').textContent='Aujourd\'hui';$('#c-dn').textContent=A.rest?'Repos':k+' / '+L.length;
   html($('#c-d'),(A.rest?`<p class="dsub">${E(A.rest)}</p>`:L.length?L.map(x=>`<div class="se${x.ok?' ok':''}"><button class="ckb" data-ck="${x.id}" aria-pressed="${x.ok}" aria-label="Séance faite : ${E(h.sname(x.sid))}">${I.check}</button><a href="${A.url(A.t)}"><b>${E(h.sname(x.sid))} · ${PLAN2.hm(x.min)}${x.ex?' · exo':''}</b><small>${E(x.t)}</small></a></div>`).join(''):'<p class="dsub">Pas de séance prévue.</p>')
@@ -272,7 +273,7 @@ function pCo(v){
 /* ================= anglais ================= */
 function pEn(v){
   const h=__hub,S=h.efe(),se=sets(),n=S.log?.[h.day()]||0,hd=Object.values(S.hard||{}).filter(x=>x?.v).length,r=h.ready(),vo=vocab();
-  if(!$('.ph',v))v.innerHTML=`<div class="ph"><div>${H1([['Anglais '],['pour ingénieurs',1]])}<p id="e-s"></p></div><div class="ac"><div class="segd" id="e-f">${[['all','Tout'],['x','Exercices'],['v','Vocabulaire'],['g','Grammaire']].map(([k,t])=>`<button data-f="${k}">${t}</button>`).join('')}</div><a class="dbtn k" href="anglais/index.html">Reprendre le parcours</a></div></div>
+  if(!$('.ph',v))v.innerHTML=`<div class="ph"><div>${H1([['Anglais '],['pour ingénieurs',1]])}<p id="e-s"></p></div><div class="ac"><a class="dbtn s" href="#co" data-go="co">${I.l}Mes cours</a><div class="segd" id="e-f">${[['all','Tout'],['x','Exercices'],['v','Vocabulaire'],['g','Grammaire']].map(([k,t])=>`<button data-f="${k}">${t}</button>`).join('')}</div><a class="dbtn k" href="anglais/index.html">Reprendre le parcours</a></div></div>
    <div class="eng"><div class="gd" id="e-g"></div><section class="dc col2" data-in data-flat><div class="dhead"><h2>Vocabulaire</h2><span class="chipg" id="e-r"></span></div><div class="clx" id="e-c"></div><div class="tot"><span id="e-t"></span><span id="e-u"></span></div></section></div>`;
   $('#e-s').textContent=`English for Future Engineers 1. Prêt à ${r} % pour le test (20 questions, 30 minutes).`;$('#e-r').textContent=r+' % prêt';
   const c=(t,u,b,im,tag,n,ft,p)=>`<a class="gc" data-in data-flat data-c="${t}" href="${u}"><span class="im" style="--b:${b}">${im}<span class="tag">${tag}</span></span><b>${E(n)}</b><span class="ft">${E(ft)}${p!=null?`<span class="track"><span class="fillx" data-v="${p}"></span></span>`:''}</span></a>`;
@@ -293,8 +294,8 @@ function pEn(v){
 /* ================= maths ================= */
 function pMa(v){
   setTimeout(ang);if($('.mag',v))return;
-  v.innerHTML=`<div class="mag"><header class="dbn st3" data-in data-flat><div class="z">${H1([['Maths, '],['sans stress',1]])}<p>Calculatrice scientifique (le clavier marche aussi) et formulaire du supérieur. Tes fiches de cours sont dans Cours.</p><button class="dbtn o" data-x="exm">${I.cal}Ajouter un contrôle</button></div><div data-s="stage"></div><button class="im3" data-x="live" title="Faire tourner en 3D" aria-label="Faire tourner en 3D"><img src="img/3d-ma.webp" alt="" width="720" height="480"></button></header>
-   <div data-in data-flat data-s="calc"></div><section class="dc" data-in data-flat><div data-s="form"></div></section><section class="dc" data-in data-flat><div data-s="ex"></div></section></div>`;
+  v.innerHTML=`<div class="mag"><header class="dbn st3" data-in data-flat><div class="z">${H1([['Maths, '],['sans stress',1]])}<p>Ta NumWorks et le formulaire du supérieur côte à côte. Tes fiches de cours sont dans Cours.</p><button class="dbtn o" data-x="exm">${I.cal}Ajouter un contrôle</button></div><div data-s="stage"></div><button class="im3" data-x="live" title="Faire tourner en 3D" aria-label="Faire tourner en 3D"><img src="img/3d-ma.webp" alt="" width="720" height="480"></button></header>
+   <div class="nwc" data-in data-flat data-s="calc"></div><section class="dc" data-in data-flat><div data-s="form"></div></section><section class="dc" data-in data-flat><div data-s="ex"></div></section></div>`;
 }
 function ang(){const d=localStorage.getItem('hub-deg')==='1';$$('#cAng button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.a==='deg')===d))}
 document.addEventListener('click',e=>{if(on&&e.target.closest('#cAng'))setTimeout(ang)});
@@ -322,7 +323,7 @@ function restore(){moved.splice(0).reverse().forEach(([e,m])=>{e._dk=0;e.classLi
 const h2of=s=>{const e=$(s);let p=e?.previousElementSibling;return p?.tagName==='H2'?p:null};
 function adopt(k,v){
   const s=n=>$(`[data-s=${n}]`,v);
-  if(k==='ma'){const f=h2of('#formulas'),x=h2of('#exListM');move('#t-ma>.stage',s('stage'));move('#t-ma .calc',s('calc'));move(f,s('form'));move('#formulas',s('form'));move(x,s('ex'));move('#exListM',s('ex'))}
+  if(k==='ma'){const f=h2of('#formulas'),x=h2of('#exListM');move('#t-ma>.stage',s('stage'));move('#nw',s('calc'));move('#t-ma .calc',s('calc'));move(f,s('form'));move('#formulas',s('form'));move(x,s('ex'));move('#exListM',s('ex'))}
   if(k==='bu'){const c=h2of('#cats'),g=h2of('#goals'),t=h2of('#txs');move('#t-bu>.stage',s('stage'));move('#t-bu .mnav',s('mnav'));move(c,s('cats'));move('#cats',s('cats'));move(g,s('goals'));move('#goals',s('goals'));move(t,s('txs'));move('#txs',s('txs'))}
 }
 

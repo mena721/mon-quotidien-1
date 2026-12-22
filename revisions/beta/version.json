@@ -1,7 +1,22 @@
 {
- "v": "3.9",
- "build": "20261222165737",
+ "v": "3.10",
+ "build": "20261222171220",
  "notes": [
+  {
+   "b": "20261222171220",
+   "v": "3.10",
+   "t": "L'anglais est rangé dans Cours, avec tes autres matières"
+  },
+  {
+   "b": "20261222171220",
+   "v": "3.10",
+   "t": "Calculatrice NumWorks officielle dans l'onglet Calculatrice, à côté du formulaire"
+  },
+  {
+   "b": "20261222171220",
+   "v": "3.10",
+   "t": "Un bouton « Rapide » garde l'ancienne calculatrice, qui marche sans internet"
+  },
   {
    "b": "20261222165737",
    "v": "3.9",

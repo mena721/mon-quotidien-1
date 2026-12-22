@@ -299,6 +299,15 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.10",
+   "d": "2026-12-22",
+   "n": [
+    "L'anglais est rangé dans Cours, avec tes autres matières",
+    "Calculatrice NumWorks officielle dans l'onglet Calculatrice, à côté du formulaire",
+    "Un bouton « Rapide » garde l'ancienne calculatrice, qui marche sans internet"
+   ]
+  },
+  {
    "v": "3.9",
    "d": "2026-12-22",
    "n": [

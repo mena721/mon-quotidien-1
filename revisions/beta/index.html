@@ -279,14 +279,22 @@ details.fm[open] summary:after{transform:rotate(-135deg);margin-top:4px}
 .gl.add{border:1.5px dashed var(--line);box-shadow:none;background:none;align-items:center;justify-content:center;color:var(--acc);text-align:center}
 .day{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.01em;margin:18px 16px 6px;display:flex;justify-content:space-between}
 
+/* NumWorks : on ne garde que la calculatrice elle-même, sans fond autour */
+.nw .seg{max-width:380px;margin:0 auto 14px}#t-ma>.nw,#t-ma>.calc{margin-bottom:16px}
+.nwb{--nh:min(700px,calc(100svh - 190px),calc((100vw - 32px)/.508));position:relative;height:var(--nh);width:calc(var(--nh)*.508);margin:0 auto;border-radius:calc(var(--nh)*.018);overflow:hidden;background:light-dark(#e9ebee,#26282c);box-shadow:0 18px 40px -22px rgb(0 0 0/.55)}
+.nwb p{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute);font-size:15px}
+.nwb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;color-scheme:light;opacity:0;transition:opacity .2s}.nwb.ok iframe{opacity:1}.nwb.ok p{visibility:hidden}
+.nw>.sub{text-align:center;font-size:14px;margin:12px 0 0}.nw>.sub a{color:var(--acc);font-weight:600}
+[data-calc=nw] .calc,[data-calc=fast] :is(.nwb,.nw>.sub){display:none!important}
+.nav .tt{pointer-events:none}.upl{position:absolute;z-index:1;display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 12px 0 4px;font-weight:600;color:var(--acc)}.upl[hidden]{display:none}.upl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 /* ---------- barre d'onglets en verre ---------- */
-.tabbar{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 20px),460px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px;border-radius:99px;
+.tabbar{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 20px),460px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;border-radius:99px;
   background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);box-shadow:inset 0 .5px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.14)),0 0 0 .5px var(--line),0 14px 36px -12px rgba(0,0,0,.3)}
 .tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;border-radius:99px;font-size:10.5px;font-weight:600;text-align:center;color:var(--ink);transition:background .25s,color .25s}
 .tabbar svg{width:25px;height:25px}
 .tabbar button[aria-selected=true]{color:var(--acc)}
 .tabbar button{position:relative;z-index:1}
-.tabbar .ind{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/5);border-radius:99px;background:light-dark(rgba(0,0,0,.065),rgba(255,255,255,.11));transform:translateX(calc(var(--i,0)*100%));transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.tabbar .ind{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:99px;background:light-dark(rgba(0,0,0,.065),rgba(255,255,255,.11));transform:translateX(calc(var(--i,0)*100%));transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 /* ---------- fluidité : ressort façon iOS, transitions entre écrans ---------- */
 :root{--spring:linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001)}
 @view-transition{navigation:auto}
@@ -368,6 +376,7 @@ footer p{margin:4px 0}footer a{color:var(--acc)}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gTm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:var(--hot2)"/></linearGradient></defs></svg>
 <header class="nav" id="top"><div class="in">
+  <a id="upl" hidden class="upl press" href="#co"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Cours</a>
   <span class="tt" id="tt"></span>
   <a class="ib press" href="reglages.html#acct" aria-label="Synchronisation"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><span class="dot" id="sdot" hidden></span></a>
   <a class="ib press" href="reglages.html" aria-label="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
@@ -455,19 +464,23 @@ footer p{margin:4px 0}footer a{color:var(--acc)}
 
 <!-- ===================== MATHS ===================== -->
 <section class="tab" id="t-ma" hidden>
-  <div class="lt"><small>Le parcours arrive</small><h1>Maths<i>.</i></h1></div>
-  <div class="stage" data-k="ma"><span class="hint"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/></svg>Fais tourner</span>
-    <div class="cap"><div class="tx"><span class="eb">Surface en direct</span><b class="hl g">z = sin x · cos y</b><div class="sub">Calculatrice et formulaire juste en dessous.</div></div><a class="btn pri sm press" href="#calc" id="toCalc">Calculer</a></div></div>
-  <div class="tile" style="margin-top:12px"><div class="lbl">Bientôt</div><b style="display:block;font-size:19px;letter-spacing:-.025em;margin-top:4px">Ton parcours de maths se prépare</b>
-    <p class="sub" style="font-size:15px;margin:6px 0 0">Envoie tes cours (PDF, PowerPoint, photos) à Claude : on construira le même parcours que pour l'anglais, avec des fiches, des cartes et des quiz. En attendant, voici des outils.</p></div>
-
-  <h2 id="calc">Calculatrice</h2>
+  <div class="lt"><small>NumWorks et formulaire</small><h1>Calculatrice<i>.</i></h1></div>
+  <div class="nw" id="nw">
+    <div class="seg" id="nwSeg" role="group" aria-label="Calculatrice"><button data-m="nw">NumWorks</button><button data-m="fast">Rapide</button></div>
+    <div class="nwb" id="nwB"><p>Chargement de la NumWorks…</p></div>
+    <p class="sub" id="nwT"></p>
+  </div>
   <div class="tile calc">
     <div class="disp"><div class="ex" id="cEx"></div><div class="res num" id="cRes">0</div></div>
     <div class="keys" id="keys"></div>
     <div class="opts"><div class="seg" id="cAng" style="width:150px"><button data-a="rad">rad</button><button data-a="deg">deg</button></div><span class="sub">Clavier aussi sur ordi</span></div>
     <div class="hist" id="cHist"></div>
   </div>
+
+  <div class="stage" data-k="ma"><span class="hint"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/></svg>Fais tourner</span>
+    <div class="cap"><div class="tx"><span class="eb">Surface en direct</span><b class="hl g">z = sin x · cos y</b><div class="sub">Formulaire juste en dessous.</div></div></div></div>
+  <div class="tile" style="margin-top:12px"><div class="lbl">Bientôt</div><b style="display:block;font-size:19px;letter-spacing:-.025em;margin-top:4px">Ton parcours de maths se prépare</b>
+    <p class="sub" style="font-size:15px;margin:6px 0 0">Envoie tes cours (PDF, PowerPoint, photos) à Claude : on construira le même parcours que pour l'anglais, avec des fiches, des cartes et des quiz. En attendant, voici des outils.</p></div>
 
   <h2>Formulaire <span class="mute" style="font-size:15px;font-weight:500">bases du supérieur</span></h2>
   <div id="formulas"></div>
@@ -499,8 +512,7 @@ footer p{margin:4px 0}footer a{color:var(--acc)}
 <nav class="tabbar" aria-label="Onglets" role="tablist"><span class="ind" aria-hidden="true"></span>
   <button data-tab="home" role="tab"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Accueil</button>
   <button data-tab="co" role="tab"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-4.6-2-8-2v14c3.4 0 6 .4 8 2 2-1.6 4.6-2 8-2V4c-3.4 0-6 .4-8 2zM12 6v14"/></svg>Cours</button>
-  <button data-tab="en" role="tab"><svg viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c-.5 4-3.5 7-7 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg>Anglais</button>
-  <button data-tab="ma" role="tab"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7v11M15 7c0 4 0 9 2 11"/></svg>Maths</button>
+  <button data-tab="ma" role="tab"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7v11M15 7c0 4 0 9 2 11"/></svg>Calcul</button>
   <button data-tab="bu" role="tab"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg>Budget</button>
 </nav>
 <div id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
@@ -577,14 +589,15 @@ const GRAMN=[['claim','Claim, evidence, opinion','Lesson 1'],['hedge','Hedging',
 function streakOf(log){let k=0,x=new Date();if(!log[day(x)])x.setDate(x.getDate()-1);while(log[day(x)]){k++;x.setDate(x.getDate()-1)}return k}
 
 /* ================= onglets ================= */
-const TABS={home:'Accueil',co:'Cours',en:'Anglais',ma:'Maths',bu:'Budget'};
+const TABS={home:'Accueil',co:'Cours',en:'Anglais',ma:'Calculatrice',bu:'Budget'};
 let cur='home';
 function tab(t,noScroll){
   if(t==='cours')t='co';
   if(!TABS[t])t='home';cur=t;
   $$('.tab').forEach(s=>s.hidden=s.id!=='t-'+t);
-  $$('.tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('.tabbar').style.setProperty('--i',Object.keys(TABS).indexOf(t));
-  $('#tt').textContent=TABS[t];
+  $$('.tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(t==='en'?'co':t)));   /* l'anglais est rangé dans Cours */
+  $('.tabbar').style.setProperty('--i',['home','co','ma','bu'].indexOf(t==='en'?'co':t));
+  $('#tt').textContent=TABS[t];$('#upl').hidden=t!=='en';
   $('#fab').innerHTML=t==='en'?ICON.spark:ICON.plus;k3='';
   $('#fab').setAttribute('aria-label',t==='en'?'Poser une question à l\'assistant':t==='bu'?'Ajouter une opération':t==='ma'?'Ajouter un contrôle':'Actions rapides');
   try{localStorage.setItem('hub-tab',t)}catch(e){}
@@ -802,7 +815,8 @@ function rCo(){const A=acad(),ic=(t,c)=>`<span class="ic" style="background:${c}
   const L=A?A.today:[];$('#coH').hidden=!A;$('#coDay').hidden=!A;
   if(A)$('#coDay').innerHTML=(A.rest?`<div class="empty">${esc(A.rest)}</div>`:L.length?L.map(x=>li(A.url(A.t),ic(x.ok?'✓':x.ex?'exo':'●',x.ok?'#30a152':'#7a3592'),SNAME(x.sid)+' · '+PLAN2.hm(x.min),x.t)).join(''):'<div class="empty">Pas de séance prévue aujourd\'hui.</div>')
     +(A.late.length?li('partiels/index.html',ic(String(A.late.length),'#d9820b'),'À rattraper',PLAN2.hm(A.late.reduce((a,x)=>a+x.min,0))+' au total, à répartir'):'');
-  $('#coMat').innerHTML=subjects().map(s=>li(s.url,ic(s.ic,s.c),s.n,sTxt(s),s.tot?`<span class="r"><span class="pill">${s.k}/${s.tot}</span></span>`:'')).join('');
+  $('#coMat').innerHTML=subjects().map(s=>li(s.url,ic(s.ic,s.c),s.n,sTxt(s),s.tot?`<span class="r"><span class="pill">${s.k}/${s.tot}</span></span>`:'')).join('')
+    +li('#en',ic('EN','#2f7be0'),'Anglais',`15 étapes · ${VOC.length} mots`,`<span class="r"><span class="pill">${ready()} %</span></span>`);
   const SP=window.SPORT,n=SP?.next(),O=window.OBJ,o=O?.score(O.today());
   $('#coPlus').innerHTML=(A?li('partiels/index.html',ic('◆','#7a3592'),'Planning des partiels',`${A.k} séance${A.k>1?'s':''} faite${A.k>1?'s':''} sur ${A.n}`):'')+(SP?li('sport/index.html',ic('▲','#f0502c'),'Sport',SP.KINDS[n.kind]?SP.KINDS[n.kind].n+' · '+Math.round(SP.total(n.kind)/60)+' min':'Repos aujourd\'hui'):'')+(o?li('objectifs/index.html',ic('✓','#d9820b'),'Objectifs du jour',o.n?o.k+' / '+o.n+' faits':'Rien de prévu'):'')}
 
@@ -849,7 +863,6 @@ function rEn(){
 }
 
 /* ================= MATHS ================= */
-$('#toCalc').onclick=e=>{e.preventDefault();$('#calc').scrollIntoView({behavior:'smooth',block:'start'})};
 const KEYS=[['sin(','sin','f'],['cos(','cos','f'],['tan(','tan','f'],['ln(','ln','f'],['log(','log','f'],
  ['√(','√','f'],['^','xʸ','f'],['^2','x²','f'],['π','π','f'],['e','e','f'],
  ['(','(','o'],[')',')','o'],['!','n!','f'],['C','AC','cl'],['⌫','⌫','cl'],
@@ -904,7 +917,7 @@ function cKey(k){
 $('#keys').onclick=e=>{const b=e.target.closest('[data-k]');if(b)cKey(b.dataset.k)};
 $('#cAng').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;cDeg=b.dataset.a==='deg';try{localStorage.setItem('hub-deg',cDeg?'1':'0')}catch(e){}rCalc(true)};
 $('#cHist').onclick=e=>{const b=e.target.closest('[data-h]');if(b){cExpr=b.dataset.h;rCalc(true)}};
-addEventListener('keydown',e=>{if(cur!=='ma'||!$('#ov').hidden||e.target.closest('input,textarea')||e.metaKey||e.ctrlKey)return;
+addEventListener('keydown',e=>{if(cur!=='ma'||nwMode()==='nw'||window.REVDESK?.framed||!$('#ov').hidden||e.target.closest('input,textarea')||e.metaKey||e.ctrlKey)return;
   const m={'*':'×','/':'÷','-':'−',Enter:'=',Backspace:'⌫',Escape:'C',',':'.'};const k=m[e.key]||e.key;
   if(/^[0-9.+×÷−()^!%=⌫C]$/.test(k)||k==='⌫'){e.preventDefault();cKey(k)}});
 
@@ -919,7 +932,20 @@ const FORM=[
  ['Matrices 2×2',[['det [[a, b], [c, d]]','ad − bc'],['inverse (si det ≠ 0)','(1/det) · [[d, −b], [−c, a]]']]]];
 $('#formulas').innerHTML=FORM.map(([t,rows,note,x])=>`<details class="fm"><summary>${t}</summary><div class="fl">${note?`<p>${note}</p>`:''}${rows.map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join('')}</div>${x==='trig'?`<div class="tt6"><span class="h"></span><span class="h">0</span><span class="h">π/6</span><span class="h">π/4</span><span class="h">π/3</span><span class="h">π/2</span><span class="h">sin</span><span>0</span><span>1/2</span><span>√2/2</span><span>√3/2</span><span>1</span><span class="h">cos</span><span>1</span><span>√3/2</span><span>√2/2</span><span>1/2</span><span>0</span></div>`:''}</details>`).join('');
 $('#exAddM').onclick=()=>examSheet(null,'Maths');
-function rMa(){rCalc(true);$('#exListM').innerHTML=exRows(exams('Maths'))}
+/* NumWorks : simulateur officiel (page d'intégration de numworks.com). Chargé à la première ouverture de l'onglet puis gardé ;
+   sans internet, ou dans la copie du panneau qui bloque les autres sites, c'est la calculatrice rapide */
+const NWU='https://www.numworks.com/simulator/embed/',NWOK=!/claude/.test(location.hostname);
+const nwMode=()=>!NWOK?'fast':localStorage.getItem('hub-calc')||'nw';
+function rNw(){const m=nwMode(),off=!navigator.onLine,B=$('#nwB'),f=B.querySelector('iframe');
+  $('#nw').hidden=!NWOK;$('#t-ma').dataset.calc=m;$$('#nwSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  if(m!=='nw')return;
+  B.querySelector('p').textContent=off&&!f?'La NumWorks a besoin d\'internet. La calculatrice rapide marche sans.':'Chargement de la NumWorks…';
+  $('#nwT').innerHTML=(matchMedia('(hover:hover)').matches?'Clique dessus pour taper au clavier. ':'')+'<a href="https://www.numworks.com/fr/simulateur/" target="_blank" rel="noopener">Ouvrir sur numworks.com</a>';
+  if(!f&&!off)setTimeout(()=>{if(cur!=='ma'||nwMode()!=='nw'||B.querySelector('iframe'))return;
+    const e=document.createElement('iframe');e.title='Calculatrice NumWorks';e.allow='fullscreen';e.referrerPolicy='no-referrer';e.src=NWU;e.onload=()=>B.classList.add('ok');B.append(e)},RM()?0:300)}
+$('#nwSeg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;try{localStorage.setItem('hub-calc',b.dataset.m)}catch(e){}rNw()};
+addEventListener('online',()=>{if(cur==='ma')rNw()});addEventListener('offline',()=>{if(cur==='ma')rNw()});
+function rMa(){rNw();rCalc(true);$('#exListM').innerHTML=exRows(exams('Maths'))}
 
 /* ================= BUDGET ================= */
 const CATS=[['courses','Courses','🛒'],['resto','Resto & café','🍔'],['transport','Transport','🚇'],['sorties','Sorties & loisirs','🎉'],['shopping','Shopping','🛍️'],['logement','Logement','🏠'],['abos','Abonnements','📱'],['etudes','Études','📚'],['sante','Santé','💊'],['cadeaux','Cadeaux','🎁'],['autre','Autre','✨']];
