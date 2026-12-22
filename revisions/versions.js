@@ -299,6 +299,13 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.12",
+   "d": "2026-12-22",
+   "n": [
+    "NumWorks : retour à ses couleurs d'origine, lien vers la version française"
+   ]
+  },
+  {
    "v": "3.11",
    "d": "2026-12-22",
    "n": [

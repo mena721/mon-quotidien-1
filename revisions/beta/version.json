@@ -1,7 +1,12 @@
 {
- "v": "3.11",
- "build": "20261222172043",
+ "v": "3.12",
+ "build": "20261222173036",
  "notes": [
+  {
+   "b": "20261222173036",
+   "v": "3.12",
+   "t": "NumWorks : retour à ses couleurs d'origine, lien vers la version française"
+  },
   {
    "b": "20261222172043",
    "v": "3.11",

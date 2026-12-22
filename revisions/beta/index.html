@@ -283,8 +283,6 @@ details.fm[open] summary:after{transform:rotate(-135deg);margin-top:4px}
 .nw .seg{max-width:380px;margin:0 auto 14px}#t-ma>.nw,#t-ma>.calc{margin-bottom:16px}
 .nwb{--nh:min(700px,calc(100svh - 190px),calc((100vw - 32px)/.508));position:relative;height:var(--nh);width:calc(var(--nh)*.508);margin:0 auto;border-radius:calc(var(--nh)*.018);overflow:hidden;background:light-dark(#e9ebee,#26282c);box-shadow:0 18px 40px -22px rgb(0 0 0/.55)}
 .nwb p{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute);font-size:15px}
-.nwb.dark{background:#17181a}.nwb.dark iframe{filter:invert(.91) hue-rotate(180deg) saturate(1.5) brightness(1.18)}.nwb.dark p{color:#c3c7ce}   /* version sombre : blanc et noir échangés, les couleurs gardent leur teinte */
-.nw>.sub button{color:var(--acc);font-weight:600}
 .nwb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;color-scheme:light;opacity:0;transition:opacity .2s}.nwb.ok iframe{opacity:1}.nwb.ok p{visibility:hidden}
 .nw>.sub{text-align:center;font-size:14px;margin:12px 0 0}.nw>.sub a{color:var(--acc);font-weight:600}
 [data-calc=nw] .calc,[data-calc=fast] :is(.nwb,.nw>.sub){display:none!important}
@@ -936,17 +934,16 @@ $('#formulas').innerHTML=FORM.map(([t,rows,note,x])=>`<details class="fm"><summa
 $('#exAddM').onclick=()=>examSheet(null,'Maths');
 /* NumWorks : simulateur officiel (page d'intégration de numworks.com). Chargé à la première ouverture de l'onglet puis gardé ;
    sans internet, ou dans la copie du panneau qui bloque les autres sites, c'est la calculatrice rapide */
-const NWU='https://www.numworks.com/simulator/embed/',NWOK=!/claude/.test(location.hostname);
+/* NWS : numéro d'une session NumWorks publique (français + mode sombre officiel, enregistrée depuis le compte de l'utilisateur) */
+const NWS='',NWU='https://www.numworks.com/simulator/embed/'+(NWS?'#sid='+NWS:''),NWOK=!/claude/.test(location.hostname);
 const nwMode=()=>!NWOK?'fast':localStorage.getItem('hub-calc')||'nw';
-const nwDark=()=>localStorage.getItem('hub-nwd')!=='0';   // sombre par défaut
 function rNw(){const m=nwMode(),off=!navigator.onLine,B=$('#nwB'),f=B.querySelector('iframe');
   $('#nw').hidden=!NWOK;$('#t-ma').dataset.calc=m;$$('#nwSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
   if(m!=='nw')return;
   B.querySelector('p').textContent=off&&!f?'La NumWorks a besoin d\'internet. La calculatrice rapide marche sans.':'Chargement de la NumWorks…';
-  $('#nwT').innerHTML=(matchMedia('(hover:hover)').matches?'Clique dessus pour taper au clavier. ':'')+'<a href="https://www.numworks.com/fr/simulateur/" target="_blank" rel="noopener">Ouvrir sur numworks.com</a>'+(nwDark()?' · <button data-nd="0">Version claire</button>':' · <button data-nd="1">Version sombre</button>');B.classList.toggle('dark',nwDark());
+  $('#nwT').innerHTML=(matchMedia('(hover:hover)').matches?'Clique dessus pour taper au clavier. ':'')+'<a href="https://www.numworks.com/fr/simulateur/" target="_blank" rel="noopener">Ouvrir en français sur leur site</a>';
   if(!f&&!off)setTimeout(()=>{if(cur!=='ma'||nwMode()!=='nw'||B.querySelector('iframe'))return;
     const e=document.createElement('iframe');e.title='Calculatrice NumWorks';e.allow='fullscreen';e.referrerPolicy='no-referrer';e.src=NWU;e.onload=()=>B.classList.add('ok');B.append(e)},RM()?0:300)}
-$('#nwT').onclick=e=>{const b=e.target.closest('[data-nd]');if(!b)return;try{localStorage.setItem('hub-nwd',b.dataset.nd)}catch(x){}rNw()};
 $('#nwSeg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;try{localStorage.setItem('hub-calc',b.dataset.m)}catch(e){}rNw()};
 addEventListener('online',()=>{if(cur==='ma')rNw()});addEventListener('offline',()=>{if(cur==='ma')rNw()});
 function rMa(){rNw();rCalc(true);$('#exListM').innerHTML=exRows(exams('Maths'))}
