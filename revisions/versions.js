@@ -299,6 +299,14 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.11",
+   "d": "2026-12-22",
+   "n": [
+    "NumWorks en version sombre (bouton pour revenir à la version claire)",
+    "Plus d'anglais dans la colonne de droite de l'accueil : il est dans Cours"
+   ]
+  },
+  {
    "v": "3.10",
    "d": "2026-12-22",
    "n": [

@@ -208,7 +208,7 @@ function pHome(v){
   const th=(u,im,tg,t,s,g)=>`<a class="th" href="${u}"${g?` data-go="${g}"`:''}><span class="im">${im}<span class="tag">${E(tg)}</span></span><b>${E(t)}</b><small>${E(s)}</small></a>`,im=n=>`<img src="${n}" alt="" decoding="async">`;
   html($('#d-ths'),T.map(([x,d])=>th(A.url(d),`<span class="bigi" style="--c:${PCOL[x.sid]||'#7a3592'}">${E(PIC[x.sid]||'◆')}</span>`,PLAN2.hm(x.min)+(x.ex?' · exo':''),h.sname(x.sid),(soon?cap(h.parseDay(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'}))+' · ':'')+x.t)).join('')
     +(SP?.KINDS[sn?.kind]&&!sd?th('sport/index.html',`<span class="spi">${im('../sport/img/'+SP.KINDS[sn.kind].ex[0]+'.webp')}</span>`,Math.round(SP.total(sn.kind)/60)+' min','Sport : '+SP.KINDS[sn.kind].n,'Sans matériel'):'')
-    +th('anglais/index.html#cartes',im('img/3d-day.webp'),'10 min','Cartes d\'anglais',`${n} / 20 aujourd'hui`)+(nx?th('anglais/index.html#etape-'+nx.k,im('img/3d-en.webp'),'Vocabulaire',nx.n,`${nx.m} / ${nx.tot} mots`):'')+th('#bu',im('img/3d-bu.webp'),'Budget','Mon budget du mois',m.budget?h.eur0(m.spent)+' sur '+h.eur0(m.budget):'À définir','bu')+th('reglages.html#fichiers',im('img/3d-files.webp'),'Cours','Mes fichiers','PDF, photos, cours'));
+    +th('#bu',im('img/3d-bu.webp'),'Budget','Mon budget du mois',m.budget?h.eur0(m.spent)+' sur '+h.eur0(m.budget):'À définir','bu')+th('reglages.html#fichiers',im('img/3d-files.webp'),'Cours','Mes fichiers','PDF, photos, cours'));
   [...$('#d-ths').children].forEach((e,i)=>e.hidden=i>5);   /* deux rangées ; budget et fichiers sont aussi dans la barre */
   pNotes();
 }

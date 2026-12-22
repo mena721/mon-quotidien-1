@@ -1,7 +1,17 @@
 {
- "v": "3.10",
- "build": "20261222171220",
+ "v": "3.11",
+ "build": "20261222172043",
  "notes": [
+  {
+   "b": "20261222172043",
+   "v": "3.11",
+   "t": "NumWorks en version sombre (bouton pour revenir à la version claire)"
+  },
+  {
+   "b": "20261222172043",
+   "v": "3.11",
+   "t": "Plus d'anglais dans la colonne de droite de l'accueil : il est dans Cours"
+  },
   {
    "b": "20261222171220",
    "v": "3.10",
