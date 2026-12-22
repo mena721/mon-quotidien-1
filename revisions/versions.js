@@ -299,6 +299,15 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.16",
+   "d": "2026-12-22",
+   "n": [
+    "Ouvrir une matière : sa couleur part de ton doigt et remplit l'écran",
+    "Minuteur : une vague bouge pendant le travail et se calme en pause",
+    "Dernière séance du jour cochée : l'écran « Fini ! »"
+   ]
+  },
+  {
    "v": "3.15",
    "d": "2026-12-22",
    "n": [

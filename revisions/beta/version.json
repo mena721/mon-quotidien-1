@@ -1,7 +1,22 @@
 {
- "v": "3.15",
- "build": "20261222181314",
+ "v": "3.16",
+ "build": "20261222200213",
  "notes": [
+  {
+   "b": "20261222200213",
+   "v": "3.16",
+   "t": "Ouvrir une matière : sa couleur part de ton doigt et remplit l'écran"
+  },
+  {
+   "b": "20261222200213",
+   "v": "3.16",
+   "t": "Minuteur : une vague bouge pendant le travail et se calme en pause"
+  },
+  {
+   "b": "20261222200213",
+   "v": "3.16",
+   "t": "Dernière séance du jour cochée : l'écran « Fini ! »"
+  },
   {
    "b": "20261222181314",
    "v": "3.15",

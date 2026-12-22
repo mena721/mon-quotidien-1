@@ -460,3 +460,18 @@ html:not(.mob) .dk .avm .clx a{font-size:.78rem}html:not(.mob) .dk .avm .clx{col
 html:not(.mob) .dk .hm{grid-template-rows:9rem minmax(min-content,1fr) minmax(min-content,1.42fr)}html:not(.mob) .dk .rr{grid-template-rows:auto minmax(min-content,1fr)}html:not(.mob) .dk .hm .r3,html:not(.mob) .dk .hm .r3>.rr,html:not(.mob) .dk .hm .rr>.avm{min-height:min-content}html:not(.mob) .dk .avm{overflow:visible}
 @media (max-width:1239px){html:not(.mob) .dk .avm .clx a{font-size:.68rem;letter-spacing:-.02em}html:not(.mob) .dk .avm .clx{column-gap:.6rem}html:not(.mob) .dk .avm .w{gap:.15rem}html:not(.mob) .dk .avm .w span:last-child{font-size:.66rem}}
 html:not(.mob) .dk .hm{height:auto;min-height:calc(max(100vh,53rem) - 2*var(--pad))}
+/* ==================== 3.16 : bulle, vague, fin de journée ==================== */
+#dkbub,#dkfin{position:fixed;inset:0;overflow:hidden;display:grid;place-items:center;contain:strict}
+#dkbub{z-index:23}#dkfin{z-index:9000;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;color:#fff;
+ --fb:light-dark(oklch(from var(--c2) .3 calc(min(c,.11)*.55) h),oklch(from var(--c2) .27 calc(min(c,.11)*.6) h))}#dkfin.fx0{background:var(--fb)}
+.bb1{position:absolute;border-radius:50%;will-change:transform}
+#dkbub b{position:relative;color:light-dark(rgb(12 28 24/.86),#fff);font:600 clamp(4.5rem,24vmin,10rem)/1 Geist,system-ui,sans-serif;letter-spacing:-.05em}
+#dkfin .tx{position:relative;text-align:center;padding:1rem}
+#dkfin strong{display:flex;justify-content:center;align-items:baseline;font:700 clamp(5.4rem,29vmin,15rem)/1 Geist,system-ui,sans-serif;letter-spacing:-.055em}
+#dkfin strong>span{display:inline-block}
+#dkfin .ex{position:relative;width:.17em;height:.73em;margin-left:.13em;color:var(--org)}
+#dkfin .ex u,#dkfin .ex i{position:absolute;left:0;background:currentColor}
+#dkfin .ex u{top:0;width:100%;height:.5em;border-radius:.09em;transform-origin:50% 0;clip-path:polygon(0 0,100% 0,80% 100%,20% 100%)}#dkfin .ex i{bottom:0;width:.17em;height:.17em;border-radius:50%}
+#dkfin p{margin:1.1rem 0 0;font-size:clamp(1rem,2.6vmin,1.35rem);font-weight:500;opacity:.9}
+#dkfin .rg{position:absolute;inset:0}#dkfin .rg i{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;border:3px solid color-mix(in oklab,var(--org) 70%,#fff);opacity:0}
+.dk .tmr .wv{display:block;width:100%;height:3.4rem;margin-top:.5rem;color:oklch(from var(--c2) .85 calc(min(c,.11)*1.1) h)}
