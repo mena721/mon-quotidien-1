@@ -1,7 +1,12 @@
 {
  "v": "3.15",
- "build": "20261222181021",
+ "build": "20261222181314",
  "notes": [
+  {
+   "b": "20261222181314",
+   "v": "3.15",
+   "t": "Accueil sur ordi : la carte Mes matières s'affiche en entier sur tous les écrans"
+  },
   {
    "b": "20261222181021",
    "v": "3.15",

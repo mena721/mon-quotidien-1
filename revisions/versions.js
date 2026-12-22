@@ -303,7 +303,8 @@ window.REV_VERSIONS={
    "d": "2026-12-22",
    "n": [
     "Téléphone : transitions douces à chaque clic (onglets, pages, volets, fenêtres, cases)",
-    "Accueil : l'anglais est retiré, remplacé par l'avancée dans tes matières"
+    "Accueil : l'anglais est retiré, remplacé par l'avancée dans tes matières",
+    "Accueil sur ordi : la carte Mes matières s'affiche en entier sur tous les écrans"
    ]
   },
   {

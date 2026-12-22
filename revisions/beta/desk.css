@@ -457,3 +457,6 @@ html:not(.mob) .dk .avm .clx{grid-template-columns:repeat(2,minmax(0,1fr));gap:.
 html:not(.mob) .dk .avm .clx a{font-size:.78rem}html:not(.mob) .dk .avm .clx{column-gap:1rem}html:not(.mob) .dk .avm .w{gap:.3rem}
 @media (max-width:1239px){html:not(.mob) .dk .avm .n{display:none}html:not(.mob) .dk .avm .clx a{grid-template-columns:minmax(0,1fr);font-size:.72rem}html:not(.mob) .dk .avm{padding:.7rem .8rem}html:not(.mob) .dk .avm .clx{gap:.4rem .8rem;margin-top:.4rem}}
 @media (max-width:1420px){html:not(.mob) .dk .avm .n{display:none}html:not(.mob) .dk .avm .clx a{grid-template-columns:minmax(0,1fr)}}
+html:not(.mob) .dk .hm{grid-template-rows:9rem minmax(min-content,1fr) minmax(min-content,1.42fr)}html:not(.mob) .dk .rr{grid-template-rows:auto minmax(min-content,1fr)}html:not(.mob) .dk .hm .r3,html:not(.mob) .dk .hm .r3>.rr,html:not(.mob) .dk .hm .rr>.avm{min-height:min-content}html:not(.mob) .dk .avm{overflow:visible}
+@media (max-width:1239px){html:not(.mob) .dk .avm .clx a{font-size:.68rem;letter-spacing:-.02em}html:not(.mob) .dk .avm .clx{column-gap:.6rem}html:not(.mob) .dk .avm .w{gap:.15rem}html:not(.mob) .dk .avm .w span:last-child{font-size:.66rem}}
+html:not(.mob) .dk .hm{height:auto;min-height:calc(max(100vh,53rem) - 2*var(--pad))}
