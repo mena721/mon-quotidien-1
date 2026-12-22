@@ -36,6 +36,10 @@ if hf.exists():
         if n not in e['n']:
             e['n'].append(n)
     hf.write_text(head + 'window.REV_VERSIONS=' + json.dumps(H, ensure_ascii=False, indent=1) + ';\n')
+sys.dont_write_bytecode = True
+import beta_pages
+beta_pages.build()
+beta_pages.worker(build)   # la bêta lit aussi les cours de la version actuelle : son cache est refait à chaque publication
 msg = ("Révisions " if normal else "Bêta ") + f"{v} : " + ' ; '.join(notes) + "\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_019Qgs71R53UaqvGEUKDDZWB"
 subprocess.run(['git', '-C', root, 'add', '-A'], check=True)
 subprocess.run(['git', '-C', root, '-c', 'user.name=mena721', '-c', 'user.email=mena721@users.noreply.github.com', 'commit', '-qm', msg], check=True)

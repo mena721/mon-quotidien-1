@@ -299,6 +299,15 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.8",
+   "d": "2026-12-22",
+   "n": [
+    "Cours, Partiels, Sport et Objectifs sont dans la bêta, avec les mêmes contenus et la même progression que la version actuelle",
+    "Changement d’onglet presque immédiat, et page Partiels bien plus rapide à ouvrir",
+    "L’accueil affiche tes séances du jour, tes vrais examens et ce qu’il reste à rattraper"
+   ]
+  },
+  {
    "v": "3.7",
    "d": "2026-12-22",
    "n": [

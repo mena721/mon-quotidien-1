@@ -11,7 +11,6 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="modulepreload" href="scene3d.js">
 <title>Mes révisions (bêta)</title>
 <meta name="description" content="Bêta de Mes révisions : accueil, anglais, maths et budget, hors ligne.">
 <script src="theme.js"></script>
@@ -21,10 +20,20 @@
 <script src="anglais/data.js"></script>
 <script src="tilt.js" defer></script>
 <script src="store.js"></script>
-<script type="module" src="scene3d.js"></script>
+<!-- cours, partiels, sport, objectifs : les fichiers de la version actuelle, sans copie -->
+<script src="../matieres/fiches.js"></script>
+<script src="../matieres/mat.js"></script>
+<script src="../sport/sport.js"></script>
+<script src="../objectifs/obj.js"></script>
+<script src="../partiels/data.js"></script>
+<script src="../partiels/plan.js"></script>
+<script src="jdays.js"></script>
 <link rel="stylesheet" href="desk.css">
 <script>/* ordinateur : tableau de bord (desk.js) ; fond sombre dès le début pour ne pas voir clignoter la page */
-if(matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)').matches){document.documentElement.classList.add('desk');try{if(!sessionStorage.getItem('dk-spl')&&!REVUI.reduced())document.documentElement.classList.add('dk-boot')}catch(e){}}</script>
+if(matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)').matches){document.documentElement.classList.add('desk');try{if(!sessionStorage.getItem('dk-spl')&&!REVUI.reduced())document.documentElement.classList.add('dk-boot')}catch(e){}}
+/* scènes 3D : tout de suite sur téléphone ; sur ordinateur seulement quand un écran en a besoin */
+window.load3d=()=>{if(window.load3d.on)return;window.load3d.on=1;const s=document.createElement('script');s.type='module';s.src='scene3d.js';document.head.append(s)};
+if(!document.documentElement.classList.contains('desk'))load3d();</script>
 <style>
 :root{color-scheme:light dark;
   --page:light-dark(#f2f2f7,#000000);--card:light-dark(#ffffff,#1c1c1e);--soft:light-dark(#e9e9ee,#2c2c2e);
@@ -270,25 +279,25 @@ details.fm[open] summary:after{transform:rotate(-135deg);margin-top:4px}
 .day{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.01em;margin:18px 16px 6px;display:flex;justify-content:space-between}
 
 /* ---------- barre d'onglets en verre ---------- */
-.tabbar{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 28px),420px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;border-radius:99px;
+.tabbar{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 20px),460px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px;border-radius:99px;
   background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);box-shadow:inset 0 .5px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.14)),0 0 0 .5px var(--line),0 14px 36px -12px rgba(0,0,0,.3)}
 .tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;border-radius:99px;font-size:10.5px;font-weight:600;text-align:center;color:var(--ink);transition:background .25s,color .25s}
 .tabbar svg{width:25px;height:25px}
 .tabbar button[aria-selected=true]{color:var(--acc)}
 .tabbar button{position:relative;z-index:1}
-.tabbar .ind{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:99px;background:light-dark(rgba(0,0,0,.065),rgba(255,255,255,.11));transform:translateX(calc(var(--i,0)*100%));transition:transform .55s var(--spring)}
+.tabbar .ind{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/5);border-radius:99px;background:light-dark(rgba(0,0,0,.065),rgba(255,255,255,.11));transform:translateX(calc(var(--i,0)*100%));transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 /* ---------- fluidité : ressort façon iOS, transitions entre écrans ---------- */
 :root{--spring:linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001)}
 @view-transition{navigation:auto}
-::view-transition-group(*){animation-duration:.5s;animation-timing-function:var(--spring)}
-::view-transition-old(root){animation:vtOut .28s ease-in both}
-::view-transition-new(root){animation:vtIn .42s var(--spring) both}
-::view-transition-group(hero){animation-duration:.62s}
+::view-transition-group(*){animation-duration:.26s;animation-timing-function:var(--spring)}
+::view-transition-old(root){animation:vtOut .09s ease-in both}
+::view-transition-new(root){animation:vtIn .2s cubic-bezier(.2,.8,.2,1) both}
+::view-transition-group(hero){animation-duration:.34s}
 ::view-transition-old(hero),::view-transition-new(hero){animation:none;mix-blend-mode:normal;height:100%;object-fit:cover}
-::view-transition-old(hero){animation:vtFade .3s ease both}
+::view-transition-old(hero){animation:vtFade .15s ease both}
 .tabbar{view-transition-name:tabbar}.nav{view-transition-name:navbar}
-@keyframes vtOut{to{opacity:0;transform:scale(.97)}}
-@keyframes vtIn{from{opacity:0;transform:scale(1.02) translateY(10px)}}
+@keyframes vtOut{to{opacity:0}}
+@keyframes vtIn{from{opacity:0;transform:translateY(6px)}}
 @keyframes vtFade{to{opacity:0}}
 /* ---------- accueil : choisir ce qu'on fait ---------- */
 .pick{display:grid;gap:14px}
@@ -408,23 +417,34 @@ footer p{margin:4px 0}footer a{color:var(--acc)}
 
   <footer>
     <p>Fonctionne sans internet · Version <span id="ver"></span> bêta</p>
-    <p>Même progression que la version normale.</p>
+    <p>Mêmes cours et même progression que la version actuelle.</p>
     <p><a href="../">Revenir à la version normale</a></p>
   </footer>
+</section>
+
+<!-- ===================== COURS, PARTIELS, SPORT, OBJECTIFS ===================== -->
+<section class="tab" id="t-co" hidden>
+  <div class="lt"><small id="coSub"></small><h1>Cours<i>.</i></h1></div>
+  <h2 id="coH">Aujourd'hui</h2>
+  <div class="lst" id="coDay"></div>
+  <h2>Mes matières</h2>
+  <div class="lst" id="coMat"></div>
+  <h2>Partiels, sport et objectifs</h2>
+  <div class="lst" id="coPlus"></div>
 </section>
 
 <!-- ===================== ANGLAIS ===================== -->
 <section class="tab" id="t-en" hidden>
   <div class="lt"><small>English for Future Engineers 1</small><h1>Anglais<i>.</i></h1></div>
   <div class="stage" data-k="en"><span class="hint"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/></svg>Fais tourner</span>
-    <div class="cap"><div class="ring" id="enRing" style="width:58px;height:58px"></div><div class="tx"><span class="eb">Test d'anglais</span><b class="hl" id="enMsg" style="font-size:22px"></b><div class="sub">20 questions · 30 min</div></div><a class="btn pri sm press" href="anglais/">Continuer</a></div></div>
+    <div class="cap"><div class="ring" id="enRing" style="width:58px;height:58px"></div><div class="tx"><span class="eb">Test d'anglais</span><b class="hl" id="enMsg" style="font-size:22px"></b><div class="sub">20 questions · 30 min</div></div><a class="btn pri sm press" href="anglais/index.html">Continuer</a></div></div>
   <div class="grid3">
-    <a class="qk press tilt" href="anglais/#cartes"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="12" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v13"/></svg></span><b>Cartes<small id="enCards"></small></b></a>
-    <a class="qk press tilt" href="anglais/#test"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 12l2 2 4-4"/></svg></span><b>Test blanc<small id="enBest"></small></b></a>
-    <a class="qk press tilt" href="anglais/#difficiles"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><b>Difficiles<small id="enHard"></small></b></a>
-    <a class="qk press tilt" href="anglais/#etape-para"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span><b>Paragraphe<small>Exemples</small></b></a>
-    <a class="qk press tilt" href="anglais/#etape-final"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></span><b>Le test<small>Format, règles</small></b></a>
-    <a class="qk press tilt" href="anglais/#assistant"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><b>Assistant<small>Une question</small></b></a>
+    <a class="qk press tilt" href="anglais/index.html#cartes"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="12" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v13"/></svg></span><b>Cartes<small id="enCards"></small></b></a>
+    <a class="qk press tilt" href="anglais/index.html#test"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 12l2 2 4-4"/></svg></span><b>Test blanc<small id="enBest"></small></b></a>
+    <a class="qk press tilt" href="anglais/index.html#difficiles"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><b>Difficiles<small id="enHard"></small></b></a>
+    <a class="qk press tilt" href="anglais/index.html#etape-para"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span><b>Paragraphe<small>Exemples</small></b></a>
+    <a class="qk press tilt" href="anglais/index.html#etape-final"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></span><b>Le test<small>Format, règles</small></b></a>
+    <a class="qk press tilt" href="anglais/index.html#assistant"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><b>Assistant<small>Une question</small></b></a>
   </div>
   <h2>Vocabulaire <span class="mute" style="font-size:15px;font-weight:500" id="vocTot"></span></h2>
   <div class="lst" id="sets"></div>
@@ -477,6 +497,7 @@ footer p{margin:4px 0}footer a{color:var(--acc)}
 
 <nav class="tabbar" aria-label="Onglets" role="tablist"><span class="ind" aria-hidden="true"></span>
   <button data-tab="home" role="tab"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Accueil</button>
+  <button data-tab="co" role="tab"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-4.6-2-8-2v14c3.4 0 6 .4 8 2 2-1.6 4.6-2 8-2V4c-3.4 0-6 .4-8 2zM12 6v14"/></svg>Cours</button>
   <button data-tab="en" role="tab"><svg viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c-.5 4-3.5 7-7 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg>Anglais</button>
   <button data-tab="ma" role="tab"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7v11M15 7c0 4 0 9 2 11"/></svg>Maths</button>
   <button data-tab="bu" role="tab"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg>Budget</button>
@@ -526,11 +547,11 @@ function rings(el,list){const R=[54,40,26],w=12;
   const go=()=>el.querySelectorAll('.f').forEach(f=>f.setAttribute('stroke-dasharray',f.dataset.v));RM()?go():requestAnimationFrame(()=>requestAnimationFrame(go))}
 /* scène 3D du haut de l'onglet */
 let k3='';
-function show3d(force){const R3=window.REV3D;if(!R3)return;if(cur==='home'&&window.REVDESK?.on)return;const st=$('#t-'+cur+' .stage');if(!st)return;let d={};
+function show3d(force){const R3=window.REV3D,dk=window.REVDESK?.on;if(cur==='co'||cur==='home'&&dk||cur==='en'&&dk)return;if(!R3){load3d();return}const st=$('#t-'+cur+' .stage');if(!st)return;let d={};
   if(cur==='home'){const w=VOC[wordIdx()]||{};d={word:w.en,pos:{v:'verbe',n:'nom',adj:'adjectif',adv:'adverbe'}[w.pos]||'',def:w.def,fr:w.fr}}
   else if(cur==='en'){const p=efe().p||{};d={ready:ready(),sets:(window.SETS||[]).map(s=>{const W=VOC.filter(w=>w.set===s.k);return W.length?W.filter(w=>(p[w.id]?.b??-1)>=3).length/W.length:0})}}
   else if(cur==='bu'){const m=monthStats(ym());d={has:!!m.budget,ratio:m.budget?m.spent/m.budget:0}}
-  const key=cur+JSON.stringify(d)+(document.documentElement.style.cssText);if(!force&&key===k3)return;k3=key;R3.show(st,cur,d)}
+  const key=cur+JSON.stringify(d)+(document.documentElement.style.cssText);if(!force&&key===k3)return;k3=key;if(dk){const c=cur;setTimeout(()=>{if(cur===c&&k3===key)R3.show(st,c,d)},260)}else R3.show(st,cur,d)}
 addEventListener('rev3d:ready',()=>show3d(true));
 if(window.REV3D)setTimeout(()=>show3d(true));
 
@@ -554,9 +575,10 @@ const GRAMN=[['claim','Claim, evidence, opinion','Lesson 1'],['hedge','Hedging',
 function streakOf(log){let k=0,x=new Date();if(!log[day(x)])x.setDate(x.getDate()-1);while(log[day(x)]){k++;x.setDate(x.getDate()-1)}return k}
 
 /* ================= onglets ================= */
-const TABS={home:'Accueil',en:'Anglais',ma:'Maths',bu:'Budget'};
+const TABS={home:'Accueil',co:'Cours',en:'Anglais',ma:'Maths',bu:'Budget'};
 let cur='home';
 function tab(t,noScroll){
+  if(t==='cours')t='co';
   if(!TABS[t])t='home';cur=t;
   $$('.tab').forEach(s=>s.hidden=s.id!=='t-'+t);
   $$('.tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('.tabbar').style.setProperty('--i',Object.keys(TABS).indexOf(t));
@@ -578,17 +600,18 @@ function go(t,from){
   vt.finished.finally(()=>{const s=st();if(s)s.style.viewTransitionName=''});
 }
 /* cartes « Que veux-tu faire ? » */
-const PICK=[['en','Anglais','Réviser l\'anglais','#409cff'],['ma','Maths','Calculer et réviser','#5e5ce6'],['bu','Budget','Gérer mon budget','#32d74b'],['day','Ma journée','Minuteur, contrôles, mot du jour','#ff375f'],['files','Fichiers','Mes cours et documents','#ff9f0a']];
+const PICK=[['co','Cours et partiels','Mes séances du jour','#7a3592'],['en','Anglais','Réviser l\'anglais','#409cff'],['ma','Maths','Calculer et réviser','#5e5ce6'],['bu','Budget','Gérer mon budget','#32d74b'],['day','Ma journée','Minuteur, contrôles, mot du jour','#ff375f'],['files','Fichiers','Mes cours et documents','#ff9f0a']];
 $('#pick').innerHTML=PICK.map(([k,e,t,g])=>`<a class="pc press" href="#${k==='day'?'day':k}" data-pick="${k}" style="--g:${g}"><canvas class="pi" aria-hidden="true"></canvas><div class="pt"><span class="eb">${e}</span><b>${t}</b></div><div class="pb"><span class="tx" id="pk-${k}"></span><span class="go">${k==='day'?'Voir':'Ouvrir'}</span></div></a>`).join('');
 $('#pick').addEventListener('click',e=>{const c=e.target.closest('[data-pick]');if(!c)return;e.preventDefault();const k=c.dataset.pick;
   if(k==='day'){$('#day').scrollIntoView({behavior:'smooth'});return}
   if(k==='files'){location.href='reglages.html#fichiers';return}go(k,c.querySelector('.pi'))});
 let snapK='';
 function pickData(){const S=efe(),p=S.log?.[day()]||0,m=monthStats(ym()),pr=S.p||{};
-  return {en:{ready:ready(),sets:(window.SETS||[]).map(s=>{const W=VOC.filter(w=>w.set===s.k);return W.length?W.filter(w=>(pr[w.id]?.b??-1)>=3).length/W.length:0})},ma:{},
+  return {co:{},en:{ready:ready(),sets:(window.SETS||[]).map(s=>{const W=VOC.filter(w=>w.set===s.k);return W.length?W.filter(w=>(pr[w.id]?.b??-1)>=3).length/W.length:0})},ma:{},
     bu:{has:!!m.budget,ratio:m.budget?m.spent/m.budget:0},files:{},day:{cards:p/20,min:(H.focus[day()]||0)/50,streak:streakOf(S.log||{})/7}}}
 function rPick(){
   const S=efe(),r=ready(),m=monthStats(ym()),n=S.log?.[day()]||0,ex=nextExam(),mins=H.focus[day()]||0;
+  const A=acad(),lf=A?A.today.filter(x=>!x.ok):[];$('#pk-co').innerHTML=!A?'<b>Mes fiches de cours</b>Cartes et quiz':`<b>${A.rest?'Repos aujourd\'hui':lf.length?lf.length+' séance'+(lf.length>1?'s':'')+' · '+PLAN2.hm(lf.reduce((a,x)=>a+x.min,0)):A.today.length?'Séances du jour faites':'Pas de séance aujourd\'hui'}</b>${A.next?(A.next.n?'1er partiel dans '+A.next.n+' j':'Partiel aujourd\'hui'):'Fiches, cartes et quiz'}`;
   $('#pk-en').innerHTML=`<b>${r} % prêt pour le test</b>${n} / 20 cartes aujourd'hui`;
   $('#pk-ma').innerHTML=`<b>Calculatrice scientifique</b>Formulaire et contrôles`;
   $('#pk-bu').innerHTML=m.budget?`<b>${eur0(m.budget-m.spent)} ${m.spent>m.budget?'de dépassement':'restants'}</b>sur ${eur0(m.budget)} ce mois`:`<b>${m.spent?eur0(m.spent)+' dépensés':'Fixe ton budget'}</b>Dépenses, cagnottes, export`;
@@ -596,14 +619,14 @@ function rPick(){
   $('#pk-day').innerHTML=`<b>${mins} min de travail aujourd'hui</b>${ex?'Contrôle dans '+ex.n+' j : '+esc(ex.name):'Aucun contrôle prévu'}`;
   const R3=window.REV3D;if(!R3?.ok||window.REVDESK?.on)return;const d=pickData(),key=JSON.stringify(d)+document.documentElement.style.cssText+matchMedia('(prefers-color-scheme: dark)').matches;if(key===snapK)return;
   const todo=$$('#pick .pi');let i=0;snapK=key;
-  const next=()=>{const cv=todo[i++];if(!cv)return;const k=cv.closest('[data-pick]').dataset.pick;Promise.resolve(R3.snap(cv,k,d[k])).then(ok=>{if(ok)cv.classList.add('on')}).catch(()=>{}).finally(()=>requestAnimationFrame(next))};
+  const next=()=>{const cv=todo[i++];if(!cv)return;const k=cv.closest('[data-pick]').dataset.pick;Promise.resolve(R3.snap(cv,k==='co'?'files':k,d[k])).then(ok=>{if(ok)cv.classList.add('on')}).catch(()=>{}).finally(()=>requestAnimationFrame(next))};
   requestAnimationFrame(next);
 }
 addEventListener('rev3d:ready',()=>{snapK='';if(cur==='home')rPick()});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{snapK='';k3='';render()});
 addEventListener('scroll',()=>$('#top').classList.toggle('sc',scrollY>36),{passive:true});
 $('#fab').onclick=()=>{
-  if(cur==='en'){location.href='anglais/#assistant';return}
+  if(cur==='en'){location.href='anglais/index.html#assistant';return}
   if(cur==='bu'){txSheet();return}
   if(cur==='ma'){examSheet(null,'Maths');return}
   quickSheet();
@@ -627,8 +650,8 @@ function quickSheet(){
     <button data-q="tx"><span class="ic">💸</span><span>Ajouter une dépense<small>Courses, resto, transport…</small></span></button>
     <button data-q="ex"><span class="ic">${ICON.cal}</span><span>Ajouter un contrôle<small>Avec le compte à rebours</small></span></button>
     <button data-q="ti"><span class="ic">${ICON.timer}</span><span>Lancer le minuteur<small>${tLen} min de travail</small></span></button>
-    <a href="anglais/#cartes"><span class="ic">${ICON.cards}</span><span>Réviser mes cartes<small>Anglais</small></span></a>
-    <a href="anglais/#assistant"><span class="ic">${ICON.chat}</span><span>Poser une question<small>L'assistant</small></span></a></div>`,s=>{
+    <a href="anglais/index.html#cartes"><span class="ic">${ICON.cards}</span><span>Réviser mes cartes<small>Anglais</small></span></a>
+    <a href="anglais/index.html#assistant"><span class="ic">${ICON.chat}</span><span>Poser une question<small>L'assistant</small></span></a></div>`,s=>{
     s.querySelector('.qa').addEventListener('click',e=>{const q=e.target.closest('[data-q]')?.dataset.q;if(!q)return;
       if(q==='tx')txSheet();if(q==='ex')examSheet();if(q==='ti'){closeSheet();tab('home');setTimeout(()=>{$('#timer').scrollIntoView({behavior:'smooth',block:'center'});if(!T.run)toggleTimer()},200)}})});
 }
@@ -645,7 +668,7 @@ function rStories(){
   const st=(attr,g1,g2,ic,b,s)=>{const tg=attr.startsWith('href')?'a':'button';return `<${tg} class="st press tilt" ${attr} style="--g1:${g1};--g2:${g2}"><span class="ic">${ic}</span><span><b class="num" style="display:block">${b}</b><small style="display:block">${s}</small></span></${tg}>`};
   $('#stories').innerHTML=
     st('data-go="en"','#409cff','#5e5ce6','EN',r+' %','Anglais')+
-    st('href="anglais/#difficiles"','#ffd60a','#ff9f0a',ICON.star,hard,'Difficiles')+
+    st('href="anglais/index.html#difficiles"','#ffd60a','#ff9f0a',ICON.star,hard,'Difficiles')+
     st('data-go="bu"','#32d74b','#00a35c',ICON.wallet,m.budget?eur0(m.budget-m.spent):'—','Budget')+
     st('data-go="timer"','#ff6482','#ff2d55',ICON.timer,T.run?fmtT(T.left()):tLen+' min','Minuteur')+
     st('data-go="exam"','#ff6961','#d70015',ICON.cal,ex?'J-'+ex.n:'+','Contrôles')+
@@ -675,7 +698,7 @@ function rHome(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#budgetTile .meter i').forEach(i=>i.style.width=i.dataset.w+'%')));
   rWord();rTimer();rWeek();rExams();
 }
-$('#tExam').onclick=()=>{const ex=nextExam();ex?examSheet(H.exams[ex.id]):examSheet()};
+$('#tExam').onclick=()=>{const ex=nextExam();ex?openExam(ex.id):examSheet()};
 $('#tBudget').onclick=()=>tab('bu');
 $$('.tile[role=button]').forEach(t=>t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t.click()}}));
 
@@ -752,15 +775,45 @@ function rWeek(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#chart .bars i').forEach(i=>i.style.height=Math.max(3,+i.dataset.h)+'%')));
 }
 
+/* ================= cours, partiels, sport, objectifs (données de la version actuelle) ================= */
+const PSID=id=>id==='quantique'?'marches':window.PLAN2?.sidOf(id);
+const SNAME=id=>id==='all'?'Rattrapage':(window.PARTIELS?.S.find(s=>s.id===id)?.n||id);
+function pexams(){const D=window.PARTIELS;if(!D?.visible?.())return[];
+  return D.S.flatMap(s=>(D.P[s.id]?.d||[]).filter(d=>d[4]).map(d=>({id:'pt-'+s.id,sid:s.id,name:s.n,subj:'Partiel',date:d[0],h:(d[1].split(', ')[1]||'').trim()})))}
+function acad(){const P=window.PLAN2,D=window.PARTIELS,O=window.OBJ;if(!P||!D?.visible?.())return null;
+  const t=day(),st=P.load().k,dn=x=>P.done(st,x.id,D),today=P.shown(st,t).map(x=>({...x,ok:dn(x)})),late=P.late(st,t,D),k=P.tasks.filter(dn).length;
+  const next=pexams().map(e=>({...e,n:daysBetween(t,e.date)})).filter(e=>e.n>=0).sort((a,b)=>a.date.localeCompare(b.date)||parseInt(a.h)-parseInt(b.h))[0];
+  const nd=P.days.find(d=>d.d>t&&P.shown(st,d.d).some(x=>!dn(x)));
+  return {t,today,late,k,n:P.tasks.length,rest:P.day(t)?.rest,note:P.day(t)?.note,next,ahead:nd?{d:nd.d,l:P.shown(st,nd.d).filter(x=>!dn(x))}:null,url:d=>(window.JDAYS||[]).includes(d)?'partiels/jour.html#'+d:'partiels/index.html'}}
+/* activité par jour, comme le bilan de la version actuelle : c = cartes, m = minutes */
+function acts(){const o={},add=(u,f,n)=>{if(!u)return;const d=typeof u==='string'?u:day(new Date(u));(o[d]??={c:0,m:0})[f]+=n},P=window.PLAN2,pk=J('part-v1',{})?.k||{},mc=J('mat-v1',{})?.c||{};
+  for(const x of P?.tasks||[]){const r=pk['p2:'+x.id],tm=pk['tm:'+x.id]?.v;if(r?.v)add(r.u,'m',tm?.s?Math.round(tm.s/60):x.min);else if(tm?.s)add(tm.d,'m',Math.round(tm.s/60))}
+  for(const k in pk)if(k.startsWith('fc:'))add(pk[k].u,'c',1);for(const k in mc)add(mc[k]?.u,'c',1);
+  for(const l of window.SPORT?.logs?.()||[])add(l.d,'m',+l.min||0);return o}
+function subjects(){const M=window.MAT,P=window.PLAN2,D=window.PARTIELS;if(!M)return[];const vis=!!D?.visible?.(),st=P?.load().k||{},px=pexams(),t=day();
+  return M.F.subjects.map(s=>{const p=M.progress(s.id),ps=vis?PSID(s.id):null,mine=ps?P.tasks.filter(x=>x.sid===ps):[],e=px.find(x=>x.sid===ps),nf=M.days(s.id).length;
+    return {id:s.id,n:s.name,ic:s.icon,c:s.color,soon:!!s.soon,p,nf,k:mine.filter(x=>P.done(st,x.id,D)).length,tot:mine.length,j:e?daysBetween(t,e.date):null,url:s.soon&&ps?'partiels/index.html#'+ps:'matieres/index.html?s='+s.id}})}
+const sTxt=s=>s.soon?'Formulaire · fiches en préparation':`${s.nf} fiche${s.nf>1?'s':''} · ${s.p.n} cartes · ${s.p.due} à revoir`;
+function rCo(){const A=acad(),ic=(t,c)=>`<span class="ic" style="background:${c};color:#fff;font-size:${t.length>2?12:16}px">${t}</span>`,ch=`<span class="ch">${ICON.chev}</span>`;
+  const li=(u,i,b,s,r='')=>`<a class="li press" href="${u}">${i}<span class="tx"><b>${esc(b)}</b><small>${esc(s)}</small></span>${r}${ch}</a>`;
+  $('#coSub').textContent=A?.next?(A.next.n?`Premier partiel dans ${A.next.n} jour${A.next.n>1?'s':''}`:'Partiel aujourd\'hui'):'Fiches, cartes et quiz';
+  const L=A?A.today:[];$('#coH').hidden=!A;$('#coDay').hidden=!A;
+  if(A)$('#coDay').innerHTML=(A.rest?`<div class="empty">${esc(A.rest)}</div>`:L.length?L.map(x=>li(A.url(A.t),ic(x.ok?'✓':x.ex?'exo':'●',x.ok?'#30a152':'#7a3592'),SNAME(x.sid)+' · '+PLAN2.hm(x.min),x.t)).join(''):'<div class="empty">Pas de séance prévue aujourd\'hui.</div>')
+    +(A.late.length?li('partiels/index.html',ic(String(A.late.length),'#d9820b'),'À rattraper',PLAN2.hm(A.late.reduce((a,x)=>a+x.min,0))+' au total, à répartir'):'');
+  $('#coMat').innerHTML=subjects().map(s=>li(s.url,ic(s.ic,s.c),s.n,sTxt(s),s.tot?`<span class="r"><span class="pill">${s.k}/${s.tot}</span></span>`:'')).join('');
+  const SP=window.SPORT,n=SP?.next(),O=window.OBJ,o=O?.score(O.today());
+  $('#coPlus').innerHTML=(A?li('partiels/index.html',ic('◆','#7a3592'),'Planning des partiels',`${A.k} séance${A.k>1?'s':''} faite${A.k>1?'s':''} sur ${A.n}`):'')+(SP?li('sport/index.html',ic('▲','#f0502c'),'Sport',SP.KINDS[n.kind]?SP.KINDS[n.kind].n+' · '+Math.round(SP.total(n.kind)/60)+' min':'Repos aujourd\'hui'):'')+(o?li('objectifs/index.html',ic('✓','#d9820b'),'Objectifs du jour',o.n?o.k+' / '+o.n+' faits':'Rien de prévu'):'')}
+
 /* contrôles */
-function exams(subj){const t=day();return Object.values(H.exams).filter(e=>!subj||e.subj===subj).map(e=>({...e,n:daysBetween(t,e.date)})).sort((a,b)=>a.date.localeCompare(b.date))}
+function exams(subj){const t=day();return [...Object.values(H.exams),...pexams()].filter(e=>!subj||e.subj===subj).map(e=>({...e,n:daysBetween(t,e.date)})).sort((a,b)=>a.date.localeCompare(b.date)||(parseInt(a.h)||0)-(parseInt(b.h)||0))}
+function openExam(id){if(id.startsWith('pt-'))location.href='partiels/index.html#'+id.slice(3);else examSheet(H.exams[id])}
 function nextExam(){return exams().find(e=>e.n>=0)}
 function exRows(list){
   if(!list.length)return `<div class="empty">Aucun contrôle prévu. Ajoute tes dates pour voir le compte à rebours.</div>`;
   return list.map(e=>`<button class="li press" data-ex="${esc(e.id)}"><span class="ic">${e.subj==='Maths'?'<span style="font-family:Georgia,serif">π</span>':e.subj==='Anglais'?'<span style="font-size:13px">EN</span>':'📝'}</span><span class="tx"><b>${esc(e.name)}</b><small>${esc(e.subj)} · ${parseDay(e.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</small></span><span class="r">${e.n<0?'<span class="pill">Passé</span>':e.n===0?'<span class="pill hot">Aujourd\'hui</span>':`<span class="pill ${e.n<=3?'hot':e.n<=7?'warn':''}">J-${e.n}</span>`}</span></button>`).join('');
 }
 function rExams(){const all=exams(),up=all.filter(e=>e.n>=0),past=all.filter(e=>e.n<0).slice(-2);$('#exList').innerHTML=exRows([...up,...past])}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b&&!b.closest('#sheet'))examSheet(H.exams[b.dataset.ex])});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b&&!b.closest('#sheet'))openExam(b.dataset.ex)});
 $('#exAdd').onclick=()=>examSheet();
 function examSheet(ex,subj){
   const e=ex||{name:'',subj:subj||'Anglais',date:''};
@@ -788,8 +841,8 @@ function rEn(){
   $('#enHard').textContent=hard?hard+' mot'+(hard>1?'s':''):'Aucun';
   $('#vocTot').textContent=VOC.length+' mots';
   $('#sets').innerHTML=(window.SETS||[]).map((s,i)=>{const W=VOC.filter(w=>w.set===s.k),m=W.filter(w=>(p[w.id]?.b??-1)>=3).length,seen=W.filter(w=>p[w.id]).length;
-    return `<a class="li press" href="anglais/#etape-${s.k}"><span class="ic acc">${i+1}</span><span class="tx"><b>${esc(s.n.replace(/^Set \d+ · /,''))}</b><small>${W.length} mots · ${m} maîtrisé${m>1?'s':''}${seen>m?' · '+(seen-m)+' en cours':''}</small><span class="bar2"><i style="width:${W.length?m/W.length*100:0}%"></i></span></span><span class="ch">${ICON.chev}</span></a>`}).join('');
-  $('#gram').innerHTML=GRAMN.map(([k,n,l])=>{const q=S.nq?.[k];return `<a class="li press" href="anglais/#etape-${k}"><span class="tx"><b>${esc(n)}</b><small>${l}${q!=null?' · meilleur quiz '+q+' %':''}</small></span>${q!=null?`<span class="pill ${q>=80?'':'warn'}">${q} %</span>`:''}<span class="ch">${ICON.chev}</span></a>`}).join('');
+    return `<a class="li press" href="anglais/index.html#etape-${s.k}"><span class="ic acc">${i+1}</span><span class="tx"><b>${esc(s.n.replace(/^Set \d+ · /,''))}</b><small>${W.length} mots · ${m} maîtrisé${m>1?'s':''}${seen>m?' · '+(seen-m)+' en cours':''}</small><span class="bar2"><i style="width:${W.length?m/W.length*100:0}%"></i></span></span><span class="ch">${ICON.chev}</span></a>`}).join('');
+  $('#gram').innerHTML=GRAMN.map(([k,n,l])=>{const q=S.nq?.[k];return `<a class="li press" href="anglais/index.html#etape-${k}"><span class="tx"><b>${esc(n)}</b><small>${l}${q!=null?' · meilleur quiz '+q+' %':''}</small></span>${q!=null?`<span class="pill ${q>=80?'':'warn'}">${q} %</span>`:''}<span class="ch">${ICON.chev}</span></a>`}).join('');
 }
 
 /* ================= MATHS ================= */
@@ -988,16 +1041,20 @@ function confetti(){if(RM())return;const C=['#f2a93b','#1f9d55','#e0243c','#4b6b
   const a=Math.random()*Math.PI*2,v=160+Math.random()*220;p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+260}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1200+Math.random()*600,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>p.remove()}}
 
 /* ================= rendu ================= */
-function render(){if(cur==='home'){rHome();rPick()}else if(cur==='en')rEn();else if(cur==='ma')rMa();else rBu();window.REVDESK?.render(cur);show3d()}
+function render(){if(cur==='home'){rHome();rPick()}else if(cur==='co')rCo();else if(cur==='en')rEn();else if(cur==='ma')rMa();else rBu();window.REVDESK?.render(cur);show3d()}
 addEventListener('pageshow',e=>{if(e.persisted){H=J(HK,{});norm();render()}});
 addEventListener('revsync:updated',e=>{if(e.detail.keys.includes(HK)){H=J(HK,{});norm()}render()});
-addEventListener('storage',e=>{if(e.key===HK){H=J(HK,{});norm();render()}else if(e.key==='efe-v1')render()});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS[h]&&h!==cur)tab(h)});
+addEventListener('storage',e=>{if(e.key===HK){H=J(HK,{});norm();render()}else if(/^(efe|mat|part|obj|sport)-v1$/.test(e.key))render()});
+/* page préparée à l'avance par le navigateur : on relit les données au moment où elle s'affiche */
+document.addEventListener('prerenderingchange',()=>{H=J(HK,{});norm();render()});
+for(const n of ['mat:changed','sport:changed','obj:changed'])addEventListener(n,()=>{if(window.__hub)render()});
+try{window.SPORT?.syncObj()}catch(e){};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1).replace('cours','co');if(TABS[h]&&h!==cur)tab(h)});
 addEventListener('DOMContentLoaded',()=>{if(!window.REVSYNC)return;
   const f=st=>{$('#sdot').hidden=!(st.ready&&(!st.user||st.state==='error'))};f(REVSYNC.status());REVSYNC.onChange(f)});
-window.__hub={H:()=>H,evaluate,tab,go,render,monthStats,mergeHub:()=>window.REVSYNC?.mergeHub,VOC,GRAMN,efe,ready,streakOf,exams,nextExam,examSheet,txSheet,budgetSheet,goalNew,goalSheet,catOf,eur,eur0,day,ym,parseDay,esc,fmtT,wordIdx,pickData,wShow:()=>wShow,cur:()=>cur,bm:()=>bm,timer:()=>({mode:tMode,len:tLen,run:T.run,left:T.left()})};
+window.__hub={acad,acts,subjects,sTxt,sname:SNAME,H:()=>H,evaluate,tab,go,render,monthStats,mergeHub:()=>window.REVSYNC?.mergeHub,VOC,GRAMN,efe,ready,streakOf,exams,nextExam,examSheet,txSheet,budgetSheet,goalNew,goalSheet,catOf,eur,eur0,day,ym,parseDay,esc,fmtT,wordIdx,pickData,wShow:()=>wShow,cur:()=>cur,bm:()=>bm,timer:()=>({mode:tMode,len:tLen,run:T.run,left:T.left()})};
 /* à l'ouverture de l'appli : toujours l'accueil, d'où l'on choisit quoi faire */
-{const h=location.hash.slice(1);tab(TABS[h]?h:'home',true)}
+{const h=location.hash.slice(1).replace('cours','co');tab(TABS[h]?h:'home',true)}
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('swb-r')){sessionStorage.setItem('swb-r',1);location.reload()}})}
 try{navigator.storage?.persist?.()}catch(e){}

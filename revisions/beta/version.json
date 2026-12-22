@@ -1,7 +1,22 @@
 {
- "v": "3.7",
- "build": "20261222161411",
+ "v": "3.8",
+ "build": "20261222163407",
  "notes": [
+  {
+   "b": "20261222163407",
+   "v": "3.8",
+   "t": "Cours, Partiels, Sport et Objectifs sont dans la bêta, avec les mêmes contenus et la même progression que la version actuelle"
+  },
+  {
+   "b": "20261222163407",
+   "v": "3.8",
+   "t": "Changement d’onglet presque immédiat, et page Partiels bien plus rapide à ouvrir"
+  },
+  {
+   "b": "20261222163407",
+   "v": "3.8",
+   "t": "L’accueil affiche tes séances du jour, tes vrais examens et ce qu’il reste à rattraper"
+  },
   {
    "b": "20261222161411",
    "v": "3.7",

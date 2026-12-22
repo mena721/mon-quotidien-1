@@ -1,4 +1,4 @@
-/* Bêta 3.7 : tableau de bord pour ordinateur (style : desk.css). Ne fait rien sur téléphone.
+/* Bêta 3.8 : tableau de bord pour ordinateur (style : desk.css). Ne fait rien sur téléphone.
    Lit les données par window.__hub (index.html) et réutilise les vrais blocs de l'appli (calculatrice, opérations…) en les déplaçant dans les cartes. */
 (function(){
 const BASE=new URL('./',document.currentScript.src).href,root=document.documentElement,MQ=matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)');
@@ -9,6 +9,7 @@ const SPR='linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.9
 const anim=(el,k,o)=>{if(!el||RM())return null;try{return el.animate(k,o)}catch(e){return el.animate(k,{...o,easing:'cubic-bezier(.2,.8,.2,1)'})}};
 const svg=(d,x='')=>`<svg viewBox="0 0 24 24" ${x}>${d}</svg>`;
 const I={
+ book:svg('<path d="M12 6c-2-1.6-4.6-2-8-2v14c3.4 0 6 .4 8 2 2-1.6 4.6-2 8-2V4c-3.4 0-6 .4-8 2zM12 6v14"/>'),target:svg('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>'),sport:svg('<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>'),check:svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
  home:svg('<circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="7" r="2.2"/><circle cx="7" cy="17" r="2.2"/><circle cx="17" cy="17" r="2.2"/>'),
  en:svg('<path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c-.5 4-3.5 7-7 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/>'),ma:svg('<path d="M5 7h14M9 7v11M15 7c0 4 0 9 2 11"/>'),
  bu:svg('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>'),cards:svg('<rect x="4" y="5" width="12" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v13"/>'),
@@ -23,23 +24,23 @@ const I={
 const LOGO='<svg class="dklogo" viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M7 24V9"/><path pathLength="1" d="M7 24c3-3 6.5-3 9 0V9c-2.5-3-6-3-9 0"/><path pathLength="1" d="M16 24c2.5-3 6-3 9 0V12"/><circle cx="25" cy="6.5" r="2.3"/></svg>';
 
 /* ================= barre latérale ================= */
-const NAV=[['home','Accueil',I.home,'#home'],['en','Anglais',I.en,'#en'],['ma','Maths',I.ma,'#ma'],['bu','Budget',I.bu,'#bu'],['cartes','Cartes à réviser',I.cards,'anglais/#cartes'],['ia','Assistant',I.chat,'anglais/#assistant'],['files','Mes fichiers',I.file,'reglages.html#fichiers']];
+const NAV=[['home','Accueil',I.home,'#home'],['co','Cours',I.book,'#co'],['part','Partiels',I.cal,'partiels/index.html'],['obj','Objectifs',I.target,'objectifs/index.html'],['sport','Sport',I.sport,'sport/index.html'],['en','Anglais',I.en,'#en'],['ma','Calculatrice et formulaire',I.ma,'#ma'],['bu','Budget',I.bu,'#bu'],['files','Mes fichiers',I.file,'reglages.html#fichiers']];
 const BOT=[['sync','Synchronisation',I.cloud,'reglages.html#acct'],['set','Réglages',I.gear,'reglages.html']];
 let bar=null;
-const here=()=>{if(INDEX)return window.__hub?.cur?.()||'home';if(/reglages/.test(location.pathname))return location.hash==='#fichiers'?'files':'set';return location.hash==='#cartes'?'cartes':'en'};
+const here=()=>{if(INDEX)return window.__hub?.cur?.()||'home';if(/reglages/.test(location.pathname))return location.hash==='#fichiers'?'files':'set';const d=(location.pathname.match(/\/(matieres|partiels|sport|objectifs)\//)||[])[1];return{matieres:'co',partiels:'part',sport:'sport',objectifs:'obj'}[d]||'en'};
 function buildBar(){
   if(bar)return;const bg=document.createElement('div');bg.className='dk-bg';document.body.prepend(bg);
   bar=document.createElement('div');bar.id='dkbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Navigation');
-  const it=([k,n,ic,h])=>`<a class="it" data-n="${k}" href="${INDEX&&h[0]==='#'?h:BASE+(h[0]==='#'?'index.html'+h:h)}" aria-label="${n}">${ic}<span class="tip">${n}</span>${k==='sync'?'<span class="dot2" hidden></span>':''}</a>`;
-  bar.innerHTML=`<a class="lg" href="${INDEX?'#home':BASE+'index.html#home'}" data-n="home" aria-label="Mes révisions, accueil">${LOGO}</a><span class="in" aria-hidden="true"></span>${NAV.map(it).join('')}<span class="sp"></span>
-   <button class="it" data-a="theme" aria-label="Clair ou sombre">${I.sun}<span class="tip">Clair ou sombre</span></button>${BOT.map(it).join('')}<button class="it" data-a="ver" aria-label="Changer de version" hidden>${I.swap}<span class="tip">Changer de version</span></button>`;
+  const it=([k,n,ic,h])=>`<a class="dki" data-n="${k}" href="${INDEX&&h[0]==='#'?h:BASE+(h[0]==='#'?'index.html'+h:h)}" aria-label="${n}">${ic}<span class="tip">${n}</span>${k==='sync'?'<span class="dot2" hidden></span>':''}</a>`;
+  bar.innerHTML=`<a class="lg" href="${INDEX?'#home':BASE+'index.html#home'}" data-n="home" aria-label="Mes révisions, accueil">${LOGO}</a><span class="dkin" aria-hidden="true"></span>${NAV.map(it).join('')}<span class="sp"></span>
+   <button class="dki" data-a="theme" aria-label="Clair ou sombre">${I.sun}<span class="tip">Clair ou sombre</span></button>${BOT.map(it).join('')}<button class="dki" data-a="ver" aria-label="Changer de version" hidden>${I.swap}<span class="tip">Changer de version</span></button>`;
   document.body.append(bar);
   bar.addEventListener('click',e=>{
     const a=e.target.closest('[data-a]')?.dataset.a;
-    if(a==='theme'){const d=$('.dk-bg')&&getComputedStyle(root).colorScheme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);REVUI.set({mode:d?'clair':'sombre'});snaps(true);return}
+    if(a==='theme'){const d=$('.dk-bg')&&getComputedStyle(root).colorScheme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);REVUI.set({mode:d?'clair':'sombre'});return}
     if(a==='ver'){$('#revside')?.shadowRoot?.querySelector('.t')?.click();return}
     const l=e.target.closest('a[data-n]');if(!l||e.metaKey||e.ctrlKey||e.shiftKey)return;const k=l.dataset.n;
-    if(INDEX&&['home','en','ma','bu'].includes(k)){e.preventDefault();const h=window.__hub;if(k===(goal||h.cur()))scrollTo({top:0,behavior:RM()?'auto':'smooth'});else h.go(k)}
+    if(INDEX&&['home','co','en','ma','bu'].includes(k)){e.preventDefault();const h=window.__hub;if(k===(goal||h.cur()))scrollTo({top:0,behavior:RM()?'auto':'smooth'});else h.go(k)}
     else mark(k);
   });
   /* la languette « Versions » devient un bouton de la barre */
@@ -50,8 +51,8 @@ function buildBar(){
   mark(here(),true);addEventListener('hashchange',()=>SUB&&mark(here()));
 }
 function mark(k,now){
-  if(!bar)return;let t=null;$$('.it[data-n]',bar).forEach(b=>{if(b.dataset.n===k){b.setAttribute('aria-current','page');t=b}else b.removeAttribute('aria-current')});
-  const p=$('.in',bar);if(!t){p.style.opacity=0;return}p.style.opacity=1;
+  if(!bar)return;let t=null;$$('.dki[data-n]',bar).forEach(b=>{if(b.dataset.n===k){b.setAttribute('aria-current','page');t=b}else b.removeAttribute('aria-current')});
+  const p=$('.dkin',bar);if(!t){p.style.opacity=0;return}p.style.opacity=1;
   const y=t.offsetTop;if(now){p.style.transition='none';p.style.transform=`translateY(${y}px)`;void p.offsetWidth;p.style.transition=''}else p.style.transform=`translateY(${y}px)`;
 }
 
@@ -74,27 +75,23 @@ const H1=(parts)=>`<h1 aria-label="${E(parts.map(p=>p[0]).join(''))}"><span aria
 const pring=(p,r=30)=>`<svg class="pr" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" data-off="${100-Math.max(0,Math.min(1,p))*100}"${p>0?'':' opacity="0"'}/></svg>`;
 /* valeurs finales des barres et anneaux : posées après l'entrée, pour qu'elles grandissent */
 function fill(v){$$('[data-v]',v).forEach(i=>i.style.setProperty('--v',i.dataset.v));$$('[data-off]',v).forEach(c=>c.style.strokeDashoffset=c.dataset.off);$$('.rl',v).forEach(e=>e._put?.())}
-let eTok=0;
+/* entrée : la première fois, une courte cascade ; ensuite l'écran est affiché tout de suite, avec un simple fondu.
+   Tout est lisible dès la première image : rien ne part d'une opacité nulle au-delà de 0,15 s. */
+const seen=new Set();
 function enter(v,wait=0){
-  const tok=++eTok;if(RM()){fill(v);return}
-  $$('[data-in]',v).filter(e=>e.offsetParent).forEach((c,i)=>{const d=wait+Math.min(i,14)*48;
-    anim(c,[{opacity:0,transform:'translateY(30px) scale(.965)'},{opacity:1,transform:'none'}],{duration:820,delay:d,easing:SPR,fill:'backwards'});
-    if(!c.hasAttribute('data-flat'))[...c.children].slice(0,8).forEach((k,j)=>anim(k,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:480,delay:d+190+j*55,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))});
-  $$('h1 .lt2 span',v).forEach(s=>anim(s,[{opacity:0,transform:'translateY(70%) rotate(14deg)'},{opacity:1,transform:'none'}],{duration:620,delay:wait+130+(+s.style.getPropertyValue('--n'))*24,easing:SPR,fill:'backwards'}));
-  /* remet à zéro puis lance barres et chiffres */
-  $$('[data-v]',v).forEach(i=>{i.style.transition='none';i.style.setProperty('--v',0)});$$('[data-off]',v).forEach(c=>{c.style.transition='none';c.style.strokeDashoffset=100});$$('.rl .dg i',v).forEach(i=>{i.style.transition='none';i.style.transform='none'});
-  void v.offsetWidth;$$('[data-v],[data-off],.rl .dg i',v).forEach(i=>i.style.transition='');
-  setTimeout(()=>{if(tok===eTok)fill(v)},wait+420);
+  if(RM()){fill(v);return}
+  const k=v.id;if(seen.has(k)){fill(v);anim(v,[{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:170,easing:'cubic-bezier(.2,.8,.2,1)'});return}
+  seen.add(k);
+  $$('[data-in]',v).filter(e=>e.offsetParent).forEach((c,i)=>anim(c,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:wait?520:260,delay:wait+Math.min(i,8)*(wait?34:14),easing:wait?SPR:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
+  if(!wait){fill(v);return}
+  $$('h1 .lt2 span',v).forEach(s=>anim(s,[{opacity:0,transform:'translateY(70%) rotate(14deg)'},{opacity:1,transform:'none'}],{duration:480,delay:wait+60+(+s.style.getPropertyValue('--n'))*12,easing:SPR,fill:'backwards'}));
+  /* à l'ouverture de l'appli seulement : barres et chiffres partent de zéro */
+  const z=$$('[data-v],[data-off],.rl .dg i',v);z.forEach(i=>{i.style.transition='none';if(i.dataset.v)i.style.setProperty('--v',0);else if(i.dataset.off)i.style.strokeDashoffset=100;else i.style.transform='none'});
+  void v.offsetWidth;z.forEach(i=>i.style.transition='');setTimeout(()=>fill(v),wait+120);
 }
-/* change d'écran : l'ancien s'efface vite, le nouveau entre en cascade */
-let gTok=0,goal=null,shown=null;
-function go(t,commit){
-  const v=$('.tab:not([hidden]) .dk'),k=++gTok;goal=t;mark(t);
-  const next=()=>{if(k!==gTok)return;goal=null;shown=null;commit()};
-  if(!v||RM()){next();return}
-  const a=anim(v,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.985) translateY(-8px)'}],{duration:150,easing:'ease-in',fill:'forwards'});
-  setTimeout(()=>{next();a?.cancel()},150);
-}
+/* change d'écran : immédiat */
+let goal=null,shown=null;
+function go(t,commit){goal=null;shown=null;mark(t);commit()}
 /* n'écrit dans la page que si le contenu a changé */
 const last=new WeakMap();
 const html=(el,s)=>{if(!el||last.get(el)===s)return false;last.set(el,s);el.innerHTML=s;return true};
@@ -103,15 +100,15 @@ const html=(el,s)=>{if(!el||last.get(el)===s)return false;last.set(el,s);el.inne
 const BGS=['#a9efd6','#ffd0b5','#cdebc0','#c3e0f5','#f6e3a8','#dcd3f7'];
 let period=7,wkOff=0,selDay=null,ntab='ex',flt='all';
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-function days(n){const h=__hub,log=h.efe().log||{},f=h.H().focus,o=[];for(let i=n-1;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const k=h.day(x);o.push({k,x,c:log[k]||0,m:f[k]||0,td:!i})}return o}
+function days(n){const h=__hub,log=h.efe().log||{},f=h.H().focus,A=h.acts(),o=[];for(let i=n-1;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const k=h.day(x);o.push({k,x,c:(log[k]||0)+(A[k]?.c||0),m:(f[k]||0)+(A[k]?.m||0),td:!i})}return o}
 function vocab(){const h=__hub,p=h.efe().p||{},tot=h.VOC.length||1,m=h.VOC.filter(w=>(p[w.id]?.b??-1)>=3).length,s=h.VOC.filter(w=>p[w.id]).length;return {tot,m,c:Math.max(0,s-m),n:tot-Math.max(s,m)}}
 function sets(){const h=__hub,p=h.efe().p||{};return (window.SETS||[]).map((s,i)=>{const W=h.VOC.filter(w=>w.set===s.k),m=W.filter(w=>(p[w.id]?.b??-1)>=3).length;return {k:s.k,i,n:s.n.replace(/^Set \d+ · /,''),tot:W.length,m,r:W.length?m/W.length:0}})}
 function homeSkel(){
   return `<div class="hm">
-   <header class="hero2 dbn" data-in><div style="min-width:0">${H1([['Un peu '],['chaque jour',1],[', ça paie']])}<div class="ln"><p id="d-hi"></p><a class="dbtn o" href="anglais/#cartes">${I.cards}Réviser mes cartes</a></div></div><div class="rt"><div class="days" id="d-days" role="img"></div><span class="dd" id="d-str"></span></div></header>
+   <header class="hero2 dbn" data-in><div style="min-width:0">${H1([['Un peu '],['chaque jour',1],[', ça paie']])}<div class="ln"><p id="d-hi"></p><a class="dbtn o" id="d-cta"></a></div></div><div class="rt"><div class="days" id="d-days" role="img"></div><span class="dd" id="d-str"></span></div></header>
    <div class="r2">
-    <section class="dc" data-in><div class="dhead"><h2>Mes matières</h2></div><div class="mts" id="d-mts"></div></section>
-    <section class="dc" data-in><div class="voc"><h2 style="font-size:1rem;font-weight:500">Vocabulaire <a href="#en" data-go="en" class="dic" aria-label="Voir l'anglais">${I.up}</a></h2><div class="dbig"><span id="d-vm"></span><small id="d-vs"></small></div><div class="sg" id="d-sg"></div></div></section>
+    <section class="dc" data-in><div class="dhead"><h2>Mes espaces</h2></div><div class="mts" id="d-mts"></div></section>
+    <section class="dc" data-in><div class="voc"><h2 style="font-size:1rem;font-weight:500"><span id="d-vt"></span> <a id="d-vl" class="dic" aria-label="Voir le planning">${I.up}</a></h2><div class="dbig"><span id="d-vm"></span><small id="d-vs"></small></div><div class="sg" id="d-sg"></div></div></section>
     <section class="dc" data-in><h2 style="font-size:1rem;font-weight:500">Aujourd'hui</h2><div class="pls" id="d-pls"></div></section>
    </div>
    <div class="r3">
@@ -121,27 +118,36 @@ function homeSkel(){
    </div></div>
   <aside class="rc">
    <section data-in data-flat><div class="dhead"><h2 class="mo" id="d-mo"></h2><div class="arr"><button class="dic" data-w="-1" aria-label="Semaine précédente">${I.l}</button><button class="dic" data-w="1" aria-label="Semaine suivante">${I.r}</button></div></div><div class="wks" id="d-wks"></div><p class="dinf" id="d-inf"></p></section>
-   <section data-in data-flat><h2>À reprendre</h2><div class="ths" id="d-ths"></div></section>
+   <section data-in data-flat><h2 id="d-tt"></h2><div class="ths" id="d-ths"></div></section>
    <section class="ntf" data-in data-flat><div class="dhead"><h2 id="d-nh">Échéances et dépenses</h2><button class="dic" id="d-add" aria-label="Ajouter">${I.plus}</button></div><div class="tbs" role="tablist" id="d-tbs"></div><div class="nl" id="d-nl"></div></section>
   </aside>`}
+const S1=n=>n>1?'s':'';
 function pHome(v){
-  const h=__hub,S=h.efe(),log=S.log||{},H=h.H(),n=log[h.day()]||0,min=H.focus[h.day()]||0,k=h.streakOf(log),ex=h.nextExam(),r=h.ready(),m=h.monthStats(h.ym()),vo=vocab(),se=sets();
-  const jx=ex?(ex.n===0?`Contrôle aujourd'hui : ${ex.name}.`:`Contrôle dans ${ex.n} jour${ex.n>1?'s':''} : ${ex.name}.`):'';
-  $('#d-hi').textContent=(new Date().getHours()<5||new Date().getHours()>=18?'Bonsoir. ':'Bonjour. ')+(n>=20?'Tes 20 cartes du jour sont faites, bravo.':n?`Encore ${20-n} cartes pour finir la journée.`:'20 cartes suffisent pour aujourd\'hui.')+(jx?' '+jx:'');
-  const d7=days(7);html($('#d-days'),d7.map(d=>`<span class="${d.c||d.m?'on':''}" title="${d.x.toLocaleDateString('fr-FR',{weekday:'long'})}">${d.x.toLocaleDateString('fr-FR',{weekday:'narrow'})}</span>`).join(''));
+  const h=__hub,S=h.efe(),log=S.log||{},H=h.H(),n=log[h.day()]||0,A=h.acad(),r=h.ready(),m=h.monthStats(h.ym()),vo=vocab(),se=sets(),SP=window.SPORT,O=window.OBJ,os=O?.score(O.today());
+  const D4=days(400),lg={};D4.forEach(d=>{if(d.c||d.m)lg[d.k]=1});const k=h.streakOf(lg),d7=D4.slice(-7);
+  const td=A?.today||[],lf=td.filter(x=>!x.ok),nm=l=>[...new Set(l.map(x=>h.sname(x.sid)))],hr=new Date().getHours(),mn=l=>l.reduce((a,x)=>a+x.min,0);
+  const me=h.nextExam(),jx=me&&!me.sid?(me.n?`Contrôle dans ${me.n} jour${S1(me.n)} : ${me.name}.`:`Contrôle aujourd'hui : ${me.name}.`):A?.next?(A.next.n===0?`Partiel aujourd'hui : ${A.next.name}, ${A.next.h}.`:`Premier partiel dans ${A.next.n} jour${S1(A.next.n)}.`):'';
+  $('#d-hi').textContent=(hr<5||hr>=18?'Bonsoir. ':'Bonjour. ')+(!A?(n>=20?'Tes 20 cartes du jour sont faites, bravo.':'20 cartes suffisent pour aujourd\'hui.'):A.rest?'Repos aujourd\'hui, profite.':lf.length?`${lf.length} séance${S1(lf.length)}, ${PLAN2.hm(mn(lf))} : ${nm(lf).join(', ')}.`:td.length?'Tes séances du jour sont faites, bravo.':'Pas de séance prévue aujourd\'hui.')+(jx?' '+jx:'');
+  const cta=$('#d-cta'),ex=lf.length&&A.url(A.t);cta.href=ex||'anglais/index.html#cartes';html(cta,ex?I.play+(ex.includes('jour')?'Exercices du jour':'Voir le planning'):I.cards+'Réviser mes cartes');
+  html($('#d-days'),d7.map(d=>`<span class="${d.c||d.m?'on':''}" title="${d.x.toLocaleDateString('fr-FR',{weekday:'long'})}">${d.x.toLocaleDateString('fr-FR',{weekday:'narrow'})}</span>`).join(''));
   $('#d-days').setAttribute('aria-label',`${d7.filter(d=>d.c||d.m).length} jours travaillés sur les 7 derniers`);
   $('#d-str').textContent=k?`${k} jour${k>1?'s':''} de suite`:'Commence ta série';
-  const nex=h.exams('Maths').find(e=>e.n>=0);
-  html($('#d-mts'),[['en','#en','Anglais',r+' % prêt',I.en,r/100],['ma','#ma','Maths',nex?'J-'+nex.n:'Calculatrice',I.ma,0],['bu','#bu','Budget',m.budget?h.eur0(m.budget-m.spent):m.spent?h.eur0(m.spent):'À définir',I.bu,m.budget?Math.max(0,1-m.spent/m.budget):0],
-    ['','anglais/#cartes','Cartes',n+' / 20',I.cards,n/20],['','anglais/#test','Test blanc',S.bp?.exam!=null?'Record '+S.bp.exam+' %':'20 questions',I.test,(S.bp?.exam||0)/100],['','anglais/#assistant','Assistant','Une question',I.chat,0]]
+  const sn=SP?.next(),sd=SP?.logs().some(l=>l.d===h.day()),cn=h.subjects().reduce((a,x)=>a+x.p.due,0);
+  html($('#d-mts'),[['co','#co','Cours',cn+' cartes à revoir',I.book,0],['','partiels/index.html','Partiels',A?.next?'J-'+A.next.n:A?'En cours':'Terminés',I.cal,A?A.k/A.n:0],['','objectifs/index.html','Objectifs',os?.n?os.k+' / '+os.n+' faits':'À fixer',I.target,os?.pct/100||0],
+    ['','sport/index.html','Sport',sd?'Fait aujourd\'hui':SP?.KINDS[sn?.kind]?Math.round(SP.total(sn.kind)/60)+' min':'Repos',I.sport,sd?1:0],['en','#en','Anglais',r+' % prêt',I.en,r/100],['bu','#bu','Budget',m.budget?h.eur0(m.budget-m.spent):m.spent?h.eur0(m.spent):'À définir',I.bu,m.budget?Math.max(0,1-m.spent/m.budget):0]]
     .map(([g,u,t,s,ic,p],i)=>`<a class="mt" href="${u}"${g?` data-go="${g}"`:''}><span class="av" style="--b:${BGS[i]}">${pring(p)}${ic}</span><span>${t}<small>${s}</small></span></a>`).join(''));
-  roll($('#d-vm'),vo.m);$('#d-vs').textContent=`mots maîtrisés sur ${vo.tot}`;
-  html($('#d-sg'),[['Maîtrisés',vo.m,'var(--g)'],['En cours',vo.c,'var(--g2)'],['À voir',vo.n,'var(--org)']].map(([t,x,c])=>`<span style="--f:${Math.max(.2,x/vo.tot)};--c:${c}"><em>${t}</em><span class="track"><span class="fillx" data-v="1"></span></span><b>${Math.round(x/vo.tot*100)} %</b></span>`).join(''));
-  html($('#d-pls'),[['Cartes',n+'/20',n/20,''],['Travail',min+' min',min/50,'m'],['Série',k+' j',k/7,'']].map(([t,x,p,c])=>`<div class="pl ${c}"><b>${x}</b><span class="track"><span class="filly" data-v="${Math.min(1,p)}"></span></span><span>${t}</span></div>`).join(''));
+  const V=A?['Partiels','partiels/index.html',A.k,`séance${S1(A.k)} faite${S1(A.k)} sur ${A.n}`,A.n,[['Faites',A.k,'var(--g)'],['À venir',A.n-A.k-A.late.length,'var(--g2)'],['À rattraper',A.late.length,'var(--org)']]]:['Vocabulaire','anglais/index.html',vo.m,`mots maîtrisés sur ${vo.tot}`,vo.tot,[['Maîtrisés',vo.m,'var(--g)'],['En cours',vo.c,'var(--g2)'],['À voir',vo.n,'var(--org)']]];
+  $('#d-vt').textContent=V[0];$('#d-vl').href=V[1];roll($('#d-vm'),V[2]);$('#d-vs').textContent=V[3];
+  html($('#d-sg'),V[5].map(([t,x,c])=>`<span style="--f:${Math.max(.2,x/V[4])};--c:${c}"><em>${t}</em><span class="track"><span class="fillx" data-v="1"></span></span><b>${A?x:Math.round(x/V[4]*100)+' %'}</b></span>`).join(''));
+  html($('#d-pls'),[['Séances',td.length?td.length-lf.length+'/'+td.length:'–',td.length?1-lf.length/td.length:0,'m'],['Objectifs',os?.n?os.k+'/'+os.n:'–',os?.n?os.k/os.n:0,''],['Cartes',n+'/20',n/20,'']].map(([t,x,p,c])=>`<div class="pl ${c}"><b>${x}</b><span class="track"><span class="filly" data-v="${Math.min(1,p)}"></span></span><span>${t}</span></div>`).join(''));
   pStat();pTimer(true);pWord();pCal();
-  const nx=se.filter(s=>s.r<1).slice(0,3);
-  html($('#d-ths'),[...nx.slice(0,1).map(s=>['en',`anglais/#etape-${s.k}`,s.n,`${s.m} / ${s.tot} mots`,'Vocabulaire']),['day','anglais/#cartes','Cartes du jour',`${n} / 20 aujourd'hui`,'10 min'],['ma','#ma','Calculatrice et formulaire','Dérivées, primitives…','Maths'],['bu','#bu','Mon budget du mois',m.budget?h.eur0(m.spent)+' sur '+h.eur0(m.budget):'À définir','Budget'],['files','reglages.html#fichiers','Mes fichiers','PDF, photos, cours','Cours']]
-    .map(([k3,u,t,s,tg])=>`<a class="th" href="${u}"${u[0]==='#'?` data-go="${u.slice(1)}"`:''}><span class="im"><canvas data-snap="${k3}" aria-hidden="true"></canvas><span class="tag">${E(tg)}</span></span><b>${E(t)}</b><small>${E(s)}</small></a>`).join(''));
+  /* à faire : les séances du jour (sinon les prochaines), puis sport et cartes */
+  const T=lf.length?lf.map(x=>[x,A.t]):A?.ahead?A.ahead.l.map(x=>[x,A.ahead.d]):[],soon=!lf.length&&T.length,nx=se.find(s=>s.r<1);
+  $('#d-tt').textContent=soon?'Prochaines séances':'À faire aujourd\'hui';
+  const th=(u,im,tg,t,s,g)=>`<a class="th" href="${u}"${g?` data-go="${g}"`:''}><span class="im">${im}<span class="tag">${E(tg)}</span></span><b>${E(t)}</b><small>${E(s)}</small></a>`,im=n=>`<img src="${n}" alt="" decoding="async">`;
+  html($('#d-ths'),T.map(([x,d])=>th(A.url(d),`<span class="bigi" style="--c:${PCOL[x.sid]||'#7a3592'}">${E(PIC[x.sid]||'◆')}</span>`,PLAN2.hm(x.min)+(x.ex?' · exo':''),h.sname(x.sid),(soon?cap(h.parseDay(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'}))+' · ':'')+x.t)).join('')
+    +(SP?.KINDS[sn?.kind]&&!sd?th('sport/index.html',`<span class="spi">${im('../sport/img/'+SP.KINDS[sn.kind].ex[0]+'.webp')}</span>`,Math.round(SP.total(sn.kind)/60)+' min','Sport : '+SP.KINDS[sn.kind].n,'Sans matériel'):'')
+    +th('anglais/index.html#cartes',im('img/3d-day.webp'),'10 min','Cartes d\'anglais',`${n} / 20 aujourd'hui`)+(nx?th('anglais/index.html#etape-'+nx.k,im('img/3d-en.webp'),'Vocabulaire',nx.n,`${nx.m} / ${nx.tot} mots`):'')+th('#bu',im('img/3d-bu.webp'),'Budget','Mon budget du mois',m.budget?h.eur0(m.spent)+' sur '+h.eur0(m.budget):'À définir','bu')+th('reglages.html#fichiers',im('img/3d-files.webp'),'Cours','Mes fichiers','PDF, photos, cours'));
   pNotes();
 }
 function pStat(){
@@ -167,13 +173,13 @@ function pWord(){
   b._on=true;
 }
 function pCal(dir){
-  const h=__hub,log=h.efe().log||{},f=h.H().focus,exs=h.exams(),t=h.day();selDay=selDay||t;
+  const h=__hub,dm={},exs=h.exams(),t=h.day(),A=h.acad(),pk=A?PLAN2.load().k:{},pl=d=>A?PLAN2.shown(pk,d):[];days(60).forEach(d=>dm[d.k]=d);selDay=selDay||t;
   const mo=new Date();mo.setDate(mo.getDate()-(mo.getDay()+6)%7+wkOff*7);const D=[...Array(7)].map((_,i)=>{const x=new Date(mo);x.setDate(mo.getDate()+i);return x});
   $('#d-mo').textContent=D[3].toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
-  if(html($('#d-wks'),D.map(x=>{const k=h.day(x),e=exs.some(y=>y.date===k);return `<button data-d="${k}" class="${k===t?'now':''}" aria-pressed="${k===selDay}" aria-label="${x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}"><span>${cap(x.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''))}</span><b>${x.getDate()}</b><span class="dots">${log[k]?'<i></i>':''}${f[k]?'<i class="w"></i>':''}${e?'<i class="e"></i>':''}</span></button>`}).join(''))&&dir)
+  if(html($('#d-wks'),D.map(x=>{const k=h.day(x),e=exs.some(y=>y.date===k);return `<button data-d="${k}" class="${k===t?'now':''}" aria-pressed="${k===selDay}" aria-label="${x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}"><span>${cap(x.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''))}</span><b>${x.getDate()}</b><span class="dots">${dm[k]?.c||dm[k]?.m?'<i></i>':''}${pl(k).length?'<i class="w"></i>':''}${e?'<i class="e"></i>':''}</span></button>`}).join(''))&&dir)
     $$('#d-wks button').forEach((b,i)=>anim(b,[{opacity:0,transform:`translateX(${dir*26}px)`},{opacity:1,transform:'none'}],{duration:560,delay:(dir>0?i:6-i)*22,easing:SPR,fill:'backwards'}));
   const x=h.parseDay(selDay),e=exs.filter(y=>y.date===selDay).map(y=>y.name);
-  $('#d-inf').textContent=cap(x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+' : '+(e.length?'contrôle, '+e.join(', '):selDay>t?'rien de prévu':`${log[selDay]||0} cartes, ${f[selDay]||0} min de travail`);
+  const P=pl(selDay),W=dm[selDay]||{c:0,m:0};$('#d-inf').textContent=cap(x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+' : '+(e.length?'examen, '+e.join(', '):selDay>=t?(P.length?`${P.length} séance${S1(P.length)}, ${PLAN2.hm(P.reduce((a,x)=>a+x.min,0))} (${[...new Set(P.map(x=>h.sname(x.sid)))].join(', ')})`:PLAN2?.day(selDay)?.rest?'repos':'rien de prévu'):`${W.c} cartes, ${W.m} min de travail`);
 }
 function pNotes(sw){
   const h=__hub,H=h.H(),up=h.exams().filter(e=>e.n>=0),tx=Object.values(H.tx).sort((a,b)=>b.date.localeCompare(a.date)||(b.u||0)-(a.u||0)).slice(0,12),gl=Object.values(H.goals);
@@ -181,37 +187,52 @@ function pNotes(sw){
   const d=s=>h.parseDay(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
   const row=(a,i,t,s,p,c='')=>`<button class="nr" ${a}><span class="i">${i}</span><span class="t"><b>${E(t)}</b><small>${E(s)}</small></span><span class="p ${c}">${p}</span></button>`;
   const none=(t,b)=>`<div class="nr0">${t}<button class="dbtn" data-x="add">${I.plus}${b}</button></div>`;
-  if(html($('#d-nl'),ntab==='ex'?(up.length?up.map(e=>row(`data-ex="${E(e.id)}"`,e.subj==='Maths'?'π':e.subj==='Anglais'?'EN':I.pen,e.name,cap(d(e.date)),e.n===0?'Aujourd\'hui':'J-'+e.n,e.n<=3?'h':'')).join(''):none('Aucun contrôle prévu. Ajoute tes dates pour voir le compte à rebours.','Ajouter un contrôle'))
+  if(html($('#d-nl'),ntab==='ex'?(up.length?up.map(e=>row(`data-ex="${E(e.id)}"`,e.sid?PIC[e.sid]:e.subj==='Maths'?'π':e.subj==='Anglais'?'EN':I.pen,e.name,cap(d(e.date))+(e.h?', '+e.h:''),e.n===0?'Aujourd\'hui':'J-'+e.n,e.n<=3?'h':'')).join(''):none('Aucun contrôle prévu. Ajoute tes dates pour voir le compte à rebours.','Ajouter un contrôle'))
     :ntab==='tx'?(tx.length?tx.map(t=>{const c=h.catOf(t.cat);return row(`data-tx="${E(t.id)}"`,c[2],t.note||c[1],cap(d(t.date)),(t.type==='in'?'+':'−')+h.eur(t.amount))}).join(''):none('Pas encore de dépense notée.','Ajouter une dépense'))
     :(gl.length?gl.map(g=>row(`data-gl="${E(g.id)}"`,g.e||'💰',g.name,h.eur0(g.saved||0)+' sur '+h.eur0(g.target),Math.round(Math.min(100,(g.saved||0)/g.target*100))+' %')).join(''):none('Mets de côté pour un projet : vacances, ordi, permis…','Créer une cagnotte')))&&sw)
     $$('#d-nl>*').forEach((e,i)=>anim(e,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:560,delay:i*45,easing:SPR,fill:'backwards'}));
 }
 
+/* ================= cours ================= */
+const PCOL={methodes:'#2f6df0',fourier:'#8f3fd0',bdd:'#c97a00',python:'#23864a',structures:'#c22439',optimisation:'#0f7f91',marches:'#8f7316',eco:'#1d7d50',all:'#7a3592'},PIC={methodes:'y′',fourier:'ℱ',bdd:'BDD',python:'Py',structures:'Δ',optimisation:'∇',marches:'€',eco:'♻',all:'↪'};
+function pCo(v){
+  const h=__hub,A=h.acad(),su=h.subjects(),nf=su.reduce((a,x)=>a+x.nf,0),nc=su.reduce((a,x)=>a+x.p.n,0);
+  if(!$('.ph',v))v.innerHTML=`<div class="ph"><div>${H1([['Mes '],['cours',1]])}<p id="c-s"></p></div><div class="ac"><a class="dbtn s" href="partiels/index.html#methodes">${I.pen}Formulaire</a><a class="dbtn k" href="partiels/index.html">${I.cal}Planning des partiels</a></div></div>
+   <div class="eng co"><div class="gd" id="c-g"></div><div class="col2 cw2"><section class="dc" data-in data-flat id="c-dc"><div class="dhead"><h2 id="c-dt"></h2><span class="chipg" id="c-dn"></span></div><div class="nl2" id="c-d"></div></section><section class="dc" data-in data-flat id="c-ec"><h2>Examens</h2><div class="clx" id="c-e"></div></section></div></div>`;
+  $('#c-s').textContent=`${nf} fiches, ${nc} cartes`+(A?`, ${A.n} séances planifiées`:'')+(A?.next?`. Premier partiel dans ${A.next.n} jour${S1(A.next.n)}.`:'.');
+  html($('#c-g'),su.map(x=>`<a class="gc" data-in data-flat href="${x.url}"><span class="im" style="--b:linear-gradient(150deg,color-mix(in srgb,${x.c} 34%,#fff),color-mix(in srgb,${x.c} 62%,#fff))"><span class="sq">${E(x.ic)}</span>${x.j!=null&&x.j>=0?`<span class="tag">${x.j?'J-'+x.j:'Aujourd\'hui'}</span>`:''}</span><b>${E(x.n)}</b><span class="ft">${E(h.sTxt(x))}${x.tot?`<br>${x.k} / ${x.tot} séances de révision`:''}<span class="track"><span class="fillx" data-v="${x.tot?x.k/x.tot:x.p.pct/100}"></span></span></span></a>`).join('')
+   +`<a class="gc" data-in data-flat href="anglais/index.html"><span class="im" style="--b:linear-gradient(150deg,light-dark(#e8f3ee,#1c3a33),light-dark(#cfe2da,#132a25))"><img src="img/3d-en.webp" alt="" decoding="async"></span><b>Anglais</b><span class="ft">15 étapes · ${h.VOC.length} mots<br>Prêt à ${h.ready()} %<span class="track"><span class="fillx" data-v="${h.ready()/100}"></span></span></span></a>`);
+  $('#c-dc').hidden=$('#c-ec').hidden=!A;if(!A)return;
+  const L=A.today,k=L.filter(x=>x.ok).length;$('#c-dt').textContent='Aujourd\'hui';$('#c-dn').textContent=A.rest?'Repos':k+' / '+L.length;
+  html($('#c-d'),(A.rest?`<p class="dsub">${E(A.rest)}</p>`:L.length?L.map(x=>`<div class="se${x.ok?' ok':''}"><button class="ckb" data-ck="${x.id}" aria-pressed="${x.ok}" aria-label="Séance faite : ${E(h.sname(x.sid))}">${I.check}</button><a href="${A.url(A.t)}"><b>${E(h.sname(x.sid))} · ${PLAN2.hm(x.min)}${x.ex?' · exo':''}</b><small>${E(x.t)}</small></a></div>`).join(''):'<p class="dsub">Pas de séance prévue.</p>')
+   +(A.late.length?`<a class="dbtn o" href="partiels/index.html">${A.late.length} à rattraper</a>`:'')+(A.url(A.t).includes('jour')?`<a class="dbtn" href="${A.url(A.t)}">Énoncés et corrigés du jour</a>`:''));
+  html($('#c-e'),h.exams().filter(e=>e.sid&&e.n>=0).map(e=>`<a href="partiels/index.html#${e.sid}"><span class="n">${E(PIC[e.sid])}</span><span class="w"><span>${E(e.name)}</span><span>J-${e.n}</span></span><small class="dsub">${cap(h.parseDay(e.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}, ${E(e.h)}</small></a>`).join(''));
+}
 /* ================= anglais ================= */
 function pEn(v){
   const h=__hub,S=h.efe(),se=sets(),n=S.log?.[h.day()]||0,hd=Object.values(S.hard||{}).filter(x=>x?.v).length,r=h.ready(),vo=vocab();
-  if(!$('.ph',v))v.innerHTML=`<div class="ph"><div>${H1([['Anglais '],['pour ingénieurs',1]])}<p id="e-s"></p></div><div class="ac"><div class="segd" id="e-f">${[['all','Tout'],['x','Exercices'],['v','Vocabulaire'],['g','Grammaire']].map(([k,t])=>`<button data-f="${k}">${t}</button>`).join('')}</div><a class="dbtn k" href="anglais/">Reprendre le parcours</a></div></div>
+  if(!$('.ph',v))v.innerHTML=`<div class="ph"><div>${H1([['Anglais '],['pour ingénieurs',1]])}<p id="e-s"></p></div><div class="ac"><div class="segd" id="e-f">${[['all','Tout'],['x','Exercices'],['v','Vocabulaire'],['g','Grammaire']].map(([k,t])=>`<button data-f="${k}">${t}</button>`).join('')}</div><a class="dbtn k" href="anglais/index.html">Reprendre le parcours</a></div></div>
    <div class="eng"><div class="gd" id="e-g"></div><section class="dc col2" data-in data-flat><div class="dhead"><h2>Vocabulaire</h2><span class="chipg" id="e-r"></span></div><div class="clx" id="e-c"></div><div class="tot"><span id="e-t"></span><span id="e-u"></span></div></section></div>`;
   $('#e-s').textContent=`English for Future Engineers 1. Prêt à ${r} % pour le test (20 questions, 30 minutes).`;$('#e-r').textContent=r+' % prêt';
   const c=(t,u,b,im,tag,n,ft,p)=>`<a class="gc" data-in data-flat data-c="${t}" href="${u}"><span class="im" style="--b:${b}">${im}<span class="tag">${tag}</span></span><b>${E(n)}</b><span class="ft">${E(ft)}${p!=null?`<span class="track"><span class="fillx" data-v="${p}"></span></span>`:''}</span></a>`;
   const sq=x=>`<span class="sq">${x}</span>`,q=S.nq||{};
-  if(html($('#e-g'),c('x','anglais/#cartes','linear-gradient(150deg,light-dark(#e8f3ee,#1c3a33),light-dark(#cfe2da,#132a25))','<canvas data-snap="en" aria-hidden="true"></canvas>','Cartes','Cartes à réviser',n+' / 20 aujourd\'hui',Math.min(1,n/20))
-   +c('x','anglais/#test','#8fe9c8',sq(I.test),'Test','Test blanc',S.bp?.exam!=null?'Record : '+S.bp.exam+' %':'Pas encore fait')
-   +c('x','anglais/#difficiles','#ffc9ab',sq(I.star),'Cartes','Mots difficiles',hd?hd+' mot'+(hd>1?'s':''):'Aucun pour l\'instant')
-   +c('x','anglais/#etape-para','#c3e0f5',sq(I.pen),'Écrit','Le paragraphe','Méthode et exemples')
-   +c('x','anglais/#etape-final','#f6e3a8',sq(I.clock),'Test','Le test : format et règles','20 questions, 30 min')
-   +c('x','anglais/#assistant','#dcd3f7',sq(I.chat),'Aide','Assistant','Pose une question')
-   +se.map((s,i)=>c('v',`anglais/#etape-${s.k}`,BGS[i%6],sq(i+1),'Vocabulaire',s.n,`${s.m} / ${s.tot} mots maîtrisés`,s.r)).join('')
-   +h.GRAMN.map(([k,t,l],i)=>c('g',`anglais/#etape-${k}`,BGS[(i+2)%6],sq('Gr'),'Grammaire',t,l+(q[k]!=null?` · quiz ${q[k]} %`:''),q[k]!=null?q[k]/100:null)).join('')))
-    snaps();
+  if(html($('#e-g'),c('x','anglais/index.html#cartes','linear-gradient(150deg,light-dark(#e8f3ee,#1c3a33),light-dark(#cfe2da,#132a25))','<img src="img/3d-en.webp" alt="" decoding="async">','Cartes','Cartes à réviser',n+' / 20 aujourd\'hui',Math.min(1,n/20))
+   +c('x','anglais/index.html#test','#8fe9c8',sq(I.test),'Test','Test blanc',S.bp?.exam!=null?'Record : '+S.bp.exam+' %':'Pas encore fait')
+   +c('x','anglais/index.html#difficiles','#ffc9ab',sq(I.star),'Cartes','Mots difficiles',hd?hd+' mot'+(hd>1?'s':''):'Aucun pour l\'instant')
+   +c('x','anglais/index.html#etape-para','#c3e0f5',sq(I.pen),'Écrit','Le paragraphe','Méthode et exemples')
+   +c('x','anglais/index.html#etape-final','#f6e3a8',sq(I.clock),'Test','Le test : format et règles','20 questions, 30 min')
+   +c('x','anglais/index.html#assistant','#dcd3f7',sq(I.chat),'Aide','Assistant','Pose une question')
+   +se.map((s,i)=>c('v',`anglais/index.html#etape-${s.k}`,BGS[i%6],sq(i+1),'Vocabulaire',s.n,`${s.m} / ${s.tot} mots maîtrisés`,s.r)).join('')
+   +h.GRAMN.map(([k,t,l],i)=>c('g',`anglais/index.html#etape-${k}`,BGS[(i+2)%6],sq('Gr'),'Grammaire',t,l+(q[k]!=null?` · quiz ${q[k]} %`:''),q[k]!=null?q[k]/100:null)).join('')))
+    {}
   $$('#e-f button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===flt));$$('#e-g .gc').forEach(x=>x.hidden=flt!=='all'&&x.dataset.c!==flt);
-  html($('#e-c'),se.map((s,i)=>`<a href="anglais/#etape-${s.k}"><span class="n">${i+1}</span><span class="w"><span>${E(s.n)}</span><span>${s.m} / ${s.tot}</span></span><span class="track"><span class="fillx" data-v="${s.r}"></span></span></a>`).join(''));
+  html($('#e-c'),se.map((s,i)=>`<a href="anglais/index.html#etape-${s.k}"><span class="n">${i+1}</span><span class="w"><span>${E(s.n)}</span><span>${s.m} / ${s.tot}</span></span><span class="track"><span class="fillx" data-v="${s.r}"></span></span></a>`).join(''));
   roll($('#e-t'),vo.m);$('#e-u').textContent=`mots maîtrisés sur ${vo.tot}`;
 }
 /* ================= maths ================= */
 function pMa(v){
   setTimeout(ang);if($('.mag',v))return;
-  v.innerHTML=`<div class="mag"><header class="dbn st3" data-in data-flat><div class="z">${H1([['Maths, '],['sans stress',1]])}<p>Calculatrice scientifique (le clavier marche aussi) et formulaire du supérieur. Le parcours de cours arrive.</p><button class="dbtn o" data-x="exm">${I.cal}Ajouter un contrôle</button></div><div data-s="stage"></div></header>
+  v.innerHTML=`<div class="mag"><header class="dbn st3" data-in data-flat><div class="z">${H1([['Maths, '],['sans stress',1]])}<p>Calculatrice scientifique (le clavier marche aussi) et formulaire du supérieur. Tes fiches de cours sont dans Cours.</p><button class="dbtn o" data-x="exm">${I.cal}Ajouter un contrôle</button></div><div data-s="stage"></div></header>
    <div data-in data-flat data-s="calc"></div><section class="dc" data-in data-flat><div data-s="form"></div></section><section class="dc" data-in data-flat><div data-s="ex"></div></section></div>`;
 }
 function ang(){const d=localStorage.getItem('hub-deg')==='1';$$('#cAng button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.a==='deg')===d))}
@@ -244,31 +265,13 @@ function adopt(k,v){
   if(k==='bu'){const c=h2of('#cats'),g=h2of('#goals'),t=h2of('#txs');move('#t-bu>.stage',s('stage'));move('#t-bu .mnav',s('mnav'));move(c,s('cats'));move('#cats',s('cats'));move(g,s('goals'));move('#goals',s('goals'));move(t,s('txs'));move('#txs',s('txs'))}
 }
 
-/* ================= images 3D fixes (faites quand l'écran est au repos, puis gardées) ================= */
-let snapBusy=false,snapKey='';const pics=new Map();
-const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:900}):setTimeout(f,60);
-async function snaps(force){
-  if(!on||!INDEX)return;const R3=window.REV3D;if(!R3?.ok)return;
-  const h=window.__hub;if(!h)return;const d=h.pickData(),key=JSON.stringify(d)+getComputedStyle($('#dkbar')).color+root.dataset.theme+matchMedia('(prefers-color-scheme: dark)').matches;
-  if(force||key!==snapKey){snapKey=key;pics.clear()}
-  if(snapBusy)return;snapBusy=true;
-  try{for(;;){
-    if(performance.now()<quiet){await new Promise(r=>setTimeout(r,quiet-performance.now()+30));continue}
-    const cv=$$('.tab:not([hidden]) canvas[data-snap]').find(c=>c._k!==snapKey&&c.clientWidth);if(!cv)break;
-    const k=cv.dataset.snap,sig=k+cv.clientWidth+'x'+cv.clientHeight,pk=snapKey;let p=pics.get(sig);
-    if(!p){await new Promise(idle);if(!cv.isConnected||!cv.clientWidth)continue;const ok=await R3.snap(cv,k,d[k]);if(!ok)break;p=document.createElement('canvas');p.width=cv.width;p.height=cv.height;p.getContext('2d').drawImage(cv,0,0);if(pk===snapKey)pics.set(sig,p)}
-    else{cv.width=p.width;cv.height=p.height;cv.getContext('2d').drawImage(p,0,0)}
-    cv._k=pk;cv.classList.add('on')}}catch(e){}
-  snapBusy=false;
-}
-
 /* ================= cycle de vie ================= */
-let on=false,quiet=0,boot=false;
-const PAINT={home:pHome,en:pEn,ma:pMa,bu:pBu};
+let on=false,boot=false;
+const PAINT={home:pHome,co:pCo,en:pEn,ma:pMa,bu:pBu};
 function view(k){const t=$('#t-'+k);let v=$('.dk',t);if(!v){v=document.createElement('div');v.className='dk';v.id='dk-'+k;t.prepend(v);if(k==='home')v.innerHTML=homeSkel()}return v}
 function render(k){
   if(!on||!window.__hub)return;const v=view(k);PAINT[k](v);adopt(k,v);mark(k,shown===null&&boot);
-  if(shown!==k){shown=k;const w=boot?INTRO:0;quiet=performance.now()+w+1300;enter(v,w);setTimeout(snaps,w+1350)}else{fill(v);snaps()}
+  if(shown!==k){shown=k;enter(v,boot?INTRO:0)}else fill(v)
 }
 function scale(){root.style.setProperty('--dz',(parseFloat(getComputedStyle(root).fontSize)/16).toFixed(3))}
 function set(){
@@ -296,6 +299,7 @@ function splash(){
 document.addEventListener('click',e=>{
   if(!on||!INDEX)return;const h=window.__hub,q=s=>e.target.closest(s);if(!q('.dk'))return;let b;
   if((b=q('[data-go]'))){if(e.metaKey||e.ctrlKey)return;e.preventDefault();h.go(b.dataset.go);return}
+  if((b=q('[data-ck]'))){const id=b.dataset.ck,st=PLAN2.load().k;PLAN2.set('p2:'+id,!PLAN2.done(st,id,PARTIELS));h.render();return}
   if((b=q('#d-per [data-p]'))){period=+b.dataset.p;pStat();const w=$('#d-wk');$$('[data-v]',w).forEach(i=>i.style.setProperty('--v',0));void w.offsetWidth;fill(view('home'));return}
   if((b=q('#d-tm2 button'))){if(b.dataset.l)$(`#tLen [data-l="${b.dataset.l}"]`).click();else $(b.dataset.t==='go'?'#tGo':'#tReset').click();return}
   if((b=q('#d-wks [data-d]'))){selDay=b.dataset.d;pCal();return}
@@ -304,13 +308,17 @@ document.addEventListener('click',e=>{
   if(q('#d-add')||q('[data-x=add]')){ntab==='ex'?h.examSheet():ntab==='tx'?h.txSheet():h.goalNew();return}
   if(q('#dk-home')&&(b=q('[data-tx]'))){h.txSheet(h.H().tx[b.dataset.tx]);return}
   if(q('#dk-home')&&(b=q('[data-gl]'))){h.goalSheet(h.H().goals[b.dataset.gl]);return}
-  if((b=q('#e-f [data-f]'))){flt=b.dataset.f;pEn(view('en'));$$('#e-g .gc:not([hidden])').forEach((c,i)=>anim(c,[{opacity:0,transform:'translateY(22px) scale(.95)'},{opacity:1,transform:'none'}],{duration:640,delay:Math.min(i,12)*32,easing:SPR,fill:'backwards'}));snaps();return}
+  if((b=q('#e-f [data-f]'))){flt=b.dataset.f;pEn(view('en'));$$('#e-g .gc:not([hidden])').forEach((c,i)=>anim(c,[{opacity:0,transform:'translateY(22px) scale(.95)'},{opacity:1,transform:'none'}],{duration:280,delay:Math.min(i,10)*12,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));return}
   if((b=q('[data-x]'))){const x=b.dataset.x;if(x==='say')$('#wSay').click();if(x==='star')$('#wStar').click();if(x==='next')$('#wNext').click();if(x==='show')$('#wReveal')?.click();
     if(x==='tx')h.txSheet();if(x==='bset')h.budgetSheet();if(x==='exm')h.examSheet(null,'Maths');if(['say','star','next','show'].includes(x))pWord()}
 });
-addEventListener('rev3d:ready',()=>snaps());
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>snaps(true));
 window.REVDESK={get on(){return on},go,render,timer:()=>{if(on&&shown==='home')pTimer()}};
+/* pages voisines préparées à l'avance par le navigateur dès que la souris passe sur un lien : elles s'ouvrent aussitôt */
+if(HTMLScriptElement.supports?.('speculationrules')&&'serviceWorker' in navigator){const s=document.createElement('script');s.type='speculationrules';
+  s.textContent=JSON.stringify({prerender:[{where:{and:[{href_matches:new URL(BASE).pathname+'*'},{not:{selector_matches:'[target=_blank],[download]'}}]},eagerness:'moderate'}]});document.head.append(s)}
+/* la page a pu être préparée avant une modification : elle relit tout en s'affichant */
+if(SUB)document.addEventListener('prerenderingchange',()=>{dispatchEvent(new CustomEvent('revsync:updated',{detail:{keys:['efe-v1','mat-v1','part-v1','obj-v1','sport-v1','hub-v1']}}));mark(here(),true)});
+if(INDEX&&MQ.matches)addEventListener('load',()=>setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>window.load3d?.()),2600));
 /* départ */
 let first=false;try{first=INDEX&&MQ.matches&&!RM()&&!sessionStorage.getItem('dk-spl');if(first)sessionStorage.setItem('dk-spl','1')}catch(e){}
 boot=first;set();if(first)splash();root.classList.remove('dk-boot');

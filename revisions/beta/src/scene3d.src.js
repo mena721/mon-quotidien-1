@@ -211,10 +211,13 @@ function frame(now){raf=0;if(!W)return;const t=(now-t0)/1000,dt=Math.min(.05,(no
 const kick=()=>{if(!raf&&R&&W)raf=requestAnimationFrame(frame)};
 const ro=new ResizeObserver(()=>{size();if(W)R.render(W.scene,W.cam);kick()});
 const io=new IntersectionObserver(e=>{visible=e[0]?.isIntersecting;kick()});
+const kept=new Map();
 function show(el,kind,data){
   if(!R){el.classList.add('nogl');return false}
   if(!S[kind])return false;
-  const old=W;W=world(kind,data);
+  /* une scène déjà construite est gardée : la refaire à chaque onglet bloquait l'écran (compilation des matières) */
+  const key=JSON.stringify(data||{})+document.documentElement.style.cssText+matchMedia('(prefers-color-scheme: dark)').matches,c=kept.get(kind);let old=null;
+  if(c&&c.key===key)W=c.w;else{old=c?.w;W=world(kind,data);kept.set(kind,{key,w:W})}
   if(host!==el){if(host){ro.unobserve(host);io.unobserve(host)}host=el;el.prepend(canvas);ro.observe(el);io.observe(el)}
   drag.rx=0;drag.ry=0;drag.vx=drag.vy=0;size();last=0;
   W.cur.tick?.(reduced()?0:(performance.now()-t0)/1000,1/60);R.render(W.scene,W.cam);/* première image tout de suite (transitions) */

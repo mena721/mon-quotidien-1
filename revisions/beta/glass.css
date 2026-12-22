@@ -113,8 +113,8 @@ body:not(:has(#hdr)) .card input{background:var(--soft)!important;border:0!impor
 /* fluidité : transitions entre les pages (comme une app iOS) */
 :root{--spring:linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001)}
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:vtOut .28s ease-in both}
-::view-transition-new(root){animation:vtIn .45s var(--spring) both}
-@keyframes vtOut{to{opacity:0;transform:scale(.97)}}
-@keyframes vtIn{from{opacity:0;transform:scale(1.02) translateY(10px)}}
+::view-transition-old(root){animation:vtOut .09s ease-in both}
+::view-transition-new(root){animation:vtIn .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vtOut{to{opacity:0}}
+@keyframes vtIn{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}

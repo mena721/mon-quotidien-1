@@ -5,7 +5,7 @@
 const CFG=window.REV_FIREBASE||{};
 const ready=()=>!!(CFG.apiKey&&CFG.projectId);
 const AK='rev-auth',META='rev-sync';
-const KEYS=['efe-v1','hub-v1'];       // données synchronisées : anglais + accueil (budget, contrôles, minuteur)
+const KEYS=['efe-v1','hub-v1','mat-v1','obj-v1','part-v1','sport-v1'];  // mêmes données que la version actuelle + accueil (budget, contrôles, minuteur)
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const J=(s,d)=>{try{return JSON.parse(s)??d}catch(e){return d}};
 let auth=J(ls.get(AK),null);
@@ -93,7 +93,16 @@ function mergeHub(A,B){
   const ba=A.budget,bb=B.budget,budget=!ba?bb:!bb?ba:((ba.u||0)>=(bb.u||0)?ba:bb);
   return {...((A.at||0)>=(B.at||0)?A:B),at:Math.max(A.at||0,B.at||0),del,tx:mm('tx'),goals:mm('goals'),exams:mm('exams'),focus,budget};
 }
-const MERGE={'efe-v1':mergeEfe,'hub-v1':mergeHub};
+/* matières : pour chaque carte et chaque tâche, on garde la modification la plus récente */
+function mergeMat(A,B){if(!A||!B)return A||B;const pick=(x,y)=>{const o={...x};for(const k in y)if(!o[k]||(y[k]?.u||0)>(o[k]?.u||0))o[k]=y[k];return o};
+  const t={...A.t};for(const d in B.t||{})t[d]=pick(t[d]||{},B.t[d]);return{c:pick(A.c||{},B.c||{}),t,at:Math.max(A.at||0,B.at||0)}}
+function mergeObj(A,B){if(!A||!B)return A||B;const d={};
+  for(const day of new Set([...Object.keys(A.d||{}),...Object.keys(B.d||{})])){const a=A.d?.[day]?.items||{},b=B.d?.[day]?.items||{},it={};
+    for(const id of new Set([...Object.keys(a),...Object.keys(b)]))it[id]=!a[id]?b[id]:!b[id]?a[id]:((b[id].u||0)>(a[id].u||0)?b[id]:a[id]);
+    d[day]={items:it}}
+  return{d,at:Math.max(A.at||0,B.at||0)}}
+function mergePart(A,B){if(!A||!B)return A||B;const k={...(A.k||{})};for(const x in B.k||{})if(!k[x]||(B.k[x].u||0)>(k[x].u||0))k[x]=B.k[x];return{k,at:Math.max(A.at||0,B.at||0)}}
+const MERGE={'part-v1':mergePart,'obj-v1':mergeObj,'mat-v1':mergeMat,'efe-v1':mergeEfe,'hub-v1':mergeHub,'sport-v1':(a,b)=>SPORT.merge(a,b)};
 const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
 
 /* ---------- synchronisation ---------- */
@@ -112,6 +121,7 @@ async function sync(force){
       catch(e){if(!(e.status===404&&!/does not exist/i.test(e.raw||'')))throw e}
       const changed=[],fields={},mask=[];
       for(const k of KEYS){
+        if(k==='sport-v1'&&!window.SPORT)continue;   // fusionné seulement sur les pages qui savent le faire
         const local=J(ls.get(k),null),rem=remote[k]||null;
         const merged=(MERGE[k]||((x,y)=>((x?.at||0)>=(y?.at||0)?x:y)))(local,rem);
         if(!merged)continue;
