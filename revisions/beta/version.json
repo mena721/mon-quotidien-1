@@ -1,7 +1,17 @@
 {
- "v": "3.17",
- "build": "20261222200724",
+ "v": "3.18",
+ "build": "20261222201336",
  "notes": [
+  {
+   "b": "20261222201336",
+   "v": "3.18",
+   "t": "Historique des versions : une version par écran, on passe de l'une à l'autre sans descendre"
+  },
+  {
+   "b": "20261222201336",
+   "v": "3.18",
+   "t": "Historique : bouton « Quoi de neuf ? » dans Versions et en haut des Réglages"
+  },
   {
    "b": "20261222200724",
    "v": "3.17",

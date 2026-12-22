@@ -307,6 +307,14 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.18",
+   "d": "2026-12-22",
+   "n": [
+    "Historique des versions : une version par écran, on passe de l'une à l'autre sans descendre",
+    "Historique : bouton « Quoi de neuf ? » dans Versions et en haut des Réglages"
+   ]
+  },
+  {
    "v": "3.17",
    "d": "2026-12-22",
    "n": [
