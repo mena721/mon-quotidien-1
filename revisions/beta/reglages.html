@@ -74,7 +74,7 @@ a{color:var(--hot);font-weight:700}
 </style>
 <link rel="stylesheet" href="glass.css">
 <link rel="stylesheet" href="desk.css">
-<script>if(matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('desk','sub-page')</script>
+<script>REVSUB()</script>
 <script src="desk.js" defer></script>
 </head>
 <body>
@@ -118,7 +118,7 @@ a{color:var(--hot);font-weight:700}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const U=REVUI;
-const MH={auto:'Suit le réglage clair ou sombre de ton iPhone.',clair:'Toujours clair.',sombre:'Toujours sombre.',nuit:'Noir profond et couleurs adoucies, pour réviser le soir sans être ébloui.'};
+const MH={auto:'Suit le réglage clair ou sombre de ton appareil.',clair:'Toujours clair.',sombre:'Toujours sombre.',nuit:'Noir profond et couleurs adoucies, pour réviser le soir sans être ébloui.'};
 function render(){
   const v=U.get();
   $('#sw').innerHTML=Object.entries(U.PRESETS).map(([k,p])=>`<button data-p="${k}" aria-pressed="${v.preset===k}"><i style="background:linear-gradient(135deg,${p.c1},${p.c2});--a:${p.hot}"></i><span>${p.n}</span></button>`).join('');
@@ -133,7 +133,7 @@ document.body.addEventListener('click',e=>{
   const z=e.target.closest('[data-z]');if(z){U.set({zoom:+z.dataset.z});render()}
 });
 $('#mot').onclick=()=>{U.set({motion:U.get().motion==='off'?'on':'off'});render()};
-$('#rz').onclick=()=>{U.set({preset:'ocean',mode:'auto',zoom:1,motion:'on'});render()};
+$('#rz').onclick=()=>{U.set({preset:matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)').matches?'menthe':'ocean',mode:'auto',zoom:1,motion:'on'});render()};
 $('#back').onclick=()=>{if(history.length>1&&document.referrer.startsWith(location.origin))history.back();else location.href='./'};
 
 /* clé Gemini */
@@ -147,7 +147,7 @@ function rIA(){
     <input id="kin" type="password" placeholder="AIza…" autocomplete="off" autocapitalize="none" spellcheck="false">
     <p class="st" id="ist">${status}</p>
     <div class="btns"><button class="go" id="isave">Enregistrer et tester</button></div>
-    <p class="muted">La clé reste uniquement sur ce téléphone, hors de tes sauvegardes et de GitHub. Tes messages à l'assistant sont envoyés à Google.</p>`;
+    <p class="muted">La clé reste uniquement sur cet appareil, hors de tes sauvegardes et de GitHub. Tes messages à l'assistant sont envoyés à Google.</p>`;
 }
 async function runTest(){
   status='Test de vitesse des modèles…';rIA();
@@ -204,7 +204,7 @@ async function rStock(){
     <div class="gauge">${q?`<i style="width:${pc(b.app)}%;background:#0a84ff"></i><i style="width:${pc(b.data)}%;background:#30d158"></i><i style="width:${pc(b.files)}%;background:#ff9f0a"></i>`:''}</div>
     <div class="lg3"><div><span style="--c:#0a84ff">Appli (code, 3D, images)</span><b>${SZ(b.app)}</b></div><div><span style="--c:#30d158">Progression et budget</span><b>${SZ(b.data)}</b></div><div><span style="--c:#ff9f0a">Mes fichiers</span><b>${SZ(b.files)}</b></div></div>
     <p class="muted" style="margin-top:12px">${p?'<span class="st ok">Données protégées</span> : le téléphone ne les effacera pas pour faire de la place.':'<span class="st ko">Données pas encore protégées</span> : si le téléphone manque de place, il pourrait effacer les données de l\'appli. Ajoute l\'appli à l\'écran d\'accueil puis touche le bouton ci-dessous.'}</p>
-    <p class="muted">L'appli elle-même reste légère (quelques Mo). Les gros fichiers vont dans une base de données du téléphone qui peut contenir plusieurs Go : la limite, c'est l'espace libre de ton iPhone.</p>
+    <p class="muted">L'appli elle-même reste légère (quelques Mo). Les gros fichiers vont dans une base de données du téléphone qui peut contenir plusieurs Go : la limite, c'est l'espace libre de ton appareil.</p>
     <div class="btns">${p?'':'<button class="go" id="sProt">Protéger mes données</button>'}<button class="gh" id="sClr">Vider le cache de l'appli</button></div><p class="muted" id="smsg"></p>`;
   $('#sProt')&&($('#sProt').onclick=async()=>{const ok=await ST.persist();$('#smsg').textContent=ok?'C\'est fait.':'Le téléphone a refusé pour l\'instant : ajoute l\'appli à l\'écran d\'accueil et réessaie.';if(ok)rStock()});
   $('#sClr').onclick=async()=>{if(!navigator.onLine){$('#smsg').textContent='Connecte-toi à internet d\'abord : le code sera retéléchargé.';return}await ST.clearAppCache();$('#smsg').textContent='Cache vidé. Ta progression et tes fichiers sont intacts.';rStock()};
@@ -213,7 +213,7 @@ const ext=n=>(String(n).split('.').pop()||'').slice(0,4);
 const FCOL={pdf:'#ff453a',jpg:'#30d158',jpeg:'#30d158',png:'#30d158',heic:'#30d158',ppt:'#ff9f0a',pptx:'#ff9f0a',doc:'#0a84ff',docx:'#0a84ff',mp3:'#bf5af2',m4a:'#bf5af2',mp4:'#5e5ce6',mov:'#5e5ce6'};
 async function rFiles(){
   if(!ST)return;let L=[];try{L=await ST.list()}catch(e){}
-  $('#files').innerHTML=`<p style="margin:0">Garde ici tes cours, PDF, photos de tableau, PowerPoint… Ils restent sur ce téléphone, même sans internet.</p>
+  $('#files').innerHTML=`<p style="margin:0">Garde ici tes cours, PDF, photos de tableau, PowerPoint… Ils restent sur cet appareil, même sans internet.</p>
     <div class="btns"><label class="go" style="display:inline-grid;place-items:center;cursor:pointer">Ajouter des fichiers<input type="file" id="fAdd" multiple hidden></label></div>
     <div class="fl">${L.length?L.map(f=>`<div class="fi"><span class="ic" style="background:${FCOL[ext(f.name).toLowerCase()]||'#8e8e93'}">${esc(ext(f.name))}</span><span class="tx"><b>${esc(f.name)}</b><small>${SZ(f.size)} · ${new Date(f.added).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</small></span><button data-open="${f.id}">Ouvrir</button><button class="x" data-del="${f.id}" aria-label="Supprimer ${esc(f.name)}">Suppr.</button></div>`).join(''):'<p class="muted" style="margin:10px 0 0">Aucun fichier pour l\'instant.</p>'}</div><p class="muted" id="fmsg"></p>`;
   $('#fAdd').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;$('#fmsg').textContent='Enregistrement…';

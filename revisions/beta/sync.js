@@ -2,6 +2,7 @@
    Hors ligne, tout continue de marcher : la synchro reprend au retour d'internet.
    La clé Gemini et les réglages d'apparence ne sont PAS synchronisés. */
 (function(){
+if(window.REVFRAME&&parent.REVSYNC){window.REVSYNC=parent.REVSYNC;return}   // une seule synchro, celle de la coquille
 const CFG=window.REV_FIREBASE||{};
 const ready=()=>!!(CFG.apiKey&&CFG.projectId);
 const AK='rev-auth',META='rev-sync';

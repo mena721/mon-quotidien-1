@@ -1,9 +1,23 @@
-/* Bêta 3.8 : tableau de bord pour ordinateur (style : desk.css). Ne fait rien sur téléphone.
+/* Bêta 3.9 : interface pour ordinateur (style : desk.css). Ne fait rien sur téléphone.
+   index.html est la coquille : une seule barre, et les autres pages gardées ouvertes dans des cadres (voir « cadres »).
    Lit les données par window.__hub (index.html) et réutilise les vrais blocs de l'appli (calculatrice, opérations…) en les déplaçant dans les cartes. */
 (function(){
 const BASE=new URL('./',document.currentScript.src).href,root=document.documentElement,MQ=matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)');
 const INDEX=!!document.getElementById('t-bu'),SUB=!INDEX;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* page secondaire dans un cadre : ses liens passent par la coquille, et elle relit les données modifiées ailleurs quand on revient dessus */
+if(SUB){
+  if(!window.REVFRAME)return;
+  const D=parent.REVDESK,keys=new Set();let vis=false;
+  const fresh=()=>{if(!vis||!keys.size)return;const k=[...keys];keys.clear();dispatchEvent(new CustomEvent('revsync:updated',{detail:{keys:k}}))};
+  let t;addEventListener('storage',e=>{if(/^(efe|mat|part|obj|sport|hub)-v1$/.test(e.key||'')){keys.add(e.key);clearTimeout(t);t=setTimeout(fresh,60)}});
+  window.REVVIS=v=>{vis=v;REVSHOW(v);if(v)fresh()};
+  document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button||a.target==='_blank'||a.hasAttribute('download'))return;
+    const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;if(u.pathname===location.pathname&&u.search===location.search&&u.hash)return;
+    e.preventDefault();D.open(u.href)});
+  addEventListener('keydown',()=>D.alive(),{passive:true});addEventListener('pointermove',()=>D.alive(),{passive:true});
+  return;
+}
 const RM=()=>!!window.REVUI?.reduced?.();
 const SPR='linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001)';
 const anim=(el,k,o)=>{if(!el||RM())return null;try{return el.animate(k,o)}catch(e){return el.animate(k,{...o,easing:'cubic-bezier(.2,.8,.2,1)'})}};
@@ -27,34 +41,80 @@ const LOGO='<svg class="dklogo" viewBox="0 0 32 32" aria-hidden="true"><path pat
 const NAV=[['home','Accueil',I.home,'#home'],['co','Cours',I.book,'#co'],['part','Partiels',I.cal,'partiels/index.html'],['obj','Objectifs',I.target,'objectifs/index.html'],['sport','Sport',I.sport,'sport/index.html'],['en','Anglais',I.en,'#en'],['ma','Calculatrice et formulaire',I.ma,'#ma'],['bu','Budget',I.bu,'#bu'],['files','Mes fichiers',I.file,'reglages.html#fichiers']];
 const BOT=[['sync','Synchronisation',I.cloud,'reglages.html#acct'],['set','Réglages',I.gear,'reglages.html']];
 let bar=null;
-const here=()=>{if(INDEX)return window.__hub?.cur?.()||'home';if(/reglages/.test(location.pathname))return location.hash==='#fichiers'?'files':'set';const d=(location.pathname.match(/\/(matieres|partiels|sport|objectifs)\//)||[])[1];return{matieres:'co',partiels:'part',sport:'sport',objectifs:'obj'}[d]||'en'};
+const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
 function buildBar(){
   if(bar)return;const bg=document.createElement('div');bg.className='dk-bg';document.body.prepend(bg);
   bar=document.createElement('div');bar.id='dkbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Navigation');
-  const it=([k,n,ic,h])=>`<a class="dki" data-n="${k}" href="${INDEX&&h[0]==='#'?h:BASE+(h[0]==='#'?'index.html'+h:h)}" aria-label="${n}">${ic}<span class="tip">${n}</span>${k==='sync'?'<span class="dot2" hidden></span>':''}</a>`;
-  bar.innerHTML=`<a class="lg" href="${INDEX?'#home':BASE+'index.html#home'}" data-n="home" aria-label="Mes révisions, accueil">${LOGO}</a><span class="dkin" aria-hidden="true"></span>${NAV.map(it).join('')}<span class="sp"></span>
-   <button class="dki" data-a="theme" aria-label="Clair ou sombre">${I.sun}<span class="tip">Clair ou sombre</span></button>${BOT.map(it).join('')}<button class="dki" data-a="ver" aria-label="Changer de version" hidden>${I.swap}<span class="tip">Changer de version</span></button>`;
+  const it=([k,n,ic,h])=>`<a class="dki" data-n="${k}" href="${h}" aria-label="${n}">${ic}<span class="tip">${n}</span>${k==='sync'?'<span class="dot2" hidden></span>':''}</a>`;
+  bar.innerHTML=`<a class="lg" href="#home" data-n="home" aria-label="Mes révisions, accueil">${LOGO}</a><span class="dkin" aria-hidden="true"></span>${NAV.map(it).join('')}<span class="sp"></span>
+   ${BOT.map(it).join('')}<button class="dki" data-a="theme" aria-label="Clair ou sombre">${I.sun}<span class="tip">Clair ou sombre</span></button><button class="dki" data-a="ver" aria-label="Changer de version">${I.swap}<span class="tip">Changer de version</span></button>`;
   document.body.append(bar);
   bar.addEventListener('click',e=>{
     const a=e.target.closest('[data-a]')?.dataset.a;
-    if(a==='theme'){const d=$('.dk-bg')&&getComputedStyle(root).colorScheme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);REVUI.set({mode:d?'clair':'sombre'});return}
+    if(a==='theme'){REVUI.set({mode:dark()?'clair':'sombre'});return}
     if(a==='ver'){$('#revside')?.shadowRoot?.querySelector('.t')?.click();return}
-    const l=e.target.closest('a[data-n]');if(!l||e.metaKey||e.ctrlKey||e.shiftKey)return;const k=l.dataset.n;
-    if(INDEX&&['home','co','en','ma','bu'].includes(k)){e.preventDefault();const h=window.__hub;if(k===(goal||h.cur()))scrollTo({top:0,behavior:RM()?'auto':'smooth'});else h.go(k)}
-    else mark(k);
+    const l=e.target.closest('a[data-n]');if(!l||e.metaKey||e.ctrlKey||e.shiftKey)return;const k=l.dataset.n,h=window.__hub;e.preventDefault();
+    if(l.getAttribute('href')[0]!=='#')open(l.href);
+    else if(!fcur&&k===h.cur())scrollTo({top:0,behavior:RM()?'auto':'smooth'});else h.go(k);
   });
+  /* au survol, la page visée est préparée si elle ne l'est pas déjà */
+  bar.addEventListener('pointerover',e=>{const l=e.target.closest('a[data-n]');if(l&&l.getAttribute('href')[0]!=='#')frame(l.href)});
   /* la languette « Versions » devient un bouton de la barre */
-  const side=()=>{const R=$('#revside')?.shadowRoot;if(!R)return false;const s=document.createElement('style');s.textContent=':host-context(html.desk) .t{display:none}';R.append(s);const t=$('.t',R);const f=()=>t.style.display=root.classList.contains('desk')?'none':'';f();MQ.addEventListener('change',()=>setTimeout(f));$('[data-a=ver]',bar).hidden=false;return true};
-  if(!side())addEventListener('load',()=>setTimeout(side));
+  const side=()=>{const R=$('#revside')?.shadowRoot;if(!R)return;const t=$('.t',R),f=()=>t.style.display=root.classList.contains('desk')?'none':'';f();MQ.addEventListener('change',()=>setTimeout(f))};
+  document.readyState==='complete'?side():addEventListener('load',()=>setTimeout(side));
   const syn=()=>window.REVSYNC?.onChange?.(st=>{$('.dot2',bar).hidden=!(st.ready&&(!st.user||st.state==='error'))});
   document.readyState==='loading'?addEventListener('DOMContentLoaded',syn):syn();
-  mark(here(),true);addEventListener('hashchange',()=>SUB&&mark(here()));
 }
 function mark(k,now){
   if(!bar)return;let t=null;$$('.dki[data-n]',bar).forEach(b=>{if(b.dataset.n===k){b.setAttribute('aria-current','page');t=b}else b.removeAttribute('aria-current')});
-  const p=$('.dkin',bar);if(!t){p.style.opacity=0;return}p.style.opacity=1;
-  const y=t.offsetTop;if(now){p.style.transition='none';p.style.transform=`translateY(${y}px)`;void p.offsetWidth;p.style.transition=''}else p.style.transform=`translateY(${y}px)`;
+  const p=$('.dkin',bar);p.style.opacity=t?1:0;if(!t)return;
+  p.style.transition=now?'none':'';p.style.transform=`translateY(${t.offsetTop}px)`;if(now){void p.offsetWidth;p.style.transition=''}
 }
+
+/* ================= cadres : les autres pages, gardées ouvertes ================= */
+const FR=new Map();let fcur=null,ftok=0,box=null,lastIn=0;
+const keyOf=x=>x.pathname.replace(/\/$/,'/index.html')+x.search,rel=x=>x.pathname.slice(new URL(BASE).pathname.length)+x.search+x.hash;
+const nOf=x=>{const p=rel(x);return p.startsWith('partiels')?'part':p.startsWith('sport')?'sport':p.startsWith('objectifs')?'obj':p.startsWith('matieres')?'co':p.startsWith('anglais')?'en':x.hash==='#fichiers'?'files':x.hash==='#acct'?'sync':'set'};
+function frame(url){
+  const x=new URL(url,BASE),k=keyOf(x);let f=FR.get(k);if(f)return f;
+  if(!box){box=document.createElement('div');box.id='dkfr';document.body.append(box)}
+  const e=document.createElement('iframe');e.className='dkf';e.title='Page';e.tabIndex=-1;e.src=x.href;
+  f={e,k,hash:x.hash,ready:false};f.ok=new Promise(r=>e.addEventListener('load',()=>{f.ready=true;r();if(fcur===f)f.e.contentWindow.REVVIS?.(true)}));
+  FR.set(k,f);box.append(e);
+  /* on garde au plus 8 pages ouvertes : la plus ancienne fiche de matière est refermée */
+  if(FR.size>8){const o=[...FR.values()].find(o=>o!==f&&o!==fcur&&/matieres|jour/.test(o.k));if(o){o.e.remove();FR.delete(o.k)}}
+  return f}
+async function open(url,o={}){
+  const x=new URL(url,BASE);
+  if(o.from)for(const f of FR.values())if(f.e.contentWindow===o.from){FR.delete(f.k);const e=f.e;setTimeout(()=>e.remove());if(fcur===f)fcur=null}
+  if(!x.href.startsWith(BASE)){location.href=x.href;return}
+  const r=rel(x);
+  if(/^(index\.html)?(#|$)/.test(r)){const t=x.hash.slice(1).replace('cours','co').replace('anglais','en');if(t.startsWith('p='))return open(x.hash.slice(3));__hub.go(['co','en','ma','bu'].includes(t)?t:'home');return}
+  if(!on){location.href=x.href;return}
+  const tok=++ftok;mark(nOf(x));const f=frame(x.href),first=!f.ready;
+  /* pas encore prête : on reste sur l'écran actuel jusqu'à ce qu'elle le soit, donc jamais d'écran vide */
+  if(first){bar.classList.add('wait');await Promise.race([f.ok,new Promise(r=>setTimeout(r,5000))]);bar.classList.remove('wait')}
+  if(tok!==ftok)return;
+  const w=f.e.contentWindow;
+  try{if(x.hash&&!(first&&f.hash===x.hash)){if(w.location.hash===x.hash)w.dispatchEvent(new HashChangeEvent('hashchange'));else w.location.replace(x.href)}}catch(e){}
+  if(o.push!==false)history.pushState({u:r},'','#p='+r);
+  const old=fcur;fcur=f;w.REVVIS?.(true);
+  if(old!==f){f.e.classList.add('on');f.e.tabIndex=0;
+    anim(f.e,[{opacity:0},{opacity:1}],{duration:110,easing:'ease-out'});
+    setTimeout(()=>{if(old&&fcur!==old)hide(old);if(fcur)root.classList.add('fr')},120)}
+  try{document.title=w.document.title}catch(e){}
+}
+function hide(f){f.e.classList.remove('on');f.e.tabIndex=-1;f.e.contentWindow?.REVVIS?.(false)}
+function closeFrame(){ftok++;bar?.classList.remove('wait');if(!fcur)return;const f=fcur;fcur=null;root.classList.remove('fr');document.title='Mes révisions';
+  const a=anim(f.e,[{opacity:1},{opacity:0}],{duration:90,easing:'ease-out',fill:'forwards'});const end=()=>{a?.cancel();if(fcur!==f)hide(f)};a?a.onfinish=end:end()}
+addEventListener('popstate',e=>{if(!on)return;const h=location.hash;if(h.startsWith('#p='))open(h.slice(3),{push:false});else if(fcur)__hub.go(h.slice(1)||'home')});
+/* prépare les pages une par une, seulement quand on ne touche à rien */
+for(const n of ['pointermove','pointerdown','wheel','keydown'])addEventListener(n,()=>lastIn=performance.now(),{passive:true});
+const calm=()=>new Promise(r=>{const f=()=>{if(!on)return;performance.now()-lastIn>350&&!document.hidden?(window.requestIdleCallback||setTimeout)(r):setTimeout(f,150)};f()});
+async function warm(){
+  const A=window.__hub.acad();
+  for(const u of ['partiels/index.html','objectifs/index.html','reglages.html','sport/index.html','anglais/index.html',...(A&&A.url(A.t).includes('jour')?['partiels/jour.html']:[])]){await calm();const f=frame(u);await f.ok;await new Promise(r=>setTimeout(r,200))}
+  }
 
 /* ================= petites briques animées ================= */
 const E=s=>window.__hub.esc(s);
@@ -90,8 +150,8 @@ function enter(v,wait=0){
   void v.offsetWidth;z.forEach(i=>i.style.transition='');setTimeout(()=>fill(v),wait+120);
 }
 /* change d'écran : immédiat */
-let goal=null,shown=null;
-function go(t,commit){goal=null;shown=null;mark(t);commit()}
+let shown=null;
+function go(t,commit){shown=null;mark(t);if(fcur&&location.hash.startsWith('#p='))history.pushState(null,'','#'+t);commit();closeFrame()}
 /* n'écrit dans la page que si le contenu a changé */
 const last=new WeakMap();
 const html=(el,s)=>{if(!el||last.get(el)===s)return false;last.set(el,s);el.innerHTML=s;return true};
@@ -148,6 +208,7 @@ function pHome(v){
   html($('#d-ths'),T.map(([x,d])=>th(A.url(d),`<span class="bigi" style="--c:${PCOL[x.sid]||'#7a3592'}">${E(PIC[x.sid]||'◆')}</span>`,PLAN2.hm(x.min)+(x.ex?' · exo':''),h.sname(x.sid),(soon?cap(h.parseDay(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'}))+' · ':'')+x.t)).join('')
     +(SP?.KINDS[sn?.kind]&&!sd?th('sport/index.html',`<span class="spi">${im('../sport/img/'+SP.KINDS[sn.kind].ex[0]+'.webp')}</span>`,Math.round(SP.total(sn.kind)/60)+' min','Sport : '+SP.KINDS[sn.kind].n,'Sans matériel'):'')
     +th('anglais/index.html#cartes',im('img/3d-day.webp'),'10 min','Cartes d\'anglais',`${n} / 20 aujourd'hui`)+(nx?th('anglais/index.html#etape-'+nx.k,im('img/3d-en.webp'),'Vocabulaire',nx.n,`${nx.m} / ${nx.tot} mots`):'')+th('#bu',im('img/3d-bu.webp'),'Budget','Mon budget du mois',m.budget?h.eur0(m.spent)+' sur '+h.eur0(m.budget):'À définir','bu')+th('reglages.html#fichiers',im('img/3d-files.webp'),'Cours','Mes fichiers','PDF, photos, cours'));
+  [...$('#d-ths').children].forEach((e,i)=>e.hidden=i>5);   /* deux rangées ; budget et fichiers sont aussi dans la barre */
   pNotes();
 }
 function pStat(){
@@ -232,7 +293,7 @@ function pEn(v){
 /* ================= maths ================= */
 function pMa(v){
   setTimeout(ang);if($('.mag',v))return;
-  v.innerHTML=`<div class="mag"><header class="dbn st3" data-in data-flat><div class="z">${H1([['Maths, '],['sans stress',1]])}<p>Calculatrice scientifique (le clavier marche aussi) et formulaire du supérieur. Tes fiches de cours sont dans Cours.</p><button class="dbtn o" data-x="exm">${I.cal}Ajouter un contrôle</button></div><div data-s="stage"></div></header>
+  v.innerHTML=`<div class="mag"><header class="dbn st3" data-in data-flat><div class="z">${H1([['Maths, '],['sans stress',1]])}<p>Calculatrice scientifique (le clavier marche aussi) et formulaire du supérieur. Tes fiches de cours sont dans Cours.</p><button class="dbtn o" data-x="exm">${I.cal}Ajouter un contrôle</button></div><div data-s="stage"></div><button class="im3" data-x="live" title="Faire tourner en 3D" aria-label="Faire tourner en 3D"><img src="img/3d-ma.webp" alt="" width="720" height="480"></button></header>
    <div data-in data-flat data-s="calc"></div><section class="dc" data-in data-flat><div data-s="form"></div></section><section class="dc" data-in data-flat><div data-s="ex"></div></section></div>`;
 }
 function ang(){const d=localStorage.getItem('hub-deg')==='1';$$('#cAng button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.a==='deg')===d))}
@@ -240,7 +301,7 @@ document.addEventListener('click',e=>{if(on&&e.target.closest('#cAng'))setTimeou
 /* ================= budget ================= */
 function pBu(v){
   const h=__hub;
-  if(!$('.bug',v))v.innerHTML=`<div style="isolation:isolate" data-in data-flat><header class="dbn"><div class="z">${H1([['Budget '],['maîtrisé',1]])}<p id="b-tx"></p><div style="display:flex;gap:.7rem;flex-wrap:wrap"><button class="dbtn o" data-x="tx">${I.plus}Ajouter une opération</button><button class="dbtn" data-x="bset" id="b-b"></button></div></div><div data-s="stage"></div></header><div class="bst"><div data-s="mnav"></div><span class="chipg" id="b-c" style="margin-left:auto"></span></div></div>
+  if(!$('.bug',v))v.innerHTML=`<div style="isolation:isolate" data-in data-flat><header class="dbn"><div class="z">${H1([['Budget '],['maîtrisé',1]])}<p id="b-tx"></p><div style="display:flex;gap:.7rem;flex-wrap:wrap"><button class="dbtn o" data-x="tx">${I.plus}Ajouter une opération</button><button class="dbtn" data-x="bset" id="b-b"></button></div></div><div data-s="stage"></div><button class="im3" data-x="live" title="Faire tourner en 3D" aria-label="Faire tourner en 3D"><img src="img/3d-bu.webp" alt="" width="720" height="480"></button></header><div class="bst"><div data-s="mnav"></div><span class="chipg" id="b-c" style="margin-left:auto"></span></div></div>
    <div class="st4" id="b-4">${[['l',I.bu],['s',I.down],['i',I.up],['d',I.cal]].map(([k,i])=>`<section class="dc" data-in><div class="l"><span class="i">${i}</span><span id="b-${k}n"></span></div><div class="v"><span id="b-${k}"></span></div><div class="dsub" id="b-${k}x"></div></section>`).join('')}</div>
    <div class="bug"><div class="cw"><section class="dc" data-in><div class="dhead"><h2>Dépenses des 7 derniers jours</h2><span class="dbig" style="margin:0;font-size:1.3rem"><span id="b-w"></span></span></div><div class="d7" id="b-7"></div></section><section class="dc" data-in data-flat><div data-s="txs"></div></section></div><div class="cw"><section class="dc" data-in data-flat><div data-s="cats"></div></section><section class="dc" data-in data-flat><div data-s="goals"></div></section></div></div>`;
   const bm=h.bm(),s=h.monthStats(bm),cur=bm===h.ym(),ov=s.budget&&s.spent>s.budget,E0=x=>h.eur0(Math.round(x)).replace(/\u202f|\u00a0/g,' ');
@@ -270,17 +331,16 @@ let on=false,boot=false;
 const PAINT={home:pHome,co:pCo,en:pEn,ma:pMa,bu:pBu};
 function view(k){const t=$('#t-'+k);let v=$('.dk',t);if(!v){v=document.createElement('div');v.className='dk';v.id='dk-'+k;t.prepend(v);if(k==='home')v.innerHTML=homeSkel()}return v}
 function render(k){
-  if(!on||!window.__hub)return;const v=view(k);PAINT[k](v);adopt(k,v);mark(k,shown===null&&boot);
+  if(!on||!window.__hub)return;const v=view(k);PAINT[k](v);adopt(k,v);if(!fcur)mark(k,shown===null&&boot);
   if(shown!==k){shown=k;enter(v,boot?INTRO:0)}else fill(v)
 }
 function scale(){root.style.setProperty('--dz',(parseFloat(getComputedStyle(root).fontSize)/16).toFixed(3))}
 function set(){
   const w=MQ.matches;if(w===on)return;on=w;root.classList.toggle('desk',on);
-  if(SUB)root.classList.toggle('sub-page',on);
-  if(on){buildBar();scale();mark(here(),true)}else if(INDEX){restore();shown=null}
-  if(INDEX&&window.__hub)__hub.render();
+  if(on){buildBar();scale()}else{const f=fcur;restore();shown=null;if(f){location.href=f.e.contentWindow.location.href;return}}
+  if(window.__hub)__hub.render();
 }
-addEventListener('resize',()=>{if(on){scale();mark(here(),true)}});
+addEventListener('resize',()=>{if(on){scale();const c=$('.dki[aria-current]',bar);if(c)mark(c.dataset.n,true)}});
 MQ.addEventListener('change',set);
 
 /* écran d'ouverture : le logo se dessine, rejoint la barre, puis le tableau de bord s'ouvre en cercle */
@@ -298,6 +358,7 @@ function splash(){
 /* actions */
 document.addEventListener('click',e=>{
   if(!on||!INDEX)return;const h=window.__hub,q=s=>e.target.closest(s);if(!q('.dk'))return;let b;
+  if((b=q('a[href]'))&&!b.dataset.go&&b.getAttribute('href')[0]!=='#'){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();open(b.href);return}
   if((b=q('[data-go]'))){if(e.metaKey||e.ctrlKey)return;e.preventDefault();h.go(b.dataset.go);return}
   if((b=q('[data-ck]'))){const id=b.dataset.ck,st=PLAN2.load().k;PLAN2.set('p2:'+id,!PLAN2.done(st,id,PARTIELS));h.render();return}
   if((b=q('#d-per [data-p]'))){period=+b.dataset.p;pStat();const w=$('#d-wk');$$('[data-v]',w).forEach(i=>i.style.setProperty('--v',0));void w.offsetWidth;fill(view('home'));return}
@@ -310,17 +371,14 @@ document.addEventListener('click',e=>{
   if(q('#dk-home')&&(b=q('[data-gl]'))){h.goalSheet(h.H().goals[b.dataset.gl]);return}
   if((b=q('#e-f [data-f]'))){flt=b.dataset.f;pEn(view('en'));$$('#e-g .gc:not([hidden])').forEach((c,i)=>anim(c,[{opacity:0,transform:'translateY(22px) scale(.95)'},{opacity:1,transform:'none'}],{duration:280,delay:Math.min(i,10)*12,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));return}
   if((b=q('[data-x]'))){const x=b.dataset.x;if(x==='say')$('#wSay').click();if(x==='star')$('#wStar').click();if(x==='next')$('#wNext').click();if(x==='show')$('#wReveal')?.click();
+    if(x==='live'){REVDESK.live=true;root.classList.add('live3');h.render();return}
     if(x==='tx')h.txSheet();if(x==='bset')h.budgetSheet();if(x==='exm')h.examSheet(null,'Maths');if(['say','star','next','show'].includes(x))pWord()}
 });
-window.REVDESK={get on(){return on},go,render,timer:()=>{if(on&&shown==='home')pTimer()}};
-/* pages voisines préparées à l'avance par le navigateur dès que la souris passe sur un lien : elles s'ouvrent aussitôt */
-if(HTMLScriptElement.supports?.('speculationrules')&&'serviceWorker' in navigator){const s=document.createElement('script');s.type='speculationrules';
-  s.textContent=JSON.stringify({prerender:[{where:{and:[{href_matches:new URL(BASE).pathname+'*'},{not:{selector_matches:'[target=_blank],[download]'}}]},eagerness:'moderate'}]});document.head.append(s)}
-/* la page a pu être préparée avant une modification : elle relit tout en s'affichant */
-if(SUB)document.addEventListener('prerenderingchange',()=>{dispatchEvent(new CustomEvent('revsync:updated',{detail:{keys:['efe-v1','mat-v1','part-v1','obj-v1','sport-v1','hub-v1']}}));mark(here(),true)});
-if(INDEX&&MQ.matches)addEventListener('load',()=>setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>window.load3d?.()),2600));
+window.REVDESK={get on(){return on},get framed(){return !!fcur},alive:()=>lastIn=performance.now(),open,go,render,timer:()=>{if(on&&shown==='home')pTimer()}};
+let first=false;
+if(MQ.matches)addEventListener('load',()=>setTimeout(warm,first?2300:900));
 /* départ */
-let first=false;try{first=INDEX&&MQ.matches&&!RM()&&!sessionStorage.getItem('dk-spl');if(first)sessionStorage.setItem('dk-spl','1')}catch(e){}
+try{first=MQ.matches&&!RM()&&!sessionStorage.getItem('dk-spl');if(first)sessionStorage.setItem('dk-spl','1')}catch(e){}
 boot=first;set();if(first)splash();root.classList.remove('dk-boot');
 if(first)setTimeout(()=>boot=false,200);
 })();

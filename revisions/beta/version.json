@@ -1,7 +1,27 @@
 {
- "v": "3.8",
- "build": "20261222163407",
+ "v": "3.9",
+ "build": "20261222165737",
  "notes": [
+  {
+   "b": "20261222165737",
+   "v": "3.9",
+   "t": "Même interface qu'avant, mais la barre ne s'étire plus : elle reste identique sur toutes les pages"
+  },
+  {
+   "b": "20261222165737",
+   "v": "3.9",
+   "t": "Les onglets s'ouvrent sans recharger la page, donc sans écran noir"
+  },
+  {
+   "b": "20261222165737",
+   "v": "3.9",
+   "t": "Les couleurs choisies dans Réglages marchent sur ordinateur (vert menthe au départ)"
+  },
+  {
+   "b": "20261222165737",
+   "v": "3.9",
+   "t": "Plus rien de coupé à droite : séances, contrôles et objectifs de sport sont tous visibles"
+  },
   {
    "b": "20261222163407",
    "v": "3.8",

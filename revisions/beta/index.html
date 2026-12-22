@@ -14,6 +14,7 @@
 <title>Mes révisions (bêta)</title>
 <meta name="description" content="Bêta de Mes révisions : accueil, anglais, maths et budget, hors ligne.">
 <script src="theme.js"></script>
+<script>if(window.REVFRAME)parent.REVDESK.open(location.href,{from:window});else window.REVSHELL=true</script>
 <script src="../side.js"></script>
 <script src="sync-config.js"></script>
 <script src="sync.js" defer></script>
@@ -547,7 +548,8 @@ function rings(el,list){const R=[54,40,26],w=12;
   const go=()=>el.querySelectorAll('.f').forEach(f=>f.setAttribute('stroke-dasharray',f.dataset.v));RM()?go():requestAnimationFrame(()=>requestAnimationFrame(go))}
 /* scène 3D du haut de l'onglet */
 let k3='';
-function show3d(force){const R3=window.REV3D,dk=window.REVDESK?.on;if(cur==='co'||cur==='home'&&dk||cur==='en'&&dk)return;if(!R3){load3d();return}const st=$('#t-'+cur+' .stage');if(!st)return;let d={};
+function show3d(force){const R3=window.REV3D,dk=window.REVDESK?.on;if(cur==='co'||dk&&(cur==='home'||cur==='en'||!REVDESK.live))return;   /* ordi : image fixe, la 3D ne démarre que si on clique dessus */
+  if(!R3){load3d();return}const st=$('#t-'+cur+' .stage');if(!st)return;let d={};
   if(cur==='home'){const w=VOC[wordIdx()]||{};d={word:w.en,pos:{v:'verbe',n:'nom',adj:'adjectif',adv:'adverbe'}[w.pos]||'',def:w.def,fr:w.fr}}
   else if(cur==='en'){const p=efe().p||{};d={ready:ready(),sets:(window.SETS||[]).map(s=>{const W=VOC.filter(w=>w.set===s.k);return W.length?W.filter(w=>(p[w.id]?.b??-1)>=3).length/W.length:0})}}
   else if(cur==='bu'){const m=monthStats(ym());d={has:!!m.budget,ratio:m.budget?m.spent/m.budget:0}}
@@ -604,7 +606,7 @@ const PICK=[['co','Cours et partiels','Mes séances du jour','#7a3592'],['en','A
 $('#pick').innerHTML=PICK.map(([k,e,t,g])=>`<a class="pc press" href="#${k==='day'?'day':k}" data-pick="${k}" style="--g:${g}"><canvas class="pi" aria-hidden="true"></canvas><div class="pt"><span class="eb">${e}</span><b>${t}</b></div><div class="pb"><span class="tx" id="pk-${k}"></span><span class="go">${k==='day'?'Voir':'Ouvrir'}</span></div></a>`).join('');
 $('#pick').addEventListener('click',e=>{const c=e.target.closest('[data-pick]');if(!c)return;e.preventDefault();const k=c.dataset.pick;
   if(k==='day'){$('#day').scrollIntoView({behavior:'smooth'});return}
-  if(k==='files'){location.href='reglages.html#fichiers';return}go(k,c.querySelector('.pi'))});
+  if(k==='files'){nav('reglages.html#fichiers');return}go(k,c.querySelector('.pi'))});
 let snapK='';
 function pickData(){const S=efe(),p=S.log?.[day()]||0,m=monthStats(ym()),pr=S.p||{};
   return {co:{},en:{ready:ready(),sets:(window.SETS||[]).map(s=>{const W=VOC.filter(w=>w.set===s.k);return W.length?W.filter(w=>(pr[w.id]?.b??-1)>=3).length/W.length:0})},ma:{},
@@ -626,7 +628,7 @@ addEventListener('rev3d:ready',()=>{snapK='';if(cur==='home')rPick()});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{snapK='';k3='';render()});
 addEventListener('scroll',()=>$('#top').classList.toggle('sc',scrollY>36),{passive:true});
 $('#fab').onclick=()=>{
-  if(cur==='en'){location.href='anglais/index.html#assistant';return}
+  if(cur==='en'){nav('anglais/index.html#assistant');return}
   if(cur==='bu'){txSheet();return}
   if(cur==='ma'){examSheet(null,'Maths');return}
   quickSheet();
@@ -806,7 +808,8 @@ function rCo(){const A=acad(),ic=(t,c)=>`<span class="ic" style="background:${c}
 
 /* contrôles */
 function exams(subj){const t=day();return [...Object.values(H.exams),...pexams()].filter(e=>!subj||e.subj===subj).map(e=>({...e,n:daysBetween(t,e.date)})).sort((a,b)=>a.date.localeCompare(b.date)||(parseInt(a.h)||0)-(parseInt(b.h)||0))}
-function openExam(id){if(id.startsWith('pt-'))location.href='partiels/index.html#'+id.slice(3);else examSheet(H.exams[id])}
+const nav=u=>{if(window.REVDESK?.on)REVDESK.open(u);else location.href=u};
+function openExam(id){if(id.startsWith('pt-'))nav('partiels/index.html#'+id.slice(3));else examSheet(H.exams[id])}
 function nextExam(){return exams().find(e=>e.n>=0)}
 function exRows(list){
   if(!list.length)return `<div class="empty">Aucun contrôle prévu. Ajoute tes dates pour voir le compte à rebours.</div>`;
@@ -1043,8 +1046,9 @@ function confetti(){if(RM())return;const C=['#f2a93b','#1f9d55','#e0243c','#4b6b
 /* ================= rendu ================= */
 function render(){if(cur==='home'){rHome();rPick()}else if(cur==='co')rCo();else if(cur==='en')rEn();else if(cur==='ma')rMa();else rBu();window.REVDESK?.render(cur);show3d()}
 addEventListener('pageshow',e=>{if(e.persisted){H=J(HK,{});norm();render()}});
-addEventListener('revsync:updated',e=>{if(e.detail.keys.includes(HK)){H=J(HK,{});norm()}render()});
-addEventListener('storage',e=>{if(e.key===HK){H=J(HK,{});norm();render()}else if(/^(efe|mat|part|obj|sport)-v1$/.test(e.key))render()});
+addEventListener('revsync:updated',e=>{if(e.detail.keys.includes(HK)){H=J(HK,{});norm()}if(!window.REVDESK?.framed)render()});
+addEventListener('storage',e=>{if(window.REVDESK?.framed){if(e.key===HK){H=J(HK,{});norm()}return}   /* redessiné au retour */
+  if(e.key===HK){H=J(HK,{});norm();render()}else if(/^(efe|mat|part|obj|sport)-v1$/.test(e.key))render()});
 /* page préparée à l'avance par le navigateur : on relit les données au moment où elle s'affiche */
 document.addEventListener('prerenderingchange',()=>{H=J(HK,{});norm();render()});
 for(const n of ['mat:changed','sport:changed','obj:changed'])addEventListener(n,()=>{if(window.__hub)render()});
@@ -1054,7 +1058,7 @@ addEventListener('DOMContentLoaded',()=>{if(!window.REVSYNC)return;
   const f=st=>{$('#sdot').hidden=!(st.ready&&(!st.user||st.state==='error'))};f(REVSYNC.status());REVSYNC.onChange(f)});
 window.__hub={acad,acts,subjects,sTxt,sname:SNAME,H:()=>H,evaluate,tab,go,render,monthStats,mergeHub:()=>window.REVSYNC?.mergeHub,VOC,GRAMN,efe,ready,streakOf,exams,nextExam,examSheet,txSheet,budgetSheet,goalNew,goalSheet,catOf,eur,eur0,day,ym,parseDay,esc,fmtT,wordIdx,pickData,wShow:()=>wShow,cur:()=>cur,bm:()=>bm,timer:()=>({mode:tMode,len:tLen,run:T.run,left:T.left()})};
 /* à l'ouverture de l'appli : toujours l'accueil, d'où l'on choisit quoi faire */
-{const h=location.hash.slice(1).replace('cours','co');tab(TABS[h]?h:'home',true)}
+{const r=location.hash.slice(1),h=r.replace('cours','co').replace('anglais','en');tab(TABS[h]?h:'home',true);if(r.startsWith('p='))nav(r.slice(2))}
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('swb-r')){sessionStorage.setItem('swb-r',1);location.reload()}})}
 try{navigator.storage?.persist?.()}catch(e){}

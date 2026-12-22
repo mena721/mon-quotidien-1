@@ -299,6 +299,16 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.9",
+   "d": "2026-12-22",
+   "n": [
+    "Même interface qu'avant, mais la barre ne s'étire plus : elle reste identique sur toutes les pages",
+    "Les onglets s'ouvrent sans recharger la page, donc sans écran noir",
+    "Les couleurs choisies dans Réglages marchent sur ordinateur (vert menthe au départ)",
+    "Plus rien de coupé à droite : séances, contrôles et objectifs de sport sont tous visibles"
+   ]
+  },
+  {
    "v": "3.8",
    "d": "2026-12-22",
    "n": [

@@ -1,6 +1,22 @@
 /* Apparence partagée par toutes les pages de "Mes révisions" (chargé dans <head>, avant l'affichage). */
+/* Sur ordinateur, index.html est une coquille : la barre et l'accueil restent en place, les autres pages sont gardées ouvertes
+   dans des cadres. Changer d'onglet ne recharge donc rien. Une page de l'appli sait qu'elle est dans un cadre par REVFRAME. */
+(function(){
+let P=null;try{P=parent!==window&&parent.REVSHELL?parent:null}catch(e){}
+window.REVFRAME=!!P;const B=new URL('./',document.currentScript.src),DESK='(min-width:1000px) and (hover:hover) and (pointer:fine)';
+/* appelé dans le <head> des pages secondaires */
+window.REVSUB=()=>{const r=document.documentElement;
+  if(P){r.classList.add('desk','sub-page','framed');return}
+  if(matchMedia(DESK).matches){r.style.visibility='hidden';location.replace(B.href+'index.html#p='+location.pathname.slice(B.pathname.length)+location.search+location.hash)}};
+if(!P)return;
+/* cadre caché : ses animations attendent, tout le temps de calcul va à l'écran visible */
+const raf=window.requestAnimationFrame.bind(window),q=[];let hid=true;
+window.requestAnimationFrame=f=>hid?-q.push(f):raf(f);
+window.REVSHOW=v=>{hid=!v;if(v)for(const f of q.splice(0))raf(f)};
+})();
 (function(){
 const PRESETS={
+  menthe:{n:'Menthe',c0:'#071614',c1:'#0d2a24',c2:'#0f7a5f',hot:'#d95f22',hot2:'#ff9a62',hot3:'#b84e18',hotl:'#ffd9c2'},
   ocean:{n:'Océan',c0:'#101c4d',c1:'#14245e',c2:'#22389f',hot:'#e0243c',hot2:'#ff6b5a',hot3:'#c81a30',hotl:'#ffd5db'},
   amethyste:{n:'Améthyste',c0:'#1a0b45',c1:'#2a1470',c2:'#4b2bb3',hot:'#d92c82',hot2:'#ff6fb5',hot3:'#a81a62',hotl:'#ffd3ea'},
   foret:{n:'Forêt',c0:'#0a2a20',c1:'#0f3d2e',c2:'#1d6b4f',hot:'#e06a1f',hot2:'#ffa060',hot3:'#b8520f',hotl:'#ffe0c9'},
@@ -13,8 +29,10 @@ const SIZES={1:'Normal',1.1:'Grand',1.2:'Très grand'};
 const DEF={preset:'ocean',mode:'auto',zoom:1,motion:'on'};
 const KEY='rev-ui';
 const NIGHT={'--bg':'#000000','--ink':'#ece4d6','--soft':'#15120e','--line':'#2c2721','--mute':'#a69d8b'};
-function get(){try{return {...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return {...DEF}}}
-function set(patch){const v={...get(),...patch};try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}apply(v);return v}
+/* sur ordinateur la couleur de la bêta est rangée à part (desk) : vert menthe au départ, et la version actuelle garde la sienne */
+const DK=()=>matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)').matches,raw=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
+function get(){const j=raw(),v={...DEF,...j};if(DK())v.preset=j.desk||'menthe';return v}
+function set(patch){const j={...DEF,...raw(),...patch};if(patch.preset&&DK()){j.desk=patch.preset;j.preset=raw().preset||DEF.preset}try{localStorage.setItem(KEY,JSON.stringify(j))}catch(e){}apply();return get()}
 function apply(v){
   v=v||get();const r=document.documentElement,p=PRESETS[v.preset]||PRESETS.ocean,night=v.mode==='nuit';
   if(v.mode==='clair')r.dataset.theme='light';else if(v.mode==='sombre'||night)r.dataset.theme='dark';else delete r.dataset.theme;
@@ -33,7 +51,7 @@ apply();
 addEventListener('storage',e=>{if(e.key===KEY)apply()});
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…), version suivante entière (2.0) pour un gros changement */
-window.REV_VERSION='3.8';window.REV_BUILD='20261222163407';window.REV_BETA=true;
+window.REV_VERSION='3.9';window.REV_BUILD='20261222165737';window.REV_BETA=true;
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
 /* Mise à jour en direct : dès qu'une nouvelle version est en ligne, la page se recharge toute seule
@@ -41,8 +59,9 @@ window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'
 (function(){
 const SRC=(document.currentScript&&document.currentScript.src)||location.href;
 const URLV=new URL('version.json',SRC).href,SEEN='rev-seen',POS='rev-pos';
+if(window.REVFRAME)return;   // dans un cadre, c'est la coquille qui s'en occupe
 let busy=false,later=0,box=null;
-const typing=()=>{const a=document.activeElement;return a&&(a.matches('input,textarea,select,[contenteditable]'))&&a.type!=='button'};
+const typing=()=>{const a=document.activeElement;return a&&(a.matches('input,textarea,select,[contenteditable]'))&&a.type!=='button'||a?.tagName==='IFRAME'};
 function toast(html,ms){
   if(!document.body)return;
   if(!box){box=document.createElement('div');box.id='live';box.setAttribute('role','status');

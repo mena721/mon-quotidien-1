@@ -118,7 +118,7 @@ ul.todo input:checked+span{color:var(--mute);text-decoration:line-through}
 </style>
 <link rel="stylesheet" href="../../halo.css">
 <link rel="stylesheet" href="../desk.css">
-<script>if(matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('desk','sub-page')</script>
+<script>REVSUB()</script>
 </head>
 <body class="halo pg-mat">
 <script src="../desk.js"></script>
@@ -238,6 +238,7 @@ function step(){
     if(ok)good++;M.grade(c.id,ok);$('#nx').hidden=false;$('#nx').scrollIntoView({block:'nearest',behavior:'smooth'})});
   $('#nx').onclick=()=>{qn++;step();scrollTo({top:0})};
 }
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='cartes'||h==='quiz')show(h);else if(h.startsWith('day-')){show('fiches');fiches()}});
 /* ---------- démarrage ---------- */
 if(S){head();fiches();
   const h=location.hash.slice(1);if(h==='cartes'||h==='quiz')show(h);

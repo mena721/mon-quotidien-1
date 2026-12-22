@@ -191,7 +191,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 </style>
 <link rel="stylesheet" href="../../halo.css">
 <link rel="stylesheet" href="../desk.css">
-<script>if(matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('desk','sub-page')</script>
+<script>REVSUB()</script>
 </head>
 <body class="halo pg-part">
 <script src="../desk.js"></script>
@@ -394,6 +394,8 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 function draw(){ST=P2.load();hero();if($('#vForm').hidden)plan();else form();PX.bar()}
 PX.init({D,P2,SN,COL,TODAY,days,fd,M_OK,toast,draw,spread,unspread,getST:()=>ST,reload:()=>{ST=P2.load()},put:(k,v)=>{P2.set(k,v);ST=P2.load()},setDone:(k,v)=>{setDone(k,v)},
   curSid:()=>!$('#vForm').hidden?cur:(P2.shown(ST.k,TODAY).find(x=>x.sid!=='all')?.sid||null)});
+/* bêta : la coquille change la matière demandée sans recharger */
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(subj(h)){cur=h;$('#q').value='';tab('form')}});
 hero();
 const st0=sessionStorage.getItem('part-tab');
 tab(location.hash.slice(1)?'form':['all','vac','form'].includes(st0)?st0:'all');

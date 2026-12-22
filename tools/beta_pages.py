@@ -40,7 +40,7 @@ def lazy(s):
 PAGES = ['matieres/index.html', 'partiels/index.html', 'partiels/jour.html', 'sport/index.html', 'objectifs/index.html']
 OWN = {'theme.js', 'sync.js', 'sync-config.js', 'ia.js', 'manifest.json', 'icon-180.png', 'icon-192.png', 'reglages.html', 'sw.js', ''}
 HEAD = '''<link rel="stylesheet" href="../desk.css">
-<script>if(matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('desk','sub-page')</script>
+<script>REVSUB()</script>
 </head>'''
 NOTE = '<!-- Page générée par tools/beta_pages.py à partir de revisions/%s : ne pas modifier ici -->\n'
 def build():
@@ -64,6 +64,10 @@ def build():
             s = lazy(s)
         if page == 'partiels/jour.html':
             s = lazy_jour(s)
+        if page == 'partiels/index.html':
+            s = swap(s, "hero();\nconst st0=", "/* bêta : la coquille change la matière demandée sans recharger */\naddEventListener('hashchange',()=>{const h=location.hash.slice(1);if(subj(h)){cur=h;$('#q').value='';tab('form')}});\nhero();\nconst st0=")
+        if page == 'matieres/index.html':
+            s = swap(s, '/* ---------- démarrage ---------- */', "addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='cartes'||h==='quiz')show(h);else if(h.startsWith('day-')){show('fiches');fiches()}});\n/* ---------- démarrage ---------- */")
         s = s.replace('<title>', '<title>(bêta) ', 1).replace('</head>', HEAD, 1)
         s = re.sub(r'(<body[^>]*>)', r'\1\n<script src="../desk.js"></script>', s, count=1)
         s = s.replace('<!DOCTYPE html>\n', '<!DOCTYPE html>\n' + NOTE % page, 1)
