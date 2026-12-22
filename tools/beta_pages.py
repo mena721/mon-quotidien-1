@@ -62,10 +62,19 @@ def build():
         s = re.sub(r'((?:src|href)=")([^"]*)"', res, s)
         if page == 'partiels/index.html':
             s = lazy(s)
+        if page == 'partiels/index.html':
+            # téléphone : énoncés repliés, et seulement les prochains jours (le reste derrière un bouton)
+            s = swap(s, "if(!dbl&&(xo.get(x.id)??(!ok&&(E||x.ex)&&x.date<=TODAY)))", "if(!dbl&&(xo.get(x.id)??(!MB()&&!ok&&(E||x.ex)&&x.date<=TODAY)))")
+            s = swap(s, "/* bêta : contenu d'une séance fermée", "const MB=()=>document.documentElement.classList.contains('mob');let ALLD=false;\n/* bêta : contenu d'une séance fermée")
+            s = swap(s, "  vac();\n  let h='',ph=null;", "  vac();let more=0;if(MB()&&!ALLD){const n=dates.filter(d=>d>TODAY).slice(0,3);more=dates.length-n.length;dates=n}\n  let h='',ph=null;")
+            s = swap(s, "  $('#tl').innerHTML=h}", "  if(more>0)h+='<button class=\"mall\" id=\"mall\">Voir tout le planning</button>';\n  $('#tl').innerHTML=h;if(more>0)$('#mall').onclick=()=>{ALLD=true;const y=scrollY;plan();scrollTo(0,y)}}")
         if page == 'partiels/jour.html':
             s = lazy_jour(s)
         if page == 'partiels/index.html':
             s = swap(s, "hero();\nconst st0=", "/* bêta : la coquille change la matière demandée sans recharger */\naddEventListener('hashchange',()=>{const h=location.hash.slice(1);if(subj(h)){cur=h;$('#q').value='';tab('form')}});\nhero();\nconst st0=")
+        if page == 'sport/index.html':
+            # la carte choisie est amenée à l'écran sans faire défiler toute la page
+            s = swap(s, "$('#goals [aria-pressed=true]')?.scrollIntoView({inline:'nearest',block:'nearest'})", "{const G=$('#goals'),b=$('#goals [aria-pressed=true]');if(b)G.scrollLeft=b.offsetLeft-G.offsetLeft-16}")
         if page == 'matieres/index.html':
             s = swap(s, '/* ---------- démarrage ---------- */', "addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='cartes'||h==='quiz')show(h);else if(h.startsWith('day-')){show('fiches');fiches()}});\n/* ---------- démarrage ---------- */")
         s = s.replace('<title>', '<title>(bêta) ', 1).replace('</head>', HEAD, 1)

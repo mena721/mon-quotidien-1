@@ -1,7 +1,22 @@
 {
- "v": "3.13",
- "build": "20261222175009",
+ "v": "3.14",
+ "build": "20261222175814",
  "notes": [
+  {
+   "b": "20261222175814",
+   "v": "3.14",
+   "t": "Téléphone allégé : l'accueil montre ce qu'il y a à faire aujourd'hui, à cocher directement"
+  },
+  {
+   "b": "20261222175814",
+   "v": "3.14",
+   "t": "Téléphone : la page Partiels défile deux fois plus vite"
+  },
+  {
+   "b": "20261222175814",
+   "v": "3.14",
+   "t": "Téléphone : le reste est rangé derrière un bouton, rien n'est supprimé"
+  },
   {
    "b": "20261222175009",
    "v": "3.13",

@@ -396,3 +396,46 @@ html.mob.sub-page body:not(.halo) nav[role=tablist]{width:min(calc(100vw - 32px)
 @media (max-width:384px){.mob .dk .days span{width:1.55rem;height:1.55rem;font-size:.64rem}.mob .dk .dd{font-size:.72rem;padding:.35rem .55rem}.mob .dk .bst{flex-wrap:wrap;justify-content:center}.mob .dk .bst .chipg{margin-left:0!important}.mob .dk .wd{grid-template-columns:42% 1fr;gap:.7rem}.mob .dk .tmr .ln2 button{min-width:1.95rem}}
 /* anglais : l'assistant en haut à droite, il ne cache plus les boutons de réponse */
 html.mob.sub-page body:has(nav[role=tablist]):not(.halo) #fab{top:10px!important;bottom:auto!important;width:42px!important;height:42px!important;min-width:0!important}
+
+/* ==================== 3.14 : téléphone allégé (l'essentiel d'abord, le reste derrière un bouton) et plus fluide ==================== */
+.mday,.mqk,.mmore{display:none}
+html.mob{--sh:0 1px 2px rgb(8 40 32/.05),0 4px 10px -6px rgb(8 40 32/.16)}
+.mob .dk-bg,.mob.framed::before{will-change:transform;transform:translateZ(0)}
+.mob #dkbar .dkin{box-shadow:none}.mob #dkbar{box-shadow:0 8px 20px -10px rgb(4 24 20/.6),inset 0 0 0 1px rgb(255 255 255/.05)}
+.mob .dk .hero2,.mob .dk .dbn,.mob .dk .calc{box-shadow:none!important}
+.mob .dk .mmore{display:flex;align-items:center;justify-content:center;gap:.4rem;width:100%;min-height:3rem;border-radius:9rem;color:var(--mute);font-size:.92rem;font-weight:500;text-align:center;grid-column:1/-1}
+.mob .dk .mmore svg{width:1em;height:1em;transform:rotate(90deg);transition:transform .2s}.mob .dk.mo .mmore svg{transform:rotate(-90deg)}
+/* accueil */
+.mob #dk-home:not(.mo) :is(.rc>section,.r2>section,.stt,.wd){display:none}.mob #dk-home:not(.tm):not(.mo) .tmr{display:none}
+.mob #dk-home{gap:1rem}.mob .hero2{order:1}.mob .mday{display:block;order:2}.mob .mqk{display:grid;order:3;grid-column:1/-1;grid-template-columns:repeat(4,1fr);gap:.3rem;padding:.2rem 0}.mob #dk-home .tmr{order:4}.mob #dk-home .mmore{order:5}
+.mob #dk-home section:has(#d-wks){order:6}.mob #dk-home section:has(#d-vm),.mob #dk-home section:has(#d-pls){order:7}.mob #dk-home .stt{order:8}.mob #dk-home .ntf{order:9}.mob #dk-home .wd{order:10}
+.mob #dk-home section:has(#d-ths),.mob #dk-home section:has(#d-mts){display:none!important}
+.mob .dk .hero2 .rt{display:none}.mob .dk .hero2.dbn{padding:1.2rem 1.2rem 1.15rem}.mob .dk .hero2.dbn h1{font-size:min(1.62rem,6.6vw);white-space:nowrap}.mob .dk .hero2 .ln{margin-top:.4rem}.mob .dk .hero2 .dbtn{margin-top:.9rem}
+.mob .mday .nl2{margin-top:.6rem;gap:0}.mob .mday .se{padding:.7rem 0;align-items:center}.mob .mday .se+.se{border-top:1px solid var(--line)}.mob .mday .se a{display:block}
+.mob .mday .se small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mob .mday .se.ok b{text-decoration:line-through;text-decoration-thickness:1px}
+.mob .mday .ckb.i{box-shadow:none;background:var(--tile);color:var(--acc);font-size:1.05rem}.mob .mday .ckb.i.on{background:var(--g);color:light-dark(#fff,#0b1a16)}
+.mob .mlt{display:flex;align-items:center;justify-content:space-between;margin:.3rem -.3rem -.2rem;padding:.75rem .9rem;border-radius:.9rem;background:light-dark(color-mix(in oklab,var(--org) 24%,#fff),color-mix(in oklab,var(--org) 20%,#141414));font-size:.92rem;font-weight:600}
+.mob .mqk .mt{display:grid;justify-items:center;gap:.4rem;font-size:.84rem;font-weight:500;text-align:center}
+/* cours et anglais : une liste, pas des vignettes */
+.mob #c-dc,.mob #c-ec,.mob #dk-en .col2{display:none}
+.mob .dk .gd,.mob .dk .co .gd{display:block;border-radius:1.35rem;background:var(--card);box-shadow:var(--sh);padding:.3rem 0}
+.mob .dk .gc{display:grid;grid-template-columns:3rem minmax(0,1fr) auto;grid-template-areas:"i b j" "i f j";column-gap:.9rem;align-items:center;padding:.75rem 1rem;background:none;box-shadow:none;border-radius:0;position:relative}
+.mob .dk .gc[hidden]{display:none}.mob .dk .gc+.gc::before{content:"";position:absolute;top:0;right:0;left:4.9rem;border-top:1px solid var(--line)}.mob .dk .gc:active{background:var(--tile);transform:none}
+.mob .dk .gc .im{display:contents}.mob .dk .gc .im .sq,.mob .dk .gc .im img{grid-area:i;position:static;width:3rem;height:3rem;border-radius:.95rem;background:var(--b);font-size:1.05rem;object-fit:cover}
+.mob .dk .gc .im .tag{grid-area:j;position:static;background:var(--tile);color:var(--mute);font-size:.78rem}
+.mob .dk .gc b{grid-area:b;margin:0;font-size:1rem;align-self:end}.mob .dk .gc .ft{grid-area:f;margin:.1rem 0 0;font-size:.82rem;align-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mob .dk .gc .ft :is(.track,br){display:none}
+.mob #dk-co .ph p{display:none}
+/* budget */
+.mob #dk-bu:not(.mo) :is(.m7,#b-4>:nth-child(n+3)){display:none}.mob #dk-bu .im3{display:none!important}.mob .dk .dbn:not(.hero2):not(.st3) p{max-width:none!important}
+.mob .dk .dbn:not(.hero2):not(.st3) h1{font-size:1.75rem}.mob .dk .dbn:not(.hero2):not(.st3){padding:1.2rem}.mob #dk-bu .dbn .dbtn{padding:0 .8rem;font-size:.88rem}.mob #dk-bu .st4{margin-bottom:.2rem}.mob #dk-bu .bug{margin-top:.4rem}
+/* autres pages */
+.mob body.pg-sport main{display:flex;flex-direction:column}.mob body.pg-sport main>*{flex:none}.mob body.pg-sport :is(h2:has(+#today),#today){order:-2}.mob body.pg-sport :is(h2:has(+#prog),#prog){order:-1}
+.mob.sub-page :is(#cFab,#pxFab){width:50px!important;height:50px!important;padding:0!important;font-size:0!important;display:grid!important;place-items:center;box-shadow:0 6px 14px -6px rgb(0 0 0/.45)!important}.mob.sub-page :is(#cFab,#pxFab) span{font-size:21px}
+.mob body.pg-part :is(.day,.it){box-shadow:none!important}.mob body.pg-part .day{content-visibility:auto;contain-intrinsic-size:auto 420px}
+.mall{display:block;width:100%;min-height:50px;margin:16px 0 8px;border:0;border-radius:99px;background:var(--hcard,var(--soft));color:inherit;font:600 15px/1 inherit;font-family:inherit;text-align:center}
+.mob .dk .co .gc .ft{white-space:normal;max-height:1.35em;line-height:1.35}.mob .dk .co .gc .ft br{display:inline}
+.mob.sub-page #pxFab::before{content:"✨";font-size:21px}
+.mob body.pg-sport :is(h2:has(+#goals),#goals){order:-1!important}.mob body.pg-sport :is(h2:has(+#prog),#prog){order:0}
+.mob body.pg-obj .beta{display:none}.mob body.pg-obj .grid{display:flex;flex-direction:column}.mob body.pg-obj .side{order:2}.mob body.pg-obj .wrap{position:relative}.mob body.pg-obj .top{position:absolute;right:16px;top:14px;z-index:2;padding:0;margin:0}
+.mob body.pg-obj .dash #gauge{max-width:230px;margin:0 auto}
+.mob body.pg-part .hero .sub,.mob body.pg-part .late>p{display:none}.mob body.pg-part .cd div{padding:9px 12px}

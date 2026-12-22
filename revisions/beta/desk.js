@@ -162,7 +162,8 @@ function fill(v){$$('[data-v]',v).forEach(i=>i.style.setProperty('--v',i.dataset
 const seen=new Set();
 function enter(v,wait=0){
   if(RM()){fill(v);return}
-  const k=v.id;if(seen.has(k)){fill(v);anim(v,[{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:170,easing:'cubic-bezier(.2,.8,.2,1)'});return}
+  const k=v.id;if(MOB()){fill(v);anim(v,[{opacity:.4},{opacity:1}],{duration:120,easing:'ease-out'});return}
+  if(seen.has(k)){fill(v);anim(v,[{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:170,easing:'cubic-bezier(.2,.8,.2,1)'});return}
   seen.add(k);
   $$('[data-in]',v).filter(e=>e.offsetParent).forEach((c,i)=>anim(c,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:wait?520:260,delay:wait+Math.min(i,8)*(wait?34:14),easing:wait?SPR:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
   if(!wait){fill(v);return}
@@ -193,6 +194,7 @@ function sets(){const h=__hub,p=h.efe().p||{};return (window.SETS||[]).map((s,i)
 function homeSkel(){
   return `<div class="hm">
    <header class="hero2 dbn" data-in><div style="min-width:0">${H1([['Un peu '],['chaque jour',1],[', ça paie']])}<div class="ln"><p id="d-hi"></p><a class="dbtn o" id="d-cta"></a></div></div><div class="rt"><div class="days" id="d-days" role="img"></div><span class="dd" id="d-str"></span></div></header>
+   <section class="dc mday" id="m-day"></section><div class="mqk" id="m-qk"></div><button class="mmore" data-x="mo"></button>
    <div class="r2">
     <section class="dc" data-in><div class="dhead"><h2>Mes espaces</h2></div><div class="mts" id="d-mts"></div></section>
     <section class="dc" data-in><div class="voc"><h2 style="font-size:1rem;font-weight:500"><span id="d-vt"></span> <a id="d-vl" class="dic" aria-label="Voir le planning">${I.up}</a></h2><div class="dbig"><span id="d-vm"></span><small id="d-vs"></small></div><div class="sg" id="d-sg"></div></div></section>
@@ -209,17 +211,29 @@ function homeSkel(){
    <section class="ntf" data-in data-flat><div class="dhead"><h2 id="d-nh">Échéances et dépenses</h2><button class="dic" id="d-add" aria-label="Ajouter">${I.plus}</button></div><div class="tbs" role="tablist" id="d-tbs"></div><div class="nl" id="d-nl"></div></section>
   </aside>`}
 const S1=n=>n>1?'s':'';
+/* accueil du téléphone : ce qu'il y a à faire, à cocher ; quatre raccourcis ; le reste derrière « Voir plus » */
+function pMob(v,o){
+  const h=__hub,{A,td,lf,sd,sn,SP,os,n,me}=o,row=(ck,on,u,t,s,x='')=>`<div class="se${on?' ok':''}">${ck?`<button class="ckb" ${ck} aria-pressed="${on}" aria-label="Fait : ${E(t)}">${I.check}</button>`:`<span class="ckb i${on?' on':''}">${x}</span>`}<a href="${u}"><b>${E(t)}</b><small>${E(s)}</small></a></div>`;
+  const l=td.map(x=>row(`data-ck="${x.id}"`,x.ok,A.url(A.t),h.sname(x.sid)+' · '+PLAN2.hm(x.min)+(x.ex?' · exo':''),x.t));
+  if(SP?.KINDS[sn?.kind]||sd)l.push(row('',sd,'sport/index.html',sd?'Sport : fait':'Sport · '+Math.round(SP.total(sn.kind)/60)+' min',sd?'Bravo':SP.KINDS[sn.kind].n,sd?I.check:I.sport));
+  if(os?.n)l.push(row('',os.k===os.n,'objectifs/index.html',`Objectifs · ${os.k} / ${os.n}`,os.k===os.n?'Tout est fait':'Touche pour les cocher',os.k===os.n?I.check:I.target));
+  html($('#m-day'),`<div class="dhead"><h2>Aujourd'hui</h2>${td.length?`<span class="chipg">${td.length-lf.length} / ${td.length}</span>`:''}</div><div class="nl2">${l.join('')||'<p class="dsub">Rien de prévu, profite.</p>'}</div>${A?.late.length?`<a class="mlt" href="partiels/index.html">${A.late.length} séance${S1(A.late.length)} à rattraper${I.r}</a>`:''}`);
+  html($('#m-qk'),[['href="anglais/index.html#cartes"',I.cards,'Cartes',0],['data-x="tm"',I.clock,'Minuteur',1],['data-x="tx"',I.plus,'Dépense',5],['href="objectifs/index.html"',I.target,'Objectifs',2]].map(([a,ic,t,i])=>`<${a[0]==='h'?'a':'button'} class="mt" ${a}><span class="av" style="--b:${BGS[i]}">${ic}</span><span>${t}</span></${a[0]==='h'?'a':'button'}>`).join(''));
+  moTx(v);if(h.timer().run)v.classList.add('tm');
+}
+const moTx=v=>{const o=v.classList.contains('mo');$$('.mmore',v).forEach(b=>{html(b,(o?'Voir moins':v.id==='dk-home'?'Calendrier, statistiques, échéances…':'Voir le détail')+I.r);b.setAttribute('aria-expanded',o)})};
 function pHome(v){
   const h=__hub,S=h.efe(),log=S.log||{},H=h.H(),n=log[h.day()]||0,A=h.acad(),r=h.ready(),m=h.monthStats(h.ym()),vo=vocab(),se=sets(),SP=window.SPORT,O=window.OBJ,os=O?.score(O.today());
   const D4=days(400),lg={};D4.forEach(d=>{if(d.c||d.m)lg[d.k]=1});const k=h.streakOf(lg),d7=D4.slice(-7);
   const td=A?.today||[],lf=td.filter(x=>!x.ok),nm=l=>[...new Set(l.map(x=>h.sname(x.sid)))],hr=new Date().getHours(),mn=l=>l.reduce((a,x)=>a+x.min,0);
   const me=h.nextExam(),jx=me&&!me.sid?(me.n?`Contrôle dans ${me.n} jour${S1(me.n)} : ${me.name}.`:`Contrôle aujourd'hui : ${me.name}.`):A?.next?(A.next.n===0?`Partiel aujourd'hui : ${A.next.name}, ${A.next.h}.`:`Premier partiel dans ${A.next.n} jour${S1(A.next.n)}.`):'';
-  $('#d-hi').textContent=(hr<5||hr>=18?'Bonsoir. ':'Bonjour. ')+(!A?(n>=20?'Tes 20 cartes du jour sont faites, bravo.':'20 cartes suffisent pour aujourd\'hui.'):A.rest?'Repos aujourd\'hui, profite.':lf.length?`${lf.length} séance${S1(lf.length)}, ${PLAN2.hm(mn(lf))} : ${nm(lf).join(', ')}.`:td.length?'Tes séances du jour sont faites, bravo.':'Pas de séance prévue aujourd\'hui.')+(jx?' '+jx:'');
+  $('#d-hi').textContent=(hr<5||hr>=18?'Bonsoir. ':'Bonjour. ')+(!A?(n>=20?'Tes 20 cartes du jour sont faites, bravo.':'20 cartes suffisent pour aujourd\'hui.'):A.rest?'Repos aujourd\'hui, profite.':lf.length?MOB()?`${lf.length} séance${S1(lf.length)}, ${PLAN2.hm(mn(lf))}.`:`${lf.length} séance${S1(lf.length)}, ${PLAN2.hm(mn(lf))} : ${nm(lf).join(', ')}.`:td.length?'Tes séances du jour sont faites, bravo.':'Pas de séance prévue aujourd\'hui.')+(jx?' '+jx:'');
   const cta=$('#d-cta'),ex=lf.length&&A.url(A.t);cta.href=ex||'anglais/index.html#cartes';html(cta,ex?I.play+(ex.includes('jour')?'Exercices du jour':'Voir le planning'):I.cards+'Réviser mes cartes');
   html($('#d-days'),d7.map(d=>`<span class="${d.c||d.m?'on':''}" title="${d.x.toLocaleDateString('fr-FR',{weekday:'long'})}">${d.x.toLocaleDateString('fr-FR',{weekday:'narrow'})}</span>`).join(''));
   $('#d-days').setAttribute('aria-label',`${d7.filter(d=>d.c||d.m).length} jours travaillés sur les 7 derniers`);
   $('#d-str').textContent=k?`${k} jour${k>1?'s':''} de suite`:'Commence ta série';
   const sn=SP?.next(),sd=SP?.logs().some(l=>l.d===h.day()),cn=h.subjects().reduce((a,x)=>a+x.p.due,0);
+  if(MOB()){pMob(v,{A,td,lf,sd,sn,SP,os,n,me});if(!v.classList.contains('mo')){pTimer(true);return}}
   html($('#d-mts'),[['co','#co','Cours',cn+' cartes à revoir',I.book,0],['','partiels/index.html','Partiels',A?.next?'J-'+A.next.n:A?'En cours':'Terminés',I.cal,A?A.k/A.n:0],['','objectifs/index.html','Objectifs',os?.n?os.k+' / '+os.n+' faits':'À fixer',I.target,os?.pct/100||0],
     ['','sport/index.html','Sport',sd?'Fait aujourd\'hui':SP?.KINDS[sn?.kind]?Math.round(SP.total(sn.kind)/60)+' min':'Repos',I.sport,sd?1:0],['en','#en','Anglais',r+' % prêt',I.en,r/100],['bu','#bu','Budget',m.budget?h.eur0(m.budget-m.spent):m.spent?h.eur0(m.spent):'À définir',I.bu,m.budget?Math.max(0,1-m.spent/m.budget):0]]
     .map(([g,u,t,s,ic,p],i)=>`<a class="mt" href="${u}"${g?` data-go="${g}"`:''}><span class="av" style="--b:${BGS[i]}">${pring(p)}${ic}</span><span>${t}<small>${s}</small></span></a>`).join(''));
@@ -330,8 +344,8 @@ function pBu(v){
   const h=__hub;
   if(!$('.bug',v))v.innerHTML=`<div style="isolation:isolate" data-in data-flat><header class="dbn"><div class="z">${H1([['Budget '],['maîtrisé',1]])}<p id="b-tx"></p><div style="display:flex;gap:.7rem;flex-wrap:wrap"><button class="dbtn o" data-x="tx">${I.plus}Ajouter une opération</button><button class="dbtn" data-x="bset" id="b-b"></button></div></div><div data-s="stage"></div><button class="im3" data-x="live" title="Faire tourner en 3D" aria-label="Faire tourner en 3D"><img src="img/3d-bu.webp" alt="" width="720" height="480"></button></header><div class="bst"><div data-s="mnav"></div><span class="chipg" id="b-c" style="margin-left:auto"></span></div></div>
    <div class="st4" id="b-4">${[['l',I.bu],['s',I.down],['i',I.up],['d',I.cal]].map(([k,i])=>`<section class="dc" data-in><div class="l"><span class="i">${i}</span><span id="b-${k}n"></span></div><div class="v"><span id="b-${k}"></span></div><div class="dsub" id="b-${k}x"></div></section>`).join('')}</div>
-   <div class="bug"><div class="cw"><section class="dc" data-in><div class="dhead"><h2>Dépenses des 7 derniers jours</h2><span class="dbig" style="margin:0;font-size:1.3rem"><span id="b-w"></span></span></div><div class="d7" id="b-7"></div></section><section class="dc" data-in data-flat><div data-s="txs"></div></section></div><div class="cw"><section class="dc" data-in data-flat><div data-s="cats"></div></section><section class="dc" data-in data-flat><div data-s="goals"></div></section></div></div>`;
-  const bm=h.bm(),s=h.monthStats(bm),cur=bm===h.ym(),ov=s.budget&&s.spent>s.budget,E0=x=>h.eur0(Math.round(x)).replace(/\u202f|\u00a0/g,' ');
+   <button class="mmore" data-x="mo"></button><div class="bug"><div class="cw"><section class="dc m7" data-in><div class="dhead"><h2>Dépenses des 7 derniers jours</h2><span class="dbig" style="margin:0;font-size:1.3rem"><span id="b-w"></span></span></div><div class="d7" id="b-7"></div></section><section class="dc" data-in data-flat><div data-s="txs"></div></section></div><div class="cw"><section class="dc" data-in data-flat><div data-s="cats"></div></section><section class="dc" data-in data-flat><div data-s="goals"></div></section></div></div>`;
+  moTx(v);const bm=h.bm(),s=h.monthStats(bm),cur=bm===h.ym(),ov=s.budget&&s.spent>s.budget,E0=x=>h.eur0(Math.round(x)).replace(/\u202f|\u00a0/g,' ');
   const [y,mo]=bm.split('-').map(Number),pv=h.monthStats(h.ym(new Date(y,mo-2,1)));
   $('#b-tx').textContent=s.budget?(ov?`Budget dépassé de ${h.eur(s.spent-s.budget)}.`:`Il te reste ${h.eur(s.budget-s.spent)}${s.daysLeft?`, soit ${h.eur(s.perDay)} par jour pendant ${s.daysLeft} jours`:''}.`):'Fixe un montant par mois : l\'appli te dit combien il te reste par jour.';
   $('#b-b').textContent=s.budget?'Modifier le budget':'Définir mon budget';
@@ -367,7 +381,8 @@ function set(){
   if(on){buildBar();scale()}else{const f=fcur;restore();shown=null;if(f){location.href=f.e.contentWindow.location.href;return}}
   if(window.__hub)__hub.render();
 }
-addEventListener('resize',()=>{if(on){scale();if(mark.k)mark(mark.k,true)}});
+let wasM=MOB();
+addEventListener('resize',()=>{if(on){scale();if(wasM!==MOB()){wasM=!wasM;for(const k of ['home','co','bu'])$('#dk-'+k)?.classList.remove('mo','tm');if(!fcur&&window.__hub)__hub.render()}if(mark.k)mark(mark.k,true)}});
 
 /* écran d'ouverture : le logo se dessine, rejoint la barre, puis le tableau de bord s'ouvre en cercle */
 const INTRO=1080;
@@ -397,6 +412,8 @@ document.addEventListener('click',e=>{
   if(q('#dk-home')&&(b=q('[data-gl]'))){h.goalSheet(h.H().goals[b.dataset.gl]);return}
   if((b=q('#e-f [data-f]'))){flt=b.dataset.f;pEn(view('en'));$$('#e-g .gc:not([hidden])').forEach((c,i)=>anim(c,[{opacity:0,transform:'translateY(22px) scale(.95)'},{opacity:1,transform:'none'}],{duration:280,delay:Math.min(i,10)*12,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));return}
   if((b=q('[data-x]'))){const x=b.dataset.x;if(x==='say')$('#wSay').click();if(x==='star')$('#wStar').click();if(x==='next')$('#wNext').click();if(x==='show')$('#wReveal')?.click();
+    if(x==='mo'){const v=q('.dk');v.classList.toggle('mo');moTx(v);h.render();return}
+    if(x==='tm'){const v=q('.dk');v.classList.toggle('tm');return}
     if(x==='live'){REVDESK.live=true;root.classList.add('live3');h.render();return}
     if(x==='tx')h.txSheet();if(x==='bset')h.budgetSheet();if(x==='exm')h.examSheet(null,'Maths');if(['say','star','next','show'].includes(x))pWord()}
 });

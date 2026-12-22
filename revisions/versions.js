@@ -299,6 +299,15 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.14",
+   "d": "2026-12-22",
+   "n": [
+    "Téléphone allégé : l'accueil montre ce qu'il y a à faire aujourd'hui, à cocher directement",
+    "Téléphone : la page Partiels défile deux fois plus vite",
+    "Téléphone : le reste est rangé derrière un bouton, rien n'est supprimé"
+   ]
+  },
+  {
    "v": "3.13",
    "d": "2026-12-22",
    "n": [

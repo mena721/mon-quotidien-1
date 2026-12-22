@@ -290,7 +290,7 @@ function rGoals(){const G=SP.GOALS,g=SP.goal(),key=g;if(goalsDone===key)return;g
   $('#goals').innerHTML=Object.entries(G).map(([id,o])=>`<button data-g="${id}" style="--gc:${o.c}" aria-pressed="${id===g}"><span class="gi" data-ic="${o.ic}"></span>${id===g?'<span class="ck">✓</span>':''}<b>${o.n}</b><small>${o.d}</small></button>`).join('');
   $('#goals').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{SP.setGoal(b.dataset.g);pick=null;render();$('#today').scrollIntoView({behavior:'smooth',block:'start'})});
   $('#goals').querySelectorAll('[data-ic]').forEach(el=>thumb(el,el.dataset.ic));
-  requestAnimationFrame(()=>$('#goals [aria-pressed=true]')?.scrollIntoView({inline:'nearest',block:'nearest'}));
+  requestAnimationFrame(()=>{const G=$('#goals'),b=$('#goals [aria-pressed=true]');if(b)G.scrollLeft=b.offsetLeft-G.offsetLeft-16});
 }
 function render(){
   SP.syncObj();

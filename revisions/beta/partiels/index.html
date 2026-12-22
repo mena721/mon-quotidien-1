@@ -282,12 +282,13 @@ function exo0(x,ok,c){const X=window.EXOS?.[x.id];if(!X)return exoJ(x,ok,c);
   const dt=(k,def,lab,body,cl='')=>`<details data-xo="${k}"${(xo.get(k)??def)?' open':''}><summary>${lab}</summary><div class="${cl}">${body}</div></details>`;
   const k=x.id;return `<details class="exo" style="--c:${c}" data-xo="${k}"${(xo.get(k)??(!ok&&x.date<=TODAY))?' open':''}><summary>Énoncé et corrigé</summary><b>${esc(X.t)}</b><div class="xm">${esc(X.m)}</div>${X.no?`<div class="jx">${dt(k+'n',true,'À savoir : tout pour faire l’exo',jM(X.no))}</div>`:''}${xt(X.intro)}
   ${X.q.map(([q,i,r,g],n)=>`<div class="q"><b>Question ${n+1}</b>${xt(q)}${g||''}${dt(k+n+'i',false,'Indice',xt(i))}${dt(k+n+'c',false,'Corrigé',xo.get(k+n+'c')?xt(r):later(()=>xt(r)),'cr')}</div>`).join('')}<p class="fin">${esc(X.fin)}</p></details>`}
+const MB=()=>document.documentElement.classList.contains('mob');let ALLD=false;
 /* bêta : contenu d'une séance fermée fabriqué à l'ouverture */
 const lz=new Map();let vu=new Set();
 function exo(x,ok,c){const E=window.EXOS?.[x.id],s=jS[x.id];if(!E&&!s)return'';
   /* une séance déjà ouverte plus haut (« À rattraper », « Aujourd'hui ») reste fermée dans le planning */
   if(!vu.size)queueMicrotask(()=>vu=new Set());const dbl=vu.has(x.id);vu.add(x.id);
-  if(!dbl&&(xo.get(x.id)??(!ok&&(E||x.ex)&&x.date<=TODAY)))return exo0(x,ok,c);
+  if(!dbl&&(xo.get(x.id)??(!MB()&&!ok&&(E||x.ex)&&x.date<=TODAY)))return exo0(x,ok,c);
   lz.set(x.id,[x,ok,c]);return `<details class="exo" style="--c:${c}" data-xo="${x.id}" data-lz><summary>${E?'Énoncé et corrigé':`Énoncés et corrigés · ${s.ex.length} exercice${s.ex.length>1?'s':''}`}</summary></details>`}
 document.addEventListener('toggle',e=>{const d=e.target,a=lz.get(d.dataset?.xo);if(!a||!d.open||!d.hasAttribute('data-lz'))return;d.removeAttribute('data-lz');
   xo.set(d.dataset.xo,true);const t=document.createElement('template');t.innerHTML=exo0(...a);d.innerHTML=t.content.firstElementChild.innerHTML},true);
@@ -348,14 +349,15 @@ function plan(){
   else{const nx=TASKS.find(x=>x.date>TODAY);T.innerHTML=`<h2>Aujourd’hui</h2><p class="rest">${TODAY<P2.days[0].d?'Le planning commence le '+fd(P2.days[0].d,{weekday:'long',day:'numeric',month:'long'})+'.':'Rien de nouveau aujourd’hui'+(P2.late(ST.k,TODAY,D).length?' : avance sur « À rattraper ».':'.')}${nx?` Prochaine séance ${days(nx.date,TODAY)===1?'demain':'le '+fd(nx.date,{weekday:'long',day:'numeric',month:'long'})} : ${esc(SN(nx.sid))}.`:''}</p>`}
   let dates=[...new Set([...P2.days.map(x=>x.d),...EX.map(x=>x.date)])].sort();
   const V=P2.phases[0];if(VIEW==='vac')dates=dates.filter(d=>d>=V.from&&d<=V.to);
-  vac();
+  vac();let more=0;if(MB()&&!ALLD){const n=dates.filter(d=>d>TODAY).slice(0,3);more=dates.length-n.length;dates=n}
   let h='',ph=null;
   for(const d of dates){
     const p=P2.phases.find(x=>d>=x.from&&d<=x.to);if(p&&p!==ph){ph=p;h+=`<div class="ph"><b>${esc(p.n)}</b><p>${esc(p.d)}</p></div>`}
     const D0=dt(d),dy=P2.day(d);
     const body=dy?.rest?`<div class="restd">${esc(dy.rest)}</div>`:(dy?.note?`<div class="skip">${esc(dy.note)}</div>`:'')+(d>=TODAY||TASKS.some(x=>x.date===d)?modeBar(d):'')+exLink(d)+dayItems(d,true);
     h+=`<div class="day${d===TODAY?' now':''}${d<TODAY?' past':''}" data-d="${d}"><div class="dd"><span class="w">${D0.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}</span><span class="n">${D0.getDate()}</span><span class="m">${D0.toLocaleDateString('fr-FR',{month:'short'}).replace('.','')}</span></div><div class="its">${body}</div></div>`}
-  $('#tl').innerHTML=h}
+  if(more>0)h+='<button class="mall" id="mall">Voir tout le planning</button>';
+  $('#tl').innerHTML=h;if(more>0)$('#mall').onclick=()=>{ALLD=true;const y=scrollY;plan();scrollTo(0,y)}}
 
 /* ---------- formulaire ---------- */
 let cur=(location.hash.slice(1)&&subj(location.hash.slice(1)))?location.hash.slice(1):D.S[0].id;
