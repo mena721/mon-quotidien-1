@@ -1,7 +1,7 @@
 /* Languette sur le côté de l'accueil : passer de la version actuelle à la bêta (chargée par les deux). */
 (function(){
 const ROOT=new URL('./',document.currentScript.src).href,BETA=!!window.REV_BETA;
-const L=[{b:false,n:'Actuelle',s:'La version complète de tous les jours',u:ROOT},{b:true,n:'Bêta',s:'Ancien essai de design : sans Partiels, Sport ni Objectifs',u:ROOT+'beta/'}];
+const L=[{b:false,n:'Actuelle',s:'La version complète de tous les jours',u:ROOT},{b:true,n:'Bêta',s:'La nouvelle interface, mise à jour en premier',u:ROOT+'beta/'}];
 function init(){
   const host=document.createElement('div');host.id='revside';document.body.appendChild(host);
   const R=host.attachShadow({mode:'open'});
@@ -21,11 +21,13 @@ a{display:block;text-decoration:none;border:1.5px solid var(--l);border-radius:1
 a[aria-current]{border-color:var(--a)}
 b{font-size:18px}.v{color:var(--m);margin-left:6px}small{display:block;font-size:14px;color:var(--m);margin-top:3px}
 em{display:block;font-style:normal;font-weight:700;font-size:14px;color:var(--a);margin-top:9px}
+.k{display:flex;justify-content:space-between;gap:8px;width:100%;min-height:50px;align-items:center;border:0;border-radius:18px;padding:0 16px;background:var(--a);color:light-dark(#fff,#14162a);font-weight:700;cursor:pointer;text-align:left}.k i{font-style:normal}
 p{font-size:13.5px;color:var(--m);margin:14px 2px 0}
 @media(prefers-reduced-motion:reduce){.o,.p{transition:none}}
 </style><div class="w"><button class="t" aria-label="Changer de version : actuelle ou bêta" aria-expanded="false"><span>${BETA?'Bêta':'Versions'}</span></button>
 <div class="o"><div class="p" role="dialog" aria-modal="true" aria-label="Versions de l’appli"><div class="h"><h2>Versions</h2><button class="x" aria-label="Fermer">×</button></div>
 ${L.map(v=>`<a href="${v.u}"${v.b===BETA?' aria-current="page"':''}><b>${v.n}</b><span class="v"></span><small>${v.s}</small><em>${v.b===BETA?'Tu es ici':'Ouvrir →'}</em></a>`).join('')}
+<button class="k">Quoi de neuf ?<i aria-hidden="true">→</i></button>
 <p>Tes données restent en place quand tu changes de version.</p></div></div></div>`;
   const $=s=>R.querySelector(s),O=$('.o'),T=$('.t'),A=[...R.querySelectorAll('a')];let got=false;
   const open=()=>{O.classList.add('on');T.setAttribute('aria-expanded','true');$('.x').focus({preventScroll:true});
@@ -33,10 +35,11 @@ ${L.map(v=>`<a href="${v.u}"${v.b===BETA?' aria-current="page"':''}><b>${v.n}</b
       fetch(v.u+'version.json').then(r=>r.json()).then(j=>A[i].querySelector('.v').textContent=j.v).catch(()=>{got=false})})}};
   const shut=()=>{O.classList.remove('on');T.setAttribute('aria-expanded','false')};
   T.onclick=open;$('.x').onclick=()=>{shut();T.focus({preventScroll:true})};
+  $('.k').onclick=()=>{shut();if(window.REVHIST){REVHIST.open();return}const s=document.createElement('script');s.src=ROOT+'histo.js';s.onload=()=>REVHIST.open();document.head.append(s)};
   O.onclick=e=>{if(e.target===O)shut()};
   A.forEach((a,i)=>a.onclick=e=>{if(L[i].b===BETA){e.preventDefault();shut()}});
   R.addEventListener('keydown',e=>{if(e.key==='Escape'){shut();T.focus();return}
-    if(e.key==='Tab'&&O.classList.contains('on')){const f=[$('.x'),...A],i=f.indexOf(R.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
+    if(e.key==='Tab'&&O.classList.contains('on')){const f=[$('.x'),...A,$('.k')],i=f.indexOf(R.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
   addEventListener('pageshow',e=>{if(e.persisted)shut()});
 }
 document.body?init():addEventListener('DOMContentLoaded',init);

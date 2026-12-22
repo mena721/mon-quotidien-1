@@ -97,7 +97,7 @@ def files():
     """tout ce qu'il faut pour marcher sans internet"""
     skip = {'sw.js'}
     own = [f.relative_to(B).as_posix() for f in sorted(B.rglob('*')) if f.is_file() and f.name not in skip and 'src' not in f.parts and f.name != 'LICENCE.txt']
-    off = ['side.js', 'halo.css', 'versions.js']
+    off = ['side.js', 'histo.js', 'halo.css', 'versions.js']
     for d in ('matieres', 'partiels', 'sport', 'objectifs', 'lib'):
         off += [f.relative_to(R).as_posix() for f in sorted((R / d).rglob('*')) if f.is_file() and f.suffix != '.html' and 'src' not in f.parts and f.suffix in ('.js', '.css', '.woff2', '.webp', '.glb')]
     dirs = ['./'] + [d + '/' for d in ('anglais', 'matieres', 'partiels', 'sport', 'objectifs')]

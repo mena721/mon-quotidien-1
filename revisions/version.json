@@ -1,7 +1,17 @@
 {
- "v": "6.11",
- "build": "20261221235337",
+ "v": "6.12",
+ "build": "20261222201333",
  "notes": [
+  {
+   "b": "20261222201333",
+   "v": "6.12",
+   "t": "Historique des versions : une version par écran, on passe de l'une à l'autre sans descendre"
+  },
+  {
+   "b": "20261222201333",
+   "v": "6.12",
+   "t": "Historique : bouton « Quoi de neuf ? » dans Versions et en haut des Réglages"
+  },
   {
    "b": "20261221235337",
    "v": "6.11",
@@ -191,16 +201,6 @@
    "b": "20261221175737",
    "v": "4.3",
    "t": "Partiels : chaque jour a une version normale et une version courte (bouton pour choisir)"
-  },
-  {
-   "b": "20261221175737",
-   "v": "4.3",
-   "t": "Partiels : nouveau planning, tout le contenu gardé, premier passage complet fini pendant les vacances, examens blancs et révisions espacées ensuite"
-  },
-  {
-   "b": "20261221175737",
-   "v": "4.3",
-   "t": "Partiels : liste « À rattraper » pour les séances non faites des jours passés, et jours de rattrapage prévus"
   }
  ]
 }

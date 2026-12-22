@@ -71,6 +71,7 @@ a{color:var(--hot);font-weight:700}
 .fi .tx{flex:1;min-width:0}.fi b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.fi small{color:var(--mute);font-size:13px}
 .fi button{border:0;background:none;color:var(--acc,var(--hot));font-weight:600;font-size:15px;padding:8px 4px}
 .fi button.x{color:#ff453a}
+.qn{width:100%;border:0;text-align:left;margin-top:16px;color:inherit}.qn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;opacity:.6}
 </style>
 <link rel="stylesheet" href="glass.css">
 <link rel="stylesheet" href="desk.css">
@@ -84,6 +85,8 @@ a{color:var(--hot);font-weight:700}
 </header>
 <main>
   <div class="pv" aria-hidden="true"><small>Aperçu</small><b>Mes révisions</b><div class="row"><span class="bt">Continuer</span><span class="ch">Étape 3</span><span class="ch">72 %</span></div></div>
+
+  <button class="tg qn" id="versions"><span><b>Quoi de neuf ?</b><small>Version <span id="ver"></span> · voir l'historique</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 
   <h2>Compte et synchronisation</h2>
   <div class="card" id="acct"></div>
@@ -110,9 +113,9 @@ a{color:var(--hot);font-weight:700}
   <div class="card" id="ia"></div>
 
   <div class="btns" style="margin-top:28px"><button class="gh" id="rz">Revenir à l'apparence d'origine</button></div>
-  <p class="muted" style="text-align:center;margin-top:24px">Mes révisions · version <span id="ver"></span></p>
 </main>
 <script src="ia.js"></script>
+<script src="../histo.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -193,7 +196,7 @@ $('#acct').addEventListener('click',async e=>{
 });
 addEventListener('DOMContentLoaded',()=>{rAcct();REVSYNC&&REVSYNC.onChange(()=>{if(!abusy)rAcct()})});
 setInterval(()=>{const st=window.REVSYNC&&REVSYNC.status();if(st&&st.user&&st.state==='ok')rAcct()},30000);
-render();rIA();$('#ver').textContent=window.REV_VERSION;
+render();rIA();$('#ver').textContent=window.REV_VERSION;$('#versions').onclick=()=>REVHIST.open();
 
 /* ---------- stockage ---------- */
 const ST=window.REVSTORE,SZ=n=>ST.size(n);

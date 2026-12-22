@@ -60,19 +60,8 @@ h2{font-size:19px;margin:28px 0 10px;font-weight:800}
 .seg2 button[aria-pressed=true]{background:var(--soft);opacity:1}
 .st{font-weight:700}.st.ok{color:var(--ok)}.st.ko{color:var(--hot)}
 .muted{color:var(--mute);font-size:14px}
-.vh{margin:6px auto 0;max-width:520px;text-align:center}
-.vh>summary{list-style:none;display:inline-block;cursor:pointer;color:var(--mute);font-size:13px;text-decoration:underline;text-underline-offset:3px;opacity:.75;padding:6px}
-.vh>summary::-webkit-details-marker{display:none}
-.vh[open]>summary{opacity:1}
-.vh #vers{text-align:left;margin-top:8px;background:var(--soft);border-radius:16px;padding:12px 14px;font-size:14px}
-#vers details{border-top:1px solid var(--line);padding:10px 0}#vers details:first-of-type{border-top:0;padding-top:2px}
-#vers summary{list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:10px;cursor:pointer;font-weight:700}
-#vers summary::-webkit-details-marker{display:none}
-#vers summary small{color:var(--mute);font-weight:500;font-size:13px}
-#vers .now{font-size:11px;font-weight:800;color:#fff;background:var(--hot);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
-#vers ul{margin:8px 0 2px;padding-left:20px}#vers li{margin:4px 0;font-size:15px}
-#vers .bt{margin:14px 0 4px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
 a{color:var(--hot);font-weight:700}
+.qn{width:100%;border:0;text-align:left;margin-top:16px;color:inherit}.qn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;opacity:.6}
 </style>
 <link rel="stylesheet" href="halo.css">
 </head>
@@ -83,6 +72,8 @@ a{color:var(--hot);font-weight:700}
 </header>
 <main>
   <div class="pv" aria-hidden="true"><small>Aperçu</small><b>Mes révisions</b><div class="row"><span class="bt">Continuer</span><span class="ch">Étape 3</span><span class="ch">72 %</span></div></div>
+
+  <button class="tg qn" id="versions"><span><b>Quoi de neuf ?</b><small>Version <span id="ver"></span> · voir l'historique</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 
   <h2>Compte et synchronisation</h2>
   <div class="card" id="acct"></div>
@@ -103,11 +94,9 @@ a{color:var(--hot);font-weight:700}
   <div class="card" id="ia"></div>
 
   <div class="btns" style="margin-top:28px"><button class="gh" id="rz">Revenir à l'apparence d'origine</button></div>
-  <p class="muted" style="text-align:center;margin-top:24px">Mes révisions · version <span id="ver"></span></p>
-  <details class="vh" id="versions"><summary>Historique des versions</summary><div id="vers"></div></details>
 </main>
 <script src="ia.js"></script>
-<script src="versions.js"></script>
+<script src="histo.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -189,10 +178,7 @@ $('#acct').addEventListener('click',async e=>{
 addEventListener('DOMContentLoaded',()=>{rAcct();REVSYNC&&REVSYNC.onChange(()=>{if(!abusy)rAcct()})});
 setInterval(()=>{const st=window.REVSYNC&&REVSYNC.status();if(st&&st.user&&st.state==='ok')rAcct()},30000);
 render();rIA();
-{const V=window.REV_VERSIONS||{normal:[],beta:[]},fd=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),es=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
- const item=(x,open,cur)=>`<details${open?' open':''}><summary><span>Version ${x.v}${cur?'<span class="now">actuelle</span>':''}</span><small>${fd(x.d)}</small></summary><ul>${x.n.map(t=>'<li>'+es(t)+'</li>').join('')}</ul></details>`;
- $('#vers').innerHTML=V.normal.map((x,i)=>item(x,i===0,x.v===window.REV_VERSION)).join('')+'<p class="bt">Version bêta</p>'+V.beta.map(x=>item(x,false,false)).join('');
- if(location.hash==='#versions'){const v=document.getElementById('versions');v.open=true;setTimeout(()=>v.scrollIntoView(),50)}}$('#ver').textContent=window.REV_VERSION;
+$('#ver').textContent=window.REV_VERSION;$('#versions').onclick=()=>REVHIST.open();if(location.hash==='#versions')REVHIST.open();
 }
 </script>
 </body>
