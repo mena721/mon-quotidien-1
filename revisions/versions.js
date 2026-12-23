@@ -2,6 +2,14 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "6.14",
+   "d": "2026-12-23",
+   "n": [
+    "Partiels : « À rattraper » a une version courte, avec l'essentiel de chaque séance (45 min au lieu de 1h30)",
+    "Partiels : répartir le rattrapage en version courte respecte les 2h maximum par jour"
+   ]
+  },
+  {
    "v": "6.13",
    "d": "2026-12-23",
    "n": [

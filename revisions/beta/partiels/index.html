@@ -138,6 +138,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .mode .tg{display:inline-flex;padding:3px;border-radius:11px;background:var(--soft)}
 .mode .tg button{min-height:34px;padding:0 12px;border-radius:9px;font-size:13.5px;font-weight:650;color:var(--mute);transition:background .25s,color .25s}
 .mode .tg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.late .mode{margin:8px 0 10px}.late .skip{margin-top:10px}.cdn{display:block;margin-top:5px;font-size:13.5px;line-height:1.4;color:var(--mute)}
 .mode .nt{font-size:13px;color:var(--mute);line-height:1.35}
 .skip{font-size:13.5px;color:var(--mute);padding:2px 4px;line-height:1.4}
 .restd{padding:12px 14px;border-radius:16px;border:1px dashed var(--line);color:var(--mute);font-size:15px}
@@ -300,7 +301,7 @@ function item(x,withDate){
   const c=x.exam?COL[x.s.id]:(COL[x.sid]||'var(--gold)');
   if(x.exam)return `<div class="it exam" style="--c:${c}"><span class="ex">!</span><div><span class="s">${esc(x.s.n)}</span><span class="h">${esc(x.label)}</span><p>${esc(x.t)}</p></div></div>`;
   const ok=done(x);
-  return `<label class="it${ok?' done':''}" style="--c:${c}"><input type="checkbox" data-k="${x.k}"${ok?' checked':''}><div><span class="s">${esc(SN(x.sid))}</span><span class="h">${withDate?esc(fd(x.date,{weekday:'short',day:'numeric',month:'short'}))+' · ':''}${P2.hm(x.min)}${x.short?'':' · version normale'}</span>${x.ex?'<span class="xo">exo</span>':''}<p>${esc(x.t)}</p>${x.moved?`<span class="mvd">↪ reportée du ${esc(fd(x.d0,{weekday:'short',day:'numeric',month:'short'}))}</span>`:''}<span class="acts">${!ok?`<button class="co" data-px="chrono" data-id="${x.id}">▶ Chrono${TM(x)}</button>`:TM(x)?`<span class="co" style="color:var(--mute)">⏱${TM(x)}</span>`:''}${P2.MAT[x.sid]&&M_OK(x.sid)?`<a class="co" href="../matieres/?s=${P2.MAT[x.sid]}">Ouvrir le cours →</a>`:''}</span></div></label>${exo(x,ok,c)}`}
+  return `<label class="it${ok?' done':''}" style="--c:${c}"><input type="checkbox" data-k="${x.k}"${ok?' checked':''}><div><span class="s">${esc(SN(x.sid))}</span><span class="h">${withDate?esc(fd(x.date,{weekday:'short',day:'numeric',month:'short'}))+' · ':''}${P2.hm(x.min)}${x.short?'':' · version normale'}</span>${x.ex?'<span class="xo">exo</span>':''}<p>${esc(x.t)}</p>${cdn(x)}${x.moved?`<span class="mvd">↪ reportée du ${esc(fd(x.d0,{weekday:'short',day:'numeric',month:'short'}))}</span>`:''}<span class="acts">${!ok?`<button class="co" data-px="chrono" data-id="${x.id}">▶ Chrono${TM(x)}</button>`:TM(x)?`<span class="co" style="color:var(--mute)">⏱${TM(x)}</span>`:''}${P2.MAT[x.sid]&&M_OK(x.sid)?`<a class="co" href="../matieres/?s=${P2.MAT[x.sid]}">Ouvrir le cours →</a>`:''}</span></div></label>${exo(x,ok,c)}`}
 function TM(x){const s=ST.k['tm:'+x.id]?.v?.s;return s?' · '+Math.max(1,Math.round(s/60))+' min faites':''}
 
 /* bascule Normale / Courte d'une journée */
@@ -318,13 +319,19 @@ function dayItems(d,withEx){
   return h}
 
 function late(){
-  const L=P2.late(ST.k,TODAY,D),E=$('#late');
-  if(!L.length){E.hidden=true;return}
-  const m=L.reduce((a,x)=>a+x.min,0);E.hidden=false;
-  E.innerHTML=`<h2>À rattraper · ${L.length}</h2><p>${P2.hm(m)} au total. Répartis-les sur les prochains jours (jamais après l’examen de la matière), ou fais-les quand tu as un moment.</p><div class="lb"><button data-px="spread">↪ Répartir sur les prochains jours</button></div><div class="its">${L.map(x=>item(x,true)).join('')}</div>`}
+  const L=P2.late(ST.k,TODAY,D),all=P2.lateAll(ST.k,TODAY,D),s=P2.lateS(ST.k),E=$('#late');
+  if(!all.length){E.hidden=true;return}
+  const sum=l=>l.reduce((a,x)=>a+x.min,0),ms=all.filter(x=>x.s0||x.cond).reduce((a,x)=>a+P2.cmin(x),0),rest=all.length-L.length;E.hidden=false;
+  E.innerHTML=`<h2>À rattraper · ${L.length}</h2><div class="mode"><div class="tg" role="group" aria-label="Version du rattrapage"><button data-m="late" data-v="1" aria-pressed="${s}">Courte · ${P2.hm(ms)}</button><button data-m="late" data-v="0" aria-pressed="${!s}">Normale · ${P2.hm(sum(all))}</button></div></div>
+  <p>${s?'Juste l’essentiel : « À savoir » et l’exercice principal.':'Toutes les séances, en entier.'} Fais-les quand tu as un moment, ou répartis-les sur les prochains jours.</p>${L.length?`<div class="lb"><button data-px="spread">↪ Répartir sur les prochains jours</button></div><div class="its">${L.map(x=>item(x,true)).join('')}</div>`:''}
+  ${s&&rest?`<div class="skip">${L.length?'':'Version courte : rien à rattraper ✓ '}${rest} séance${rest>1?'s':''} de la version normale ${rest>1?'restent':'reste'} de côté, dans « Normale ».</div>`:''}`}
+/* séance condensée : dit exactement quoi faire dans le temps prévu */
+function cdn(x){if(!x.cond||x.min>=x.min0)return'';const s=jS[x.id];if(!s)return'<span class="cdn">En condensé : l’essentiel du cours, sans tout reprendre.</span>';
+  const l=s.ex.filter(e=>!/^Bonus/.test(e.n)),k=[];let m=10;for(const e of l)if(!k.length||m+e.min<=x.min){k.push(e);m+=e.min}
+  return `<span class="cdn">En condensé : lis « À savoir », puis fais ${k.map(e=>'«\u00a0'+esc(e.n)+'\u00a0»').join(' et ')}.${l.length>k.length?' Le reste est facultatif.':''}</span>`}
 function mvBar(){const n=P2.unspread(ST.k,TODAY).length;return n?`<div class="mvbar"><span>↪ ${n} séance${n>1?'s':''} de rattrapage réparties dans les prochains jours.</span><button data-px="unspread">Annuler</button></div>`:''}
-function spread(){const r=P2.spread(ST.k,TODAY,D);if(!r.length){toast('Aucun jour disponible avant les examens');return}for(const [x,d] of r)P2.set('mv:'+x.id,d);ST=P2.load();const last=r.map(x=>x[1]).sort().pop();draw();toast(r.length+' séance'+(r.length>1?'s':'')+' réparties jusqu’au '+fd(last,{weekday:'short',day:'numeric',month:'short'}))}
-function unspread(){const l=P2.unspread(ST.k,TODAY);for(const x of l)P2.set('mv:'+x.id,'');ST=P2.load();draw();toast('Répartition annulée')}
+function spread(){const r=P2.spread(ST.k,TODAY,D);if(!r.length){toast('Aucun jour disponible avant les examens');return}for(const [x,d] of r){P2.set('mv:'+x.id,d);P2.set('cd:'+x.id,!!x.cond)}ST=P2.load();const last=r.map(x=>x[1]).sort().pop();draw();toast(r.length+' séance'+(r.length>1?'s':'')+' réparties jusqu’au '+fd(last,{weekday:'short',day:'numeric',month:'short'}))}
+function unspread(){const l=P2.unspread(ST.k,TODAY);for(const x of l){P2.set('mv:'+x.id,'');P2.set('cd:'+x.id,false)}ST=P2.load();draw();toast('Répartition annulée')}
 
 function vac(){
   const E=$('#vs');if(VIEW!=='vac'){E.hidden=true;return}E.hidden=false;
@@ -379,12 +386,14 @@ $('#q').addEventListener('input',form);
 function ftools(id){const eb=PX.lastExam(id);return `<div class="ftools"><button data-px="cards" data-s="${id}">🃏 Cartes<small>${PX.dueN(id)} à revoir</small></button><button data-px="exam" data-s="${id}">⏱ Examen blanc<small>${eb?'dernier : '+String(eb.s).replace('.',',')+'/20':'10 min'}</small></button><button data-px="veille" data-s="${id}">🌙 Fiche veille<small>${fd(P2.examOf(D,id),{day:'numeric',month:'short'})}</small></button></div>`}
 
 /* ---------- interactions ---------- */
-document.addEventListener('change',e=>{const k=e.target.dataset?.k;if(!k)return;setDone(k,e.target.checked);
+document.addEventListener('change',e=>{const k=e.target.dataset?.k;if(!k)return;
+  if(e.target.checked){const x=P2.late(ST.k,TODAY,D).find(x=>x.k===k);if(x)setDone('cd:'+x.id,!!x.cond)}
+  setDone(k,e.target.checked);
   document.querySelectorAll(`input[data-k="${k}"]`).forEach(i=>{i.checked=e.target.checked;i.closest('.it').classList.toggle('done',e.target.checked)});hero();
   if(!$('#vPlan').hidden){clearTimeout(rt);rt=setTimeout(()=>{const y=scrollY;plan();scrollTo(0,y)},900)}});
 let rt;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;setDone('mode:'+b.dataset.m,b.dataset.v==='1');const y=scrollY;plan();scrollTo(0,y);
-  toast(b.dataset.v==='1'?'Version courte : le reste ira dans « À rattraper »':'Version normale')});
+  toast(b.dataset.m==='late'?(b.dataset.v==='1'?'Rattrapage en version courte':'Rattrapage complet'):b.dataset.v==='1'?'Version courte : le reste ira dans « À rattraper »':'Version normale')});
 $('#hd').onchange=()=>{$('#tl').classList.toggle('hide-done',$('#hd').checked);try{localStorage.setItem('part-hd',$('#hd').checked?1:'')}catch(e){}};
 try{if(localStorage.getItem('part-hd')){$('#hd').checked=true;$('#tl').classList.add('hide-done')}}catch(e){}
 let VIEW='all';

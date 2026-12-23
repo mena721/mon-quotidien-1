@@ -1,7 +1,17 @@
 {
- "v": "6.13",
- "build": "20261223015616",
+ "v": "6.14",
+ "build": "20261223231614",
  "notes": [
+  {
+   "b": "20261223231614",
+   "v": "6.14",
+   "t": "Partiels : « À rattraper » a une version courte, avec l'essentiel de chaque séance (45 min au lieu de 1h30)"
+  },
+  {
+   "b": "20261223231614",
+   "v": "6.14",
+   "t": "Partiels : répartir le rattrapage en version courte respecte les 2h maximum par jour"
+  },
   {
    "b": "20261223015616",
    "v": "6.13",
@@ -191,16 +201,6 @@
    "b": "20261221181632",
    "v": "4.5",
    "t": "Sport : nouvelle carte Ma progression, avec les étapes jusqu'aux résultats visibles, l'estimation selon ton rythme, les mesures (tour de bras, pompes) et des conseils"
-  },
-  {
-   "b": "20261221180650",
-   "v": "4.4",
-   "t": "Partiels : version courte limitée à 2h avec toujours au moins un exercice"
-  },
-  {
-   "b": "20261221180650",
-   "v": "4.4",
-   "t": "Partiels : semaines de cours (4 au 15 janvier) à 30 min par jour, un exercice sans aide chaque jour ; le gros du travail est avancé dans les vacances"
   }
  ]
 }

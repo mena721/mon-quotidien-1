@@ -128,7 +128,7 @@ days:[
    ['bdd',[['b1','b2a','b2b','b3'],['b4','b5a','b5b','b6','b7'],['b8'],['b9'],['b10']]],['python',[['y1','y1b','y2','y3','y4'],['y5','y6a','y6b','y7'],['y8a','y8b'],['y9'],['y11']]],
    ['structures',[['s1a','s1b','s2a','s2b'],['s3','s4'],['s6']]],['optimisation',[['o1a','o1b','o2'],['o3','o4'],['o5'],['o7']]],
    ['marches',[['q1','q2'],['q3'],['q5']]],['eco',[['e1','e1b'],['e3']]]].forEach(([s,l])=>l.forEach((ids,i)=>m(s,i,ids)));
-  P.tasks=[];for(const d of P.days)for(const t of d.t)P.tasks.push({id:t[0],sid:t[1],t:t[2],min:t[3],short:!!t[4],ex:!!t[5],date:d.d,d0:d.d,s0:!!t[4],k:'p2:'+t[0]});
+  P.tasks=[];for(const d of P.days)for(const t of d.t)P.tasks.push({id:t[0],sid:t[1],t:t[2],min:t[3],min0:t[3],short:!!t[4],ex:!!t[5],date:d.d,d0:d.d,s0:!!t[4],k:'p2:'+t[0]});
   P.done=(st,id,D)=>{const r=st['p2:'+id];if(r)return !!r.v;const o=OLD[id];if(!o||!D)return false;
     const d=D.P[o[0]]?.d?.[o[1]];return !!(d&&st[`plan:${o[0]}:${d[0]}:${o[1]}`]?.v)};
   P.short=(st,date)=>!!st['mode:'+date]?.v;
@@ -136,12 +136,22 @@ days:[
   /* rattrapage réparti : clé 'mv:<id>' (v = nouvelle date, '' = date d'origine) */
   /* les reports faits avant la dernière réorganisation du planning ne comptent plus */
   P.REPLAN=1797990919283;
-  P.mv=st=>{for(const x of P.tasks){const r=st['mv:'+x.id],m=r&&r.u>P.REPLAN?r.v:'';x.date=m||x.d0;x.moved=!!m&&m!==x.d0;x.short=x.moved?false:x.s0}return P.tasks};
+  P.mv=st=>{for(const x of P.tasks){const r=st['mv:'+x.id],m=r&&r.u>P.REPLAN?r.v:'';x.date=m||x.d0;x.moved=!!m&&m!==x.d0;x.cond=!!st['cd:'+x.id]?.v&&(x.moved||!!st['p2:'+x.id]?.v);x.min=x.cond?P.cmin(x):x.min0;x.short=x.moved?x.cond:x.s0}return P.tasks};
+  /* rattrapage en version courte : seulement les séances de la version courte, et les longues en condensé (« À savoir » + l'exercice principal).
+     clés : 'mode:late' (1 = courte, le choix par défaut) et 'cd:<id>' (séance reportée ou faite en condensé) */
+  P.cmin=x=>x.min0>60?x.min0/2:Math.min(x.min0,30);
+  P.lateS=st=>{const r=st['mode:late'];return r?!!r.v:true};
   P.PH=d=>d<='2027-01-03'?'vac':d<='2027-01-15'?'cours':'fin';
   /* capacité supplémentaire d'un jour (minutes en plus de la version normale) */
   P.cap=d=>{const w=new Date(d+'T12:00').getDay(),we=w===0||w===6,ph=P.PH(d);return ph==='vac'?120:ph==='cours'?(we?120:30):60};
   P.examOf=(D,sid)=>{const e=(D?.P[sid]?.d||[]).filter(x=>x[4]).map(x=>x[0]).sort();return e[0]||'2027-01-20'};
   P.spread=(st,today,D)=>{P.mv(st);const L=P.late(st,today,D).sort((a,b)=>a.d0.localeCompare(b.d0));if(!L.length)return[];
+    /* version courte : la journée courte ne dépasse jamais 2h (1h15 en semaine de cours) */
+    if(P.lateS(st)){const T={},out=[];for(const x of P.tasks)if(x.short)T[x.date]=(T[x.date]||0)+x.min;
+      const mx=d=>P.PH(d)==='cours'&&P.cap(d)<60?75:120,C=P.days.filter(d=>d.d>today&&d.d<='2027-01-17'&&!d.rest).map(d=>d.d);
+      for(const x of L){const ok=C.filter(d=>d<P.examOf(D,x.sid));if(!ok.length)continue;
+        const t=ok.find(d=>(T[d]||0)+x.min<=mx(d))||ok.slice().sort((a,b)=>(T[a]||0)-(T[b]||0))[0];T[t]=(T[t]||0)+x.min;out.push([x,t])}
+      return out}
     const extra={};for(const x of P.tasks)if(x.moved&&x.date>today)extra[x.date]=(extra[x.date]||0)+x.min;
     const C=P.days.filter(d=>d.d>today&&d.d<='2027-01-17'&&!d.rest).map(d=>d.d);const out=[];
     for(const x of L){const lim=P.examOf(D,x.sid),ok=C.filter(d=>d<lim);if(!ok.length)continue;
@@ -159,7 +169,8 @@ days:[
   P.keyForms=(D,sid,n=10)=>{const s=D.S.find(x=>x.id===sid);if(!s)return[];const all=P.forms(D,sid).filter(f=>!f.py);const by=s.sec.map(([t])=>all.filter(f=>f.sec===t));const r=[];
     for(let i=0;r.length<n&&by.some(l=>l[i]);i++)for(const l of by)if(l[i]&&r.length<n)r.push(l[i]);return r};
   P.shown=(st,date)=>{P.mv(st);const d=P.day(date);if(!d)return[];const s=P.short(st,date);return P.tasks.filter(x=>x.date===date&&(!s||x.short))};
-  P.late=(st,today,D)=>P.mv(st).filter(x=>x.date<today&&!P.done(st,x.id,D));
+  P.lateAll=(st,today,D)=>P.mv(st).filter(x=>x.date<today&&!P.done(st,x.id,D));
+  P.late=(st,today,D)=>{const l=P.lateAll(st,today,D);return P.lateS(st)?l.filter(x=>x.s0||x.cond).map(x=>({...x,cond:true,short:true,min:P.cmin(x)})):l};
   /* lien avec l'onglet Cours : matière du planning -> fiche de la matière */
   P.MAT={methodes:'methodes-numeriques',fourier:'analyse-de-fourier',bdd:'bdd',python:'python',structures:'calcul-des-structures',optimisation:'optimisation',marches:'marche-financier',eco:'eco-conception'};
   P.sidOf=mat=>Object.keys(P.MAT).find(k=>P.MAT[k]===mat);
