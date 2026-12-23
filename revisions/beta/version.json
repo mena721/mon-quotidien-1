@@ -1,7 +1,17 @@
 {
- "v": "3.19",
- "build": "20261223015619",
+ "v": "3.20",
+ "build": "20261223231618",
  "notes": [
+  {
+   "b": "20261223231618",
+   "v": "3.20",
+   "t": "Partiels : « À rattraper » a une version courte, avec l'essentiel de chaque séance (45 min au lieu de 1h30)"
+  },
+  {
+   "b": "20261223231618",
+   "v": "3.20",
+   "t": "Partiels : répartir le rattrapage en version courte respecte les 2h maximum par jour"
+  },
   {
    "b": "20261223015619",
    "v": "3.19",
