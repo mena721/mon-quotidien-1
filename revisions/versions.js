@@ -2,6 +2,14 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "6.13",
+   "d": "2026-12-23",
+   "n": [
+    "Partiels : planning réorganisé à partir du 23 décembre, lundi et mardi sont reportés et rien n'est supprimé",
+    "Partiels : l'annale 2022 est aussi dans la page « exercices du jour »"
+   ]
+  },
+  {
    "v": "6.12",
    "d": "2026-12-22",
    "n": [

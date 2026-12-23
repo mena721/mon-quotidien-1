@@ -89,7 +89,7 @@ c:`<p>C’est le <b>tri à bulles</b>, dans l’ordre croissant. Il compare les 
 <ul><li>i = 0, j = 0 : 3 &gt; 1, échange, <code>[1, 3, 2]</code></li><li>i = 0, j = 1 : 3 &gt; 2, échange, <code>[1, 2, 3]</code></li><li>Ensuite, plus aucun échange.</li></ul>
 <p>La fonction renvoie <b>None</b>, car il n’y a pas de <code>return</code> : elle modifie la liste sur place.</p>
 <p class="pi">Le piège : <code>l = mafonction(l)</code> remplace la liste par None. C’est pareil avec <code>l = l.sort()</code>.</p>`},
-{n:'Compte à rebours et tranches (exos 8 et 10)',min:15,
+{n:'Bonus facultatif : compte à rebours et tranches (exos 8 et 10)',min:15,
 e:`<ol><li>Pour <code>start = 3</code>, afficher <code>3 2 1 GO!</code> sur une ligne.</li>
 <li>Avec <code>my_list = [0, 1, 2, 3, 4]</code>, créer : <code>l1</code>, la liste suivie de la liste à l’envers ; <code>l2</code>, 3 fois les trois premiers éléments ; <code>l3</code>, les éléments dont l’indice est multiple de 3.</li></ol>`,
 c:`<p><b>1.</b></p>${py(`for i in range(start, 0, -1):
@@ -101,7 +101,7 @@ l2 = my_list[:3] * 3
 # [0, 1, 2, 0, 1, 2, 0, 1, 2]
 l3 = my_list[::3]
 # [0, 3]`)}`},
-{n:'Dictionnaires et ensembles (exos 15 à 18)',min:20,
+{n:'Bonus facultatif : dictionnaires et ensembles (exos 15 à 18)',min:20,
 e:`<ol><li>Créer <code>my_dict</code> avec les clés "pi" (3.14), "mot" ("mot"), "nombre" (42) et "liste" ([1, 2, 3]).</li>
 <li>Lire un mot. Si c’est une clé, afficher « &lt;mot&gt; vaut &lt;valeur&gt; dans my_dict », sinon « &lt;mot&gt; n’est pas une cle de my_dict ».</li>
 <li>Ajouter la clé "hello" ("world"), mettre "nombre" à "0", supprimer "pi".</li>
@@ -1073,3 +1073,12 @@ c:R`<p><b>1.</b> $0<f_\lambda\le1$, et $\int f_\lambda^p=\int e^{-p\lambda x^2}d
 ]}
 });
 }
+/* Les séances suivent plan.js : si le planning bouge, chaque page « exercices du jour » se refait toute seule.
+   Un exercice de exos.js (question par question, avec indice) est mis au même format. */
+if(window.PLAN2){
+  const S={};for(const j of Object.values(window.JOURS))for(const s of j.s)S[s.id]=s;
+  const e=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const H=t=>t.split(/(~~~[\s\S]+?~~~|\$\$[\s\S]+?\$\$)/).map(b=>b.startsWith('~~~')?`<pre tabindex="0">${e(b.slice(3,-3).trim())}</pre>`:b.startsWith('$$')?b:b.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.split(/(\$[^$]+\$)/).map(p=>p[0]==='$'?p:e(p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')).join('')+'</p>').join('')).join('');
+  for(const [id,x] of Object.entries(window.EXOS||{})){const k=PLAN2.tasks.find(t=>t.id===id);if(k&&!S[id])S[id]={id,src:x.t+' ('+x.m+')',no:x.no||'',ex:x.q.map(([q,i,c,g],n)=>({n:'Question '+(n+1),min:Math.max(1,Math.round(k.min/x.q.length)),e:(n?'':H(x.intro))+H(q)+(g||'')+`<details><summary>Indice</summary>${H(i)}</details>`,c:H(c)}))}}
+  const J={};for(const d of PLAN2.days){const s=d.t.map(t=>S[t[0]]).filter(Boolean);if(s.length)J[d.d]={t:d.ti||'Exercices du jour',s}}
+  window.JOURS=J}

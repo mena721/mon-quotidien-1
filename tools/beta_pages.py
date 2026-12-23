@@ -90,7 +90,10 @@ def build():
             t = (B / d / u).resolve()
             if not t.exists():
                 raise SystemExit(f'{page} : lien cassé {u}')
-    days = sorted(set(re.findall(r"['\"](20\d\d-\d\d-\d\d)['\"]\s*:\s*\{", (R / 'partiels/jours.js').read_text() + (R / 'partiels/vacances.js').read_text())) | set(re.findall(r"JOURS\[['\"](20\d\d-\d\d-\d\d)", (R / 'partiels/vacances.js').read_text())))
+    # jours du planning qui ont au moins une séance préparée (jours.js, vacances.js ou exos.js)
+    P = {n: (R / f'partiels/{n}.js').read_text() for n in ('plan', 'jours', 'vacances', 'exos')}
+    ready = set(re.findall(r"\bid:'(\w+)'", P['jours'] + P['vacances'])) | set(re.findall(r"^(\w+):\{t:'", P['exos'], re.M))
+    days = [m[1] for m in re.finditer(r"\{d:'([\d-]+)'(.*?)(?=\n\{d:'|\n\]\};)", P['plan'], re.S) if set(re.findall(r"\['(\w+)',", m[2])) & ready]
     (B / 'jdays.js').write_text('/* jours qui ont une page « exercices corrigés » (généré par tools/beta_pages.py) */\nwindow.JDAYS=' + json.dumps(days) + ';\n')
     return days
 def files():
