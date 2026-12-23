@@ -1,7 +1,17 @@
 {
- "v": "3.18",
- "build": "20261222201336",
+ "v": "3.19",
+ "build": "20261223015619",
  "notes": [
+  {
+   "b": "20261223015619",
+   "v": "3.19",
+   "t": "Partiels : planning réorganisé à partir du 23 décembre, lundi et mardi sont reportés et rien n'est supprimé"
+  },
+  {
+   "b": "20261223015619",
+   "v": "3.19",
+   "t": "Partiels : l'annale 2022 est aussi dans la page « exercices du jour »"
+  },
   {
    "b": "20261222201336",
    "v": "3.18",
