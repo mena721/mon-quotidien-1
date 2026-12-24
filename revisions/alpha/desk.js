@@ -248,7 +248,7 @@ function fill(v){$$('[data-v]',v).forEach(i=>i.style.setProperty('--v',i.dataset
 /* entrée : la première fois, une courte cascade ; ensuite l'écran est affiché tout de suite, avec un simple fondu.
    Tout est lisible dès la première image : rien ne part d'une opacité nulle au-delà de 0,15 s. */
 const seen=new Set();
-function enter(v,wait=0){if(window.REVA?.enter(v,wait>0,fill,mv,!!fcur)){seen.add(v.id);return}
+function enter(v,wait=0){if(window.REVA?.enter(v,wait,fill,mv,!!fcur)){seen.add(v.id);return}
   if(RM()){fill(v);return}
   const k=v.id;if(MOB()&&wait){fill(v);[...v.children].slice(0,5).forEach((c,i)=>anim(c,[{transform:`translateY(${50+i*22}px)`},{transform:'none'}],{duration:620,delay:wait+40,easing:EZ,fill:'backwards'}));return}
   if(MOB()){fill(v);const x=mv==='push'?'34%':mv==='pop'?'-22%':mv*26+'px';anim(v,mv==='pop'&&fcur?[{transform:`translateX(${x})`},{transform:'none'}]:[{opacity:.25,transform:`translateX(${x})`},{opacity:1,transform:'none'}],{duration:mv?280:180,easing:EZ});return}
@@ -494,7 +494,7 @@ addEventListener('resize',()=>{if(on){scale();if(wasM!==MOB()){wasM=!wasM;for(co
 
 /* écran d'ouverture : le logo se dessine, rejoint la barre, puis le tableau de bord s'ouvre en cercle */
 const INTRO=MOB()?760:1080;
-function splash(){if(window.REVA)return;
+function splash(){window.REVSPL=performance.now();
   const s=document.createElement('div');s.id='dkspl';s.innerHTML=`<div class="m"><div class="lo">${LOGO}</div><span class="ser">Mes révisions</span></div>`;document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';
   /* téléphone : le logo se dessine, puis le rideau se lève (un seul déplacement, donc fluide) */
   if(MOB()){s.classList.add('tel');const end=()=>s.remove();s.addEventListener('pointerdown',end);

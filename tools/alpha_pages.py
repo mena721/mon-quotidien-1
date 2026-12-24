@@ -28,11 +28,11 @@ def build(build_id):
                 s = swap(s, "'dk-spl'", "'dk-spl-a'")
                 s = swap(s, '<script src="alpha.js"></script>', '<script src="son.js"></script>\n<script src="mois.js"></script>\n<script src="alpha.js"></script>')
             d.write_text(s)
-        elif r.name in ('desk.js', 'desk.css', 'theme.js', 'manifest.json', 'sw.js') and len(r.parts) == 1:
+        elif r.name in ('desk.js', 'theme.js', 'manifest.json', 'sw.js') and len(r.parts) == 1:
             s = f.read_text()
             if r.name == 'desk.js':
-                s = swap(s, 'function enter(v,wait=0){', 'function enter(v,wait=0){if(window.REVA?.enter(v,wait>0,fill,mv,!!fcur)){seen.add(v.id);return}')
-                s = swap(s, 'function splash(){', 'function splash(){if(window.REVA)return;')
+                s = swap(s, 'function enter(v,wait=0){', 'function enter(v,wait=0){if(window.REVA?.enter(v,wait,fill,mv,!!fcur)){seen.add(v.id);return}')
+                s = swap(s, 'function splash(){', 'function splash(){window.REVSPL=performance.now();')
                 s = swap(s, "else if(!fcur&&k===h.cur())scrollTo({top:0,behavior:RM()?'auto':'smooth'});", "else if(!fcur&&k===h.cur()){if(scrollY>90||RM())scrollTo({top:0,behavior:RM()?'auto':'smooth'});else{scrollTo(0,0);REVA.replay(view(k),fill)}}")
                 s = swap(s, 'dk-spl\'', "dk-spl-a'", 2)
                 s = swap(s, "'dk-pause'", "'dk-alpha'", 2)
@@ -48,10 +48,6 @@ def build(build_id):
                 s = swap(s, 'Version bêta, en pause : les bugs ne sont pas corrigés pour le moment.', 'Version alpha : un essai, avec plus d’animations.')
                 s = swap(s, 'Tu es sur la version bêta', 'Tu es sur la version alpha')
                 s = swap(s, 'Elle est en pause : si un bug apparaît, il ne sera pas corrigé pour le moment. En cas de souci, passe sur la version actuelle, tes données suivent.', 'C’est la bêta avec plus d’animations, pour essayer. Touche « Accueil » quand tu y es déjà pour revoir l’écran se construire.')
-            elif r.name == 'desk.css':
-                s, n = re.subn(r'html\.dk-boot\{background:[^}]*\}', '', s)
-                if n != 1:
-                    raise SystemExit('desk.css : dk-boot a changé')
             elif r.name == 'theme.js':
                 s = re.sub(r"REV_VERSION='[^']*'", f"REV_VERSION='{VER()}'", s, count=1)
                 s = re.sub(r"REV_BUILD='[^']*'", f"REV_BUILD='{build_id}'", s, count=1)

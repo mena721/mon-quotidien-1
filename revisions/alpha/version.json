@@ -1,7 +1,12 @@
 {
  "v": "0.1",
- "build": "20261224203517",
+ "build": "20261224223859",
  "notes": [
+  {
+   "b": "20261224223859",
+   "v": "0.1",
+   "t": "L'intro avec le logo est de retour à l'ouverture, puis l'accueil se construit"
+  },
   {
    "b": "20261224203517",
    "v": "0.1",

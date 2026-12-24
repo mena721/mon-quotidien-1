@@ -1,5 +1,5 @@
 /* Alpha : la bêta, avec des écrans qui se construisent morceau par morceau. Chargé juste avant desk.js, dans la coquille et dans chaque page.
-   Ouverture : la barre, le titre mot par mot, les cartes d'abord vides avec un reflet, puis leur contenu ligne par ligne, les barres et les chiffres.
+   Ouverture : le logo se dessine (l'intro de la bêta), puis la barre, le titre mot par mot, les cartes d'abord vides avec un reflet, puis leur contenu ligne par ligne, les barres et les chiffres.
    Changement d'onglet : la même chose en très court. Toucher « Accueil » (ou le logo) quand on y est déjà : tout se démonte et se reconstruit.
    Rien ne bloque : toucher l'écran termine l'animation. Seuls la position, la taille et l'opacité bougent. */
 (function(){
@@ -44,19 +44,20 @@ function count(e,d,t=700){const n=e.textContent.trim();if(!/^\d{1,4}$/.test(n)||
 const rows=c=>[...c.children].filter(e=>!e.classList.contains('agh')).flatMap(e=>e.matches('.nl2,.gd,.clx,.nl,.ths,.mts,.pls,.sg')?[...e.children]:[e]).filter(vis);
 const cards=v=>{const l=$$('[data-in],.mpg>.pgt,.mqk>.mt,.gc,.mmore,.bnt',v).filter(e=>e.offsetParent&&!e.matches('.mpg')&&vis(e)&&!e.querySelector('[data-in]'));return l.sort((a,b)=>{const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return p.top-q.top+(p.left-q.left)*.55})};
 
-function bar(d){
+function bar(d,fix){
   const b=document.getElementById('dkbar');if(!b)return;const m=MOB();
-  an(b,[{translate:m?'0px 130%':'-140% 0px',opacity:0},{translate:'0px 0px',opacity:1}],{duration:620,delay:d});
-  $$('.lg,.dki',b).filter(e=>e.offsetParent).forEach((e,i)=>an(e,[{scale:'.2',opacity:0},{scale:'1',opacity:1}],{duration:460,delay:d+170+i*(m?55:42)}));
+  /* ordinateur : le logo de l'intro va se poser dans la barre, elle reste donc en place */
+  if(!fix)an(b,[{translate:m?'0px 130%':'-140% 0px',opacity:0},{translate:'0px 0px',opacity:1}],{duration:620,delay:d});
+  $$(fix?'.dki':'.lg,.dki',b).filter(e=>e.offsetParent).forEach((e,i)=>an(e,[{scale:'.2',opacity:0},{scale:'1',opacity:1}],{duration:460,delay:d+170+i*(m?55:42)}));
   const l=document.getElementById('dkel');if(l?.offsetParent!==null&&l)inn(l,d+500,{y:20,s:.6});
   const p=b.querySelector('.dkin,.lz');if(p)an(p,[{scale:'0'},{scale:'1'}],{duration:480,delay:d+150});
 }
 function zero(v){const z=$$('[data-v],[data-off]',v);z.forEach(i=>{i.style.transition='none';if(i.dataset.v)i.style.setProperty('--v',0);else i.style.strokeDashoffset=100});void v.offsetWidth;z.forEach(i=>i.style.transition='')}
 /* construction complète */
-function build(v,fill,withBar){
+function build(v,fill,withBar,W=0){
   stop();R.classList.remove('aboot');const C=cards(v),G=C.map(c=>c.matches('.mt,.gc,.mmore,.bnt,[data-flat]')?null:ghost(c)),RW=C.map(rows);zero(v);busy=true;
-  onEnd=()=>{fill(v);if(cut)window.REVMOIS?.still()};if(withBar)bar(0);{const m=C.findIndex(c=>c.id==='m-mo');window.REVMOIS?.play(m<0?600:(withBar?190:40)+Math.min(m,9)*85+560)}
-  const T0=withBar?190:40;let end=0;
+  onEnd=()=>{fill(v);if(cut)window.REVMOIS?.still()};if(withBar)bar(W,W&&!MOB());{const m=C.findIndex(c=>c.id==='m-mo');window.REVMOIS?.play(W+(m<0?600:(withBar?190:40)+Math.min(m,9)*85+560))}
+  const T0=W+(withBar?190:40);let end=0;
   C.forEach((c,i)=>{
     const d=T0+Math.min(i,9)*85,g=G[i],hero=c.matches('.hero2'),hold=g?hero?250:430:60;
     inn(c,d,{y:34,s:.965,t:620});if(g)lay(g,d,hold);
@@ -67,7 +68,7 @@ function build(v,fill,withBar){
     if(g){RW[i].forEach((e,j)=>{const q=d+hold+Math.min(j,8)*72;inn(e,q,{x:e.matches('.se,.nr,a')?36:0,y:e.matches('.se,.nr,a')?0:14,t:580});const s=e.querySelector?.('.sy,.ckb');$$('.ckb,.sy',e).forEach(x=>an(x,[{scale:'.2'},{scale:'1'}],{duration:480,delay:q+110}))});$$('.nb b',c).forEach(e=>count(e,d+hold+60));end=Math.max(end,d+hold+650+RW[i].length*72)}
     else end=Math.max(end,d+640);
   });
-  later(()=>fill(v),Math.min(end,1500)-420);later(stop,end+60);
+  later(()=>fill(v),Math.min(end,W+1500)-420);later(stop,end+60);
 }
 /* même idée, en très court, quand on change d'onglet */
 function quick(v,fill){
@@ -95,7 +96,7 @@ function slide(w,a){const b=w.querySelector('[aria-pressed=true]');if(!b||RM())r
 if(!window.REVFRAME){
   window.REVA={build,quick,replay,pop,stop,get busy(){return busy},
     /* appelé par desk.js à la place de son entrée habituelle ; « faux » : garder l'habituelle */
-    enter(v,boot,fill,mv,framed){if(RM())return false;if(boot){build(v,fill,true);return true}if(mv==='pop'||mv==='push'||framed)return false;quick(v,fill);return true}};
+    enter(v,boot,fill,mv,framed){if(RM())return false;if(boot){build(v,fill,true,Math.max(0,(window.REVSPL?REVSPL+boot-performance.now():boot)+(MOB()?120:60)));return true}if(mv==='pop'||mv==='push'||framed)return false;quick(v,fill);return true}};
   document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ck]');if(b){const q=b.getBoundingClientRect(),id=b.dataset.ck;requestAnimationFrame(()=>{if(document.querySelector(`[data-ck="${id}"][aria-pressed=true]`))pop(q.left+q.width/2,q.top+q.height/2)})}
     const d=e.target.closest?.('#d-wks [data-d]');if(d){const w=d.parentElement,o=w.querySelector('[aria-pressed=true]')?.getBoundingClientRect();if(o)requestAnimationFrame(()=>slide(w,o))}},true);
   return}
