@@ -1,7 +1,7 @@
 /* Historique des versions, le même dans la version actuelle et dans la bêta : une version par écran, rien à faire défiler.
    REVHIST.open() l'affiche ; les textes viennent de versions.js, tenu à jour par tools/ship.py. */
 (function(){
-const SRC=document.currentScript.src,ROOT=new URL('./',SRC).href,BETA=!!window.REV_BETA,HERE=BETA?'beta':'normal';
+const SRC=document.currentScript.src,ROOT=new URL('./',SRC).href,BETA=!!window.REV_BETA,HERE=window.REV_ALPHA?'alpha':BETA?'beta':'normal';
 const add=(d,u)=>new Promise((ok,ko)=>{const s=d.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;d.head.append(s)});
 /* page affichée dans un cadre de la bêta : la fenêtre s'ouvre sur tout l'écran, pas seulement dans le cadre */
 if(window.REVFRAME){window.REVHIST={open:async()=>{if(!parent.REVHIST)await add(parent.document,SRC);parent.REVHIST.open()}};return}
@@ -42,12 +42,13 @@ li b{display:block;font-size:13px;font-weight:650;color:var(--a);line-height:1.4
 @media (max-width:700px){.o{place-items:end center}
  .d{width:100%;height:min(640px,86vh);height:min(640px,86dvh);grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);border-radius:28px 28px 0 0;transform:translateY(60px)}
  .h{padding:14px 10px 10px 20px;gap:8px;border:0}h2{font-size:19px}.t button{padding:0 13px}
+ .h{gap:8px}h2{font-size:18px;white-space:nowrap}.t button{padding:0 11px;font-size:14px}
  .v{grid-row:auto;flex-direction:row;gap:6px;overflow:auto hidden;padding:4px 20px 12px;border:0;border-bottom:1px solid var(--l);scrollbar-width:none}.v::-webkit-scrollbar{display:none}
  .v button{background:var(--s);padding:0 16px;min-height:44px;align-items:center;border-radius:99px}.v small{display:none}
  .c{padding:20px 20px 16px}.n strong{font-size:44px}.f{grid-column:1;padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 10px)}}
 @media (prefers-reduced-motion:reduce){.o,.d{transition:none}}
 </style><div class="o"><div class="d" role="dialog" aria-modal="true" aria-label="Historique des versions">
-<div class="h"><h2>Quoi de neuf</h2><div class="t"><button data-t="normal">Actuelle</button><button data-t="beta">Bêta</button></div><button class="x" aria-label="Fermer">${AR('M6 6l12 12M18 6L6 18')}</button></div>
+<div class="h"><h2>Quoi de neuf</h2><div class="t"><button data-t="normal">Actuelle</button><button data-t="beta">Bêta</button><button data-t="alpha">Alpha</button></div><button class="x" aria-label="Fermer">${AR('M6 6l12 12M18 6L6 18')}</button></div>
 <div class="v" aria-label="Versions"></div><div class="c" tabindex="-1" aria-live="polite"></div>
 <div class="f"><button data-g="-1">${AR(L)}Plus récente</button><span></span><button data-g="1">Plus ancienne${AR(R)}</button></div></div></div>`;
   const O=Q.querySelector('.o');
@@ -76,7 +77,10 @@ function draw(dir){
 }
 async function open(){
   if(!window.REV_VERSIONS)try{await add(document,ROOT+'versions.js')}catch(e){}
-  if(!host)build();from=document.activeElement;tab=HERE;i=0;Q.querySelector('.v').dataset.k='';draw();
+  if(!host)build();
+  /* styles en verre : la fenêtre reste opaque, pour qu'on puisse lire */
+  {const c=document.documentElement.classList,o=Q.querySelector('.o');c.contains('lg')?o.style.setProperty('--p',c.contains('lgv')?'light-dark(#e3f1ea,#10251e)':'light-dark(#efe9e4,#211c19)'):o.style.removeProperty('--p')}
+  from=document.activeElement;tab=HERE;i=0;Q.querySelector('.v').dataset.k='';draw();
   void host.offsetWidth;Q.querySelector('.o').classList.add('on');Q.querySelector('.x').focus({preventScroll:true});
 }
 function shut(){Q.querySelector('.o').classList.remove('on');from?.focus?.({preventScroll:true})}

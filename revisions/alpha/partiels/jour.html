@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!-- Page générée par tools/beta_pages.py à partir de revisions/partiels/jour.html : ne pas modifier ici -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>(alpha) Exercices du jour · Partiels</title>
+<meta name="claude:search" content="Page d'exercices corrigés pour une journée de révision en français : notions à savoir, énoncés, corrigés détaillés à ouvrir et QCM, avec les formules en LaTeX. On passe d'un jour à l'autre et on coche chaque séance faite.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f0e8">
+<script src="../theme.js"></script>
+<script src="../sync-config.js"></script>
+<script src="../sync.js" defer></script>
+<link rel="stylesheet" href="../../lib/katex/katex.min.css">
+<script src="../../lib/katex/katex.min.js"></script>
+<script src="../cours/map.js"></script>
+<script src="../../partiels/data.js"></script>
+<script src="../../partiels/plan.js"></script>
+<script src="../../partiels/exos.js"></script>
+<script src="../../partiels/jours.js"></script>
+<script src="../../partiels/vacances.js"></script>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f0e8,#0d0c10);--card:light-dark(#fffdf9,#17151b);--ink:light-dark(#1a1720,#efebe3);--mute:light-dark(#6f6876,#9a93a2);
+  --line:light-dark(#e6dfd2,#2a2630);--soft:light-dark(#ece6da,#1f1c24);--gold:#c99a3a;--ok:light-dark(#1f7f4c,#5fd39a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow-x:clip}
+:focus-visible{outline:2.5px solid var(--gold);outline-offset:2px;border-radius:8px}
+.wrap{max-width:780px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.top{display:flex;justify-content:space-between;gap:12px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.top a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;font-weight:650}
+h1{margin:10px 0 4px;font-size:clamp(28px,7vw,38px);line-height:1.1;letter-spacing:-.02em}
+.lead{margin:0 0 14px;color:var(--mute)}
+nav{display:grid;gap:6px;margin:0 0 14px}
+nav a{display:flex;align-items:center;gap:10px;min-height:46px;padding:9px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;line-height:1.3}
+nav a:before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+nav a span{flex:1}nav a small{color:var(--mute);font-size:14px;white-space:nowrap}
+button{font:inherit;font-weight:650;color:inherit;cursor:pointer;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+section{margin-top:38px;scroll-margin-top:12px}
+h2{margin:0;font-size:25px;line-height:1.2;letter-spacing:-.01em;color:var(--c)}
+.su{margin:4px 0 0}
+.src{margin:6px 0 14px;font-size:14.5px;color:var(--mute);line-height:1.45}
+.no,.ex{border-radius:18px;background:var(--card);border:1px solid var(--line);padding:16px;margin-top:12px}
+h3{margin:0 0 8px;font-size:18.5px;line-height:1.3}
+h3 small{display:block;font-size:14px;font-weight:500;color:var(--mute);margin-top:2px}
+p{margin:0 0 10px}ul,ol{margin:0 0 10px;padding-left:1.35em}li{margin:5px 0}
+h4{margin:14px 0 4px;font-size:16px;line-height:1.35;color:var(--c)}h3+h4{margin-top:4px}
+.no>:last-child,.co>:last-child{margin-bottom:0}
+.katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;padding:3px 0}
+.katex{font-size:1.1em}
+code{font:14.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);border-radius:6px;padding:2px 6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+pre{margin:4px 0 12px;padding:11px 10px;border-radius:12px;background:var(--soft);font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+svg[role=img]{display:block;width:100%;max-width:440px;margin:0 auto 10px}
+.tw{overflow-x:auto;margin:0 0 12px}table{border-collapse:collapse;font-size:15px;line-height:1.4;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{font-weight:650;color:var(--mute)}td:first-child{white-space:nowrap}
+.sx th,.sx td{padding:7px 3px;text-align:center}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ok);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"+";width:22px;font-size:22px;font-weight:500;line-height:1}details[open]>summary:before{content:"−"}
+.pi{background:color-mix(in srgb,var(--gold) 15%,transparent);border-radius:12px;padding:10px 12px}
+.q{padding:14px 0;border-top:1px solid var(--line)}.q:first-of-type{border-top:0;padding-top:4px}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;line-height:1.4}
+.q input,.fin input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--ok)}
+.q li.v{font-weight:650}
+.fin{display:flex;gap:12px;align-items:center;margin-top:12px;min-height:48px;font-weight:650;cursor:pointer}
+</style>
+<link rel="stylesheet" href="../../halo.css">
+<link rel="stylesheet" href="../desk.css">
+<script>REVSUB()</script>
+</head>
+<body class="halo pg-part">
+<script src="../alpha.js"></script>
+<script src="../desk.js"></script>
+<div class="wrap">
+  <div class="top"><a href="index.html">‹ Partiels</a><a id="autre" hidden></a></div>
+  <main id="app"></main>
+</div>
+<script>
+{
+const P=window.PLAN2,J=window.JOURS,D=window.PARTIELS,$=s=>document.querySelector(s);
+const COL={methodes:'light-dark(#b8431f,#f08a66)',fourier:'light-dark(#3b5bdb,#93a8ff)',bdd:'light-dark(#0b756b,#4fc9bb)',python:'light-dark(#2f7d32,#7ccb80)',structures:'light-dark(#8a5a14,#d9a860)',optimisation:'light-dark(#b0307a,#ec83bd)',marches:'light-dark(#6a3fc4,#b79bff)',eco:'light-dark(#4f7f1f,#a5d070)'};
+const SN=id=>D.S.find(s=>s.id===id)?.n||id;
+/* $$…$$ et $…$ deviennent des formules ; le reste est du HTML écrit dans jours.js */
+const tex=(s,d)=>katex.renderToString(s,{displayMode:d,throwOnError:false});
+const M=h=>h.split(/(<pre[\s\S]+?<\/pre>|<code>.+?<\/code>|\$\$[\s\S]+?\$\$|\$[^$]+?\$)/).map((x,i)=>i%2?(x[0]==='<'?x:x.startsWith('$$')?tex(x.slice(2,-2),true):tex(x.slice(1,-1),false)):x.replace(/ ([?:;!»])/g,'\u00a0$1').replace(/« /g,'«\u00a0')).join('');
+/* sur téléphone, une formule trop large est réduite pour tenir ; au-delà, elle défile */
+const fit=()=>document.querySelectorAll('.katex-display').forEach(e=>{e.style.fontSize='';const w=e.clientWidth,s=e.scrollWidth;if(w&&s>w+1)e.style.fontSize=Math.max(.68,w/s*.98)+'em'});
+const fd=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const pad=n=>String(n).padStart(2,'0'),n0=new Date(),TODAY=`${n0.getFullYear()}-${pad(n0.getMonth()+1)}-${pad(n0.getDate())}`;
+const days=Object.keys(J).sort();
+
+/* bêta : corrigés fabriqués à l'ouverture */
+const lcF=[];const later=f=>`<i data-lc="${lcF.push(f)-1}"></i>`;
+document.addEventListener('toggle',e=>{if(e.target.open)e.target.querySelectorAll(':scope>div>[data-lc]').forEach(i=>{const t=document.createElement('template');t.innerHTML=lcF[i.dataset.lc]();i.replaceWith(t.content)})},true);
+const corr=h=>`<details><summary>Corrigé</summary><div class="co">${h}</div></details>`;
+const qcm=l=>l.map(([q,o,w],i)=>`<div class="q"><p><b>${i+1}.</b> ${M(q)}</p>${o.map(([t])=>`<label><input type="checkbox">${t}</label>`).join('')}
+  ${corr(`<p>À cocher :</p><ul>${o.filter(x=>x[1]).map(x=>`<li class="v">${x[0]}</li>`).join('')}</ul><p>${M(w)}</p>`)}</div>`).join('');
+
+function draw(){
+  let d=location.hash.slice(1);
+  if(!J[d])d=J[TODAY]?TODAY:days.find(x=>x>TODAY)||days[days.length-1];
+  const day=J[d],S=day.s.map(s=>({...s,k:P.tasks.find(t=>t.id===s.id)})),st=P.load().k;
+  const tot=S.reduce((a,s)=>a+s.k.min,0),nx=days[days.indexOf(d)+1],pv=days[days.indexOf(d)-1],o=nx||pv,a=$('#autre');
+  a.hidden=!o;if(o){a.href='#'+o;a.textContent=nx?cap(fd(nx))+' ›':'‹ '+cap(fd(pv))}
+  document.title=cap(fd(d))+' · Exercices corrigés';
+  $('#app').innerHTML=`<h1>${cap(fd(d))}</h1><p class="lead">${day.t}. ${P.hm(tot)}.</p>
+  <nav aria-label="Séances du jour">${S.map(s=>`<a style="--c:${COL[s.k.sid]}" href="#${d}" data-go="s-${s.id}"><span>${SN(s.k.sid)} : ${s.ex.length} exercice${s.ex.length>1?'s':''}</span><small>${P.hm(s.k.min)}</small></a>`).join('')}</nav>
+  <button id="tout">Ouvrir tous les corrigés</button>`+
+  S.map(s=>`<section id="s-${s.id}" style="--c:${COL[s.k.sid]}"><h2>${SN(s.k.sid)}</h2><p class="su">${s.k.t} (${P.hm(s.k.min)})</p><p class="src">${s.src}</p>${window.COURST?.[s.id]?`<a class="czl" href="../cours/index.html#t-${s.id}"><span>Relire le cours<small>L’essentiel, en version condensée</small></span>→</a>`:''}
+   <div class="no"><h3>À savoir : tout pour faire les exos</h3>${M(s.no)}</div>
+   ${s.ex.map((x,i)=>`<article class="ex"><h3>${s.ex.length>1?`Exercice ${i+1}. `:''}${x.n}<small>${x.min} min</small></h3>${x.qcm?qcm(x.qcm):M(x.e)+corr(later(()=>M(x.c)))}</article>`).join('')}
+   <label class="fin"><input type="checkbox" data-id="${s.id}"${P.done(st,s.id,D)?' checked':''}>Séance faite</label></section>`).join('');
+  $('#tout').onclick=e=>{const l=[...document.querySelectorAll('details')],op=l.some(x=>!x.open);l.forEach(x=>x.open=op);e.target.textContent=op?'Fermer tous les corrigés':'Ouvrir tous les corrigés'}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();document.getElementById(a.dataset.go).scrollIntoView({behavior:window.REVUI?.reduced()?'auto':'smooth'})});
+document.addEventListener('change',e=>{const id=e.target.dataset.id;if(id)P.set('p2:'+id,e.target.checked)});
+/* une synchro ou un retour arrière met seulement les cases à jour, sans refermer les corrigés */
+const ticks=()=>{const st=P.load().k;document.querySelectorAll('[data-id]').forEach(i=>i.checked=P.done(st,i.dataset.id,D))};
+addEventListener('revsync:updated',ticks);addEventListener('pageshow',ticks);
+document.addEventListener('toggle',fit,true);addEventListener('resize',fit);addEventListener('load',fit);document.fonts?.ready.then(fit);
+addEventListener('hashchange',()=>{draw();fit();scrollTo(0,0)});
+draw();fit();
+}
+</script>
+<script src="../cote.js"></script>
+</body>
+</html>

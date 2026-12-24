@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Fabrique l'alpha : la dernière bêta, plus la couche d'animations de tools/alpha/alpha.js. Lancé tout seul par ship.py.
+revisions/alpha est entièrement généré : ne rien y modifier à la main."""
+import json, pathlib, re, shutil
+T = pathlib.Path(__file__).resolve().parent
+R = T.parent / 'revisions'
+B, A = R / 'beta', R / 'alpha'
+VER = lambda: (T / 'alpha' / 'version.txt').read_text().strip()
+def swap(s, a, b, n=1):
+    if s.count(a) != n:
+        raise SystemExit(f'la bêta a changé, revoir tools/alpha_pages.py ({s.count(a)} fois) : ' + a)
+    return s.replace(a, b)
+def build(build_id):
+    keep = (A / 'version.json').read_text() if (A / 'version.json').exists() else None
+    want = set()
+    for f in sorted(B.rglob('*')):
+        r = f.relative_to(B)
+        if not f.is_file() or 'src' in r.parts or r.name == 'version.json':
+            continue
+        want.add(r); d = A / r; d.parent.mkdir(parents=True, exist_ok=True)
+        if f.suffix == '.html':
+            s = f.read_text()
+            s, n = re.subn(r'<script src="((?:\.\./)?)desk\.js"( defer)?></script>', r'<script src="\1alpha.js"\2></script>\n\g<0>', s)
+            if n != 1:
+                raise SystemExit(f'{r} : desk.js introuvable')
+            s = s.replace('(bêta)', '(alpha)').replace('Révisions β', 'Révisions α').replace('</span> bêta</p>', '</span> alpha</p>')
+            if r.as_posix() == 'index.html':
+                s = swap(s, "'dk-spl'", "'dk-spl-a'")
+            d.write_text(s)
+        elif r.name in ('desk.js', 'desk.css', 'theme.js', 'manifest.json', 'sw.js') and len(r.parts) == 1:
+            s = f.read_text()
+            if r.name == 'desk.js':
+                s = swap(s, 'function enter(v,wait=0){', 'function enter(v,wait=0){if(window.REVA?.enter(v,wait>0,fill,mv,!!fcur)){seen.add(v.id);return}')
+                s = swap(s, 'function splash(){', 'function splash(){if(window.REVA)return;')
+                s = swap(s, "else if(!fcur&&k===h.cur())scrollTo({top:0,behavior:RM()?'auto':'smooth'});", "else if(!fcur&&k===h.cur()){if(scrollY>90||RM())scrollTo({top:0,behavior:RM()?'auto':'smooth'});else{scrollTo(0,0);REVA.replay(view(k),fill)}}")
+                s = swap(s, 'dk-spl\'', "dk-spl-a'", 2)
+                s = swap(s, "'dk-pause'", "'dk-alpha'", 2)
+                s = swap(s, "'Bêta '+window.REV_VERSION", "'Alpha '+window.REV_VERSION")
+                s = swap(s, 'Version bêta, en pause : les bugs ne sont pas corrigés pour le moment.', 'Version alpha : un essai, avec plus d’animations.')
+                s = swap(s, 'Tu es sur la version bêta', 'Tu es sur la version alpha')
+                s = swap(s, 'Elle est en pause : si un bug apparaît, il ne sera pas corrigé pour le moment. En cas de souci, passe sur la version actuelle, tes données suivent.', 'C’est la bêta avec plus d’animations, pour essayer. Touche « Accueil » quand tu y es déjà pour revoir l’écran se construire.')
+            elif r.name == 'desk.css':
+                s, n = re.subn(r'html\.dk-boot\{background:[^}]*\}', '', s)
+                if n != 1:
+                    raise SystemExit('desk.css : dk-boot a changé')
+            elif r.name == 'theme.js':
+                s = re.sub(r"REV_VERSION='[^']*'", f"REV_VERSION='{VER()}'", s, count=1)
+                s = re.sub(r"REV_BUILD='[^']*'", f"REV_BUILD='{build_id}'", s, count=1)
+                s = swap(s, 'window.REV_BETA=true;', 'window.REV_BETA=true;window.REV_ALPHA=true;')
+                s = swap(s, "SEEN='rev-seen',POS='rev-pos'", "SEEN='rev-seen-a',POS='rev-pos-a'")
+            elif r.name == 'manifest.json':
+                s = s.replace('(bêta)', '(alpha)').replace('Révisions β', 'Révisions α')
+            else:
+                s = s.replace('/* Bêta 3.8', '/* Alpha, sur la base de la bêta 3.8')
+                s = s.replace("'revb-", "'reva-")
+                s = re.sub(r"const C='[^']*'", f"const C='reva-{build_id}'", s, count=1)
+                s = swap(s, '"desk.js",', '"alpha.js", "desk.js", "../beta/cours/map.js", "../beta/cours/data.js",')
+            d.write_text(s)
+        else:
+            shutil.copyfile(f, d)
+    shutil.copyfile(T / 'alpha' / 'alpha.js', A / 'alpha.js'); want.add(pathlib.Path('alpha.js'))
+    j = json.loads(keep) if keep else {'notes': []}
+    (A / 'version.json').write_text(json.dumps({'v': VER(), 'build': build_id, 'notes': j['notes']}, ensure_ascii=False, indent=1) + '\n')
+    want.add(pathlib.Path('version.json'))
+    for f in list(A.rglob('*')):   # fichiers que la bêta n'a plus
+        if f.is_file() and f.relative_to(A) not in want:
+            f.unlink()
+if __name__ == '__main__':
+    build('dev'); print('alpha', VER())

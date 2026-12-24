@@ -667,5 +667,17 @@ window.REV_VERSIONS={
     "Première version bêta, avec un nouvel accueil"
    ]
   }
+ ],
+ "alpha": [
+  {
+   "v": "0.1",
+   "d": "2026-12-24",
+   "n": [
+    "Les écrans se construisent morceau par morceau : la barre, le titre mot par mot, les cartes avec un reflet, puis les lignes",
+    "Toucher « Accueil » quand on y est déjà : tout se démonte et se reconstruit",
+    "Confettis quand tu coches une séance, et la sélection du calendrier s'étire d'un jour à l'autre",
+    "Quoi de neuf : lisible avec les styles en verre"
+   ]
+  }
  ]
 };

@@ -1,0 +1,120 @@
+/* Bêta 3.2 : style Apple commun aux pages de la bêta (anglais, réglages).
+   Police système (SF), fonds groupés iOS, grand titre, cartes blanches à reflet 3D, barres en verre. */
+:root{
+  --bg:light-dark(#f2f2f7,#000000);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#e9e9ee,#2c2c2e);
+  --card:light-dark(#ffffff,#1c1c1e);--line:light-dark(rgba(60,60,67,.13),rgba(84,84,88,.5));--mute:light-dark(#6e6e73,#98989d);
+  --hdr:var(--ink);--blue:var(--acc);
+  --acc:light-dark(var(--c2),color-mix(in srgb,var(--c2) 76%,#fff));
+  --grad:linear-gradient(100deg,var(--acc) 10%,var(--hot2) 90%);
+  --glass:light-dark(rgba(255,255,255,.72),rgba(30,30,32,.66));
+  --sh:0 1px 2px rgba(0,0,0,.04),0 10px 30px -12px rgba(0,0,0,.12);
+}
+html{background:var(--bg)}
+body{background:var(--bg)!important;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif!important;letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+
+/* verre */
+nav,#back,#gear,#menu{
+  background:var(--glass)!important;color:var(--acc)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
+  border:0!important;box-shadow:inset 0 .5px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.14)),0 0 0 .5px var(--line),0 12px 30px -12px rgba(0,0,0,.28)!important}
+
+/* en-tête : grand titre iOS */
+header{background:none!important;color:var(--ink)!important;overflow:visible!important;padding-top:calc(66px + env(safe-area-inset-top,0px))!important;padding-bottom:6px!important}
+header:before,header:after{display:none!important}
+header p{opacity:1!important;color:var(--mute)!important;font-size:13px!important;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+header h1{font-weight:700!important;letter-spacing:-.03em!important;font-size:clamp(34px,9vw,46px)!important;line-height:1.05!important}
+h1{font-weight:700!important;letter-spacing:-.03em}
+h2{font-weight:700!important;letter-spacing:-.025em}
+#back,#gear,#menu{position:fixed!important;z-index:20!important;top:calc(10px + env(safe-area-inset-top,0px))!important;height:40px!important;border-radius:99px!important}
+#gear,#menu{width:40px!important}
+#back svg,#gear svg,#menu svg{stroke:currentColor!important}
+#back{padding:0 14px 0 8px!important;font-weight:500;font-size:17px}
+body:has(#back)::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(60px + env(safe-area-inset-top,0px));background:linear-gradient(var(--bg) 35%,transparent);z-index:15;pointer-events:none}
+
+/* barre d'onglets flottante */
+nav{left:14px!important;right:84px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:440px;margin:0 auto;border-radius:99px!important;padding:4px!important;gap:0}
+nav button{min-height:54px!important;padding:6px 4px!important;border-radius:99px!important;font-size:10.5px!important;font-weight:600!important;color:var(--ink)!important}
+nav button[aria-selected=true]{color:var(--acc)!important;background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1))!important}
+nav svg{width:25px!important;height:25px!important}
+#fab{right:14px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;width:62px;height:62px!important;padding:0!important;border-radius:50%!important;justify-content:center;font-size:0!important;gap:0!important;
+  background:var(--acc)!important;color:#fff!important;border:0!important;box-shadow:0 12px 28px -10px var(--acc)!important}
+#fab svg{width:26px!important;height:26px!important;fill:currentColor!important}
+@media (min-width:600px){nav{right:auto!important;left:50%!important;transform:translateX(-50%);width:420px!important}#fab{right:calc(50% - 290px)!important}}
+#toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;border-radius:99px!important;padding-left:18px!important;background:var(--glass)!important;color:var(--ink)!important;-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);box-shadow:0 0 0 .5px var(--line),0 14px 30px -10px rgba(0,0,0,.35)!important}
+#toast button{border-radius:99px!important;background:var(--acc)!important;color:#fff!important}
+
+/* boutons */
+.go,.show,.cont,.act.c1,.pa a.p,.lq .nx button:not(.g){background:var(--acc)!important;color:#fff!important;box-shadow:none!important}
+.go,.ghost,.show{border-radius:99px!important}
+.ghost{border:0!important;background:var(--soft)!important;color:var(--acc)!important}
+.cont{border-radius:22px!important}
+.cont svg{stroke:currentColor!important}
+.act{border-radius:22px!important;box-shadow:var(--sh)!important}
+.act.c2{background:var(--card)!important;color:var(--ink)!important}
+.hcont{background:var(--card)!important;color:var(--ink)!important;box-shadow:var(--sh)}
+.btns button{border-radius:99px!important}
+.btns .yes{background:#30d158!important;box-shadow:none!important}
+.btns .no{background:var(--card)!important;color:var(--ink)!important;box-shadow:var(--sh)!important}
+.chip{border-radius:99px;border:0!important;background:var(--card)!important}
+.chip[aria-pressed=true]{background:var(--acc)!important;color:#fff!important;box-shadow:none!important}
+
+/* carte de révision : carte blanche brillante, relief 3D (tilt.js) */
+#rcard{transform-style:preserve-3d;will-change:transform;border-radius:28px;position:relative}
+body:has(#hdr) .card{background:linear-gradient(160deg,light-dark(#ffffff,#2c2c2e),light-dark(#f4f4f8,#1c1c1e))!important;color:var(--ink)!important;border:0;border-radius:28px!important;
+  box-shadow:0 1px 0 light-dark(#fff,rgba(255,255,255,.08)) inset,0 2px 4px rgba(0,0,0,.04),0 30px 60px -28px rgba(0,0,0,.45)!important}
+body:has(#hdr) .card:before{display:block!important;content:""!important;position:absolute;inset:0!important;width:auto!important;height:auto!important;border-radius:inherit!important;pointer-events:none;
+  background:radial-gradient(60% 50% at var(--gx,30%) var(--gy,0%),light-dark(rgba(255,255,255,.9),rgba(255,255,255,.1)),transparent 70%)!important;opacity:.8}
+body:has(#hdr) .card:after{display:none!important}
+body:has(#hdr) .card .tag,body:has(#hdr) .card .h,body:has(#hdr) .card .turn{color:var(--mute);opacity:1!important}
+body:has(#hdr) .card .tag{font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.02em}
+body:has(#hdr) .card .q{font-weight:700!important;letter-spacing:-.035em}
+body:has(#hdr) .card .a{border-top-color:var(--line)!important}
+body:has(#hdr) .card .a b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.hero{background:var(--card)!important;color:var(--ink)!important;border:0;box-shadow:var(--sh)!important;border-radius:24px!important;transform-style:preserve-3d}
+.hero:after,.hero:before{display:none!important}
+.spk,#rcard .card .unflip{background:var(--soft)!important;color:var(--acc)!important;border:0}
+.spk svg{stroke:currentColor!important}
+.hero p{opacity:1!important;color:var(--mute)}
+.big .bg{stroke:var(--soft)!important}
+.fmt span{background:var(--soft)!important}
+.tf{background:var(--card)!important;border:0!important;border-radius:22px!important;box-shadow:var(--sh)}
+.tf h3{color:var(--ink)!important}
+.fiche{box-shadow:var(--sh)!important;border-radius:22px!important;border:0!important}
+.tbl div,.para,.prompt{background:var(--card)!important}
+.src{border-style:solid!important;border-width:.5px!important;border-radius:18px!important}
+.opt{border-radius:16px!important;border:0!important;background:var(--card)!important;box-shadow:var(--sh)}
+.opt.ok{background:#30d158!important;color:#fff}
+.opt.ko{background:#ff453a!important;color:#fff}
+.bar i,.pb i{background:var(--acc)!important}
+.ring{box-shadow:var(--sh)!important;background:var(--card)!important;border:0}
+.st-done .node{background:var(--acc)!important;border-color:var(--acc)!important;box-shadow:none!important}
+.st-done .node svg{stroke:#fff!important}
+.st-done .pc{color:var(--acc)!important}
+.st-next .node{animation:none!important;box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 22%,transparent)!important}
+#bk{border-radius:22px!important}
+
+/* assistant */
+#ai{background:rgba(0,0,0,.3)!important}
+#ai .sh{border-radius:34px 34px 0 0!important;background:light-dark(#f2f2f7,#1c1c1e)!important}
+.av{background:var(--grad)!important}.av svg{fill:#fff!important}
+.m.u{background:var(--acc)!important;color:#fff!important}
+#asend{background:var(--acc)!important}#asend svg{stroke:#fff!important}
+.lq .nx button.g{background:none!important;color:var(--acc)!important}
+
+/* réglages */
+body:not(:has(#hdr)) .card{background:var(--card)!important;border:0;border-radius:20px!important;box-shadow:var(--sh)}
+body:not(:has(#hdr)) .card input{background:var(--soft)!important;border:0!important}
+.pv{background:var(--card)!important;color:var(--ink)!important;border:0;box-shadow:var(--sh)!important;border-radius:26px!important}
+.pv:after{display:none!important}
+.pv small{color:var(--mute);opacity:1!important}
+.pv .bt{background:var(--acc)!important;color:#fff;box-shadow:none!important;border-radius:99px!important}
+.pv .ch{background:var(--soft)!important;color:var(--ink)}
+
+/* fluidité : transitions entre les pages (comme une app iOS) */
+:root{--spring:linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001)}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtOut .09s ease-in both}
+::view-transition-new(root){animation:vtIn .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vtOut{to{opacity:0}}
+@keyframes vtIn{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}

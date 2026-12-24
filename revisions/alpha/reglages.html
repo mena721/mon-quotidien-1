@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14245e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Réglages</title>
+<meta name="description" content="Réglages de l'app Mes révisions : couleur de l'interface, mode clair, sombre ou nuit, taille du texte, animations et clé de l'assistant IA Gemini.">
+<script src="theme.js"></script>
+<script src="nuit.js"></script>
+<script src="sync-config.js"></script>
+<script src="sync.js" defer></script>
+<script src="store.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#0c1330,#f3f4fa);--soft:light-dark(#eef0f8,#18204a);--mute:light-dark(#5b6283,#a8aed0);--line:light-dark(#dde0ee,#28315e);--ok:#1f9d55}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+header{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));padding:calc(64px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 26px max(20px,env(safe-area-inset-left,0px))}
+header:after{content:"";position:absolute;right:-50px;bottom:-90px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--hot) 40%,transparent),transparent 70%)}
+h1{margin:0;font-size:clamp(32px,8vw,44px);line-height:1.05;font-weight:800;position:relative}
+#back{position:absolute;z-index:2;left:max(10px,env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.15);color:#fff;padding:0 14px 0 10px;display:flex;align-items:center;gap:4px;font-weight:700}
+#back svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:720px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px))}
+h2{font-size:19px;margin:28px 0 10px;font-weight:800}
+.pv{border-radius:24px;padding:18px;color:#fff;background:linear-gradient(150deg,var(--c2),var(--c1) 60%,var(--c0));position:relative;overflow:hidden;box-shadow:0 14px 30px -14px color-mix(in srgb,var(--c1) 80%,transparent)}
+.pv:after{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--hot) 45%,transparent),transparent 70%)}
+.pv>*{position:relative;z-index:1}
+.pv small{opacity:.8}.pv b{display:block;font-size:22px;margin:4px 0 12px}
+.pv .row{display:flex;gap:8px;flex-wrap:wrap}
+.pv .bt{border-radius:14px;padding:10px 16px;font-weight:800;background:var(--hot);box-shadow:0 8px 18px -10px var(--hot)}
+.pv .ch{border-radius:99px;padding:8px 14px;background:rgba(255,255,255,.14);font-size:15px}
+.sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sw button{border:2.5px solid transparent;border-radius:18px;padding:0;overflow:hidden;background:var(--soft);text-align:left;transition:transform .15s}
+.sw button:active{transform:scale(.95)}
+#look i:after{display:none}#look i{height:76px}#look .vr i:before{content:"";position:absolute;left:14%;right:14%;top:25px;height:26px;border-radius:99px;background:radial-gradient(circle at 15px 50%,rgb(255 255 255/.6) 0 9px,transparent 10px),rgb(255 255 255/.16);box-shadow:inset 1px 1px 1px rgb(255 255 255/.9),inset -1px -1px 1px rgb(255 255 255/.6),0 5px 12px -5px rgb(0 0 0/.4)}
+#look{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:760px){#look{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.sw i{display:block;height:58px;position:relative}
+.sw i:after{content:"";position:absolute;right:10px;bottom:-12px;width:26px;height:26px;border-radius:50%;background:var(--a);border:3px solid var(--soft)}
+.cu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.cu button{border:2.5px solid transparent;border-radius:14px;padding:0 0 11px;overflow:hidden;background:var(--soft);text-align:left;color:inherit}.cu button[aria-pressed=true]{border-color:var(--hot2)}.cu canvas{display:block;width:100%;height:96px;pointer-events:none}.cu b{display:block;padding:0 12px;font-size:15px}.cu small{display:block;padding:1px 12px 0;font-size:13px;line-height:1.3;color:var(--mute)}
+.sw span{display:block;padding:12px 10px 8px;font-weight:700;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:11px;min-height:44px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.15);font-weight:800}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:10px 14px;min-height:56px}
+.tg small{display:block;color:var(--mute);font-size:14px}
+.sl{width:56px;height:34px;border-radius:17px;border:0;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sl:after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
+.sl[aria-checked=true]{background:var(--ok)}.sl[aria-checked=true]:after{transform:translateX(22px)}
+.card{background:var(--soft);border-radius:18px;padding:14px 16px}
+.card p{margin:4px 0}
+.card input{width:100%;height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);font-size:16px;margin-top:8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.go{height:46px;border:0;border-radius:14px;background:var(--hot);color:#fff;font-weight:800;padding:0 18px}
+.gh{height:46px;border:1.5px solid var(--line);border-radius:14px;background:none;padding:0 16px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--bg);margin:10px 0 2px}
+.seg2 button{border:0;background:none;border-radius:9px;min-height:38px;font-weight:700;font-size:14px;opacity:.65}
+.seg2 button[aria-pressed=true]{background:var(--soft);opacity:1}
+.st{font-weight:700}.st.ok{color:var(--ok)}.st.ko{color:var(--hot)}
+.muted{color:var(--mute);font-size:14px}
+a{color:var(--hot);font-weight:700}
+.gauge{height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:flex;margin:12px 0 8px}
+.gauge i{display:block;height:100%;transition:width .9s cubic-bezier(.3,.8,.3,1)}
+.lg3{display:grid;gap:6px;font-size:15px;margin-top:8px}.lg3 div{display:flex;justify-content:space-between;gap:10px}.lg3 span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(--c)}
+.fl{display:grid;gap:0;margin-top:10px}
+.fi{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:.5px solid var(--line)}
+.fi .ic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:#8e8e93;text-transform:uppercase}
+.fi .tx{flex:1;min-width:0}.fi b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.fi small{color:var(--mute);font-size:13px}
+.fi button{border:0;background:none;color:var(--acc,var(--hot));font-weight:600;font-size:15px;padding:8px 4px}
+.fi button.x{color:#ff453a}
+.qn{width:100%;border:0;text-align:left;margin-top:16px;color:inherit}.qn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;opacity:.6}
+</style>
+<link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="desk.css">
+<script>REVSUB()</script>
+<script src="alpha.js" defer></script>
+<script src="desk.js" defer></script>
+</head>
+<body>
+<header>
+  <button id="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Retour</button>
+  <h1>Réglages</h1>
+</header>
+<main>
+  <div class="pv" aria-hidden="true"><small>Aperçu</small><b>Mes révisions</b><div class="row"><span class="bt">Continuer</span><span class="ch">Étape 3</span><span class="ch">72 %</span></div></div>
+
+  <button class="tg qn" id="versions"><span><b>Quoi de neuf ?</b><small>Version <span id="ver"></span> · voir l'historique</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+
+  <h2>Compte et synchronisation</h2>
+  <div class="card" id="acct"></div>
+  <div id="swb"><h2>Couleurs</h2>
+  <div class="sw" id="sw"></div></div>
+
+  <h2 id="style">Style</h2>
+  <div class="sw" id="look"></div>
+  <p class="muted" id="lkh"></p>
+
+  <h2>Apparence</h2>
+  <div id="nj" style="margin-bottom:12px"></div>
+  <div class="seg" id="mode" style="--n:4"></div>
+  <p class="muted" id="mhelp"></p>
+
+  <h2>Taille du texte</h2>
+  <div class="seg" id="zoom" style="--n:3"></div>
+
+  <h2>Animations</h2>
+  <div class="tg"><span>Cartes qui glissent, confettis…<small>Désactive-les si tu préfères une app plus calme.</small></span><button class="sl" id="mot" role="switch" aria-label="Animations"></button></div>
+
+  <div id="souris" hidden><h2>Souris</h2>
+  <p class="muted">Clique sur un style pour l’essayer tout de suite. « Normal » remet ta souris comme avant.</p>
+  <div class="cu" id="cur"></div>
+  <h2>Effet au clic</h2>
+  <div class="cu" id="clic"></div></div>
+
+  <h2 id="stockage">Stockage</h2>
+  <div class="card" id="stock"><p class="muted">Calcul en cours…</p></div>
+
+  <h2 id="fichiers">Mes fichiers</h2>
+  <div class="card" id="files"></div>
+
+  <h2>Assistant IA (Gemini)</h2>
+  <div class="card" id="ia"></div>
+
+  <div class="btns" style="margin-top:28px"><button class="gh" id="rz">Revenir à l'apparence d'origine</button></div>
+</main>
+<script src="ia.js"></script>
+<script src="../histo.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U=REVUI;
+const MH={auto:'Suit le réglage clair ou sombre de ton appareil.',clair:'Toujours clair.',sombre:'Toujours sombre.',nuit:'Noir profond et couleurs adoucies, pour réviser le soir sans être ébloui.'};
+function render(){
+  const v=U.get();
+  $('#sw').innerHTML=Object.entries(U.PRESETS).map(([k,p])=>`<button data-p="${k}" aria-pressed="${v.preset===k}"><i style="background:linear-gradient(135deg,${p.c1},${p.c2});--a:${p.hot}"></i><span>${p.n}</span></button>`).join('');
+  $('#mode').innerHTML=Object.entries(U.MODES).map(([k,n])=>`<button data-m="${k}" aria-pressed="${v.mode===k}">${n}</button>`).join('');
+  $('#mhelp').textContent=MH[v.mode];
+  const lk=REVLOOK.get();$('#look').innerHTML=[['1','nouveau','Nouveau','linear-gradient(90deg,#16382d 28%,#d8e8e0 28%)'],['0','ancien','Ancien','linear-gradient(135deg,#8fd3bd,#eaf3ee 55%,#ecd5c3)'],...REVDK?[['metal','metal','Liquid Glass métal','url(img/verre-metal.webp) center/cover'],['vert','vert','Liquid Glass vert','url(img/verre-vert.webp) center/cover']]:[]].map(([k,v,n,b])=>`<button data-look="${k}" aria-pressed="${lk===v}" class="${v==='metal'||v==='vert'?'vr':''}"><i style="background:${b};--a:#ff9a62"></i><span>${n}</span></button>`).join('');
+  /* avec Liquid Glass la couleur vient du verre : le choix des couleurs se range */
+  const gl=lk==='metal'||lk==='vert';$('#swb').hidden=gl;$('#lkh').textContent=gl?'Tu peux changer quand tu veux. Le choix des couleurs revient avec Nouveau et Ancien.':'Tu peux changer quand tu veux, rien d’autre ne bouge.';
+  $('#zoom').innerHTML=Object.entries(U.SIZES).map(([k,n])=>`<button data-z="${k}" aria-pressed="${+v.zoom===+k}">${n}</button>`).join('');
+  $('#mot').setAttribute('aria-checked',v.motion!=='off');
+  if(window.REVCUR?.ok){const R=REVCUR,first=$('#souris').hidden;$('#souris').hidden=false;
+    if(first){$('#cur').innerHTML=Object.entries(R.LIST).map(([k,[n,s]])=>`<button data-cur="${k}"><canvas></canvas><b>${n}</b><small>${s}</small></button>`).join('');$('#clic').innerHTML=Object.entries(R.CLIC).map(([k,n])=>`<button data-clic="${k}"><canvas></canvas><b>${n}</b></button>`).join('');
+      document.querySelectorAll('[data-cur]').forEach(b=>R.demo(b.firstChild,b.dataset.cur));document.querySelectorAll('[data-clic]').forEach(b=>R.demo(b.firstChild,'normal',b.dataset.clic))}
+    document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cur===(v.cur||'normal')));document.querySelectorAll('[data-clic]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.clic===(v.clic||'non')))}
+}
+document.body.addEventListener('click',e=>{
+  const c=e.target.closest('[data-cur],[data-clic]');if(c){U.set(c.dataset.cur?{cur:c.dataset.cur}:{clic:c.dataset.clic});render();return}
+  const l=e.target.closest('[data-look]');if(l){REVLOOK.set({1:'nouveau',0:'ancien'}[l.dataset.look]||l.dataset.look);render()}
+  const p=e.target.closest('[data-p]');if(p){U.set({preset:p.dataset.p});render()}
+  const m=e.target.closest('[data-m]');if(m){U.set({mode:m.dataset.m});render()}
+  const z=e.target.closest('[data-z]');if(z){U.set({zoom:+z.dataset.z});render()}
+});
+$('#mot').onclick=()=>{U.set({motion:U.get().motion==='off'?'on':'off'});render()};
+REVNUIT.mount($('#nj'),{h:innerWidth>700?230:180,change:render});
+addEventListener('revlook',render);addEventListener('load',render);
+$('#rz').onclick=()=>{U.set({preset:window.REVDK?'menthe':'ocean',mode:'auto',zoom:1,motion:'on',cur:'normal',clic:'non'});render()};
+$('#back').onclick=()=>{if(history.length>1&&document.referrer.startsWith(location.origin))history.back();else location.href='./'};
+
+/* clé Gemini */
+let status='';
+function rIA(){
+  const k=REVIA.getKey();
+  $('#ia').innerHTML=k?`<p>Clé enregistrée : <b>${esc(k.slice(0,6))}…${esc(k.slice(-4))}</b></p>${REVIA.model()?`<p class="muted">Modèle utilisé : ${esc(REVIA.model())}</p>`:''}
+    <p class="st" id="ist">${status}</p>
+    <div class="btns"><button class="go" id="itest">Tester la clé</button><button class="gh" id="ichg">Changer</button><button class="gh" id="idel">Supprimer</button></div>`
+   :`<p><b>Clé gratuite, à créer une seule fois :</b></p><p>1. Ouvre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> et connecte-toi avec Google.<br>2. Touche « Create API key » et copie-la.<br>3. Colle-la ici :</p>
+    <input id="kin" type="password" placeholder="AIza…" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <p class="st" id="ist">${status}</p>
+    <div class="btns"><button class="go" id="isave">Enregistrer et tester</button></div>
+    <p class="muted">La clé reste uniquement sur cet appareil, hors de tes sauvegardes et de GitHub. Tes messages à l'assistant sont envoyés à Google.</p>`;
+}
+async function runTest(){
+  status='Test de vitesse des modèles…';rIA();
+  try{const r=await REVIA.race();const tbl=r.all.map(x=>esc(x.m)+' : '+(x.err?'indisponible':x.ms+' ms')).join('<br>');
+    const msg='✓ Ça marche ! Modèle le plus rapide choisi : <b>'+esc(r.model)+'</b> ('+r.ms+' ms)<br><span class="muted">'+tbl+'</span>';status=msg;rIA();$('#ist').className='st ok';$('#ist').innerHTML=msg}
+  catch(e){status='';rIA();$('#ist').className='st ko';$('#ist').innerHTML=esc(e.message)+(e.raw?`<br><span class="muted">Message de Google : ${esc(e.raw)}</span>`:'')}
+}
+$('#ia').addEventListener('click',e=>{
+  if(e.target.closest('#isave')){const v=$('#kin').value.trim().replace(/\s+/g,'');if(v.length<20){$('#kin').focus();return}REVIA.setKey(v);runTest()}
+  if(e.target.closest('#itest'))runTest();
+  if(e.target.closest('#ichg')||e.target.closest('#idel')){REVIA.setKey('');status='';rIA()}
+});
+
+/* compte et synchronisation */
+let amode='in',abusy=false,amsg='';
+const ago=t=>{if(!t)return 'jamais';const s=Math.round((Date.now()-t)/1000);return s<60?'à l\'instant':s<3600?'il y a '+Math.round(s/60)+' min':s<86400?'il y a '+Math.round(s/3600)+' h':new Date(t).toLocaleDateString('fr-FR')};
+function rAcct(){
+  const box=$('#acct');if(!box||!window.REVSYNC)return;const st=REVSYNC.status();
+  if(!st.ready){box.innerHTML=`<p><b>Bientôt disponible</b></p><p class="muted">La synchronisation entre ton téléphone et ton ordi sera activée dès que le projet en ligne sera configuré.</p>`;return}
+  if(st.user){const lbl=st.state==='sync'?'Synchronisation…':st.state==='offline'?'Hors ligne : la synchro reprendra au retour d\'internet':st.state==='error'?'':'Synchronisé '+ago(st.last);
+    box.innerHTML=`<p>Connecté : <b>${esc(st.user.email)}</b></p><p class="st ${st.state==='error'?'ko':'ok'}">${st.state==='error'?esc(st.error):'☁️ '+esc(lbl)}</p>
+     <p class="muted">Ta progression est la même sur tous les appareils où tu te connectes avec ce compte.</p>
+     <div class="btns"><button class="go" id="snow">Synchroniser maintenant</button><button class="gh" id="sout">Se déconnecter</button></div>`;return}
+  box.innerHTML=`<p>Connecte-toi avec le même compte sur ton téléphone et ton ordi : ta progression sera la même partout.</p>
+   <div class="seg2"><button data-am="in" aria-pressed="${amode==='in'}">J'ai un compte</button><button data-am="up" aria-pressed="${amode==='up'}">Créer un compte</button></div>
+   <input id="aem" type="email" placeholder="Adresse e-mail" autocomplete="email" autocapitalize="none" spellcheck="false">
+   <input id="apw" type="password" placeholder="Mot de passe${amode==='up'?' (6 caractères minimum)':''}" autocomplete="${amode==='up'?'new-password':'current-password'}">
+   <p class="st ko" id="amsg">${amsg}</p>
+   <div class="btns"><button class="go" id="ago" ${abusy?'disabled':''}>${abusy?'Patiente…':amode==='up'?'Créer mon compte':'Se connecter'}</button>${amode==='in'?'<button class="gh" id="aforgot">Mot de passe oublié</button>':''}</div>
+   <p class="muted">Ta progression actuelle est gardée et fusionnée avec celle du compte. La clé Gemini et l'apparence restent propres à chaque appareil.</p>`;
+}
+$('#acct').addEventListener('click',async e=>{
+  const m=e.target.closest('[data-am]');if(m){const em=$('#aem')?.value;amode=m.dataset.am;amsg='';rAcct();if(em)$('#aem').value=em;return}
+  if(e.target.closest('#snow')){REVSYNC.sync(true);return}
+  if(e.target.closest('#sout')){REVSYNC.signOut();return}
+  if(e.target.closest('#aforgot')){const em=$('#aem').value.trim();if(!em){$('#amsg').textContent='Entre d\'abord ton e-mail.';return}
+    try{await REVSYNC.reset(em);$('#amsg').className='st ok';$('#amsg').textContent='E-mail envoyé : suis le lien pour choisir un nouveau mot de passe.'}catch(er){$('#amsg').className='st ko';$('#amsg').textContent=er.message}return}
+  if(e.target.closest('#ago')&&!abusy){const em=$('#aem').value.trim(),pw=$('#apw').value;
+    if(!em||!pw){$('#amsg').textContent='Entre ton e-mail et ton mot de passe.';return}
+    abusy=true;amsg='';rAcct();$('#aem').value=em;
+    try{await (amode==='up'?REVSYNC.signUp(em,pw):REVSYNC.signIn(em,pw));amsg=''}catch(er){amsg=esc(er.message)}
+    abusy=false;rAcct();if(amsg&&$('#aem'))$('#aem').value=em}
+});
+addEventListener('DOMContentLoaded',()=>{rAcct();REVSYNC&&REVSYNC.onChange(()=>{if(!abusy)rAcct()})});
+setInterval(()=>{const st=window.REVSYNC&&REVSYNC.status();if(st&&st.user&&st.state==='ok')rAcct()},30000);
+render();rIA();$('#ver').textContent=window.REV_VERSION;$('#versions').onclick=()=>REVHIST.open();
+
+/* ---------- stockage ---------- */
+const ST=window.REVSTORE,SZ=n=>ST.size(n);
+async function rStock(){
+  if(!ST)return;const [e,b,p]=await Promise.all([ST.estimate(),ST.breakdown(),ST.persisted()]);
+  const q=e.quota||0,u=Math.max(e.usage||0,b.app+b.files+b.data),pc=v=>q?Math.max(.6,v/q*100):0;
+  $('#stock').innerHTML=`<p style="margin:0"><b style="font-size:22px">${SZ(u)}</b> <span class="muted">utilisés${q?' sur '+SZ(q)+' disponibles pour l\'appli':''}</span></p>
+    <div class="gauge">${q?`<i style="width:${pc(b.app)}%;background:#0a84ff"></i><i style="width:${pc(b.data)}%;background:#30d158"></i><i style="width:${pc(b.files)}%;background:#ff9f0a"></i>`:''}</div>
+    <div class="lg3"><div><span style="--c:#0a84ff">Appli (code, 3D, images)</span><b>${SZ(b.app)}</b></div><div><span style="--c:#30d158">Progression et budget</span><b>${SZ(b.data)}</b></div><div><span style="--c:#ff9f0a">Mes fichiers</span><b>${SZ(b.files)}</b></div></div>
+    <p class="muted" style="margin-top:12px">${p?'<span class="st ok">Données protégées</span> : le téléphone ne les effacera pas pour faire de la place.':'<span class="st ko">Données pas encore protégées</span> : si le téléphone manque de place, il pourrait effacer les données de l\'appli. Ajoute l\'appli à l\'écran d\'accueil puis touche le bouton ci-dessous.'}</p>
+    <p class="muted">L'appli elle-même reste légère (quelques Mo). Les gros fichiers vont dans une base de données du téléphone qui peut contenir plusieurs Go : la limite, c'est l'espace libre de ton appareil.</p>
+    <div class="btns">${p?'':'<button class="go" id="sProt">Protéger mes données</button>'}<button class="gh" id="sClr">Vider le cache de l'appli</button></div><p class="muted" id="smsg"></p>`;
+  $('#sProt')&&($('#sProt').onclick=async()=>{const ok=await ST.persist();$('#smsg').textContent=ok?'C\'est fait.':'Le téléphone a refusé pour l\'instant : ajoute l\'appli à l\'écran d\'accueil et réessaie.';if(ok)rStock()});
+  $('#sClr').onclick=async()=>{if(!navigator.onLine){$('#smsg').textContent='Connecte-toi à internet d\'abord : le code sera retéléchargé.';return}await ST.clearAppCache();$('#smsg').textContent='Cache vidé. Ta progression et tes fichiers sont intacts.';rStock()};
+}
+const ext=n=>(String(n).split('.').pop()||'').slice(0,4);
+const FCOL={pdf:'#ff453a',jpg:'#30d158',jpeg:'#30d158',png:'#30d158',heic:'#30d158',ppt:'#ff9f0a',pptx:'#ff9f0a',doc:'#0a84ff',docx:'#0a84ff',mp3:'#bf5af2',m4a:'#bf5af2',mp4:'#5e5ce6',mov:'#5e5ce6'};
+async function rFiles(){
+  if(!ST)return;let L=[];try{L=await ST.list()}catch(e){}
+  $('#files').innerHTML=`<p style="margin:0">Garde ici tes cours, PDF, photos de tableau, PowerPoint… Ils restent sur cet appareil, même sans internet.</p>
+    <div class="btns"><label class="go" style="display:inline-grid;place-items:center;cursor:pointer">Ajouter des fichiers<input type="file" id="fAdd" multiple hidden></label></div>
+    <div class="fl">${L.length?L.map(f=>`<div class="fi"><span class="ic" style="background:${FCOL[ext(f.name).toLowerCase()]||'#8e8e93'}">${esc(ext(f.name))}</span><span class="tx"><b>${esc(f.name)}</b><small>${SZ(f.size)} · ${new Date(f.added).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</small></span><button data-open="${f.id}">Ouvrir</button><button class="x" data-del="${f.id}" aria-label="Supprimer ${esc(f.name)}">Suppr.</button></div>`).join(''):'<p class="muted" style="margin:10px 0 0">Aucun fichier pour l\'instant.</p>'}</div><p class="muted" id="fmsg"></p>`;
+  $('#fAdd').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;$('#fmsg').textContent='Enregistrement…';
+    try{for(const f of fs)await ST.add(f);await rFiles();rStock()}catch(er){$('#fmsg').textContent='Impossible d\'enregistrer : '+(er.name==='QuotaExceededError'?'plus assez de place sur le téléphone.':er.message)}};
+}
+document.addEventListener('click',async e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
+  if(o){const b=await ST.get(o.dataset.open);if(!b)return;const name=o.closest('.fi').querySelector('b').textContent,f=new File([b],name,{type:b.type});
+    try{if(navigator.canShare?.({files:[f]})&&/iPhone|iPad/.test(navigator.userAgent)){await navigator.share({files:[f]});return}}catch(er){if(er.name==='AbortError')return}
+    const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';if(!/^(image|application\/pdf|text|audio|video)/.test(b.type))a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+  if(d){const n=d.closest('.fi').querySelector('b').textContent;if(!confirm('Supprimer « '+n+' » ?'))return;await ST.del(d.dataset.del);rFiles();rStock()}});
+rStock();rFiles();
+}
+</script>
+</body>
+</html>

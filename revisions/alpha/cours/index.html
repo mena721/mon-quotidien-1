@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>(alpha) Cours condensé</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f0e8">
+<script src="../theme.js"></script>
+<script src="../sync-config.js"></script>
+<script src="../sync.js" defer></script>
+<link rel="stylesheet" href="../../lib/katex/katex.min.css">
+<script src="../../lib/katex/katex.min.js"></script>
+<script src="../../partiels/data.js"></script>
+<script src="../../partiels/plan.js"></script>
+<script src="../store.js"></script>
+<script src="map.js"></script>
+<script src="data.js"></script>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f0e8,#0d0c10);--card:light-dark(#fffdf9,#17151b);--ink:light-dark(#1a1720,#efebe3);--mute:light-dark(#6f6876,#9a93a2);
+  --line:light-dark(#e6dfd2,#2a2630);--soft:light-dark(#ece6da,#1f1c24);--gold:#c99a3a;--ok:light-dark(#1f7f4c,#5fd39a);--c:#1f7f4c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow-x:clip}
+:focus-visible{outline:2.5px solid var(--gold);outline-offset:2px;border-radius:8px}
+.wrap{max-width:780px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.top{display:flex;justify-content:space-between;gap:12px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.top button[hidden]{display:none!important}
+.top button{display:inline-flex;align-items:center;min-height:44px;color:inherit;background:none;border:0;padding:0;font:inherit;font-weight:650;cursor:pointer}
+h1{margin:6px 0 4px;font-size:clamp(25px,6.4vw,36px);line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+.lead{margin:0 0 14px;color:var(--mute)}
+.sub{margin:10px 0 0;font-weight:700;color:var(--c)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tabs a{display:inline-flex;align-items:center;min-height:42px;padding:7px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:600;font-size:15px;line-height:1.25}
+.tabs a[aria-current]{background:color-mix(in srgb,var(--c) 16%,var(--card));border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.bx{border-radius:18px;background:var(--card);border:1px solid var(--line);padding:16px;margin-top:12px}
+.bx.k{background:color-mix(in srgb,var(--c) 9%,var(--card));border-color:color-mix(in srgb,var(--c) 28%,transparent)}
+.bx.p{background:color-mix(in srgb,var(--gold) 13%,var(--card));border-color:color-mix(in srgb,var(--gold) 32%,transparent)}
+h2{margin:0 0 8px;font-size:18.5px;line-height:1.3}
+.hr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:24px 0 0}.hr h2{margin:0;font-size:21px}
+button.b{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:15px;font-weight:650;color:inherit;cursor:pointer;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-align:center}
+.b.go{background:var(--ink);color:var(--bg);border-color:transparent}
+p{margin:0 0 10px}ul,ol{margin:0 0 10px;padding-left:1.35em}li{margin:6px 0}.bx>:last-child,.in>:last-child{margin-bottom:0}
+.katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;padding:3px 0}
+.katex{font-size:1.1em}
+code{font:14.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);border-radius:6px;padding:2px 6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+pre{margin:4px 0 12px;padding:11px 10px;border-radius:12px;background:var(--soft);font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+.tw{overflow-x:auto;margin:0 0 12px}table{border-collapse:collapse;font-size:15px;line-height:1.45;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:middle}th{font-weight:650;color:var(--mute)}
+.sx th+th,.sx td+td{text-align:center}
+details.bx{padding:0 16px}details .in{padding:2px 0 16px}
+summary{cursor:pointer;min-height:54px;padding:10px 0;display:flex;align-items:center;gap:10px;font-weight:700;line-height:1.3;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";margin-left:auto;color:var(--c);font-size:24px;font-weight:500;line-height:1}details[open]>summary:after{content:"−"}
+.muted,code{overflow-wrap:anywhere}
+.muted{color:var(--mute);font-size:14.5px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.gr{display:grid;gap:8px;margin-top:8px}
+.gr.in{margin:0;padding-bottom:14px}
+.gr a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 8%,var(--card));color:inherit;text-decoration:none;line-height:1.35}
+.gr a:before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.gr b{display:block}.gr small{color:var(--mute);font-size:14px}
+@media(max-width:600px){pre{white-space:pre-wrap;overflow-wrap:anywhere}.sx th,.sx td{padding:8px 2px;font-size:13.5px}}
+@media(min-width:760px){.gr{grid-template-columns:1fr 1fr}}
+</style>
+<link rel="stylesheet" href="../../halo.css">
+<link rel="stylesheet" href="../desk.css">
+<script>REVSUB()</script>
+</head>
+<body class="halo pg-part">
+<script src="../alpha.js"></script>
+<script src="../desk.js"></script>
+<div class="wrap"><div class="top"><button id="rt">‹ Retour</button><button id="all" hidden>Tous les cours</button></div><main id="app"></main><input type="file" id="fA" accept="application/pdf,.pdf" multiple hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s),K=window.COURS,D=window.PARTIELS,P=window.PLAN2,ST=window.REVSTORE;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SN=id=>D.S.find(s=>s.id===id).n,COL={methodes:'light-dark(#b8431f,#f08a66)',fourier:'light-dark(#3b5bdb,#93a8ff)',bdd:'light-dark(#0b756b,#4fc9bb)',python:'light-dark(#2f7d32,#7ccb80)',structures:'light-dark(#8a5a14,#d9a860)',optimisation:'light-dark(#b0307a,#ec83bd)',marches:'light-dark(#6a3fc4,#b79bff)',eco:'light-dark(#4f7f1f,#a5d070)'};
+const tex=(s,d)=>katex.renderToString(s,{displayMode:d,throwOnError:false});
+const M=h=>h.split(/(<pre[\s\S]+?<\/pre>|<code>.+?<\/code>|\$\$[\s\S]+?\$\$|\$[^$]+?\$)/).map((x,i)=>i%2?(x[0]==='<'?x:x.startsWith('$$')?tex(x.slice(2,-2),true):tex(x.slice(1,-1),false)):x.replace(/ ([?:;!»])/g,'\u00a0$1').replace(/« /g,'«\u00a0')).join('');
+const fit=()=>document.querySelectorAll('.katex-display').forEach(e=>{e.style.fontSize='';const w=e.clientWidth,s=e.scrollWidth;if(w&&s>w+1)e.style.fontSize=Math.max(.68,w/s*.98)+'em'});
+const SUB=[...new Set(K.C.map(c=>c.sid))];
+/* le PDF d'origine : retrouvé par son nom parmi « Mes fichiers » (sur cet appareil seulement) */
+const nm=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\.pdf$/,'').replace(/\s*(\(\d+\)|- copie|- copy)\s*$/,'').replace(/[^a-z0-9]/g,'');
+let cur=null,FL=[];
+async function pdfs(c,msg=''){
+  const box=$('#pdf');if(!box||!ST)return;try{FL=await ST.list()}catch(e){FL=[]}
+  if(cur!==c)return;const L=c.pdf.map(n=>[n,FL.find(f=>nm(f.name)===nm(n))]),mi=L.some(x=>!x[1]);
+  box.innerHTML=`<h2>Ton cours d’origine</h2><div class="row">${L.filter(x=>x[1]).map(([n,f])=>`<button class="b go" data-open="${f.id}">Ouvrir ${esc(n.replace(/\.pdf$/i,''))}</button>`).join('')}${mi?`<button class="b${L.some(x=>x[1])?'':' go'}" id="fB">Ajouter mes PDF</button>`:''}</div>
+   <p class="muted">${msg||(mi?`Il manque : ${L.filter(x=>!x[1]).map(x=>esc(x[0])).join(', ')}. Choisis tous tes PDF d’un coup : chacun se range à côté du bon chapitre. Ils restent sur cet appareil.`:'Il s’ouvre même sans internet.')}</p>`;
+  const i=$('#fA');if($('#fB'))$('#fB').onclick=()=>i.click();i.onchange=async()=>{const fs=[...i.files];i.value='';if(!fs.length)return;box.querySelector('.muted').textContent='Enregistrement…';
+    try{let n=0;for(const f of fs){if(FL.some(x=>x.name===f.name&&x.size===f.size))continue;await ST.add(f);n++}
+      const ok=fs.some(f=>c.pdf.some(p=>nm(p)===nm(f.name)));await pdfs(c,ok?'':`${n} fichier${n>1?'s':''} ajouté${n>1?'s':''}, mais pas celui de ce chapitre : ${c.pdf.map(esc).join(', ')}.`)}
+    catch(e){await pdfs(c,e.name==='QuotaExceededError'?'Plus assez de place sur l’appareil.':'Impossible d’enregistrer ce fichier.')}};
+}
+document.addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(!o)return;const m=FL.find(f=>f.id===o.dataset.open),b=await ST.get(o.dataset.open);if(!b||!m)return;
+  const pdf=b.type?b:new Blob([b],{type:'application/pdf'}),f=new File([pdf],m.name,{type:pdf.type});
+  try{if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(er){if(er.name==='AbortError')return}
+  const u=URL.createObjectURL(pdf),a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)});
+/* adresse : #chapitre, #matière, #t-séance ou #t-séance/chapitre ; rien = la liste */
+function draw(){
+  const h=decodeURIComponent(location.hash.slice(1)),[a,b]=h.split('/'),task=a.startsWith('t-')&&P.tasks.find(t=>t.id===a.slice(2));
+  let L=task?K.of(task.id):[],c=task?L.find(x=>x.id===b)||L[0]:K.get(a)||K.C.find(x=>x.sid===a);
+  $('#all').hidden=!c;cur=c||null;
+  if(!c){document.title='Cours condensés';document.body.style.removeProperty('--c');
+    $('#app').innerHTML=`<h1>Cours condensés</h1><p class="lead">L’essentiel de chaque chapitre pour les partiels.</p>`+SUB.map(s=>`<details class="bx" style="--c:${COL[s]}"${document.documentElement.classList.contains('mob')?'':' open'}><summary>${SN(s)}<small class="muted">${K.C.filter(x=>x.sid===s).length} chapitres</small></summary><div class="in gr">${K.C.filter(x=>x.sid===s).map(x=>`<a href="#${x.id}"><span><b>${x.n}</b><small>${x.c} · ${x.min} min</small></span></a>`).join('')}</div></details>`).join('');return}
+  if(!task)L=K.C.filter(x=>x.sid===c.sid);
+  document.title=c.n;document.body.style.setProperty('--c',COL[c.sid]);
+  $('#app').innerHTML=`<p class="sub">${SN(c.sid)} · ${c.c}</p><h1>${c.n}</h1><p class="lead">Lecture : ${c.min} min. Pressé ? L’essentiel suffit pour commencer.</p>
+   ${L.length>1?`<nav class="tabs" aria-label="${task?'Chapitres de la séance':'Chapitres de la matière'}">${L.map(x=>`<a href="#${task?a+'/':''}${x.id}"${x===c?' aria-current="true"':''}>${x.c}</a>`).join('')}</nav>`:''}
+   <div class="bx k"><h2>L’essentiel</h2><ul>${c.key.map(x=>`<li>${M(x)}</li>`).join('')}</ul></div>
+   <div class="hr"><h2>Le cours en détail</h2><button class="b" id="op">Tout ouvrir</button></div>
+   ${c.s.map(([t,x])=>`<details class="bx"><summary>${t}</summary><div class="in">${M(x)}</div></details>`).join('')}
+   <div class="bx p"><h2>Pièges</h2><ul>${c.pi.map(x=>`<li>${M(x)}</li>`).join('')}</ul></div>
+   <div class="bx"><h2>À l’examen</h2><p>${M(c.ex)}</p><p class="muted">${esc(D.S.find(s=>s.id===c.sid).exam||'')}</p></div>
+   <div class="bx" id="pdf"></div>
+   <p class="muted" style="margin-top:14px">Résumé écrit à partir de : ${M(c.src)}.</p>`;
+  $('#op').onclick=e=>{const l=[...document.querySelectorAll('details')],o=l.some(x=>!x.open);l.forEach(x=>x.open=o);e.target.textContent=o?'Tout fermer':'Tout ouvrir'};
+  pdfs(c);fit();
+}
+/* changer de chapitre ne remplit pas l'historique : « Retour » ramène à la page d'où l'on vient */
+let deep=false,own=false;const nav=h=>{own=true;location.replace('#'+h);scrollTo(0,0)};
+document.addEventListener('click',e=>{const l=e.target.closest('#app a[href^="#"]');if(!l||e.metaKey||e.ctrlKey)return;e.preventDefault();e.stopPropagation();if(!cur)deep=true;nav(l.getAttribute('href').slice(1))},true);
+$('#all').onclick=()=>{deep=false;nav('tous')};
+$('#rt').onclick=()=>{if(deep&&cur){deep=false;nav('tous');return}const T=window.parent;history.back();setTimeout(()=>{if(T!==window&&T.location.hash.includes('cours/'))T.REVDESK?.open('index.html#co')},450)};
+document.addEventListener('toggle',fit,true);addEventListener('resize',fit);addEventListener('load',fit);document.fonts?.ready.then(fit);
+addEventListener('hashchange',()=>{if(!own)deep=false;own=false;draw();scrollTo(0,0)});
+draw();
+}
+</script>
+</body>
+</html>
