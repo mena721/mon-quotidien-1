@@ -34,7 +34,7 @@ const PRESETS={
 };
 const MODES={auto:'Auto',clair:'Clair',sombre:'Sombre',nuit:'Nuit'};
 const SIZES={1:'Normal',1.1:'Grand',1.2:'Très grand'};
-const DEF={preset:'ocean',mode:'auto',zoom:1,motion:'on'};
+const DEF={preset:'ocean',mode:'auto',zoom:1,motion:'on',cur:'normal',clic:'non'};
 const KEY='rev-ui';
 const NIGHT={'--bg':'#000000','--ink':'#ece4d6','--soft':'#15120e','--line':'#2c2721','--mute':'#a69d8b'};
 /* avec la nouvelle interface la couleur de la bêta est rangée à part (desk) : vert menthe au départ, et la version actuelle garde la sienne */
@@ -50,6 +50,7 @@ function apply(v){
   r.style.setProperty('--hot',mix(p.hot,80));r.style.setProperty('--hot2',mix(p.hot2,80));r.style.setProperty('--hot3',mix(p.hot3,80));r.style.setProperty('--hotl',p.hotl);
   for(const k in NIGHT){if(night)r.style.setProperty(k,NIGHT[k]);else r.style.removeProperty(k)}
   r.style.setProperty('--zoom',v.zoom||1);
+  window.REVCUR?.apply();
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=night||v.mode==='sombre'||(v.mode==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)?'#000000':'#f2f2f7';
   if(m&&DK()&&document.body){const e=document.createElement('i');e.style.cssText='position:absolute;background:var(--topc)';document.body.append(e);const c=getComputedStyle(e).backgroundColor;e.remove();
     try{const x=document.createElement('canvas').getContext('2d',{willReadFrequently:true});x.fillStyle=c;x.fillRect(0,0,1,1);const d=x.getImageData(0,0,1,1).data;if(d[3])m.content=`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){}}
@@ -61,9 +62,11 @@ apply();
 addEventListener('storage',e=>{if(e.key===KEY)apply()});
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…), version suivante entière (2.0) pour un gros changement */
-window.REV_VERSION='3.32';window.REV_BUILD='20261224191021';window.REV_BETA=true;
+window.REV_VERSION='3.33';window.REV_BUILD='20261224191352';window.REV_BETA=true;
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
+/* curseurs (cursor.js) : chargés sur ordinateur seulement */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){const s=document.createElement('script');s.src=new URL('cursor.js',document.currentScript.src).href;s.async=false;document.head.append(s)}
 /* 3.32 : deux styles au choix, « nouveau » (classe « la », sans fioritures) et « ancien » (tout comme avant). On change à tout moment, sans rien perdre.
    Les couleurs et les formes sont dans desk.css (html.la …) ; ici : le choix, et les petits signes dans les textes (flèches, étincelles, « · »), remis tels quels avec l'ancien style. */
 (function(){

@@ -345,6 +345,14 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.33",
+   "d": "2026-12-24",
+   "n": [
+    "Ordinateur : choisis ton curseur dans Réglages, puis Souris (anneau, point, goutte, comète, encre, pixels, aimant)",
+    "Un effet au clic, si tu veux : onde, éclats ou confettis"
+   ]
+  },
+  {
    "v": "3.32",
    "d": "2026-12-24",
    "n": [

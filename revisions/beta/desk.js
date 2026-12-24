@@ -115,7 +115,7 @@ function frame(url){
   const x=new URL(url,BASE),k=keyOf(x);let f=FR.get(k);if(f)return f;
   if(!box){box=document.createElement('div');box.id='dkfr';document.body.append(box)}
   const e=document.createElement('iframe');e.className='dkf';e.title='Page';e.tabIndex=-1;e.src=x.href;
-  f={e,k,hash:x.hash,ready:false};f.ok=new Promise(r=>e.addEventListener('load',()=>{f.ready=true;try{f.e.contentDocument.documentElement.style.setProperty('--sab',sab()+'px')}catch(e){}r();if(fcur===f)f.e.contentWindow.REVVIS?.(true)}));
+  f={e,k,hash:x.hash,ready:false};f.ok=new Promise(r=>e.addEventListener('load',()=>{f.ready=true;try{f.e.contentDocument.documentElement.style.setProperty('--sab',sab()+'px')}catch(e){}r();if(fcur===f)try{f.e.contentWindow.REVVIS?.(true)}catch(e){}}));
   FR.set(k,f);box.append(e);
   /* on garde au plus 8 pages ouvertes : la plus ancienne fiche de matière est refermée */
   if(FR.size>(MOB()?6:8)){const o=[...FR.values()].find(o=>o!==f&&o!==fcur&&o!==want&&/matieres|jour|cours\//.test(o.k));if(o){o.e.remove();FR.delete(o.k)}}
@@ -152,7 +152,7 @@ async function open(url,o={}){
 }
 /* marge du bas de l'écran (iPhone) : un cadre ne la connaît pas toujours */
 const sab=()=>{const i=document.createElement('i');i.style.cssText='position:fixed;height:env(safe-area-inset-bottom,0px)';document.body.append(i);const h=i.offsetHeight;i.remove();return h};
-function hide(f){f.e.classList.remove('on');f.e.tabIndex=-1;f.e.contentWindow?.REVVIS?.(false)}
+function hide(f){f.e.classList.remove('on');f.e.tabIndex=-1;try{f.e.contentWindow?.REVVIS?.(false)}catch(e){}}
 function closeFrame(m){ftok++;bubOff();bar?.classList.remove('wait');if(!fcur)return;const f=fcur;fcur=null;bars();root.classList.remove('fr');document.title='Mes révisions';
   const a=m==='pop'?anim(f.e,[{transform:'none'},{transform:'translateX(100%)'}],{duration:300,easing:EZ,fill:'forwards'}):m?null:anim(f.e,[{opacity:1},{opacity:0}],{duration:90,easing:'ease-out',fill:'forwards'});const end=()=>{a?.cancel();if(fcur!==f)hide(f)};a?a.onfinish=end:end()}
 addEventListener('popstate',e=>{if(!on)return;ua=!!e.hasUAVisualTransition;setTimeout(()=>ua=false,60);const h=location.hash;if(h.startsWith('#p='))open(h.slice(3),{push:false});else if(fcur)__hub.go(h.slice(1)||'home')});
