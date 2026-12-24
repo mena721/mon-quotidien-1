@@ -1,7 +1,12 @@
 {
  "v": "0.1",
- "build": "20261224234414",
+ "build": "20261224234946",
  "notes": [
+  {
+   "b": "20261224234946",
+   "v": "0.1",
+   "t": "La musique de l'intro continue derrière l'appli et baisse petit à petit"
+  },
   {
    "b": "20261224234414",
    "v": "0.1",

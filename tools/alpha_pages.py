@@ -68,7 +68,10 @@ def build(build_id):
                 s = swap(s, "let lc=-1,L=0;\n  const f=t=>{if(!c.isConnected)return;requestAnimationFrame(f);if(!c.checkVisibility()||document.hidden)return;", "let lc=-1,L=0,go=0,rf=0;\n  new IntersectionObserver(l=>{const v=l[l.length-1].isIntersecting;clearTimeout(go);if(v)go=setTimeout(()=>{go=0;rf=rf||requestAnimationFrame(f)},380);else{cancelAnimationFrame(rf);rf=0}}).observe(c);\n  const f=t=>{rf=0;if(!c.isConnected)return;rf=requestAnimationFrame(f);if(document.hidden)return;")
                 s = swap(s, "q.stroke(ARROW);q.restore()}};requestAnimationFrame(f)}", "q.stroke(ARROW);q.restore()}}}")
             elif r.name == 'sync.js':
-                s = swap(s, "'part-v1','sport-v1'];", "'part-v1','sport-v1','zik-v1'];")
+                # un essai avait mis le son de l'intro dans la synchro : on l'en retire, les révisions d'abord
+                s = swap(s, "if(f)remote[k]=J(f,null)}}", "if(f)remote[k]=J(f,null)}drop=!!d.fields?.zik_v1}")
+                s = swap(s, "let remote={};", "let remote={},drop=false;")
+                s = swap(s, "if(mask.length){fields.updatedAt", "if(drop)mask.push('zik_v1');\n      if(mask.length){fields.updatedAt")
             elif r.name == 'nuit.js':
                 # page encore cachée : le bouton jour / nuit est dessiné tout de suite, pas au moment où la page s'ouvre
                 s = swap(s, "g.uniform1f(B.u('W'),.553+sq*.03);g.drawArrays(g.TRIANGLES,0,3)}", "g.uniform1f(B.u('W'),.553+sq*.03);g.drawArrays(g.TRIANGLES,0,3);if(window.REVHID?.())g.flush()}")

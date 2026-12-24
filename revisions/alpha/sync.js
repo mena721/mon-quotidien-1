@@ -7,7 +7,7 @@ if(window.REVFRAME&&parent.REVSYNC){window.REVSYNC=parent.REVSYNC;return}   // u
 const CFG=window.REV_FIREBASE||{};
 const ready=()=>!!(CFG.apiKey&&CFG.projectId);
 const AK='rev-auth',META='rev-sync';
-const KEYS=['efe-v1','hub-v1','mat-v1','obj-v1','part-v1','sport-v1','zik-v1'];  // mêmes données que la version actuelle + accueil (budget, contrôles, minuteur)
+const KEYS=['efe-v1','hub-v1','mat-v1','obj-v1','part-v1','sport-v1'];  // mêmes données que la version actuelle + accueil (budget, contrôles, minuteur)
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const J=(s,d)=>{try{return JSON.parse(s)??d}catch(e){return d}};
 let auth=J(ls.get(AK),null);
@@ -118,8 +118,8 @@ async function sync(force){
     state='sync';emit();
     try{
       const t=await token();
-      let remote={};
-      try{const d=await call(docURL(),{headers:{Authorization:'Bearer '+t}});for(const k of KEYS){const f=d.fields?.[field(k)]?.stringValue;if(f)remote[k]=J(f,null)}}
+      let remote={},drop=false;
+      try{const d=await call(docURL(),{headers:{Authorization:'Bearer '+t}});for(const k of KEYS){const f=d.fields?.[field(k)]?.stringValue;if(f)remote[k]=J(f,null)}drop=!!d.fields?.zik_v1}
       catch(e){if(!(e.status===404&&!/does not exist/i.test(e.raw||'')))throw e}
       const changed=[],fields={},mask=[];
       for(const k of KEYS){
@@ -130,6 +130,7 @@ async function sync(force){
         if(!same(merged,local)){ls.set(k,JSON.stringify(merged));changed.push(k)}
         if(force||!same(merged,rem)){fields[field(k)]={stringValue:JSON.stringify(merged)};mask.push(field(k))}
       }
+      if(drop)mask.push('zik_v1');
       if(mask.length){fields.updatedAt={timestampValue:new Date().toISOString()};mask.push('updatedAt');
         await call(docURL()+'?'+mask.map(m=>'updateMask.fieldPaths='+m).join('&'),{method:'PATCH',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({fields})})}
       setMeta({last:Date.now()});state='ok';lastErr='';

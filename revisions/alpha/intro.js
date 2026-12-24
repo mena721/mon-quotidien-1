@@ -51,8 +51,8 @@ function prep(){
       const q=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,q);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const i=g.getAttribLocation(P,'a');g.enableVertexAttribArray(i);g.vertexAttribPointer(i,2,g.FLOAT,false,0,0);
       G.u={};for(const k of ['S','W','D','C','O','V','I','K','Z','N','Q','X'])G.u[k]=g.getUniformLocation(P,k);g.uniform2f(G.u.I,im.naturalWidth,im.naturalHeight);g.uniform1f(G.u.N,n?1:0);ready=true;frame(-1);g.finish()},()=>{failed=true})};fin()}
 /* ---- intro en musique : un extrait de la vidéo ou du son choisi par la personne. Il reste sur l'appareil (IndexedDB), rien n'est envoyé.
-   L'appli s'ouvre au moment où la musique se calme ; l'extrait commence 4,8 s avant et s'éteint juste après. ---- */
-const PRE=4.8,TAIL=1.5,HOP=.02,KM='rev-intro';
+   L'appli s'ouvre au moment où la musique se calme ; l'extrait commence 4,8 s avant, puis continue derrière l'appli en baissant petit à petit. ---- */
+const PRE=4.8,TAIL=8,HOP=.02,KM='rev-intro';
 const zdb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('rev-intro',1);r.onupgradeneeded=()=>r.result.createObjectStore('z');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
 const ztx=async(m,f)=>{const d=await zdb();return new Promise((ok,ko)=>{const t=d.transaction('z',m),q=f(t.objectStore('z'));t.oncomplete=()=>{d.close();ok(q?.result)};t.onerror=t.onabort=()=>{d.close();ko(t.error)}})};
 const meta=()=>{try{return JSON.parse(localStorage.getItem(KM)||'null')}catch(e){return null}},setM=m=>{try{m?localStorage.setItem(KM,JSON.stringify(m)):localStorage.removeItem(KM)}catch(e){}};
@@ -73,16 +73,15 @@ function aac(ab){
     if(out.length)return new Blob(out,{type:'audio/aac'})}
   return null}
 async function dec(c,file){const ab=await file.arrayBuffer();try{const b=await c.decodeAudioData(ab.slice(0));if(b?.duration)return b}catch(e){}const x=aac(ab);if(!x)throw Error('format');return c.decodeAudioData(await x.arrayBuffer())}
-/* son reçu tout prêt (« zik=durée.son ») par un lien personnel, un collage ou la synchro du compte : jamais dans le site, seulement chez la personne */
-const ZK='zik-v1',zik=()=>{try{return JSON.parse(localStorage.getItem(ZK)||'null')}catch(e){return null}},setZ=(lead,s)=>{localStorage.setItem(ZK,JSON.stringify({at:Date.now(),lead,s}));window.REVSYNC?.dirty()};
-function recu(t){const m=/zik=(\d+(?:\.\d+)?)~([\w-]{2000,400000})/.exec(t||'');if(!m)return false;setZ(+m[1],m[2]);return true}
-const neuf=()=>{const z=zik();return !!z&&z.at!==meta()?.z&&(!!z.s||!!meta()?.z)};
-async function prends(){const z=zik();if(!neuf())return;if(!z.s){setM(null);return}
+/* son reçu tout prêt (« zik=durée~son ») par un lien personnel ou un collage : jamais dans le site, il reste sur l'appareil de la personne */
+let PZ=null;try{localStorage.removeItem('zik-v1')}catch(e){}
+function recu(t){const m=/zik=(\d+(?:\.\d+)?)~([\w-]{2000,2000000})/.exec(t||'');if(!m)return false;PZ={lead:+m[1],s:m[2]};return true}
+const neuf=()=>!!PZ;
+async function prends(){const z=PZ;if(!z)return;PZ=null;
   const c=AC();let b;try{b=await c.decodeAudioData(Uint8Array.from(atob(z.s.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0)).buffer)}finally{c.close()}
   const f={sr:b.sampleRate,ch:[...Array(b.numberOfChannels)].map((_,i)=>Int16Array.from(b.getChannelData(i),v=>Math.max(-1,Math.min(1,v))*32767)),n:'Ma musique'};await ztx('readwrite',s=>s.put(f,'tout'));await cut(f,z.lead)}
 if(location.hash.startsWith('#zik=')){recu(location.hash);history.replaceState(null,'',location.pathname+location.search)}
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#zik='))location.reload()});
-addEventListener('revsync:updated',e=>{if(e.detail?.keys?.includes(ZK))prends().catch(()=>{})});
 /* la carte de l'accueil, tant qu'aucune musique n'est choisie */
 let fait=false;const non=()=>{try{return localStorage.getItem('rev-intro-non')}catch(e){return 1}};
 const carte=()=>fait&&meta()?'<div><b>La musique de l’intro est prête</b><p>L’appli s’ouvrira quand elle se calme.</p></div><div class="bb"><button data-im="non">Fermer</button><button class="go" data-im="voir">Voir l’intro</button></div>'
@@ -108,9 +107,14 @@ async function choose(file){const c=AC();let b;try{b=await dec(c,file)}finally{c
   const f={sr,ch,n:file.name.replace(/\.[^.]+$/,'').slice(0,40)};await ztx('readwrite',s=>s.put(f,'tout'));return cut(f,at-a/sr)}
 const toBuf=(c,r)=>{const b=c.createBuffer(r.ch.length,r.ch[0].length,r.sr);r.ch.forEach((d,i)=>{const o=b.getChannelData(i);for(let k=0;k<d.length;k++)o[k]=d[k]/32767});return b};
 async function cut(f,at){const L=f.ch[0].length/f.sr;at=Math.max(1.5,Math.min(L-.1,at));const s=Math.max(0,at-PRE),z=Math.min(L,at+TAIL),r={sr:f.sr,ch:f.ch.map(d=>d.slice(Math.floor(s*f.sr),Math.floor(z*f.sr))),lead:at-s};
-  const O=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,f.sr),e=await low(toBuf(O,r)),m=Math.max(...e,1e-4);r.env=Float32Array.from(e,v=>v/m);await ztx('readwrite',o=>o.put(r,'extrait'));const M={on:true,at,len:L,n:f.n,z:zik()?.at};setM(M);return M}
-function play(c,r){const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime+.02,L=r.ch[0].length/r.sr;s.buffer=toBuf(c,r);s.connect(g).connect(c.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.05);const f=Math.min(r.lead+.15,L-.1);g.gain.setValueAtTime(.9,t+f);g.gain.linearRampToValueAtTime(0,t+L);s.start(t);
-  s.onended=()=>c.close().catch(()=>{});return{stop(){try{g.gain.cancelScheduledValues(0);g.gain.setTargetAtTime(0,c.currentTime,.07);s.stop(c.currentTime+.4)}catch(e){}}}}
+  const O=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,f.sr),e=await low(toBuf(O,r)),m=Math.max(...e,1e-4);r.env=Float32Array.from(e,v=>v/m);await ztx('readwrite',o=>o.put(r,'extrait'));const M={on:true,at,len:L,n:f.n};setM(M);return M}
+function play(c,r){const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime+.02,L=r.ch[0].length/r.sr;s.buffer=toBuf(c,r);s.connect(g).connect(c.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.95,t+.05);
+  /* après l'ouverture : le volume descend sans à-coup jusqu'à la fin */
+  const f=Math.min(r.lead,L-.2),D=L-f-.02,K=Float32Array.from({length:128},(_,i)=>.95*(1-i/127)**1.7);g.gain.setValueCurveAtTime(K,t+f,D);s.start(t);
+  /* on quitte l'appli : la musique ne reste pas seule */
+  const ch=()=>{if(document.hidden)me.stop(.12)};document.addEventListener('visibilitychange',ch);
+  s.onended=()=>{document.removeEventListener('visibilitychange',ch);c.close().catch(()=>{})};
+  const me={stop(k=.07){try{const n=c.currentTime,v=g.gain.value;g.gain.cancelScheduledValues(0);g.gain.setValueAtTime(v,n);g.gain.setTargetAtTime(0,n,k);s.stop(n+k*6)}catch(e){}}};return me}
 /* la partie « Intro » de la feuille Musique */
 let ess=null;
 function ui(B){let msg='',busy=false;const hm=t=>String(Math.floor(t/60))+':'+(t%60).toFixed(1).padStart(4,'0').replace('.',',');
@@ -121,7 +125,7 @@ function ui(B){let msg='',busy=false;const hm=t=>String(Math.floor(t/60))+':'+(t
   B.oninput=e=>{if(e.target.type==='range')B.querySelector('.iv').textContent=hm(+e.target.value)};
   B.onchange=async e=>{if(e.target.type==='range'){const f=await ztx('readonly',s=>s.get('tout'));if(f){await cut(f,+e.target.value);hear()}return}
     const f=e.target.files?.[0];if(!f)return;busy=true;msg='';draw();try{const m=await choose(f);msg=`C’est prêt : l’appli s’ouvrira à ${hm(m.at)}. Tu peux décaler ce moment avec le curseur.`}catch(x){msg=err(x)}busy=false;draw()};
-  B.onclick=async e=>{const k=e.target.closest('[data-i]')?.dataset.i;if(k==='on'){const m=meta();setM({...m,on:!m.on});draw()}else if(k==='ec')hear();else if(k==='col')navigator.clipboard.readText().then(async t=>{if(recu(t)){await prends();msg='C’est installé. Touche « Voir l’intro ».'}else msg='Il n’y a pas de son copié. Touche d’abord « Copier » sur la page de ton son.';draw()}).catch(()=>{msg='Le collage a été refusé. Réessaie et accepte « Coller ».';draw()});else if(k==='re'){const m=meta();setM({...m,on:true});location.reload()}else if(k==='del'){ess?.stop();setM(null);if(zik()?.s)setZ(0,'');msg='';draw();ztx('readwrite',s=>s.clear()).catch(()=>{})}}}
+  B.onclick=async e=>{const k=e.target.closest('[data-i]')?.dataset.i;if(k==='on'){const m=meta();setM({...m,on:!m.on});draw()}else if(k==='ec')hear();else if(k==='col')navigator.clipboard.readText().then(async t=>{if(recu(t)){await prends();msg='C’est installé. Touche « Voir l’intro ».'}else msg='Il n’y a pas de son copié. Touche d’abord « Copier » sur la page de ton son.';draw()}).catch(()=>{msg='Le collage a été refusé. Réessaie et accepte « Coller ».';draw()});else if(k==='re'){const m=meta();setM({...m,on:true});location.reload()}else if(k==='del'){ess?.stop();setM(null);msg='';draw();ztx('readwrite',s=>s.clear()).catch(()=>{})}}}
 /* au démarrage : prête l'extrait, puis attend l'accord du navigateur (souvent un toucher) */
 const Zk={done:true,ask:false,r:null,c:null};
 if(R.classList.contains('dk-boot')&&(meta()?.on||neuf())){Zk.done=false;(async()=>{try{await prends().catch(e=>console.warn('son',e));if(!meta()?.on)throw 0;const r=await ztx('readonly',s=>s.get('extrait'));if(!r)throw 0;const c=Zk.c=AC();c.resume().catch(()=>{});for(let i=0;i<6&&c.state!=='running';i++)await new Promise(k=>setTimeout(k,50));Zk.r=r;if(c.state==='running')Zk.done=true;else Zk.ask=true}catch(e){Zk.r=null;Zk.done=true}})();setTimeout(()=>{if(!Zk.r)Zk.done=true},4000)}
@@ -145,7 +149,7 @@ function run({INTRO,anim,later}){
   s.innerHTML='<div class="vf"></div><div class="m"><div class="lo"></div><span class="ser">Mes révisions</span></div>';const q=k=>s.querySelector(k);q('.lo').append(cv);document.body.append(s);
   let end=false,raf=0;const fin=()=>{if(end)return;end=true;cancelAnimationFrame(raf);s.remove();G.g.getExtension('WEBGL_lose_context')?.loseContext()};
   /* toucher l'écran passe l'intro ; tant qu'elle attend un toucher pour lancer la musique, c'est ce toucher qui la lance */
-  let son=null,wa=0;s.addEventListener('pointerdown',()=>{if(Zk.ask)return;son?.stop();const l=!!son;fin();if(l)REVA.stop()});
+  let son=null,wa=0;s.addEventListener('pointerdown',()=>{if(Zk.ask)return;son?.stop(.9);const l=!!son;fin();if(l)REVA.stop()});
   const lance=async v=>{if(!Zk.ask)return;const a=s.querySelector('.ask');if(a)a.style.opacity=0;clearTimeout(tq);if(v)try{await Promise.race([Zk.c.resume(),new Promise(k=>setTimeout(k,600))])}catch(e){}if(Zk.c.state!=='running'){Zk.r=null;Zk.c.close().catch(()=>{})}Zk.ask=false;Zk.done=true};let tq=0;
   s.addEventListener('click',()=>lance(true));
   const pret=()=>{if(!(ready||failed))return false;if(Zk.ask&&!failed){if(!wa){wa=performance.now();s.classList.add('dem');const a=document.createElement('div');a.className='ask';a.textContent='Touche pour commencer';s.append(a);tq=setTimeout(()=>lance(false),8000);
