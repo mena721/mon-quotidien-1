@@ -494,7 +494,7 @@ let wasM=MOB();
 addEventListener('resize',()=>{if(on){scale();if(wasM!==MOB()){wasM=!wasM;for(const k of ['home','co','bu'])$('#dk-'+k)?.classList.remove('mo','tm');if(!fcur&&window.__hub)__hub.render()}if(mark.k)mark(mark.k,true)}});
 
 /* écran d'ouverture : le logo se dessine, rejoint la barre, puis le tableau de bord s'ouvre en cercle */
-const INTRO=window.REVINTRO?MOB()?1350:1650:MOB()?760:1080;
+const INTRO=window.REVINTRO?MOB()?1150:1250:MOB()?760:1080;
 function splash(){if(window.REVINTRO?.run({INTRO,anim})){root.classList.remove('dk-boot');return}
   const s=document.createElement('div');s.id='dkspl';s.innerHTML=`<div class="m"><div class="lo">${LOGO}</div><span class="ser">Mes révisions</span></div>`;s.className='wait';document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';REVA.intro(()=>{if(!s.isConnected)return;s.classList.remove('wait');window.REVSPL=performance.now();
   /* téléphone : le logo se dessine, puis le rideau se lève (un seul déplacement, donc fluide) */

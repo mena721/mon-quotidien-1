@@ -38,7 +38,7 @@ def build(build_id):
                 s = swap(s, 'function enter(v,wait=0){', 'function enter(v,wait=0){if(window.REVA?.enter(v,wait,fill,mv,!!fcur)){seen.add(v.id);return}')
                 s = swap(s, 'function splash(){', "function splash(){if(window.REVINTRO?.run({INTRO,anim})){root.classList.remove('dk-boot');return}")
                 s = swap(s, "else if(!fcur&&k===h.cur())scrollTo({top:0,behavior:RM()?'auto':'smooth'});", "else if(!fcur&&k===h.cur()){if(scrollY>90||RM())scrollTo({top:0,behavior:RM()?'auto':'smooth'});else{scrollTo(0,0);REVA.replay(view(k),fill)}}")
-                s = swap(s, 'const INTRO=MOB()?760:1080;', 'const INTRO=window.REVINTRO?MOB()?1350:1650:MOB()?760:1080;')
+                s = swap(s, 'const INTRO=MOB()?760:1080;', 'const INTRO=window.REVINTRO?MOB()?1150:1250:MOB()?760:1080;')
                 # tant qu'aucune musique d'intro n'est choisie, la carte de l'accueil la propose
                 s = swap(s, "const bn=$('#m-bn');bn.classList.toggle('ok',!!lu);", "const bn=$('#m-bn'),im=window.REVINTRO?.carte()||'';bn.classList.toggle('ok',!!lu&&!im);")
                 s = swap(s, "html(bn,lu?", "html(bn,im?im:lu?")

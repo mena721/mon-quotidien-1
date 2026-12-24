@@ -689,7 +689,8 @@ window.REV_VERSIONS={
     "Musique dans l'intro : choisis ta vidéo, l'appli s'ouvre quand la musique se calme",
     "Le son de l'intro s'installe d'un seul bouton et suit ton compte",
     "Bouton Coller dans Musique, pour changer le son de l'intro",
-    "La musique de l'intro continue derrière l'appli et baisse petit à petit"
+    "La musique de l'intro continue derrière l'appli et baisse petit à petit",
+    "Nouvelle intro : une tuile de verre, le logo dessiné net, deux fois plus rapide"
    ]
   }
  ]
