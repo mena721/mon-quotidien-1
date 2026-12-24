@@ -68,15 +68,15 @@ function card(){
   if(d.rows.length>mx){const q=x=>x.v.filter(Boolean).length,ks=new Set([...d.rows].sort((a,b)=>q(b)-q(a)).slice(0,mx));d.rows=d.rows.filter(x=>ks.has(x))}
   if(!b.firstChild){b.innerHTML='<button class="mo-b" type="button"><span class="dhead"><span class="mo-t"></span><span class="mo-k"><b></b><small></small></span></span><canvas aria-hidden="true"></canvas><span class="mo-s"></span></button>';b.firstChild.onclick=()=>open();
     new ResizeObserver(()=>{if(K&&!K.f.on)K.f.still()}).observe(b)}
-  const g=JSON.stringify([d.rows,d.t,R.className,R.dataset.theme]);if(g===sig&&K)return;sig=g;const c=b.querySelector('canvas'),k=b.querySelector('.mo-k b');
+  const g=JSON.stringify([d.rows,d.t,['la','lg','lgm','lgv','mob'].map(x=>R.classList.contains(x)),R.dataset.theme,R.style.cssText]);if(g===sig&&K)return;sig=g;const c=b.querySelector('canvas'),k=b.querySelector('.mo-k b');
   b.querySelector('.mo-t').textContent=d.title;b.querySelector('.mo-k small').textContent=' / '+d.n+' jours';b.firstChild.setAttribute('aria-label','Mon mois. '+txt(d)+'. Voir en grand');
   b.querySelector('.mo-s').textContent=d.k?'':'Ta première case s’allumera dès que tu feras quelque chose, même petit.';b.querySelector('.mo-s').hidden=!!d.k;
   K?.f.stop();const o={...lookC(b),pas:.045,cnt:n=>{if(k.textContent!==String(n))k.textContent=n}};K={d,o,f:film(c,d,o)};if(!wait)K.f.still()}
 /* l'accueil se construit : la carte se remplit une fois arrivée */
 function play(ms){if(!K||RM())return;clearTimeout(wait);K.f.stop();draw(document.querySelector('#m-mo canvas'),K.d,K.o,0);wait=setTimeout(()=>{wait=null;K.f.go()},ms)}
 function still(){if(wait){clearTimeout(wait);wait=null;K?.f.still()}}
-let tT;const recol=()=>{clearTimeout(tT);tT=setTimeout(()=>{sig='';card()},60)};
-new MutationObserver(recol).observe(R,{attributes:true,attributeFilter:['data-theme','class','style']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',recol);
+let tT,tk='';const recol=()=>{const k=[R.dataset.theme,R.style.cssText,...['la','lg','lgm','lgv','mob'].map(x=>R.classList.contains(x))].join();if(k===tk)return;tk=k;clearTimeout(tT);tT=setTimeout(()=>{sig='';card()},60)};
+new MutationObserver(recol).observe(R,{attributes:true,attributeFilter:['data-theme','class','style']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{tk='';recol()});
 
 /* ---------- en grand ---------- */
 let V=null;

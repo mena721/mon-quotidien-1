@@ -494,8 +494,8 @@ addEventListener('resize',()=>{if(on){scale();if(wasM!==MOB()){wasM=!wasM;for(co
 
 /* écran d'ouverture : le logo se dessine, rejoint la barre, puis le tableau de bord s'ouvre en cercle */
 const INTRO=MOB()?760:1080;
-function splash(){window.REVSPL=performance.now();
-  const s=document.createElement('div');s.id='dkspl';s.innerHTML=`<div class="m"><div class="lo">${LOGO}</div><span class="ser">Mes révisions</span></div>`;document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';
+function splash(){
+  const s=document.createElement('div');s.id='dkspl';s.innerHTML=`<div class="m"><div class="lo">${LOGO}</div><span class="ser">Mes révisions</span></div>`;s.className='wait';document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';REVA.intro(()=>{if(!s.isConnected)return;s.classList.remove('wait');window.REVSPL=performance.now();
   /* téléphone : le logo se dessine, puis le rideau se lève (un seul déplacement, donc fluide) */
   if(MOB()){s.classList.add('tel');const end=()=>s.remove();s.addEventListener('pointerdown',end);
     setTimeout(()=>{if(!s.isConnected)return;s.style.pointerEvents='none';anim($('.m',s),[{opacity:1},{opacity:0}],{duration:240,easing:'ease-in',fill:'forwards'});
@@ -505,7 +505,7 @@ function splash(){window.REVSPL=performance.now();
   anim($('.ser',s),[{opacity:1},{opacity:0,transform:'translateY(8px)'}],{duration:220,delay:640,fill:'forwards',easing:'ease-in'});
   anim(lo,[{transform:'none'},{transform:`translate(${x-a.left-a.width/2}px,${y-a.top-a.height/2}px) scale(${b.width/a.width})`}],{duration:460,delay:660,fill:'forwards',easing:'cubic-bezier(.6,0,.2,1)'});
   setTimeout(()=>{s.classList.add('op');lo.style.visibility='hidden'},INTRO);
-  const end=()=>s.remove();setTimeout(end,INTRO+1000);s.addEventListener('pointerdown',end);
+  const end=()=>s.remove();setTimeout(end,INTRO+1000);s.addEventListener('pointerdown',end)});
 }
 
 /* actions */
@@ -542,9 +542,10 @@ function bars(){root.classList.toggle('nobar',typ||!!fcur&&cov.has(fcur.e.conten
 addEventListener('focusin',e=>typing(e.target));addEventListener('focusout',()=>typing(null));
 window.REVDESK={fin,later,cover,typing,get on(){return on},get framed(){return !!fcur},alive:()=>lastIn=performance.now(),open,go,render,timer:()=>{if(on&&shown==='home')pTimer()}};
 let first=false;
-if(MQ.matches)addEventListener('load',()=>setTimeout(warm,first?2300:MOB()?500:900));
+if(MQ.matches)addEventListener('load',()=>{const w=()=>window.REVA?.busy||$('#dkspl')?setTimeout(w,250):setTimeout(warm,300);setTimeout(w,first?1500:MOB()?500:900)});
+let hvT;document.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||!on)return;clearTimeout(hvT);const a=e.target.closest?.('.dk a[href]');if(a&&!a.dataset.go&&/(matieres|cours|partiels|anglais)\//.test(a.href)&&a.href.startsWith(BASE))hvT=setTimeout(()=>frame(a.href),110)});
 /* départ */
-try{first=MQ.matches&&!RM()&&!sessionStorage.getItem('dk-auto');sessionStorage.removeItem('dk-auto')}catch(e){}
+try{first=MQ.matches&&!RM()}catch(e){}
 boot=first;set();if(first)splash();root.classList.remove('dk-boot');
 if(first)setTimeout(()=>boot=false,200);
 })();

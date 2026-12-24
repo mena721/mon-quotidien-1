@@ -25,8 +25,7 @@ def build(build_id):
                 raise SystemExit(f'{r} : desk.js introuvable')
             s = s.replace('(bêta)', '(alpha)').replace('Révisions β', 'Révisions α').replace('</span> bêta</p>', '</span> alpha</p>')
             if r.as_posix() == 'index.html':
-                s = swap(s, "'dk-spl'", "'dk-auto'")
-                s = swap(s, "sessionStorage.setItem('swb-r',1);location.reload()", "sessionStorage.setItem('swb-r',1);if(window.REVSPL)sessionStorage.setItem('dk-auto','1');location.reload()")
+                s = swap(s, "!sessionStorage.getItem('dk-spl')&&", "")
                 s = swap(s, '<script src="alpha.js"></script>', '<script src="son.js"></script>\n<script src="mois.js"></script>\n<script src="gadget.js"></script>\n<script src="alpha.js"></script>')
             if r.as_posix() == 'reglages.html':
                 s = swap(s, '  <h2 id="stockage">Stockage</h2>', '  <div id="wdg" hidden><h2 id="widget">Widget iPhone</h2>\n  <div class="card" id="wd"></div></div>\n\n  <h2 id="stockage">Stockage</h2>')
@@ -37,10 +36,14 @@ def build(build_id):
             s = f.read_text()
             if r.name == 'desk.js':
                 s = swap(s, 'function enter(v,wait=0){', 'function enter(v,wait=0){if(window.REVA?.enter(v,wait,fill,mv,!!fcur)){seen.add(v.id);return}')
-                s = swap(s, 'function splash(){', 'function splash(){window.REVSPL=performance.now();')
+                s = swap(s, 'function splash(){', 'function splash(){')
                 s = swap(s, "else if(!fcur&&k===h.cur())scrollTo({top:0,behavior:RM()?'auto':'smooth'});", "else if(!fcur&&k===h.cur()){if(scrollY>90||RM())scrollTo({top:0,behavior:RM()?'auto':'smooth'});else{scrollTo(0,0);REVA.replay(view(k),fill)}}")
-                # l'intro se joue à chaque chargement, sauf quand l'appli se recharge toute seule juste après l'avoir montrée
-                s = swap(s, "!sessionStorage.getItem('dk-spl');if(first)sessionStorage.setItem('dk-spl','1')", "!sessionStorage.getItem('dk-auto');sessionStorage.removeItem('dk-auto')")
+                # l'intro se joue à chaque chargement, et commence quand l'appareil est disponible (REVA.intro)
+                s = swap(s, "&&!sessionStorage.getItem('dk-spl');if(first)sessionStorage.setItem('dk-spl','1')", "")
+                s = swap(s, "document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';", "s.className='wait';document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';REVA.intro(()=>{if(!s.isConnected)return;s.classList.remove('wait');window.REVSPL=performance.now();")
+                s = swap(s, "setTimeout(end,INTRO+1000);s.addEventListener('pointerdown',end);\n}", "setTimeout(end,INTRO+1000);s.addEventListener('pointerdown',end)});\n}")
+                # les autres pages se préparent après l'intro, et une fiche dès qu'on la survole
+                s = swap(s, "addEventListener('load',()=>setTimeout(warm,first?2300:MOB()?500:900));", "addEventListener('load',()=>{const w=()=>window.REVA?.busy||$('#dkspl')?setTimeout(w,250):setTimeout(warm,300);setTimeout(w,first?1500:MOB()?500:900)});\nlet hvT;document.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||!on)return;clearTimeout(hvT);const a=e.target.closest?.('.dk a[href]');if(a&&!a.dataset.go&&/(matieres|cours|partiels|anglais)\\//.test(a.href)&&a.href.startsWith(BASE))hvT=setTimeout(()=>frame(a.href),110)});")
                 s = swap(s, "'dk-pause'", "'dk-alpha'", 2)
                 s = swap(s, "'Bêta '+window.REV_VERSION", "'Alpha '+window.REV_VERSION")
                 # « Mon mois » sur l'accueil, et la musique (menu « Plus » du téléphone, barre de l'ordinateur)
@@ -58,7 +61,6 @@ def build(build_id):
                 s = re.sub(r"REV_VERSION='[^']*'", f"REV_VERSION='{VER()}'", s, count=1)
                 s = re.sub(r"REV_BUILD='[^']*'", f"REV_BUILD='{build_id}'", s, count=1)
                 s = swap(s, 'window.REV_BETA=true;', 'window.REV_BETA=true;window.REV_ALPHA=true;')
-                s = swap(s, 'location.reload()}', "if(window.REVSPL)try{sessionStorage.setItem('dk-auto','1')}catch(e){}location.reload()}")
                 s = swap(s, "SEEN='rev-seen',POS='rev-pos'", "SEEN='rev-seen-a',POS='rev-pos-a'")
             elif r.name == 'manifest.json':
                 s = s.replace('(bêta)', '(alpha)').replace('Révisions β', 'Révisions α')

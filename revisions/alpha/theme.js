@@ -68,7 +68,7 @@ addEventListener('storage',e=>{if(e.key!==KEY||did===e.newValue)return;if(window
 if(window.REVSHOW){const o=REVSHOW;window.REVSHOW=v=>{if(v)due();o(v)}}
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…), version suivante entière (2.0) pour un gros changement */
-window.REV_VERSION='0.1';window.REV_BUILD='20261224224833';window.REV_BETA=true;window.REV_ALPHA=true;
+window.REV_VERSION='0.1';window.REV_BUILD='20261224225808';window.REV_BETA=true;window.REV_ALPHA=true;
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
 /* curseurs (cursor.js) : chargés sur ordinateur seulement */
@@ -118,7 +118,7 @@ async function reload(){
   try{sessionStorage.setItem(POS,JSON.stringify({p:location.pathname,h:location.hash,y:scrollY}))}catch(e){}
   try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.update();const w=r.installing||r.waiting;
     if(w)await new Promise(ok=>{const f=()=>{if(w.state==='activated'||w.state==='redundant')ok()};w.addEventListener('statechange',f);f();setTimeout(ok,20000)})}}catch(e){}
-  if(window.REVSPL)try{sessionStorage.setItem('dk-auto','1')}catch(e){}location.reload()}
+  location.reload()}
 async function check(){
   if(busy||document.hidden||!navigator.onLine)return;busy=true;
   try{const j=await (await fetch(URLV+'?t='+Date.now(),{cache:'no-store'})).json();

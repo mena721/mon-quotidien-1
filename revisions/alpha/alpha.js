@@ -10,15 +10,18 @@ let run=[],bits=[],timers=[],busy=false;
 const st=document.createElement('style');st.textContent=`.agh{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}.agh i{position:absolute;background:currentColor;opacity:.09;display:block}
 .agh u{position:absolute;top:0;bottom:0;left:0;width:52%;background:linear-gradient(90deg,transparent 4%,light-dark(rgb(255 255 255/.7),rgb(255 255 255/.12)) 50%,transparent 96%);will-change:transform}.agh.dk2 u{background:linear-gradient(90deg,transparent 4%,rgb(255 255 255/.15) 50%,transparent 96%)}html.lg .agh u{background:linear-gradient(90deg,transparent 4%,light-dark(rgb(255 255 255/.38),rgb(255 255 255/.1)) 50%,transparent 96%)}
 .acf{position:fixed;left:0;top:0;z-index:9400;width:8px;height:11px;border-radius:2px;pointer-events:none;will-change:transform}
-html.aboot body>*,html.desk #revside{visibility:hidden}
+html.aboot body>*,html.desk #revside{visibility:hidden}html.fr.lg .dk{visibility:hidden}#dkspl.wait *{animation-play-state:paused!important}
+html.mvt.mvt.mvt.mvt.mvt.mvt.mvt.mvt :is(.dc,.dbn,.bnt,.gd,.st3,.today,.late,.vs,.day,.hero,.seg,.card,.tg,.dash,.sw button){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .apl{position:absolute;pointer-events:none;border-radius:.9rem;z-index:-1}`;document.head.append(st);
 /* jusqu'au premier écran, rien ne se montre à moitié */
-if(!window.REVFRAME&&R.classList.contains('dk-boot')){R.classList.add('aboot');setTimeout(()=>R.classList.remove('aboot'),2500)}
+if(!window.REVFRAME&&R.classList.contains('dk-boot')){R.classList.add('aboot');setTimeout(()=>R.classList.remove('aboot'),4500)}
 function an(el,k,o){if(!el)return null;let a;o={fill:'backwards',easing:SPR,...o};try{a=el.animate(k,o)}catch(e){a=el.animate(k,{...o,easing:OUT})}run.push(a);return a}
 /* entrée d'un morceau. « translate » et « scale » à part : on ne touche pas au « transform » que la page utilise déjà */
 const inn=(el,d,{x=0,y=0,s=1,t=560,e=SPR}={})=>{an(el,[{opacity:0},{opacity:1}],{duration:Math.min(t,260),delay:d,easing:'ease-out'});return an(el,[{translate:`${x}px ${y}px`,scale:String(s)},{translate:'0px 0px',scale:'1'}],{duration:t,delay:d,easing:e})};
 const later=(f,t)=>timers.push(setTimeout(f,t));
 let onEnd=null;
+/* verre : recalculer le flou de chaque carte à chaque image coûte très cher. Il est en pause pendant que ça bouge, et revient une fois posé */
+let mvT;const mvt=ms=>{if(!R.classList.contains('lg'))return;clearTimeout(mvT);R.classList.add('mvt');mvT=setTimeout(()=>R.classList.remove('mvt'),ms)};
 function stop(){const r=run,f=onEnd;run=[];onEnd=null;busy=false;timers.forEach(clearTimeout);timers=[];r.forEach(a=>{try{a.finish()}catch(e){}});bits.forEach(b=>b.remove());bits=[];f?.()}
 let cut=false;
 addEventListener('pointerdown',()=>{if(busy){cut=true;stop();cut=false}},true);
@@ -68,19 +71,19 @@ function build(v,fill,withBar,W=0){
     if(g){RW[i].forEach((e,j)=>{const q=d+hold+Math.min(j,8)*72;inn(e,q,{x:e.matches('.se,.nr,a')?36:0,y:e.matches('.se,.nr,a')?0:14,t:580});const s=e.querySelector?.('.sy,.ckb');$$('.ckb,.sy',e).forEach(x=>an(x,[{scale:'.2'},{scale:'1'}],{duration:480,delay:q+110}))});$$('.nb b',c).forEach(e=>count(e,d+hold+60));end=Math.max(end,d+hold+650+RW[i].length*72)}
     else end=Math.max(end,d+640);
   });
-  later(()=>fill(v),Math.min(end,W+1500)-420);later(stop,end+60);
+  mvt(end+120);later(()=>fill(v),Math.min(end,W+1500)-420);later(stop,end+60);
 }
 /* même idée, en très court, quand on change d'onglet */
 function quick(v,fill){
   stop();const C=cards(v),lg=R.classList.contains('lg'),RW=lg?null:C.map(rows);busy=true;let end=0;   /* verre : les cartes seulement, le flou coûte déjà */
   C.forEach((c,i)=>{const d=Math.min(i,8)*30;inn(c,d,{y:26,s:lg?1:.975,t:460});end=Math.max(end,d+470);
     const h=$$('h1 .lt2',c);if(h.length)h.forEach((w,j)=>inn(w,d+50+j*38,{y:20,t:440}));else if(RW&&!c.matches('.mt,.gc,.mmore,.bnt'))RW[i].slice(0,8).forEach((e,j)=>{if(e.matches('.se,.nr'))inn(e,d+50+j*34,{x:24,t:440})})});
-  zero(v);later(()=>fill(v),120);onEnd=()=>fill(v);later(stop,end+260);
+  mvt(end+60);zero(v);later(()=>fill(v),120);onEnd=()=>fill(v);later(stop,end+260);
 }
 /* tout se démonte, du haut à gauche vers le bas à droite, puis se reconstruit */
 function replay(v,fill){
   if(RM()||busy)return;const C=cards(v);stop();busy=true;const L=C.map((c,i)=>{const d=i*38;const a=c.animate([{opacity:1,translate:'0px 0px',scale:'1'},{opacity:0,translate:'0px -22px',scale:'.96'}],{duration:230,delay:d,easing:IN,fill:'both'});run.push(a);return a});
-  const last=L[L.length-1];if(!last){busy=false;return}
+  mvt(3000);const last=L[L.length-1];if(!last){busy=false;return}
   onEnd=()=>L.forEach(a=>a.cancel());later(()=>{busy=false;const f=onEnd;onEnd=null;timers=[];build(v,fill,false);f?.()},230+C.length*38+70);
 }
 /* petits confettis depuis un bouton */
@@ -94,16 +97,20 @@ function slide(w,a){const b=w.querySelector('[aria-pressed=true]');if(!b||RM())r
   n.finished.catch(()=>{}).then(()=>{p.remove();b.style.background='';b.style.transition=''})}
 
 if(!window.REVFRAME){
-  window.REVA={build,quick,replay,pop,stop,get busy(){return busy},
+  /* intro : tout est préparé derrière, et le logo ne commence à se dessiner que quand l'appareil est disponible et la page visible.
+     Sinon, sur un ordinateur occupé, elle défilait sans qu'on la voie. */
+  let pend=null;const intro=start=>{const t0=performance.now();let a=0,ok=0;const go=()=>{const f=pend;pend=null;f?.();requestAnimationFrame(()=>requestAnimationFrame(start))};
+    const f=x=>{const d=x-a;a=x;ok=pend&&d<42?ok+1:0;if(document.hidden)ok=0;ok>=3||!document.hidden&&performance.now()-t0>2600?go():requestAnimationFrame(f)};requestAnimationFrame(f)};
+  window.REVA={intro,build,quick,replay,pop,stop,get busy(){return busy},
     /* appelé par desk.js à la place de son entrée habituelle ; « faux » : garder l'habituelle */
-    enter(v,boot,fill,mv,framed){if(RM())return false;if(boot){build(v,fill,true,Math.max(0,(window.REVSPL?REVSPL+boot-performance.now():boot)+(MOB()?120:60)));return true}if(mv==='pop'||mv==='push'||framed)return false;quick(v,fill);return true}};
+    enter(v,boot,fill,mv,framed){if(RM())return false;if(boot){const f=()=>build(v,fill,true,boot+(MOB()?150:90));if(document.getElementById('dkspl')?.classList.contains('wait')||!window.REVSPL)pend=f;else f();return true}if(mv==='pop'||mv==='push'||framed)return false;quick(v,fill);return true}};
   document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ck]');if(b){const q=b.getBoundingClientRect(),id=b.dataset.ck;requestAnimationFrame(()=>{if(document.querySelector(`[data-ck="${id}"][aria-pressed=true]`))pop(q.left+q.width/2,q.top+q.height/2)})}
     const d=e.target.closest?.('#d-wks [data-d]');if(d){const w=d.parentElement,o=w.querySelector('[aria-pressed=true]')?.getBoundingClientRect();if(o)requestAnimationFrame(()=>slide(w,o))}},true);
   return}
 
 /* pages ouvertes dans un cadre : leurs blocs arrivent l'un après l'autre */
 function blocks(){const o=[],go=(e,n)=>{for(const c of e.children){if(/^(SCRIPT|STYLE|TEMPLATE|DIALOG)$/.test(c.tagName))continue;const s=getComputedStyle(c);if(s.position==='fixed'||s.position==='sticky'||s.visibility==='hidden')continue;const r=vis(c);if(!r)continue;if(r.height>innerHeight*.5&&n<5&&c.children.length&&!c.matches('ul,table,svg,canvas'))go(c,n+1);else o.push(c);if(o.length>13)return}};go(document.body,0);return o}
-function show(){if(RM())return;stop();const b=blocks();if(!b.length)return;busy=true;b.forEach((e,i)=>inn(e,40+Math.min(i,10)*42,{y:30,s:.98,t:500}));later(stop,1050)}
+function show(){if(RM())return;stop();mvt(1050);const b=blocks();if(!b.length)return;busy=true;b.forEach((e,i)=>inn(e,40+Math.min(i,10)*42,{y:30,s:.98,t:500}));later(stop,1050)}
 const hook=()=>{const o=window.REVVIS;if(!o)return;window.REVVIS=v=>{o(v);if(v)requestAnimationFrame(show)}};
 document.addEventListener('DOMContentLoaded',hook,{once:true});
 })();
