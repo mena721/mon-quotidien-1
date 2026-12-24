@@ -33,7 +33,7 @@ s:[
 <p>Correcteur d’ordre $k+1$ avec prédicteur d’ordre $k$ : l’ensemble est d’ordre $k+1$.</p>`],
 ['Équation d’ordre 2, ou plus',R`<p>On se ramène à un système d’ordre 1. Pour $\theta''=-\frac gL\theta$, on pose $Y=\begin{pmatrix}\theta\\\theta'\end{pmatrix}$ :</p>$$Y'=\begin{pmatrix}0&1\\-\frac gL&0\end{pmatrix}Y,\qquad Y(0)=\begin{pmatrix}\theta_0\\0\end{pmatrix}$$<p>Ensuite Euler ou Heun s’appliquent, avec des vecteurs.</p>`]],
 pi:[R`Dans Heun, la deuxième pente se prend en $(t_{i+1},y^*)$, pas en $(t_{i+1},y_i)$.`,R`Dans Adams, vérifier que la somme des coefficients vaut 1 : $\frac{3-1}2=1$ et $\frac{5+8-1}{12}=1$. Sinon il y a une erreur de calcul.`,R`« Implicite » veut dire que l’inconnue apparaît aussi <b>dans</b> $f$.`],
-ex:R`Sans calculatrice. Savoir construire un schéma d’Adams à la main, dérouler deux pas d’Euler ou de Heun, et écrire un prédicteur-correcteur.`,
+ex:R`Sans calculatrice. Construire un schéma en intégrant le polynôme d’interpolation est tombé en 2022 et en 2025, avec le prédicteur-correcteur à chaque fois. Il y a aussi du <b>Python</b> dans les trois annales : compléter une ligne, dire ce qui s’affiche ou écrire le programme. Tombés aussi, mais pas dans tes cours 4 et 5 : les formules pour approcher $f'$ et $f''$, et les formules d’intégration.`,
 src:'Slides du chapitre 4',pdf:['Slide_Ch4.pdf']});
 
 ch({id:'m-err',sid:'methodes',n:'Analyse des erreurs : consistance, stabilité, ordre',c:'Chapitre 5',min:12,
@@ -69,7 +69,7 @@ $$\max_i|e_i|\le\frac{Mh}{2L}\big(e^{(b-a)L}-1\big)=O(h)$$`],
 <li><b>Euler implicite</b> : $r=\dfrac1{1+Ah}$, donc $|r|<1$ toujours : A-stable.</li></ul>
 <p>Avec l’ordinateur, trop réduire $h$ finit par augmenter l’erreur, à cause des <b>arrondis</b> : il existe un pas optimal.</p>`]],
 pi:[R`Ne pas confondre stabilité (petites perturbations, $h\to0$) et A-stabilité (temps long, $h$ fixé).`,R`La constante de Lipschitz de $\Phi$ ne doit pas dépendre de $h$ : on majore $h$ par $h_0$.`,R`L’erreur sur <b>un pas</b> d’Euler est en $h^2$, mais l’erreur <b>finale</b> est en $h$.`,R`Dans la troncature, on met la solution exacte $y(t_i)$, pas $y_i$.`],
-ex:R`L’exercice le plus classique : un schéma inconnu est donné, il faut trouver $\Phi$, puis montrer la consistance, la stabilité et l’ordre. La preuve de l’erreur d’Euler est à savoir refaire.`,
+ex:R`La <b>preuve de l’erreur d’Euler</b> est tombée en 2025 : à savoir refaire. En 2022, il fallait lire l’ordre sur une courbe d’erreur en échelle logarithmique. Consistance et stabilité sont surtout travaillées en TD : aucune des trois annales ne les demande directement.`,
 src:'Slides du chapitre 5',pdf:['Slide_Ch5.pdf']});
 
 /* ===================== FOURIER ===================== */
@@ -158,7 +158,7 @@ $$\partial_t\hat u=-\lambda\xi^2\hat u\;\Rightarrow\;\hat u(t,\xi)=e^{-\lambda t
 <p><b>Ondes</b> : $\partial_{tt}u=c^2\partial_{xx}u$ donne $\partial_{tt}\hat u=-c^2\xi^2\hat u$, donc $\hat u=\hat\phi\cos(c\xi t)+\hat\psi\,\dfrac{\sin(c\xi t)}{c\xi}$.</p>
 <p><b>Équation intégrale</b> $u+k*u=f$ : $\hat u=\dfrac{\hat f}{1+\hat k}$.</p>`]],
 pi:[R`$\widehat{xf}=i(\hat f)'$, mais $\widehat{f'}=i\xi\hat f$ : ne pas mélanger les signes.`,R`Ne pas oublier le $\frac1{2\pi}$ dans l’inversion et dans Plancherel.`,R`$\hat f$ n’est pas toujours dans $L^1$ : pour $\mathbf 1_{[-a,a]}$, l’inversion directe ne s’applique pas.`,R`Pour l’équation de la chaleur, on transforme en $x$ seulement : $t$ reste un paramètre.`],
-ex:R`Sans calculatrice. Les types qui reviennent : inversion, $g''-a^2g=f$, chaleur, équation intégrale, calcul d’une intégrale avec Plancherel. Écrire les hypothèses à chaque théorème.`,
+ex:R`Sans calculatrice. Dans les finals de 2024 et 2026 : la transformée de $e^{-a|x|}$, une convolution, et une équation du type $g''-a^2g=f$. En 2026, il y avait aussi l’inversion et Plancherel en question de cours. La chaleur et l’équation intégrale viennent du cours et des TD. Écrire les hypothèses à chaque théorème.`,
 src:'Chapitre 4, transformation de Fourier',pdf:['Chapitre 4_esilv.pdf']});
 
 /* ===================== BDD ===================== */
@@ -300,7 +300,7 @@ $$\sigma_{max}=\frac{|M_f|_{max}\;y_{max}}{I_{Gz}}$$`],
 ['Concentration de contraintes',R`<p>Près d’un trou ou d’un changement de section, la contrainte réelle est plus grande : $\sigma_{max}=K_t\,\sigma_{nom}$. $K_t$ se lit sur un abaque et dépend de la forme et du type de sollicitation.</p>
 <p><b>Exemple du cours</b> : $F=50\,000$ N, plaque de 10 mm, largeur réduite 64 mm. $\sigma_{nom}=\frac{50000}{640}=78$ MPa, et avec $K_t=2{,}5$ : $\sigma_{max}=195$ MPa.</p>`]],
 pi:[R`$\sigma_{nom}$ se calcule sur la section <b>réduite</b>.`,R`Torsion : $I_0=\frac{\pi d^4}{32}$. Flexion : $I=\frac{\pi d^4}{64}$. Un facteur 2 entre les deux.`,R`1 daN = 10 N, et en N·mm : $1\ \text{kN·m}=10^6\ \text{N·mm}$.`],
-ex:R`Calculatrice non programmable autorisée. Type : une vis ou une barre en traction, avec contrainte, allongement et limite élastique nécessaire.`,
+ex:R`Calculatrice non programmable autorisée. En janvier 2026, 4 points sur une vis en traction (contrainte, allongement, limite élastique) et 4 points sur un arbre à deux diamètres (contrainte dans chaque section, puis contrainte maximale avec $K_t$).`,
 src:'Chapitre 2, contraintes et déformations',pdf:['Chapitre 2-contraintes déformations-Version finale.pdf']});
 
 ch({id:'s-flex',sid:'structures',n:'Flexion, diagrammes et déformée',c:'Chapitre 3',min:12,
@@ -324,7 +324,7 @@ s:[
 <p><b>Console</b> (encastrée en 0, force $F$ vers le bas au bout) : $M_f=-F(L-x)$. Avec $v(0)=v'(0)=0$ :</p>
 $$EI\,v=-F\Big(\frac{Lx^2}2-\frac{x^3}6\Big),\qquad|v_{max}|=\frac{FL^3}{3EI}$$`]],
 pi:[R`Une seule coupure ne suffit pas s’il y a plusieurs tronçons.`,R`Dans la coupure, on ne compte que la charge <b>déjà passée</b>, sur la longueur $x$, et pas toute la charge.`,R`Si $M_f$ n’est pas continu en changeant de tronçon, et qu’il n’y a pas de couple, il y a une erreur.`,R`Section sans symétrie horizontale : calculer $\sigma$ en haut <b>et</b> en bas.`],
-ex:R`Le cœur de l’examen de janvier 2026 : une poutre sur deux appuis, une section en I, $\sigma_{max}$, et une déformée.`,
+ex:R`L’exercice à 8 points de janvier 2026 : une poutre sur deux appuis, avec les réactions, $T$ et $M_f$, les diagrammes, la section critique, le moment quadratique et $\sigma_{max}$. La déformée n’est pas tombée cette année-là.`,
 src:'Chapitre 3, flexion et diagrammes',pdf:['Chapitre3- flexion et diagrammes des efforts internes-VF.pdf']});
 
 /* ===================== OPTIMISATION ===================== */
@@ -349,7 +349,7 @@ s:[
 <p>Cas courant $n=2$, $p=1$ : un seul déterminant à calculer. <b>Positif : max. Négatif : min.</b> Pour l’exemple $xy$ : $\det\begin{pmatrix}0&1&1\\1&0&1\\1&1&0\end{pmatrix}=2>0$, donc max.</p>
 <p><b>Autre méthode</b> : remplacer la contrainte dans $f$, ou prendre les directions $h$ telles que $J_gh=0$ et regarder le signe de $h^T\nabla^2_x\mathcal L\,h$.</p>`]],
 pi:[R`$\det H=0$ : on ne peut <b>pas conclure</b> avec la hessienne. Il faut étudier $f$ autour du point.`,R`Un minimum local n’est global que si on a justifié la convexité (ou un autre argument).`,R`Ne pas oublier de vérifier que la contrainte est satisfaite.`],
-ex:R`Calculatrice autorisée. Présenter toujours dans l’ordre : points critiques, hessienne, nature, local ou global.`,
+ex:R`Aucune des quatre annales de ton dossier ne pose de question sur ce chapitre : à voir après la programmation linéaire et le transport. Présenter toujours dans l’ordre : points critiques, hessienne, nature, local ou global.`,
 src:'CM1, optimisation de fonctions',pdf:['COURS_RO_CM1-ESILV_A3.PDF','Chap 1 - (CM1) Optimisation.pdf']});
 
 ch({id:'o-pl',sid:'optimisation',n:'Programmation linéaire et dualité',c:'CM3',min:13,
@@ -370,7 +370,7 @@ s:[
 <p>Une unité de plus de la ressource 1 rapporte 0,5. La ressource 2 n’est pas épuisée : une unité de plus ne rapporte rien.</p>`],
 ['Dual du simplexe',R`<p>À utiliser quand les coûts réduits sont bons ($\le0$) mais qu’un $b_i$ est négatif.</p><ol><li><b>Sortante d’abord</b> : le $b_i$ le plus négatif.</li><li><b>Entrante</b> : le plus petit $\left|\dfrac{c_j-z_j}{a_{ij}}\right|$ avec $a_{ij}<0$.</li><li>Le pivot est négatif. Fini quand tous les $b_i\ge0$.</li></ol>`]],
 pi:[R`Dual d’un max avec $\le$ : c’est un min avec $\ge$. Bien transposer $A$.`,R`Si $e_i=0$, on ne peut <b>rien</b> dire de $u_i$. C’est seulement $e_i\ne0$ qui force $u_i=0$.`,R`Toujours finir en vérifiant que $c^Tx=b^Tu$.`],
-ex:R`Écrire le dual et le résoudre avec les écarts complémentaires, puis expliquer ce que veulent dire les $u_i$. Le programme linéaire tombe dans l’examen 2025.`,
+ex:R`Écrire le dual et le résoudre avec les écarts complémentaires, puis expliquer ce que veulent dire les $u_i$. Un programme linéaire à résoudre et son dual à écrire tombent dans les quatre annales de ton dossier.`,
 src:'CM3, dualité. Le simplexe est un rappel : le CM2 n’est pas dans ton dossier',pdf:['CM3_ESILV_2026-2027EL.pdf']});
 
 ch({id:'o-tr',sid:'optimisation',n:'Analyse post-optimale et transport',c:'CM4',min:13,
@@ -390,7 +390,7 @@ s:[
 <li>$u_1=0$, $v_1=4$, $u_2=-2$, $v_2=5$. $w_{12}=0+5-1=4>0$ : la case (1,2) entre.</li><li>Boucle : $+(1,2)$, $-(1,1)$, $+(2,1)$, $-(2,2)$. $\theta=\min(20,25)=20$.</li>
 <li>$x_{12}=20$, $x_{21}=25$, $x_{22}=5$. Coût : $165-20\times4=85$. C’est l’optimum.</li></ul>`]],
 pi:[R`Le coût marginal $u_i$ n’est valable que <b>dans l’intervalle</b> trouvé.`,R`Dans la boucle, prendre le minimum sur les cases <b>$-$</b> seulement.`,R`S’il manque une case de base (dégénérescence), ajouter un 0 dans une case bien choisie, sans créer de boucle.`],
-ex:R`Un tableau de transport complet et une question de sensibilité sur une ressource sont des classiques. Écrire le coût à chaque étape : il doit baisser.`,
+ex:R`Le transport est tombé en 2025. Une question sur un stock qui change revient en 2021, 2022 et 2025. Écrire le coût à chaque étape : il doit baisser.`,
 src:'CM4, analyse post-optimale et transport. Le mini-exemple a été fabriqué pour s’entraîner',pdf:['Analyse_PostOpt_Transport_CM4_V.pdf']});
 
 /* ===================== MARCHÉS / QUANTIQUE ===================== */
@@ -490,7 +490,7 @@ s:[
 ['La décision éclairée',R`<p>Elle est <b>adéquate et nécessaire</b>. Ce qu’il ne faut pas faire : regarder le CO₂ seul, regarder seulement l’utilisation, ou décider seul dans son coin.</p>`],
 ['Le déclin de la biodiversité',R`<ul><li><b>Habitats</b> : artificialisation, forêt transformée en champ, rénovation des vieux bâtiments (les nids disparaissent).</li><li><b>Pollutions</b> : plastiques, médicaments, mais aussi lumière et bruit.</li><li><b>Eau et sols</b> : eutrophisation (trop de nutriments), acidification.</li><li><b>Climat</b> : évènements extrêmes.</li><li><b>Espèces</b> invasives ou domestiques.</li></ul>
 <p>Exemple d’adaptation : en ville, les oiseaux chantent plus fort et plus aigu. Pour la reproduction : soit les partenaires ne se trouvent plus, soit ils renoncent.</p>`],
-['Subir ou agir',R`<ul><li><b>« Ça s’impose à moi »</b> : la réglementation. Exemple : nitrates sous 50 mg/L dans l’eau. Rien encore sur les microplastiques.</li><li><b>« Je suis moteur »</b> : j’agis avant d’y être obligé.</li></ul>`]],
+['Subir ou agir',R`<ul><li><b>« Ça s’impose à moi »</b> : la réglementation. Exemple : nitrates sous 50 mg/L dans l’eau (le cours écrit « nitrites »). Rien encore sur les microplastiques.</li><li><b>« Je suis moteur »</b> : j’agis avant d’y être obligé.</li></ul>`]],
 pi:[R`Une étude sur le CO₂ seul n’est <b>jamais</b> une décision éclairée.`,R`« Changement d’affectation des sols » ne veut pas dire « pollution des sols ».`],
 ex:R`QCM d’une heure, avec aussi de la lecture de textes. Une mauvaise réponse enlève des points : dans le doute complet, mieux vaut ne pas répondre. Case noircie, stylo noir ou bleu.`,
 src:'Cours 1',pdf:['2026 COURS 1 ECOCONCEPTION ED.pdf']});
@@ -517,7 +517,7 @@ ch({id:'e-3',sid:'eco',n:'Économie circulaire, effet rebond, greenwashing',c:'C
 key:[
 R`<b>Économie circulaire</b> (ADEME) : 3 domaines d’action, <b>7 piliers</b>.`,
 R`<b>Transfert d’impacts</b> : on améliore une étape ou un indicateur, mais on en dégrade un autre.`,
-R`<b>Effet rebond</b> : un gain d’efficacité est annulé par plus de consommation.`,
+R`<b>Effet rebond</b> : un gain d’efficacité est <b>réduit ou annulé</b> par plus de consommation.`,
 R`<b>Greenwashing</b> : communication trompeuse sur l’environnement.`],
 s:[
 ['Les 7 piliers',R`<ol><li>Approvisionnement durable</li><li>Écoconception</li><li>Écologie industrielle et territoriale</li><li>Économie de la fonctionnalité (vendre l’usage, pas l’objet)</li><li>Consommation responsable</li><li>Allongement de la durée d’usage</li><li>Recyclage</li></ol>
@@ -525,8 +525,8 @@ s:[
 ['Prolonger la durée de vie',R`$$\text{impact par an}=\frac{\text{impact du cycle de vie}}{\text{durée de vie}}$$<p>De 2 à 5 ans, l’impact est divisé par <b>2,5</b>.</p>`],
 ['Transfert d’impacts',R`<ul><li><b>Entre étapes</b> : un emballage réutilisable réduit les déchets, mais il faut le laver et le transporter.</li><li><b>Entre indicateurs</b> : la voiture électrique émet moins de CO₂ à l’usage, mais demande plus de métaux.</li></ul>`],
 ['Effet rebond',R`<ul><li><b>Direct</b> : j’isole ma maison, puis je chauffe à 21 °C au lieu de 19.</li><li><b>Indirect</b> : l’argent économisé paie un voyage en avion.</li><li><b>Macro-économique</b> : à l’échelle du pays, la consommation augmente.</li></ul>`],
-['Greenwashing',R`<ul><li>Promesse disproportionnée</li><li>Image suggestive (feuilles vertes, nature)</li><li>Imprécision (« respectueux de la planète »)</li><li>Faux label</li><li>Fausse exclusivité (vanter ce qui est déjà obligatoire)</li></ul><p>Conséquences : consommateurs trompés, perte de confiance, dégâts sur l’environnement.</p>`]],
-pi:[R`Rebond direct = <b>même</b> usage. Indirect = <b>autre</b> dépense.`,R`Transfert d’impacts et effet rebond sont deux choses différentes : le rebond vient du <b>comportement</b>.`,R`Le recyclage n’est qu’<b>un</b> des 7 piliers, et le dernier choix.`],
+['Greenwashing',R`<ul><li>Promesse disproportionnée</li><li>Image suggestive (feuilles vertes, nature)</li><li>Imprécision : l’information existe, mais il faut une loupe pour la lire</li><li>Faux label</li><li>Fausse exclusivité (vanter ce qui est déjà obligatoire)</li></ul><p>Conséquences : consommateurs trompés, perte de confiance, dégâts sur l’environnement.</p>`]],
+pi:[R`Rebond direct = <b>même</b> usage. Indirect = <b>autre</b> dépense.`,R`Transfert d’impacts et effet rebond sont deux choses différentes : le rebond vient du <b>comportement</b>.`,R`Le recyclage n’est qu’<b>un</b> des 7 piliers.`],
 ex:R`On te donne souvent une situation, et il faut dire de quel type d’effet rebond ou de greenwashing il s’agit.`,
 src:'Cours 3',pdf:['2026 COURS 3 ECOCONCEPTION ED.pdf']});
 
@@ -539,9 +539,9 @@ R`<b>BISOU</b> avant d’acheter : Besoin, Immédiat, Semblable, Origine, Utile.
 s:[
 ['Les notions et leurs auteurs',R`<ul><li><b>Éco-anxiété</b> : Hogg (2021). Pour Sutter (2025), c’est un continuum. Elle aide à s’adapter si on régule ses émotions et qu’on agit.</li><li><b>Deuil écologique</b> : être témoin de la dégradation. Les 7 étapes viennent de Kübler-Ross.</li><li><b>Amnésie écologique</b> : Kahn (2002).</li><li><b>Éco-citoyenneté</b> : Moutamalle (2006).</li></ul>
 <p>Deux causes : les évènements aigus (incendie, inondation) et les changements lents.</p><p><b>Que faire</b> : médecin, psychologue (TCC), ne pas s’isoler.</p>`],
-['Les chiffres des 15-25 ans',R`<ul><li><b>79 %</b> : l’environnement est important.</li><li><b>65 %</b> se disent engagés, mais <b>9 %</b> s’engageraient dans une association et <b>14 %</b> dans une manifestation.</li><li>Remarques faites aux parents : <b>71 %</b>, aux grands-parents : <b>63 %</b>. Reçues d’eux : <b>67 %</b> et <b>48 %</b>.</li></ul><p>À retenir : un grand écart entre ce qu’on dit et ce qu’on fait.</p>`],
+['Les chiffres des 15-25 ans',R`<ul><li><b>79 %</b> : l’environnement est important.</li><li><b>65 %</b> se disent engagés, mais <b>9 %</b> seulement dans une association, et <b>14 %</b> auraient participé à une manifestation pour le climat.</li><li>Remarques faites aux parents : <b>71 %</b>, aux grands-parents : <b>63 %</b>. Reçues d’eux : <b>67 %</b> et <b>48 %</b>.</li></ul><p>À retenir : un grand écart entre ce qu’on dit et ce qu’on fait.</p>`],
 ['Analyser un produit',R`<ul><li>Au moins <b>3 impacts</b> et <b>3 phases</b> du cycle de vie.</li><li>Le CO₂ est toujours étudié, mais il ne suffit pas. On ajoute l’impact le plus fort du secteur : <b>matériaux critiques</b> pour l’électronique, <b>pollution de l’eau et des sols</b> et emballages pour la pharmacie.</li><li>« Le meilleur déchet est celui qui n’est pas produit. »</li></ul>`],
-['Gestes concrets du cours',R`<ul><li>Ne pas jeter de médicaments dans l’eau.</li><li>Nourrir les oiseaux de mi-novembre à fin mars, <b>jamais de pain</b>, et de l’eau toute l’année.</li><li>Voiture : même sous 40 km/h, ce qu’on entend n’est pas le moteur, mais le bruit des <b>pneus</b>.</li><li>Dons : réduction d’impôt de 66 % pour un particulier, 60 % pour une entreprise.</li></ul>`]],
+['Gestes concrets du cours',R`<ul><li>Prendre <b>moins de médicaments</b> quand c’est possible : ils finissent dans les urines, et la station d’épuration ne les filtre pas.</li><li>Nourrir les oiseaux de mi-novembre à fin mars, <b>jamais de pain</b>, et de l’eau toute l’année.</li><li>Voiture : même sous 40 km/h, ce qu’on entend n’est pas le moteur, mais le bruit des <b>pneus</b>.</li><li>Dons : réduction d’impôt de 66 % pour un particulier, 60 % pour une entreprise.</li></ul>`]],
 pi:[R`L’éco-anxiété n’est pas classée comme une maladie.`,R`Solastalgie : ma terre change. Amnésie : je ne vois même pas qu’elle a changé.`],
 ex:R`Des définitions à relier au bon mot, quelques auteurs et quelques chiffres. Rien sur les vidéos ni sur le TD d’après la fiche « Que réviser ».`,
 src:'Cours 4',pdf:['2026 COURS 4 ECOCONCEPTION ED.pdf']});

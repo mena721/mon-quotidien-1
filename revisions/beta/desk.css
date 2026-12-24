@@ -526,3 +526,14 @@ html:not(.mob) #dk-home:not(.mo) .bnt{grid-area:4/1/5/-1}html:not(.mob) #dk-home
 .dk .mday .se:has(.cz) .cz{opacity:1}html:not(.mob) .dk .mday .se .cz:hover{color:var(--acc)}
 .czl{display:flex;align-items:center;gap:12px;min-height:54px;margin:0 0 12px;padding:10px 16px;border-radius:16px;background:color-mix(in srgb,var(--c) 13%,var(--card));color:inherit;text-decoration:none;font-weight:650;line-height:1.3}.czl span{flex:1}.czl small{display:block;font-weight:500;font-size:14px;color:var(--mute)}
 .mob .dk .mday .se:has(.cz){grid-template-columns:auto 1fr auto}.mob .dk .mday .se:has(.cz) .sy{display:none}
+
+/* 3.28 : cours et exercices côte à côte (ordinateur) */
+#cote{display:none}
+html.cote:not(.mob) #cote{--cw:calc((100vw - var(--rs)*5.6)*.46);display:flex;flex-direction:column;position:fixed;z-index:5;left:calc(var(--rs)*5.6);top:0;bottom:0;width:var(--cw);border-right:1px solid var(--line)}
+html.cote:not(.mob) body{padding-left:calc((100vw - var(--rs)*5.6)*.46)}
+#cote .ct{display:flex;align-items:center;gap:8px;padding:14px 16px 8px 20px}#cote .ct b{flex:1;font-size:17px}
+#cote .cb{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:14.5px;font-weight:600;text-decoration:none;cursor:pointer}
+#cote iframe{flex:1;width:100%;border:0;background:transparent;color-scheme:inherit}
+html.cote:not(.mob) .czl{display:none}
+html.incote.desk.sub-page{padding-left:0}.incote .top{display:none}html.incote.desk body.halo .wrap{padding:4px 20px 40px}.incote h1{font-size:26px}
+html.incote,html.incote body.halo{background:transparent!important}

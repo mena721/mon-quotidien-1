@@ -345,6 +345,14 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.28",
+   "d": "2026-12-24",
+   "n": [
+    "Sur ordinateur, le cours s'affiche à gauche et les exercices à droite, dans la même page",
+    "Cours condensés relus avec les PDF des profs : erreurs corrigées en éco-conception, et la partie « À l'examen » refaite d'après les vraies annales"
+   ]
+  },
+  {
    "v": "3.27",
    "d": "2026-12-24",
    "n": [

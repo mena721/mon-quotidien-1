@@ -3,7 +3,10 @@
    dans des cadres. Changer d'onglet ne recharge donc rien. Une page de l'appli sait qu'elle est dans un cadre par REVFRAME. */
 (function(){
 let P=null;try{P=parent!==window&&parent.REVSHELL?parent:null}catch(e){}
-window.REVFRAME=!!P;const B=new URL('./',document.currentScript.src),W=matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)');
+window.REVFRAME=!!P;
+/* le cours affiché à côté des exercices (cote.js) : un cadre dans une page de l'appli */
+let Q=false;try{Q=parent!==window&&!!parent.REVFRAME&&/[?&]cote\b/.test(location.search)}catch(e){}
+window.REVCOTE=Q;const B=new URL('./',document.currentScript.src),W=matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)');
 /* nouvelle interface : toujours sur ordinateur ; sur téléphone (classe « mob ») si le navigateur connaît ces couleurs, sinon l'ancienne reste */
 window.REVMOB=()=>!W.matches;
 window.REVDK=W.matches||!!window.CSS?.supports?.('color','oklch(from red 0.5 calc(min(c,.11)*1) h)')&&CSS.supports('color','light-dark(red,blue)')&&CSS.supports('selector(:has(a))');
@@ -11,6 +14,7 @@ window.REVDK=W.matches||!!window.CSS?.supports?.('color','oklch(from red 0.5 cal
 /* appelé dans le <head> des pages secondaires */
 window.REVSUB=()=>{const r=document.documentElement;
   if(P){r.classList.add('desk','sub-page','framed');return}
+  if(Q){r.classList.add('desk','sub-page','incote');return}
   if(REVDK){r.style.visibility='hidden';location.replace(B.href+'index.html#p='+location.pathname.slice(B.pathname.length)+location.search+location.hash)}};
 if(!P)return;
 /* cadre caché : ses animations attendent, tout le temps de calcul va à l'écran visible */
@@ -57,7 +61,7 @@ apply();
 addEventListener('storage',e=>{if(e.key===KEY)apply()});
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…), version suivante entière (2.0) pour un gros changement */
-window.REV_VERSION='3.27';window.REV_BUILD='20261224011106';window.REV_BETA=true;
+window.REV_VERSION='3.28';window.REV_BUILD='20261224012123';window.REV_BETA=true;
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
 /* Mise à jour en direct : dès qu'une nouvelle version est en ligne, la page se recharge toute seule
@@ -65,7 +69,7 @@ window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'
 (function(){
 const SRC=(document.currentScript&&document.currentScript.src)||location.href;
 const URLV=new URL('version.json',SRC).href,SEEN='rev-seen',POS='rev-pos';
-if(window.REVFRAME)return;   // dans un cadre, c'est la coquille qui s'en occupe
+if(window.REVFRAME||window.REVCOTE)return;   // dans un cadre, c'est la coquille qui s'en occupe
 let busy=false,later=0,box=null;
 const typing=()=>{const a=document.activeElement;return a&&(a.matches('input,textarea,select,[contenteditable]'))&&a.type!=='button'||a?.tagName==='IFRAME'};
 function toast(html,ms){

@@ -73,6 +73,9 @@ def build():
             # cours condensé de chaque séance (beta/cours)
             s = swap(s, '<script src="../../partiels/data.js"></script>', '<script src="../cours/map.js"></script>\n<script src="../../partiels/data.js"></script>')
             s = swap(s, '<p class="src">${s.src}</p>', '<p class="src">${s.src}</p>${window.COURST?.[s.id]?`<a class="czl" href="../cours/index.html#t-${s.id}"><span>Relire le cours<small>L’essentiel, en version condensée</small></span>→</a>`:\'\'}')
+        if d == 'partiels':
+            # cours et exercices côte à côte, sur ordinateur
+            s = swap(s, '</body>', '<script src="../cote.js"></script>\n</body>')
         if page == 'partiels/index.html':
             # « Ouvrir le cours » de chaque séance : la version condensée du bon chapitre
             s = swap(s, '<script src="../../partiels/data.js"></script>', '<script src="../cours/map.js"></script>\n<script src="../../partiels/data.js"></script>')
