@@ -26,22 +26,25 @@ def build(build_id):
             s = s.replace('(bêta)', '(alpha)').replace('Révisions β', 'Révisions α').replace('</span> bêta</p>', '</span> alpha</p>')
             if r.as_posix() == 'index.html':
                 s = swap(s, "!sessionStorage.getItem('dk-spl')&&", "")
-                s = swap(s, '<script src="alpha.js"></script>', '<script src="son.js"></script>\n<script src="mois.js"></script>\n<script src="gadget.js"></script>\n<script src="alpha.js"></script>')
+                s = swap(s, '<script src="alpha.js"></script>', '<script src="son.js"></script>\n<script src="mois.js"></script>\n<script src="gadget.js"></script>\n<script src="intro.js"></script>\n<script src="alpha.js"></script>')
             if r.as_posix() == 'reglages.html':
                 s = swap(s, '  <h2 id="stockage">Stockage</h2>', '  <div id="wdg" hidden><h2 id="widget">Widget iPhone</h2>\n  <div class="card" id="wd"></div></div>\n\n  <h2 id="stockage">Stockage</h2>')
                 s = swap(s, "/* clé Gemini */", "{const W=window.REVFRAME&&parent.REVWID;if(W){$('#wdg').hidden=false;W.ui($('#wd'))}}\n/* clé Gemini */")
                 s = swap(s, '.fl{display:grid;', '.wdl{margin:12px 0;padding-left:22px;display:grid;gap:14px;line-height:1.45}\n.fl{display:grid;')
             d.write_text(s)
-        elif r.name in ('desk.js', 'theme.js', 'manifest.json', 'sw.js') and len(r.parts) == 1:
+        elif r.name in ('desk.js', 'desk.css', 'cursor.js', 'nuit.js', 'theme.js', 'manifest.json', 'sw.js') and len(r.parts) == 1:
             s = f.read_text()
             if r.name == 'desk.js':
                 s = swap(s, 'function enter(v,wait=0){', 'function enter(v,wait=0){if(window.REVA?.enter(v,wait,fill,mv,!!fcur)){seen.add(v.id);return}')
-                s = swap(s, 'function splash(){', 'function splash(){')
+                s = swap(s, 'function splash(){', "function splash(){if(window.REVINTRO?.run({INTRO,anim})){root.classList.remove('dk-boot');return}")
                 s = swap(s, "else if(!fcur&&k===h.cur())scrollTo({top:0,behavior:RM()?'auto':'smooth'});", "else if(!fcur&&k===h.cur()){if(scrollY>90||RM())scrollTo({top:0,behavior:RM()?'auto':'smooth'});else{scrollTo(0,0);REVA.replay(view(k),fill)}}")
+                s = swap(s, 'const INTRO=MOB()?760:1080;', 'const INTRO=window.REVINTRO?MOB()?1350:1650:MOB()?760:1080;')
                 # l'intro se joue à chaque chargement, et commence quand l'appareil est disponible (REVA.intro)
                 s = swap(s, "&&!sessionStorage.getItem('dk-spl');if(first)sessionStorage.setItem('dk-spl','1')", "")
                 s = swap(s, "document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';", "s.className='wait';document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';REVA.intro(()=>{if(!s.isConnected)return;s.classList.remove('wait');window.REVSPL=performance.now();")
                 s = swap(s, "setTimeout(end,INTRO+1000);s.addEventListener('pointerdown',end);\n}", "setTimeout(end,INTRO+1000);s.addEventListener('pointerdown',end)});\n}")
+                # la matière de la première séance du jour est prête d'avance
+                s = swap(s, "await f.ok;await new Promise(r=>setTimeout(r,200))}\n", "await f.ok;await new Promise(r=>setTimeout(r,200))}\n  await calm();const m=[...document.querySelectorAll('.dk a[href]')].find(a=>/matieres\\//.test(a.href)&&a.href.startsWith(BASE));if(m)frame(m.href);\n")
                 # les autres pages se préparent après l'intro, et une fiche dès qu'on la survole
                 s = swap(s, "addEventListener('load',()=>setTimeout(warm,first?2300:MOB()?500:900));", "addEventListener('load',()=>{const w=()=>window.REVA?.busy||$('#dkspl')?setTimeout(w,250):setTimeout(warm,300);setTimeout(w,first?1500:MOB()?500:900)});\nlet hvT;document.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||!on)return;clearTimeout(hvT);const a=e.target.closest?.('.dk a[href]');if(a&&!a.dataset.go&&/(matieres|cours|partiels|anglais)\\//.test(a.href)&&a.href.startsWith(BASE))hvT=setTimeout(()=>frame(a.href),110)});")
                 s = swap(s, "'dk-pause'", "'dk-alpha'", 2)
@@ -57,6 +60,17 @@ def build(build_id):
                 s = swap(s, 'Version bêta, en pause : les bugs ne sont pas corrigés pour le moment.', 'Version alpha : un essai, avec plus d’animations.')
                 s = swap(s, 'Tu es sur la version bêta', 'Tu es sur la version alpha')
                 s = swap(s, 'Elle est en pause : si un bug apparaît, il ne sera pas corrigé pour le moment. En cas de souci, passe sur la version actuelle, tes données suivent.', 'C’est la bêta avec plus d’animations, pour essayer. Touche « Accueil » quand tu y es déjà pour revoir l’écran se construire.')
+            elif r.name == 'cursor.js':
+                # les aperçus ne travaillent que s'ils sont à l'écran, et pas pendant l'ouverture de la page
+                s = swap(s, "let lc=-1,L=0;\n  const f=t=>{if(!c.isConnected)return;requestAnimationFrame(f);if(!c.checkVisibility()||document.hidden)return;", "let lc=-1,L=0,go=0,rf=0;\n  new IntersectionObserver(l=>{const v=l[l.length-1].isIntersecting;clearTimeout(go);if(v)go=setTimeout(()=>{go=0;rf=rf||requestAnimationFrame(f)},380);else{cancelAnimationFrame(rf);rf=0}}).observe(c);\n  const f=t=>{rf=0;if(!c.isConnected)return;rf=requestAnimationFrame(f);if(document.hidden)return;")
+                s = swap(s, "q.stroke(ARROW);q.restore()}};requestAnimationFrame(f)}", "q.stroke(ARROW);q.restore()}}}")
+            elif r.name == 'nuit.js':
+                # page encore cachée : le bouton jour / nuit est dessiné tout de suite, pas au moment où la page s'ouvre
+                s = swap(s, "g.uniform1f(B.u('W'),.553+sq*.03);g.drawArrays(g.TRIANGLES,0,3)}", "g.uniform1f(B.u('W'),.553+sq*.03);g.drawArrays(g.TRIANGLES,0,3);if(window.REVHID?.())g.flush()}")
+            elif r.name == 'desk.css':
+                s, n = re.subn(r'html\.dk-boot\{background:[^}]*\}', '', s)
+                if n != 1:
+                    raise SystemExit('desk.css : dk-boot a changé')
             elif r.name == 'theme.js':
                 s = re.sub(r"REV_VERSION='[^']*'", f"REV_VERSION='{VER()}'", s, count=1)
                 s = re.sub(r"REV_BUILD='[^']*'", f"REV_BUILD='{build_id}'", s, count=1)
@@ -68,7 +82,7 @@ def build(build_id):
                 s = s.replace('/* Bêta 3.8', '/* Alpha, sur la base de la bêta 3.8')
                 s = s.replace("'revb-", "'reva-")
                 s = re.sub(r"const C='[^']*'", f"const C='reva-{build_id}'", s, count=1)
-                s = swap(s, '"desk.js",', '"alpha.js", "son.js", "mois.js", "gadget.js", "desk.js", "../beta/cours/map.js", "../beta/cours/data.js",')
+                s = swap(s, '"desk.js",', '"alpha.js", "son.js", "mois.js", "gadget.js", "intro.js", "desk.js", "../beta/cours/map.js", "../beta/cours/data.js",')
                 # musiques : cache à part (gardé d'une version à l'autre) ; un lecteur audio demande des morceaux de fichier, on les découpe
                 s = swap(s, "  e.respondWith((async()=>{", "  if(u.pathname.includes('/alpha/son/')){e.respondWith(son(e.request));return}\n  e.respondWith((async()=>{")
                 s += '''
@@ -81,7 +95,7 @@ async function son(q){const c=await caches.open('revson-1'),r=await c.match(q.ur
         else:
             shutil.copyfile(f, d)
     (A / 'son').mkdir(parents=True, exist_ok=True)
-    for n in ['alpha.js', 'son.js', 'mois.js', 'gadget.js', 'widget.js'] + ['son/' + f.name for f in sorted((T / 'alpha' / 'son').glob('*.m4a'))]:
+    for n in ['alpha.js', 'son.js', 'mois.js', 'gadget.js', 'widget.js', 'intro.js'] + ['son/' + f.name for f in sorted((T / 'alpha' / 'son').glob('*.m4a'))]:
         shutil.copyfile(T / 'alpha' / n, A / n); want.add(pathlib.Path(n))
     j = json.loads(keep) if keep else {'notes': []}
     (A / 'version.json').write_text(json.dumps({'v': VER(), 'build': build_id, 'notes': j['notes']}, ensure_ascii=False, indent=1) + '\n')

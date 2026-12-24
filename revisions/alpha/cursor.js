@@ -53,12 +53,13 @@ function apply(){const u=window.REVUI?.get()||{},ok=FINE.matches&&!window.REVUI?
   if(cv){g.clearRect(0,0,innerWidth,innerHeight);cv.style.display=use?'block':'none'}E=use?mk(cur,clk,cols()):null}
 /* aperçu animé d'un réglage : la même flèche, qui se promène */
 const ARROW=new Path2D('M0 0V15.5L4 11.8 6.6 17.8 9.3 16.6 6.7 10.8H12.2Z');
-function demo(c,style,clic='non'){const W=c.clientWidth,H=c.clientHeight,d=Math.min(2,devicePixelRatio||1);c.width=W*d;c.height=H*d;const q=c.getContext('2d');q.scale(d,d);const C=cols(c.parentElement),e=mk(style,clic,C);let lc=-1,L=0;
-  const f=t=>{if(!c.isConnected)return;requestAnimationFrame(f);if(!c.checkVisibility()||document.hidden)return;e.clear(q);q.clearRect(0,0,W,H);let a=t/1000*1.55,x,y;const sq=(t%4200)/4200;
+function demo(c,style,clic='non'){const W=c.clientWidth,H=c.clientHeight,d=Math.min(2,devicePixelRatio||1);c.width=W*d;c.height=H*d;const q=c.getContext('2d');q.scale(d,d);const C=cols(c.parentElement),e=mk(style,clic,C);let lc=-1,L=0,go=0,rf=0;
+  new IntersectionObserver(l=>{const v=l[l.length-1].isIntersecting;clearTimeout(go);if(v)go=setTimeout(()=>{go=0;rf=rf||requestAnimationFrame(f)},380);else{cancelAnimationFrame(rf);rf=0}}).observe(c);
+  const f=t=>{rf=0;if(!c.isConnected)return;rf=requestAnimationFrame(f);if(document.hidden)return;e.clear(q);q.clearRect(0,0,W,H);let a=t/1000*1.55,x,y;const sq=(t%4200)/4200;
     if(style==='aimant'){const b={x:W*.66,y:H*.5,w:58,h:26,r:9};const s=(1-Math.cos(sq*TAU))/2,z=s*s*(3-2*s);x=W*.2+(b.x-W*.2+6)*z;y=H*.78+(b.y-H*.78+3)*z;q.fillStyle=C().i;q.globalAlpha=.16;q.beginPath();q.roundRect(b.x-29,b.y-13,58,26,9);q.fill();q.globalAlpha=1;e.target(Math.abs(x-b.x)<29&&Math.abs(y-b.y)<13?b:null)}
     else if(clic!=='non'){x=W/2;y=H/2+(clic==='confettis'?12:0);const n=Math.floor(t/1500);if(n!==lc){lc=n;e.click(x,y,t)}}
     else{const s=style==='normal'?.55:1;x=W/2+Math.sin(a)*W*.31*(s+.1);y=H/2+Math.sin(a*2)*H*.24*s}
-    e.move(x,y,t);e.draw(q,t);if(!HIDE[style]){q.save();q.translate(x,y);q.fillStyle=C().i;q.strokeStyle=C().c;q.lineWidth=1.6;q.lineJoin='round';q.fill(ARROW);q.stroke(ARROW);q.restore()}};requestAnimationFrame(f)}
+    e.move(x,y,t);e.draw(q,t);if(!HIDE[style]){q.save();q.translate(x,y);q.fillStyle=C().i;q.strokeStyle=C().c;q.lineWidth=1.6;q.lineJoin='round';q.fill(ARROW);q.stroke(ARROW);q.restore()}}}
 window.REVCUR={LIST,CLIC,apply,demo,get ok(){return FINE.matches}};
 FINE.addEventListener('change',apply);document.body?apply():addEventListener('DOMContentLoaded',apply);
 })();

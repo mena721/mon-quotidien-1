@@ -167,6 +167,7 @@ async function warm(){
   const A=window.__hub.acad();
   for(const k of ['co','bu','ma']){await calm();pre(k)}
   for(const u of [...(MOB()?['partiels/index.html','sport/index.html','objectifs/index.html']:['partiels/index.html','objectifs/index.html','reglages.html','sport/index.html','anglais/index.html']),...(A&&A.url(A.t).includes('jour')?['partiels/jour.html']:[])]){await calm();const f=frame(u);await f.ok;await new Promise(r=>setTimeout(r,200))}
+  await calm();const m=[...document.querySelectorAll('.dk a[href]')].find(a=>/matieres\//.test(a.href)&&a.href.startsWith(BASE));if(m)frame(m.href);
   }
 
 /* ================= bulle, vague et fin de journée (3.16) ================= */
@@ -493,8 +494,8 @@ let wasM=MOB();
 addEventListener('resize',()=>{if(on){scale();if(wasM!==MOB()){wasM=!wasM;for(const k of ['home','co','bu'])$('#dk-'+k)?.classList.remove('mo','tm');if(!fcur&&window.__hub)__hub.render()}if(mark.k)mark(mark.k,true)}});
 
 /* écran d'ouverture : le logo se dessine, rejoint la barre, puis le tableau de bord s'ouvre en cercle */
-const INTRO=MOB()?760:1080;
-function splash(){
+const INTRO=window.REVINTRO?MOB()?1350:1650:MOB()?760:1080;
+function splash(){if(window.REVINTRO?.run({INTRO,anim})){root.classList.remove('dk-boot');return}
   const s=document.createElement('div');s.id='dkspl';s.innerHTML=`<div class="m"><div class="lo">${LOGO}</div><span class="ser">Mes révisions</span></div>`;s.className='wait';document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';REVA.intro(()=>{if(!s.isConnected)return;s.classList.remove('wait');window.REVSPL=performance.now();
   /* téléphone : le logo se dessine, puis le rideau se lève (un seul déplacement, donc fluide) */
   if(MOB()){s.classList.add('tel');const end=()=>s.remove();s.addEventListener('pointerdown',end);

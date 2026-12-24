@@ -1,7 +1,17 @@
 {
  "v": "0.1",
- "build": "20261224225808",
+ "build": "20261224230810",
  "notes": [
+  {
+   "b": "20261224230810",
+   "v": "0.1",
+   "t": "Nouvelle intro en verre : le logo déforme le fond, avec des reflets"
+  },
+  {
+   "b": "20261224230810",
+   "v": "0.1",
+   "t": "Réglages et les matières s'ouvrent plus vite"
+  },
   {
    "b": "20261224225808",
    "v": "0.1",

@@ -99,8 +99,8 @@ function slide(w,a){const b=w.querySelector('[aria-pressed=true]');if(!b||RM())r
 if(!window.REVFRAME){
   /* intro : tout est préparé derrière, et le logo ne commence à se dessiner que quand l'appareil est disponible et la page visible.
      Sinon, sur un ordinateur occupé, elle défilait sans qu'on la voie. */
-  let pend=null;const intro=start=>{const t0=performance.now();let a=0,ok=0;const go=()=>{const f=pend;pend=null;f?.();requestAnimationFrame(()=>requestAnimationFrame(start))};
-    const f=x=>{const d=x-a;a=x;ok=pend&&d<42?ok+1:0;if(document.hidden)ok=0;ok>=3||!document.hidden&&performance.now()-t0>2600?go():requestAnimationFrame(f)};requestAnimationFrame(f)};
+  let pend=null;const intro=(start,pret=()=>true)=>{const t0=performance.now();let a=0,ok=0;const go=()=>{const f=pend;pend=null;f?.();requestAnimationFrame(()=>requestAnimationFrame(start))};
+    const f=x=>{const d=x-a;a=x;ok=pend&&pret()&&d<42?ok+1:0;if(document.hidden)ok=0;ok>=3||!document.hidden&&performance.now()-t0>2600?go():requestAnimationFrame(f)};requestAnimationFrame(f)};
   window.REVA={intro,build,quick,replay,pop,stop,get busy(){return busy},
     /* appelé par desk.js à la place de son entrée habituelle ; « faux » : garder l'habituelle */
     enter(v,boot,fill,mv,framed){if(RM())return false;if(boot){const f=()=>build(v,fill,true,boot+(MOB()?150:90));if(document.getElementById('dkspl')?.classList.contains('wait')||!window.REVSPL)pend=f;else f();return true}if(mv==='pop'||mv==='push'||framed)return false;quick(v,fill);return true}};

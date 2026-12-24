@@ -133,7 +133,7 @@ function gl(cv){
     /* s : 0 = jour, 1 = nuit */
     draw(s,sq=0){g.useProgram(B.p);g.viewport(0,0,w,hh);g.uniform1i(B.u('D'),0);g.uniform1i(B.u('E'),1);g.uniform2f(B.u('S'),S[0],S[1]);g.uniform1f(B.u('PX'),px);g.uniform4f(B.u('C'),...tint);
       const n=ss(.16,.46,s),ec=ss(.38,.45,s)*(1-ss(.60,.74,s)),mo=ss(.56,.82,s),fl=ss(.45,.50,s)*(1-ss(.54,.60,s));
-      g.uniform4f(B.u('U'),n,ec,mo,fl);g.uniform1f(B.u('G'),s);g.uniform1f(B.u('X'),-.545+1.09*s);g.uniform1f(B.u('W'),.553+sq*.03);g.drawArrays(g.TRIANGLES,0,3)},
+      g.uniform4f(B.u('U'),n,ec,mo,fl);g.uniform1f(B.u('G'),s);g.uniform1f(B.u('X'),-.545+1.09*s);g.uniform1f(B.u('W'),.553+sq*.03);g.drawArrays(g.TRIANGLES,0,3);if(window.REVHID?.())g.flush()},
     free(){g.getExtension('WEBGL_lose_context')?.loseContext()}}}
 
 const st=document.createElement('style');st.textContent=`.nuit{position:relative;display:block;width:100%;overflow:hidden;border:0;padding:0;margin:0;background:#b9aea7;border-radius:22px;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;isolation:isolate}

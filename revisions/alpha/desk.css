@@ -235,7 +235,7 @@ html.desk #dkbar{display:flex;position:fixed;z-index:25;left:1.1rem;top:var(--pa
 @keyframes dkF{from{opacity:0}}@keyframes dkS{from{opacity:0;transform:translateY(24px) scale(.95)}}
 
 /* ---------- écran d'ouverture ---------- */
-html.dk-boot{background:oklch(from var(--c2) 0.166 calc(min(c,.11)*0.18) h)!important}html.dk-boot body>*{visibility:hidden}
+html.dk-boot body>*{visibility:hidden}
 #dkspl{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;color:oklch(from var(--c2) 0.982 calc(min(c,.11)*0.25) h);background:radial-gradient(38% 52% at 50% 50%,oklch(from var(--c2) 0.286 calc(min(c,.11)*0.42) h),transparent 100%),oklch(from var(--c2) 0.166 calc(min(c,.11)*0.18) h);
   -webkit-mask:radial-gradient(circle at var(--x) var(--y),transparent calc(var(--r) - .8px),#000 var(--r));mask:radial-gradient(circle at var(--x) var(--y),transparent calc(var(--r) - .8px),#000 var(--r))}
 #dkspl.op{--r:var(--R);transition:--r .95s cubic-bezier(.6,.02,.25,1)}
