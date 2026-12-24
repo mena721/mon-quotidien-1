@@ -1,7 +1,12 @@
 {
- "v": "6.14",
- "build": "20261223231614",
+ "v": "6.15",
+ "build": "20261224000557",
  "notes": [
+  {
+   "b": "20261224000557",
+   "v": "6.15",
+   "t": "Accueil : bouton « Pas motivé ? » pour travailler 5 minutes, bouger 2 minutes ou souffler, un seul petit pas à la fois"
+  },
   {
    "b": "20261223231614",
    "v": "6.14",
@@ -196,11 +201,6 @@
    "b": "20261221181632",
    "v": "4.5",
    "t": "Sport : durée réglable, 2, 3 ou 4 tours, pour faire grossir les bras plus vite"
-  },
-  {
-   "b": "20261221181632",
-   "v": "4.5",
-   "t": "Sport : nouvelle carte Ma progression, avec les étapes jusqu'aux résultats visibles, l'estimation selon ton rythme, les mesures (tour de bras, pompes) et des conseils"
   }
  ]
 }

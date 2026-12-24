@@ -2,6 +2,13 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "6.15",
+   "d": "2026-12-24",
+   "n": [
+    "Accueil : bouton « Pas motivé ? » pour travailler 5 minutes, bouger 2 minutes ou souffler, un seul petit pas à la fois"
+   ]
+  },
+  {
    "v": "6.14",
    "d": "2026-12-23",
    "n": [

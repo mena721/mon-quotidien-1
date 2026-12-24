@@ -285,7 +285,7 @@ function homeSkel(){
    </div></div>
   <aside class="rc">
    <section data-in data-flat><div class="dhead"><h2 class="mo" id="d-mo"></h2><div class="arr"><button class="dic" data-w="-1" aria-label="Semaine précédente">${I.l}</button><button class="dic" data-w="1" aria-label="Semaine suivante">${I.r}</button></div></div><div class="wks" id="d-wks"></div><p class="dinf" id="d-inf"></p></section>
-   <section data-in data-flat><h2 id="d-tt"></h2><div class="ths" id="d-ths"></div></section>
+   <section data-in data-flat><div class="dhead"><h2 id="d-tt"></h2><button class="elx" data-x="elan">Pas motivé ?</button></div><div class="ths" id="d-ths"></div></section>
    <section class="ntf" data-in data-flat><div class="dhead"><h2 id="d-nh">Échéances et dépenses</h2><button class="dic" id="d-add" aria-label="Ajouter">${I.plus}</button></div><div class="tbs" role="tablist" id="d-tbs"></div><div class="nl" id="d-nl"></div></section>
   </aside>`}
 const S1=n=>n>1?'s':'';
@@ -295,7 +295,7 @@ function pMob(v,o){
   const l=td.map(x=>row(`data-ck="${x.id}"`,x.ok,A.url(A.t),h.sname(x.sid)+' · '+PLAN2.hm(x.min)+(x.ex?' · exo':''),x.t));
   if(SP?.KINDS[sn?.kind]||sd)l.push(row('',sd,'sport/index.html',sd?'Sport : fait':'Sport · '+Math.round(SP.total(sn.kind)/60)+' min',sd?'Bravo':SP.KINDS[sn.kind].n,sd?I.check:I.sport));
   if(os?.n)l.push(row('',os.k===os.n,'objectifs/index.html',`Objectifs · ${os.k} / ${os.n}`,os.k===os.n?'Tout est fait':'Touche pour les cocher',os.k===os.n?I.check:I.target));
-  html($('#m-day'),`<div class="dhead"><h2>Aujourd'hui</h2>${td.length?`<span class="chipg">${td.length-lf.length} / ${td.length}</span>`:''}</div><div class="nl2">${l.join('')||'<p class="dsub">Rien de prévu, profite.</p>'}</div>${A?.late.length?`<a class="mlt" href="partiels/index.html">${A.late.length} séance${S1(A.late.length)} à rattraper${I.r}</a>`:''}`);
+  html($('#m-day'),`<div class="dhead"><h2>Aujourd'hui</h2>${td.length?`<span class="chipg">${td.length-lf.length} / ${td.length}</span>`:''}</div><div class="nl2">${l.join('')||'<p class="dsub">Rien de prévu, profite.</p>'}</div>${A?.late.length?`<a class="mlt" href="partiels/index.html">${A.late.length} séance${S1(A.late.length)} à rattraper${I.r}</a>`:''}<button class="mlt el" data-x="elan"><span>Pas motivé ?<small>5 minutes, un seul petit pas</small></span>${I.r}</button>`);
   html($('#m-qk'),[['href="partiels/index.html#methodes"',I.pen,'Formulaire',0],['data-x="tm"',I.clock,'Minuteur',1],['data-x="tx"',I.plus,'Dépense',5],['href="objectifs/index.html"',I.target,'Objectifs',2]].map(([a,ic,t,i])=>`<${a[0]==='h'?'a':'button'} class="mt" ${a}><span class="av" style="--b:${BGS[i]}">${ic}</span><span>${t}</span></${a[0]==='h'?'a':'button'}>`).join(''));
   moTx(v);if(h.timer().run)v.classList.add('tm');
 }
@@ -495,6 +495,7 @@ document.addEventListener('click',e=>{
   if((b=q('[data-x]'))){const x=b.dataset.x;if(x==='say')$('#wSay').click();if(x==='star')$('#wStar').click();if(x==='next')$('#wNext').click();if(x==='show')$('#wReveal')?.click();
     if(x==='mo'){const v=q('.dk');const o=v.classList.toggle('mo');moTx(v);h.render();if(o)$$(v.id==='dk-home'?'.rc>section,.r2>section,.stt,.avm':'.m7,#b-4>:nth-child(n+3)',v).filter(e=>e.offsetParent).forEach((e,i)=>anim(e,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:300,delay:Math.min(i,4)*35,easing:EZ,fill:'backwards'}));return}
     if(x==='tm'){const v=q('.dk');if(v.classList.toggle('tm'))h.render(),anim($('.tmr',v),[{opacity:0,transform:'translateY(-10px) scale(.97)'},{opacity:1,transform:'none'}],{duration:280,easing:EZ}),$('.tmr',v).scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});return}
+    if(x==='elan'){window.REVELAN?.open();return}
     if(x==='live'){REVDESK.live=true;root.classList.add('live3');h.render();return}
     if(x==='tx')h.txSheet();if(x==='bset')h.budgetSheet();if(x==='exm')h.examSheet(null,'Maths');if(['say','star','next','show'].includes(x))pWord()}
 });
