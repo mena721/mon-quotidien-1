@@ -1,7 +1,17 @@
 {
- "v": "3.22",
- "build": "20261224001403",
+ "v": "3.23",
+ "build": "20261224001925",
  "notes": [
+  {
+   "b": "20261224001925",
+   "v": "3.23",
+   "t": "Accueil équilibré : ta journée en couleur, ta progression en partiels et en sport"
+  },
+  {
+   "b": "20261224001925",
+   "v": "3.23",
+   "t": "Téléphone : les quatre raccourcis sont de retour ; ordi : tes prochains examens aussi"
+  },
   {
    "b": "20261224001403",
    "v": "3.22",
@@ -191,16 +201,6 @@
    "b": "20261221225356",
    "v": "3.6",
    "t": "Une languette sur le côté pour revenir à la version actuelle"
-  },
-  {
-   "b": "20261218182755",
-   "v": "3.5",
-   "t": "Mise à jour en direct : l'appli se met à jour toute seule dès qu'une nouvelle version est en ligne"
-  },
-  {
-   "b": "20261218182755",
-   "v": "3.5",
-   "t": "Après chaque mise à jour, un message montre ce qui a changé"
   }
  ]
 }

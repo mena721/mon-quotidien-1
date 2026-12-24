@@ -338,6 +338,14 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.23",
+   "d": "2026-12-24",
+   "n": [
+    "Accueil équilibré : ta journée en couleur, ta progression en partiels et en sport",
+    "Téléphone : les quatre raccourcis sont de retour ; ordi : tes prochains examens aussi"
+   ]
+  },
+  {
    "v": "3.22",
    "d": "2026-12-24",
    "n": [

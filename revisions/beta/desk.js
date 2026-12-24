@@ -272,7 +272,7 @@ function sets(){const h=__hub,p=h.efe().p||{};return (window.SETS||[]).map((s,i)
 function homeSkel(){
   return `<div class="hm">
    <header class="hero2 dbn" data-in><div style="min-width:0">${H1([['Un peu '],['chaque jour',1],[', ça paie']])}<div class="ln"><p id="d-hi"></p><a class="dbtn o" id="d-cta"></a></div></div><div class="rt"><div class="days" id="d-days" role="img"></div><span class="dd" id="d-str"></span></div></header>
-   <section class="dc mday" id="m-day" data-in></section><div class="mqk" id="m-qk"></div><button class="mmore" data-x="mo"></button>
+   <section class="dc mday" id="m-day" data-in></section><div class="mqk" id="m-qk"></div><div class="mpg" id="m-pg" data-in></div><button class="mmore" data-x="mo"></button>
    <div class="r2">
     <section class="dc" data-in><div class="dhead"><h2>Mes espaces</h2></div><div class="mts" id="d-mts"></div></section>
     <section class="dc" data-in><div class="voc"><h2 style="font-size:1rem;font-weight:500"><span id="d-vt"></span> <a id="d-vl" class="dic" aria-label="Voir le planning">${I.up}</a></h2><div class="dbig"><span id="d-vm"></span><small id="d-vs"></small></div><div class="sg" id="d-sg"></div></div></section>
@@ -291,15 +291,19 @@ function homeSkel(){
 const S1=n=>n>1?'s':'';
 /* accueil du téléphone : ce qu'il y a à faire, à cocher ; quatre raccourcis ; le reste derrière « Voir plus » */
 function pMob(v,o){
-  const h=__hub,{A,td,lf,sd,sn,SP,os,n,me}=o,row=(ck,on,u,t,s,x='')=>`<div class="se${on?' ok':''}">${ck?`<button class="ckb" ${ck} aria-pressed="${on}" aria-label="Fait : ${E(t)}">${I.check}</button>`:`<span class="ckb i${on?' on':''}">${x}</span>`}<a href="${u}"><b>${E(t)}</b><small>${E(s)}</small></a></div>`;
-  const l=td.map(x=>row(`data-ck="${x.id}"`,x.ok,A.url(A.t),h.sname(x.sid)+' · '+PLAN2.hm(x.min)+(x.ex?' · exo':''),x.t));
-  if(SP?.KINDS[sn?.kind]||sd)l.push(row('',sd,'sport/index.html',sd?'Sport : fait':'Sport · '+Math.round(SP.total(sn.kind)/60)+' min',sd?'Bravo':SP.KINDS[sn.kind].n,sd?I.check:I.sport));
+  const h=__hub,{A,td,lf,sd,sn,SP,os,n,me}=o,row=(ck,on,u,t,s,x='',sy='',col='')=>`<div class="se${on?' ok':''}">${ck?`<button class="ckb" ${ck} aria-pressed="${on}" aria-label="Fait : ${E(t)}">${I.check}</button>`:`<span class="ckb i${on?' on':''}">${x}</span>`}<a href="${u}"><b>${E(t)}</b><small>${E(s)}</small></a>${sy?`<a class="sy" href="${u}" tabindex="-1" aria-hidden="true" style="--c:${col}">${sy}</a>`:''}</div>`;
+  const l=td.map(x=>row(`data-ck="${x.id}"`,x.ok,A.url(A.t),h.sname(x.sid)+' · '+PLAN2.hm(x.min)+(x.ex?' · exo':''),x.t,'',E(PIC[x.sid]||'◆'),PCOL[x.sid]||'#7a3592'));
+  if(SP?.KINDS[sn?.kind]||sd)l.push(row('',sd,'sport/index.html',sd?'Sport : fait':'Sport · '+Math.round(SP.total(sn.kind)/60)+' min',sd?'Bravo':SP.KINDS[sn.kind].n,sd?I.check:I.sport,SP.KINDS[sn?.kind]?`<img src="../sport/img/${SP.KINDS[sn.kind].ex[0]}.webp" alt="" decoding="async">`:'','#ff9a6b'));
   if(os?.n)l.push(row('',os.k===os.n,'objectifs/index.html',`Objectifs · ${os.k} / ${os.n}`,os.k===os.n?'Tout est fait':'Touche pour les cocher',os.k===os.n?I.check:I.target));
   html($('#m-day'),`<div class="dhead"><h2>Aujourd'hui</h2>${td.length?`<span class="chipg">${td.length-lf.length} / ${td.length}</span>`:''}</div><div class="nl2">${l.join('')||'<p class="dsub">Rien de prévu, profite.</p>'}</div><div class="ml2">${A?.late.length?`<a class="mlt" href="partiels/index.html">${A.late.length} à rattraper</a>`:''}<button class="mlt el" data-x="elan">Pas motivé ?</button></div>`);
   html($('#m-qk'),[['href="partiels/index.html#methodes"',I.pen,'Formulaire',0],['data-x="tm"',I.clock,'Minuteur',1],['data-x="tx"',I.plus,'Dépense',5],['href="objectifs/index.html"',I.target,'Objectifs',2]].map(([a,ic,t,i])=>`<${a[0]==='h'?'a':'button'} class="mt" ${a}><span class="av" style="--b:${BGS[i]}">${ic}</span><span>${t}</span></${a[0]==='h'?'a':'button'}>`).join(''));
+  /* progression : partiels et sport */
+  const pg=SP?.progress?.(),tile=(u,ic,b,t,k,n,s,p)=>`<a class="dc pgt" href="${u}"><span class="hd"><span class="av" style="--b:${b}">${ic}</span>${t}</span><span class="nb"><b>${k}</b> / ${n}</span><span class="track"><span class="fillx" data-v="${Math.max(0,Math.min(1,p))}"></span></span><small>${s}</small></a>`;
+  html($('#m-pg'),(A?tile('partiels/index.html',I.cal,BGS[1],'Partiels',A.k,A.n+' séances',A.next?(A.next.n?`1er examen dans ${A.next.n} jour${S1(A.next.n)}`:'Examen aujourd\'hui'):'Dernière ligne droite',A.k/A.n):'')
+   +(pg?tile('sport/index.html',I.sport,BGS[3],'Sport',Math.round(pg.pts),pg.goalPts+' points',sd?'Séance du jour faite':pg.pts?'Continue, ça monte':'Ta première séance t\'attend',pg.pts/pg.goalPts):''));
   moTx(v);if(h.timer().run)v.classList.add('tm');
 }
-const moTx=v=>{const o=v.classList.contains('mo');$$('.mmore',v).forEach(b=>{html(b,(o?'Voir moins':v.id==='dk-home'?MOB()?'Raccourcis, calendrier, statistiques…':'Tout le tableau de bord':'Voir le détail')+I.r);b.setAttribute('aria-expanded',o)})};
+const moTx=v=>{const o=v.classList.contains('mo');$$('.mmore',v).forEach(b=>{html(b,(o?'Voir moins':v.id==='dk-home'?MOB()?'Calendrier, statistiques, échéances…':'Tout le tableau de bord':'Voir le détail')+I.r);b.setAttribute('aria-expanded',o)})};
 function pHome(v){
   const full=v.classList.contains('mo');
   const h=__hub,H=h.H(),A=h.acad(),n=h.acts()[h.day()]?.c||0,m=h.monthStats(h.ym()),SP=window.SPORT,O=window.OBJ,os=O?.score(O.today());
@@ -313,7 +317,7 @@ function pHome(v){
   $('#d-str').textContent=k?`${k} jour${k>1?'s':''} de suite`:'Commence ta série';
   const sn=SP?.next(),sd=SP?.logs().some(l=>l.d===h.day()),cn=h.subjects().reduce((a,x)=>a+x.p.due,0);
   /* accueil simple : la journée, et c'est tout ; le tableau de bord complet est derrière le bouton du bas */
-  pMob(v,{A,td,lf,sd,sn,SP,os,n,me});if(!full){pTimer(true);if(!MOB())pCal();return}
+  pMob(v,{A,td,lf,sd,sn,SP,os,n,me});if(!full){pTimer(true);if(!MOB()){pCal();pNotes()}return}
   html($('#d-mts'),[['co','#co','Cours',cn+' cartes à revoir',I.book,0],['','partiels/index.html','Partiels',A?.next?'J-'+A.next.n:A?'En cours':'Terminés',I.cal,A?A.k/A.n:0],['','objectifs/index.html','Objectifs',os?.n?os.k+' / '+os.n+' faits':'À fixer',I.target,os?.pct/100||0],
     ['','sport/index.html','Sport',sd?'Fait aujourd\'hui':SP?.KINDS[sn?.kind]?Math.round(SP.total(sn.kind)/60)+' min':'Repos',I.sport,sd?1:0],['ma','#ma','Calculatrice','et formulaire',I.ma,0],['bu','#bu','Budget',m.budget?h.eur0(m.budget-m.spent):m.spent?h.eur0(m.spent):'À définir',I.bu,m.budget?Math.max(0,1-m.spent/m.budget):0]]
     .map(([g,u,t,s,ic,p],i)=>`<a class="mt" href="${u}"${g?` data-go="${g}"`:''}><span class="av" style="--b:${BGS[i]}">${pring(p)}${ic}</span><span>${t}<small>${s}</small></span></a>`).join(''));
