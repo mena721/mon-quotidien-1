@@ -276,7 +276,7 @@ function sets(){const h=__hub,p=h.efe().p||{};return (window.SETS||[]).map((s,i)
 function homeSkel(){
   return `<div class="hm">
    <header class="hero2 dbn" data-in><div style="min-width:0">${H1([['Un peu '],['chaque jour',1],[', ça paie']])}<div class="ln"><p id="d-hi"></p><a class="dbtn o" id="d-cta"></a></div></div><div class="rt"><div class="days" id="d-days" role="img"></div><span class="dd" id="d-str"></span></div></header>
-   <section class="dc mday" id="m-day" data-in></section><div class="mqk" id="m-qk"></div><div class="mpg" id="m-pg" data-in></div><button class="mmore" data-x="mo"></button>
+   <section class="dc mday" id="m-day" data-in></section><div class="mqk" id="m-qk"></div><div class="mpg" id="m-pg" data-in></div><div class="bnt" id="m-bn"></div><button class="mmore" data-x="mo"></button>
    <div class="r2">
     <section class="dc" data-in><div class="dhead"><h2>Mes espaces</h2></div><div class="mts" id="d-mts"></div></section>
     <section class="dc" data-in><div class="voc"><h2 style="font-size:1rem;font-weight:500"><span id="d-vt"></span> <a id="d-vl" class="dic" aria-label="Voir le planning">${I.up}</a></h2><div class="dbig"><span id="d-vm"></span><small id="d-vs"></small></div><div class="sg" id="d-sg"></div></div></section>
@@ -299,8 +299,13 @@ function pMob(v,o){
   const l=td.map(x=>row(`data-ck="${x.id}"`,x.ok,A.url(A.t),h.sname(x.sid)+' · '+PLAN2.hm(x.min)+(x.ex?' · exo':''),x.t,'',E(PIC[x.sid]||'◆'),PCOL[x.sid]||'#7a3592'));
   if(SP?.KINDS[sn?.kind]||sd)l.push(row('',sd,'sport/index.html',sd?'Sport : fait':'Sport · '+Math.round(SP.total(sn.kind)/60)+' min',sd?'Bravo':SP.KINDS[sn.kind].n,sd?I.check:I.sport,SP.KINDS[sn?.kind]?`<img src="../sport/img/${SP.KINDS[sn.kind].ex[0]}.webp" alt="" decoding="async">`:'','#ff9a6b'));
   if(os?.n)l.push(row('',os.k===os.n,'objectifs/index.html',`Objectifs · ${os.k} / ${os.n}`,os.k===os.n?'Tout est fait':'Touche pour les cocher',os.k===os.n?I.check:I.target));
-  html($('#m-day'),`<div class="dhead"><h2>Aujourd'hui</h2>${td.length?`<span class="chipg">${td.length-lf.length} / ${td.length}</span>`:''}</div><div class="nl2">${l.join('')||'<p class="dsub">Rien de prévu, profite.</p>'}</div><div class="ml2">${A?.late.length?`<a class="mlt" href="partiels/index.html">${A.late.length} à rattraper</a>`:''}<button class="mlt el" data-x="elan">Pas motivé ?</button></div>`);
+  html($('#m-day'),`<div class="dhead"><h2>Aujourd'hui</h2>${td.length?`<span class="chipg">${td.length-lf.length} / ${td.length}</span>`:''}</div><div class="nl2">${l.join('')||'<p class="dsub">Rien de prévu, profite.</p>'}</div><div class="ml2">${A?.late.length?`<a class="mlt" href="partiels/index.html">${A.late.length>9?'Séances':A.late.length} à rattraper</a>`:''}<button class="mlt el" data-x="elan">Pas motivé ?</button></div>`);
   html($('#m-qk'),[['href="partiels/index.html#methodes"',I.pen,'Formulaire',0],['data-x="tm"',I.clock,'Minuteur',1],['data-x="tx"',I.plus,'Dépense',5],['href="objectifs/index.html"',I.target,'Objectifs',2]].map(([a,ic,t,i])=>`<${a[0]==='h'?'a':'button'} class="mt" ${a}><span class="av" style="--b:${BGS[i]}">${ic}</span><span>${t}</span></${a[0]==='h'?'a':'button'}>`).join(''));
+  /* avertissement : la bêta est en pause ; en grand tant qu'il n'est pas lu, puis une ligne */
+  let lu=0;try{lu=+localStorage.getItem('dk-pause')||0}catch(e){}
+  const bn=$('#m-bn');bn.classList.toggle('ok',!!lu);
+  html(bn,lu?'<p>Version bêta, en pause : les bugs ne sont pas corrigés pour le moment. <button data-x="cur">Version actuelle</button></p>'
+   :'<div><b>Tu es sur la version bêta</b><p>Elle est en pause : si un bug apparaît, il ne sera pas corrigé pour le moment. En cas de souci, passe sur la version actuelle, tes données suivent.</p></div><div class="bb"><button data-x="cur">Version actuelle</button><button class="go" data-x="pau">Compris</button></div>');
   /* progression : partiels et sport */
   const pg=SP?.progress?.(),tile=(u,ic,b,t,k,n,s,p)=>`<a class="dc pgt" href="${u}"><span class="hd"><span class="av" style="--b:${b}">${ic}</span>${t}</span><span class="nb"><b>${k}</b> / ${n}</span><span class="track"><span class="fillx" data-v="${Math.max(0,Math.min(1,p))}"></span></span><small>${s}</small></a>`;
   html($('#m-pg'),(A?tile('partiels/index.html',I.cal,BGS[1],'Partiels',A.k,A.n+' séances',A.next?(A.next.n?`1er examen dans ${A.next.n} jour${S1(A.next.n)}`:'Examen aujourd\'hui'):'Dernière ligne droite',A.k/A.n):'')
@@ -398,7 +403,7 @@ function pCo(v){
   $('#c-dc').hidden=$('#c-ec').hidden=!A;if(!A)return;
   const L=A.today,k=L.filter(x=>x.ok).length;$('#c-dt').textContent='Aujourd\'hui';$('#c-dn').textContent=A.rest?'Repos':k+' / '+L.length;
   html($('#c-d'),(A.rest?`<p class="dsub">${E(A.rest)}</p>`:L.length?L.map(x=>`<div class="se${x.ok?' ok':''}"><button class="ckb" data-ck="${x.id}" aria-pressed="${x.ok}" aria-label="Séance faite : ${E(h.sname(x.sid))}">${I.check}</button><a href="${A.url(A.t)}"><b>${E(h.sname(x.sid))} · ${PLAN2.hm(x.min)}${x.ex?' · exo':''}</b><small>${E(x.t)}</small></a></div>`).join(''):'<p class="dsub">Pas de séance prévue.</p>')
-   +(A.late.length?`<a class="dbtn o" href="partiels/index.html">${A.late.length} à rattraper</a>`:'')+(A.url(A.t).includes('jour')?`<a class="dbtn" href="${A.url(A.t)}">Énoncés et corrigés du jour</a>`:''));
+   +(A.late.length?`<a class="dbtn o" href="partiels/index.html">${A.late.length>9?'Séances':A.late.length} à rattraper</a>`:'')+(A.url(A.t).includes('jour')?`<a class="dbtn" href="${A.url(A.t)}">Énoncés et corrigés du jour</a>`:''));
   html($('#c-e'),h.exams().filter(e=>e.sid&&e.n>=0).map(e=>`<a href="partiels/index.html#${e.sid}"><span class="n">${E(PIC[e.sid])}</span><span class="w"><span>${E(e.name)}</span><span>J-${e.n}</span></span><small class="dsub">${cap(h.parseDay(e.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}, ${E(e.h)}</small></a>`).join(''));
 }
 /* ================= anglais ================= */
@@ -506,6 +511,8 @@ document.addEventListener('click',e=>{
     if(x==='mo'){const v=q('.dk');const o=v.classList.toggle('mo');moTx(v);h.render();if(v.id==='dk-home'&&!MOB()){try{localStorage.setItem('dk-full',o?1:'')}catch(e){}if(!o)scrollTo({top:0})}if(o)$$(v.id==='dk-home'?'.rc>section,.r2>section,.stt,.avm':'.m7,#b-4>:nth-child(n+3)',v).filter(e=>e.offsetParent).forEach((e,i)=>anim(e,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:300,delay:Math.min(i,4)*35,easing:EZ,fill:'backwards'}));return}
     if(x==='tm'){const v=q('.dk');if(v.classList.toggle('tm'))h.render(),anim($('.tmr',v),[{opacity:0,transform:'translateY(-10px) scale(.97)'},{opacity:1,transform:'none'}],{duration:280,easing:EZ}),$('.tmr',v).scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});return}
     if(x==='elan'){window.REVELAN?.open();return}
+    if(x==='pau'){try{localStorage.setItem('dk-pause',1)}catch(e){}h.render();return}
+    if(x==='cur'){location.href=new URL('../',BASE).href;return}
     if(x==='live'){REVDESK.live=true;root.classList.add('live3');h.render();return}
     if(x==='tx')h.txSheet();if(x==='bset')h.budgetSheet();if(x==='exm')h.examSheet(null,'Maths');if(['say','star','next','show'].includes(x))pWord()}
 });

@@ -2,6 +2,13 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "6.17",
+   "d": "2026-12-24",
+   "n": [
+    "Panneau Versions : la bêta est indiquée comme en pause"
+   ]
+  },
+  {
    "v": "6.16",
    "d": "2026-12-24",
    "n": [

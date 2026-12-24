@@ -1,7 +1,12 @@
 {
- "v": "6.16",
- "build": "20261224001400",
+ "v": "6.17",
+ "build": "20261224004625",
  "notes": [
+  {
+   "b": "20261224004625",
+   "v": "6.17",
+   "t": "Panneau Versions : la bêta est indiquée comme en pause"
+  },
   {
    "b": "20261224001400",
    "v": "6.16",
@@ -196,11 +201,6 @@
    "b": "20261221183128",
    "v": "5.0",
    "t": "Boutons retour en pastille et boutons d'action en dégradé, partout pareil"
-  },
-  {
-   "b": "20261221183128",
-   "v": "5.0",
-   "t": "Mode sombre harmonisé sur tous les onglets, Réglages compris"
   }
  ]
 }

@@ -1,7 +1,7 @@
 /* Languette sur le côté de l'accueil : passer de la version actuelle à la bêta (chargée par les deux). */
 (function(){
 const ROOT=new URL('./',document.currentScript.src).href,BETA=!!window.REV_BETA;
-const L=[{b:false,n:'Actuelle',s:'La version complète de tous les jours',u:ROOT},{b:true,n:'Bêta',s:'La nouvelle interface, mise à jour en premier',u:ROOT+'beta/'}];
+const L=[{b:false,n:'Actuelle',s:'La version complète de tous les jours',u:ROOT},{b:true,n:'Bêta',s:'La nouvelle interface, en pause : si un bug apparaît, il ne sera pas corrigé pour le moment',u:ROOT+'beta/'}];
 function init(){
   const host=document.createElement('div');host.id='revside';document.body.appendChild(host);
   const R=host.attachShadow({mode:'open'});
