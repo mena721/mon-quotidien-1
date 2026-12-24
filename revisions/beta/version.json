@@ -1,7 +1,12 @@
 {
- "v": "3.20",
- "build": "20261223231618",
+ "v": "3.21",
+ "build": "20261224000600",
  "notes": [
+  {
+   "b": "20261224000600",
+   "v": "3.21",
+   "t": "Accueil : bouton « Pas motivé ? » pour travailler 5 minutes, bouger 2 minutes ou souffler, un seul petit pas à la fois"
+  },
   {
    "b": "20261223231618",
    "v": "3.20",

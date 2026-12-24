@@ -330,6 +330,13 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.21",
+   "d": "2026-12-24",
+   "n": [
+    "Accueil : bouton « Pas motivé ? » pour travailler 5 minutes, bouger 2 minutes ou souffler, un seul petit pas à la fois"
+   ]
+  },
+  {
    "v": "3.20",
    "d": "2026-12-23",
    "n": [
