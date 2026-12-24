@@ -338,6 +338,13 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.25",
+   "d": "2026-12-24",
+   "n": [
+    "« Pas motivé ? » est maintenant sur toutes les pages : l'éclair dans la barre sur ordi, le petit rond en bas à gauche sur téléphone"
+   ]
+  },
+  {
    "v": "3.24",
    "d": "2026-12-24",
    "n": [

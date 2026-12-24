@@ -52,6 +52,7 @@ details{border-top:1px solid var(--l);margin-top:14px;padding-top:4px}summary{cu
   O=Q.querySelector('.o');B=Q.querySelector('.c');
   O.addEventListener('click',e=>{if(e.target===O||e.target.closest('.x')){shut();return}const b=e.target.closest('[data-a]');if(b)ACT[b.dataset.a]?.()});
   Q.addEventListener('toggle',()=>fit(),true);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&O.classList.contains('on')&&!Q.activeElement){e.stopPropagation();shut()}},true);
   Q.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){shut();return}
     if(e.key==='Tab'){const f=[...Q.querySelectorAll('button,a[href],summary')].filter(b=>b.getClientRects().length),k=f.indexOf(Q.activeElement);e.preventDefault();f[(k+(e.shiftKey?-1:1)+f.length)%f.length]?.focus()}});
 }
@@ -94,7 +95,7 @@ function rest(){stop();const me=run;let n=0,s=0;show('Souffler',`<div class="mid
 function restend(){stop();show('Repos',`<div class="mid"><h2>Repose-toi pour de vrai.</h2><p>Dormir ou couper un moment, c’est aussi avancer. Pose l’appli, elle sera là demain.</p><p class="m">Si tu n’as envie de rien depuis un moment, parles-en à quelqu’un de proche. Tu n’as pas à gérer ça seul.</p></div>`,btn('work','Finalement, 5 min')+btn('close','Je me repose',1))}
 
 const ACT={home,work:()=>{stop();save();bar();work()},move,rest,restend,other:()=>{job.i=(job.i+1)%job.l.length;ask()},read,read2:()=>{read();if(job.up)over()},try:attempt,done,more:()=>{clock(300);attempt()},close:()=>shut(),sport:()=>{shut();BETA&&window.REVDESK?.on?REVDESK.open('sport/index.html'):location.href=BETA?'sport/index.html':ROOT+'sport/'}};
-function open(){if(!host)build();from=document.activeElement;home();document.documentElement.style.overflow='hidden';void host.offsetWidth;O.classList.add('on');setTimeout(()=>B.focus({preventScroll:true}),50)}
+function open(){if(!host)build();from=document.activeElement;home();document.documentElement.style.overflow='hidden';void host.offsetWidth;O.classList.add('on');for(const t of [50,350])setTimeout(()=>{if(O.classList.contains('on')&&!Q.activeElement)B.focus({preventScroll:true})},t)}
 function shut(){stop();save();job=null;O.classList.remove('on');document.documentElement.style.overflow='';from?.focus?.({preventScroll:true})}
 window.REVELAN={open,close:shut};
 })();

@@ -56,18 +56,22 @@ const NAV=[['home','Accueil',I.home,'#home'],['co','Cours',I.book,'#co'],['part'
 const TEL={home:'Accueil',co:'Cours',part:'Partiels',sport:'Sport',ma:'Calcul'};
 const BOT=[['set','Réglages et synchro',I.gear,'reglages.html']];
 let bar=null;
+const BOLT='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg>';
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
 function buildBar(){
   if(bar)return;const bg=document.createElement('div');bg.className='dk-bg';document.body.prepend(bg);
   bar=document.createElement('div');bar.id='dkbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Navigation');
   const it=([k,n,ic,h])=>`<a class="dki${TEL[k]?' tel':''}" data-n="${k}" href="${h}" aria-label="${n}">${ic}<span class="tip">${n}</span>${TEL[k]?`<span class="lb">${TEL[k]}</span>`:''}${k==='set'?'<span class="dot2" hidden></span>':''}</a>`;
-  bar.innerHTML=`<a class="lg" href="#home" data-n="home" aria-label="Mes révisions, accueil">${LOGO}</a><span class="dkin" aria-hidden="true"></span>${NAV.map(it).join('')}<span class="sp"></span>
+  bar.innerHTML=`<a class="lg" href="#home" data-n="home" aria-label="Mes révisions, accueil">${LOGO}</a><span class="dkin" aria-hidden="true"></span>${NAV.map(it).join('')}<button class="dki elb2" data-a="elan" aria-label="Pas motivé ?">${BOLT}<span class="tip">Pas motivé ?</span></button><span class="sp"></span>
    ${BOT.map(it).join('')}<button class="dki" data-a="theme" aria-label="Clair ou sombre">${I.sun}<span class="tip">Clair ou sombre</span></button><button class="dki" data-a="ver" aria-label="Changer de version">${I.swap}<span class="tip">Changer de version</span></button><button class="dki tel plus" data-a="plus" aria-label="Plus : objectifs, budget, fichiers, réglages">${I.dots}<span class="lb">Plus</span><span class="dot2" hidden></span></button>`;
   document.body.append(bar);
+  /* « Pas motivé ? » partout : dans la barre sur ordi, en pastille au-dessus de la barre sur téléphone ; l'accueil a déjà le sien */
+  const ep=document.createElement('button');ep.id='dkel';ep.type='button';ep.onclick=()=>window.REVELAN?.open();ep.setAttribute('aria-label','Pas motivé ?');ep.innerHTML=BOLT+'<span>Pas motivé ?</span>';document.body.append(ep);
   bar.addEventListener('click',e=>{
     const a=e.target.closest('[data-a]')?.dataset.a;
     if(a==='theme'){REVUI.set({mode:dark()?'clair':'sombre'});return}
     if(a==='plus'){more();return}
+    if(a==='elan'){window.REVELAN?.open();return}
     if(a==='ver'){$('#revside')?.shadowRoot?.querySelector('.t')?.click();return}
     const l=e.target.closest('a[data-n]');if(!l||e.metaKey||e.ctrlKey||e.shiftKey)return;const k=l.dataset.n,h=window.__hub;e.preventDefault();
     if(l.getAttribute('href')[0]!=='#')open(l.href);
@@ -93,7 +97,7 @@ function more(){
 }
 function mark(k,now){
   if(k==='en')k='co';   /* l'anglais est rangé dans Cours */
-  if(!bar)return;mark.k=k;let t=null;$$('.dki[data-n]',bar).forEach(b=>{if(b.dataset.n===k){b.setAttribute('aria-current','page');t=b}else b.removeAttribute('aria-current')});
+  if(!bar)return;mark.k=k;if(root.dataset.pg!==k){root.dataset.pg=k;const e=$('#dkel');e?.classList.remove('sm');clearTimeout(mark.t);mark.t=setTimeout(()=>e?.classList.add('sm'),2600)}let t=null;$$('.dki[data-n]',bar).forEach(b=>{if(b.dataset.n===k){b.setAttribute('aria-current','page');t=b}else b.removeAttribute('aria-current')});
   const pl=$('.plus',bar),mo=MOB();if(mo&&t&&!TEL[k]){pl.setAttribute('aria-current','page');t=pl}else pl.removeAttribute('aria-current');
   const p=$('.dkin',bar);p.style.opacity=t?1:0;if(!t)return;
   p.style.transition=now?'none':'';p.style.transform=mo?`translateX(${t.offsetLeft+t.offsetWidth/2}px)`:`translateY(${t.offsetTop}px)`;if(now){void p.offsetWidth;p.style.transition=''}

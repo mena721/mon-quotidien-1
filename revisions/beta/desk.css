@@ -507,3 +507,10 @@ html:not(.mob) #dk-home:not(.mo) .mpg{grid-area:3/2;align-self:start;grid-templa
 .dk .mday .se .sy{display:grid;place-items:center;width:2.7rem;height:2.7rem;border-radius:.9rem;overflow:hidden;font-size:1.05rem;font-weight:600;letter-spacing:-.03em;color:light-dark(color-mix(in srgb,var(--c) 78%,#000),#fff);background:light-dark(color-mix(in srgb,var(--c) 20%,#fff),color-mix(in srgb,var(--c) 45%,#101a18))}.dk .mday .sy img{width:100%;height:100%;object-fit:contain}
 .dk .mday .se.ok .sy{opacity:.45}html:not(.mob) .dk .mday .se .sy{width:3.2rem;height:3.2rem}
 html:not(.mob) #dk-home:not(.mo) .ntf{display:none}
+/* 3.25 : « Pas motivé ? » sur toutes les pages */
+#dkel{display:none}html[data-pg=home] #dkbar .elb2{display:none!important}
+html.mob:not([data-pg=home],[data-pg=ma]) #dkel{display:flex;align-items:center;gap:.4rem;position:fixed;z-index:24;left:max(.9rem,calc(50vw - 15rem));bottom:calc(var(--bot) + var(--barh) + .55rem);height:2.75rem;padding:0 .8rem;border:0;border-radius:9rem;font:600 .88rem/1 inherit;font-family:inherit;color:var(--ink);background:var(--card);box-shadow:0 0 0 1px var(--line),0 6px 16px -8px rgb(4 24 20/.45);transition:transform .3s cubic-bezier(.22,.9,.24,1),opacity .2s}
+#dkel{gap:0!important}#dkel svg{color:var(--acc);font-size:1.15rem;flex:none}#dkel span{overflow:hidden;white-space:nowrap;max-width:7rem;padding-left:.4rem;transition:max-width .4s cubic-bezier(.22,.9,.24,1),padding .4s,opacity .25s}#dkel.sm span{max-width:0;padding:0;opacity:0}#dkel:active{transform:scale(.96)}html.mob[data-pg=obj] #dkel{bottom:calc(var(--bot) + var(--barh) + 5.2rem)}
+.mob.nobar #dkel{transform:translateY(12rem);opacity:0;pointer-events:none}
+.mob:not([data-pg=home]) .dk{padding-bottom:calc(var(--barh) + 5.4rem + env(safe-area-inset-bottom,0px))}
+html.mob.sub-page body{padding-bottom:calc(var(--lift) + 3.2rem)!important}
