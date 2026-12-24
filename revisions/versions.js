@@ -345,6 +345,14 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.32",
+   "d": "2026-12-24",
+   "n": [
+    "Nouveau style : fond uni, moins de cartes, sans italique, étincelles ni flèches",
+    "Tu peux revenir à l'ancien style à tout moment : panneau Versions, ou Réglages puis Style"
+   ]
+  },
+  {
    "v": "3.31",
    "d": "2026-12-24",
    "n": [

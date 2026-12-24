@@ -61,8 +61,29 @@ apply();
 addEventListener('storage',e=>{if(e.key===KEY)apply()});
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…), version suivante entière (2.0) pour un gros changement */
-window.REV_VERSION='3.31';window.REV_BUILD='20261224015541';window.REV_BETA=true;
+window.REV_VERSION='3.32';window.REV_BUILD='20261224191021';window.REV_BETA=true;
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
+})();
+/* 3.32 : deux styles au choix, « nouveau » (classe « la », sans fioritures) et « ancien » (tout comme avant). On change à tout moment, sans rien perdre.
+   Les couleurs et les formes sont dans desk.css (html.la …) ; ici : le choix, et les petits signes dans les textes (flèches, étincelles, « · »), remis tels quels avec l'ancien style. */
+(function(){
+const K='rev-look',r=document.documentElement,O=new WeakMap();
+/* jamais dans le contenu des cours et des exercices : une flèche y a un sens */
+const NO='.katex,pre,code,script,style,textarea,input,.jx,.q,.cr,.ex,.no,.svc .jx,#svgh,details div.co,.t,.exo .tl,[data-tex],.ms,#pxMs';
+const on=()=>{try{return localStorage.getItem(K)!=='ancien'}catch(e){return true}};
+const cut=t=>t.replace(/^\s*[↪✨◆📚📅]\uFE0F?\s*/u,'').replace(/\s*→\s*$/,'').replace(/\s*✨\s*$/,'').replace(/^(À rattraper) · (\d+)$/,'$1 : $2').replace(/ · /g,', ');
+function clean(e,v){const w=document.createTreeWalker(e,4);let n=e.nodeType===3?e:w.nextNode();for(;n;n=w.nextNode()){const o=O.get(n);
+  if(!v){if(o&&n.data===o[1])n.data=o[0];O.delete(n);continue}
+  if(!/[→↪✨◆·📚📅]/u.test(n.data)||o&&o[1]===n.data||!n.parentElement||n.parentElement.closest(NO))continue;const t=cut(n.data);if(t!==n.data){O.set(n,[n.data,t]);n.data=t}}}
+const PG=/\/(anglais|cours)\//.test(location.pathname);
+let ob=null;
+function apply(){const v=on();r.classList.toggle('la',v);if(PG||!document.body)return;clean(document.body,v);
+  if(v&&!ob){ob=new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===3||n.nodeType===1)clean(n,true)});ob.observe(document.body,{childList:true,subtree:true})}else if(!v&&ob){ob.disconnect();ob=null}
+  window.REVUI?.apply()}
+function set(v){try{localStorage.setItem(K,v?'nouveau':'ancien')}catch(e){}const f=()=>{apply();dispatchEvent(new Event('revlook'))};document.startViewTransition&&!REVUI.reduced()?document.startViewTransition(f):f()}
+window.REVLOOK={on,set,clean};r.classList.toggle('la',on());
+document.addEventListener('DOMContentLoaded',apply);
+addEventListener('storage',e=>{if(e.key===K){apply();dispatchEvent(new Event('revlook'))}});
 })();
 /* Mise à jour en direct : dès qu'une nouvelle version est en ligne, la page se recharge toute seule
    (en gardant l'onglet et la position), puis affiche ce qui a changé. */

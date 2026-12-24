@@ -73,6 +73,10 @@ def build():
             # cours condensé de chaque séance (beta/cours)
             s = swap(s, '<script src="../../partiels/data.js"></script>', '<script src="../cours/map.js"></script>\n<script src="../../partiels/data.js"></script>')
             s = swap(s, '<p class="src">${s.src}</p>', '<p class="src">${s.src}</p>${window.COURST?.[s.id]?`<a class="czl" href="../cours/index.html#t-${s.id}"><span>Relire le cours<small>L’essentiel, en version condensée</small></span>→</a>`:\'\'}')
+        if page == 'partiels/index.html':
+            # nouveau style : une phrase à la place des trois blocs de chiffres (l'ancien style garde les blocs)
+            s = swap(s, '<div class="cd" id="cd"></div>', '<div class="cd" id="cd"></div><p class="cdp" id="cdp"></p>')
+            s = swap(s, "  requestAnimationFrame(()=>$('#pb')", "  $('#cdp').innerHTML=`${j>0?`Premier examen dans <b>${j} jour${j>1?'s':''}</b>.`:j===0?'<b>Premier examen aujourd’hui</b>.':'Les examens sont en cours.'} Tu as fait <b>${k} séance${k>1?'s':''} sur ${TASKS.length}</b>.`;\n  requestAnimationFrame(()=>$('#pb')")
         if d == 'partiels':
             # cours et exercices côte à côte, sur ordinateur
             s = swap(s, '</body>', '<script src="../cote.js"></script>\n</body>')

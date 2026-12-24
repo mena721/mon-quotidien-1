@@ -567,3 +567,32 @@ html.framed:not(.mob) :is(h3,h4).svh{display:flex;align-items:center;gap:10px}
 #svz.l{left:calc(var(--rs)*5.6 + 12px);width:calc((100vw - var(--rs)*5.6)*.46 - 24px)}#svz.r{left:calc(var(--rs)*5.6 + (100vw - var(--rs)*5.6)*.46 + 12px);right:20px;background:transparent}
 #svz.on{border-style:solid;border-color:var(--g);background:color-mix(in srgb,var(--g) 20%,color-mix(in srgb,var(--page,var(--card)) 82%,transparent))}#svz.r.on{background:color-mix(in srgb,var(--g) 10%,transparent)}
 #svz p{margin:0;padding:12px 22px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:17px;font-weight:650;transition:transform .25s var(--spring)}#svz.on p{transform:scale(1.12)}
+/* ====== 3.32 : nouveau style (html.la) : fond uni, moins de cartes, une seule couleur forte. Sans la classe, tout reste comme avant ====== */
+.cdp{display:none}
+html.la.desk{--pg:light-dark(oklch(from var(--c2) 0.915 calc(min(c,.11)*0.2) h),oklch(from var(--c2) 0.19 calc(min(c,.11)*0.2) h));--page:var(--pg);--bg:var(--pg);--topc:var(--pg);--dbg:linear-gradient(var(--pg),var(--pg));--sh:none;--deep:light-dark(oklch(from var(--c2) 0.305 calc(min(c,.11)*0.42) h),oklch(from var(--c2) 0.30 calc(min(c,.11)*0.42) h))}
+html.la .lt2.it span,html.la .dk .ser{font-family:inherit;font-style:normal;font-weight:inherit;color:inherit!important;font-size:1em;letter-spacing:inherit;line-height:inherit}
+html.la.desk .dk h1,html.la.desk body.halo h1{font-weight:650!important}html.la .dk h1 .lt2,html.la .dk h1 .lt2 span{font-weight:650!important}html.la body.pg-part nav a:before{display:none}
+html.la .dk .dc,html.la .dk .dbn{border-radius:14px;box-shadow:none}
+html.la .dk .dc.dark,html.la .dk .dbn{background:var(--deep)}
+html.la.desk #dkbar{background:var(--deep);box-shadow:none}
+html.la #dkbar .dkin{background:var(--org);box-shadow:none}html.la #dkbar .dkin:after{display:none}html.la #dkbar .dki[aria-current]{color:#1f1006}
+html.la .dk .dbtn,html.la .dk .segd,html.la .dk .segd button,html.la .mlt,html.la .dk .cz,html.la .elx,html.la .mmore,html.la .bnt button{border-radius:9px}
+html.la .dk .chipg{background:none;padding:0;color:var(--mute);font-size:.92rem}html.la .dk .chipg:before,html.la .dk .dd:before{display:none}html.la .dk .dd{background:none;padding:0}
+html.la .dk .days{gap:4px}html.la .dk .days span{margin:0;border-radius:5px;box-shadow:none;border:0}html.la .dk .days span:not([class*=on]):not(.d){background:rgb(255 255 255/.13)}
+html.la .bnt{background:light-dark(oklch(from var(--c2) 0.87 calc(min(c,.11)*0.28) h),oklch(from var(--c2) 0.27 calc(min(c,.11)*0.3) h));color:var(--ink);border-radius:14px;box-shadow:none;border:0}
+html.la .dk .mpg .pgt{background:none;border-radius:0;border-top:1.5px solid light-dark(var(--deep),var(--line));padding-left:0;padding-right:0}html.la .dk .mpg .pgt .av{display:none}html.la .dk .mpg .pgt .track{background:light-dark(rgb(0 0 0/.09),rgb(255 255 255/.12))}
+/* pages en cadre */
+html.la.framed body.halo :is(.day,.today,.late,.it,.exo,.card,.vs,.hero,.no,.ex,.seg,.czl,nav a),html.la.incote body.halo *{box-shadow:none!important}
+html.la body.pg-part .badge{display:none}html.la body.pg-part .cd,html.la body.pg-part .hero .bar{display:none}
+html.la body.pg-part .cdp{display:block;margin:8px 0 0;font-size:18.5px;line-height:1.45;color:var(--ink);max-width:34em}
+html.la body.pg-part :is(.today,.vs,.late,.sj) :is(h2,h3),html.la body.pg-part .ph b{font-size:20px;letter-spacing:-.02em;text-transform:none;color:var(--ink);font-weight:650;line-height:1.25}
+html.la body.pg-part .dd .w,html.la body.pg-obj .dy .w{text-transform:none;letter-spacing:0;font-size:12.5px}
+html.la body.pg-part :is(.today,.vs,.late){background:var(--card);border:0;border-radius:14px}
+html.la body.pg-part .it{background:none;border:0;border-top:1px solid var(--line);border-radius:0}html.la body.pg-part .exo{background:none;border:0;border-radius:0;padding-top:4px}
+html.la body.pg-part .it .s:before{display:none}html.la body.pg-part .xo{background:none;padding:0;color:var(--mute)}
+html.la body.pg-part .lb button,html.la body.pg-part .obj{background:var(--hot2);color:#1f1006;border-radius:9px;box-shadow:none}
+html.la body.halo .seg,html.la body.halo .seg button,html.la body.halo .tg,html.la body.halo .tg button,html.la #cote .cb,html.la .svc .cb{border-radius:9px}
+html.la body.pg-obj .cap,html.la .hx-ey,html.la body.halo .eb,html.la body.pg-mat .dl{text-transform:none;letter-spacing:0;font-size:14.5px;font-weight:650}
+html.la.sub-page :is(#pxFab,#cFab){background:var(--deep)!important;color:#fff!important;box-shadow:none!important;border-radius:9px!important}html.la #cFab span,html.la .cav,html.la .why.ia:before{display:none}
+html.la.mob.sub-page :is(#pxFab,#cFab){border-radius:50%!important}html.la.mob.sub-page #pxFab::before,html.la.mob.sub-page #cFab::before{content:"?";font-size:23px;font-weight:650}
+html.la #dkspl .ser{font:600 1.15rem Geist,system-ui,sans-serif}html.la #dkspl{background:oklch(from var(--c2) 0.25 calc(min(c,.11)*0.38) h)}
