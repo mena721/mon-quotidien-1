@@ -1,7 +1,8 @@
 /* Quelle séance du planning utilise quel cours condensé (chapitres de data.js) */
 (function(){
 const T={
-'m-edo':'m1 m2a m3b m4 m6 m8a m8b m9 m10','m-err':'m1 m2a m2b m5 m3a m3b m4 m6 m7a m7b m7c m9 m10',
+'m-edo':'m1 m2a m3b m4 m6 m8a m8b m9 m10','m-err':'m1 m2a m5 m3a m3b m4 m6 m7a m7b m7c m9 m10',
+'m-der':'m2b m3b m4 m9 m10','m-int':'m2a m3b m4 m6 m8a m9 m10','m-eq':'m10',
 'f-leb':'f1 f7 f8 f9 f10','f-conv':'f2 f3a f3b f5a f7 f9 f10 f11d','f-tf':'f4 f5a f5b f6 f7 f8 f9 f10 f11a f11b f11c f11d f12 f13',
 'b-tr':'b1 b2a b7 b8 b9','b-conc':'b1 b2a b2b b3 b7 b8 b9 b10 b11','b-rec':'b4 b5a b5b b6 b7 b8 b9',
 's-base':'s1a s2a s2b s3 s4 s5b s6','s-cont':'s1a s2a s2b s3 s4 s5b s6','s-flex':'s1b s2a s2b s3 s4 s5a s5b s5c s6',

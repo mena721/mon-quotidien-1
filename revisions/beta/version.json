@@ -1,7 +1,27 @@
 {
- "v": "3.28",
- "build": "20261224012123",
+ "v": "3.29",
+ "build": "20261224013901",
  "notes": [
+  {
+   "b": "20261224013901",
+   "v": "3.29",
+   "t": "Méthodes numériques : cours condensés des chapitres 1, 2 et 3"
+  },
+  {
+   "b": "20261224013901",
+   "v": "3.29",
+   "t": "Ouvrir une tâche : le logo se dessine, puis le cours arrive de la gauche et les exercices de la droite"
+  },
+  {
+   "b": "20261224013901",
+   "v": "3.29",
+   "t": "Téléphone : une intro à l'ouverture de l'appli"
+  },
+  {
+   "b": "20261224013901",
+   "v": "3.29",
+   "t": "« Pas motivé ? » : un choix « Juste lire », avec trois petites pages de cours puis un exercice si tu en as envie"
+  },
   {
    "b": "20261224012123",
    "v": "3.28",
@@ -181,26 +201,6 @@
    "b": "20261222171220",
    "v": "3.10",
    "t": "L'anglais est rangé dans Cours, avec tes autres matières"
-  },
-  {
-   "b": "20261222171220",
-   "v": "3.10",
-   "t": "Calculatrice NumWorks officielle dans l'onglet Calculatrice, à côté du formulaire"
-  },
-  {
-   "b": "20261222171220",
-   "v": "3.10",
-   "t": "Un bouton « Rapide » garde l'ancienne calculatrice, qui marche sans internet"
-  },
-  {
-   "b": "20261222165737",
-   "v": "3.9",
-   "t": "Même interface qu'avant, mais la barre ne s'étire plus : elle reste identique sur toutes les pages"
-  },
-  {
-   "b": "20261222165737",
-   "v": "3.9",
-   "t": "Les onglets s'ouvrent sans recharger la page, donc sans écran noir"
   }
  ]
 }

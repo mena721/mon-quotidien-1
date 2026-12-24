@@ -345,6 +345,16 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.29",
+   "d": "2026-12-24",
+   "n": [
+    "Méthodes numériques : cours condensés des chapitres 1, 2 et 3",
+    "Ouvrir une tâche : le logo se dessine, puis le cours arrive de la gauche et les exercices de la droite",
+    "Téléphone : une intro à l'ouverture de l'appli",
+    "« Pas motivé ? » : un choix « Juste lire », avec trois petites pages de cours puis un exercice si tu en as envie"
+   ]
+  },
+  {
    "v": "3.28",
    "d": "2026-12-24",
    "n": [

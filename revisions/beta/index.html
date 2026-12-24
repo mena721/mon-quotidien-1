@@ -33,7 +33,7 @@
 <script src="cours/map.js"></script>
 <link rel="stylesheet" href="desk.css">
 <script>/* ordinateur : tableau de bord (desk.js) ; fond sombre dès le début pour ne pas voir clignoter la page */
-if(REVDK){document.documentElement.classList.add('desk');try{if(!REVMOB()&&!sessionStorage.getItem('dk-spl')&&!REVUI.reduced())document.documentElement.classList.add('dk-boot')}catch(e){}}
+if(REVDK){document.documentElement.classList.add('desk');try{if(!sessionStorage.getItem('dk-spl')&&!REVUI.reduced())document.documentElement.classList.add('dk-boot')}catch(e){}}
 /* scènes 3D : tout de suite sur téléphone ; sur ordinateur seulement quand un écran en a besoin */
 window.load3d=()=>{if(window.load3d.on)return;window.load3d.on=1;const s=document.createElement('script');s.type='module';s.src='scene3d.js';document.head.append(s)};
 if(!document.documentElement.classList.contains('desk'))load3d();</script>

@@ -164,7 +164,9 @@ async function warm(){
 /* ================= bulle, vague et fin de journée (3.16) ================= */
 const tapAt=(e,b)=>{if(e.clientX||e.clientY)return [e.clientX,e.clientY];const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
 /* matière visée par une adresse : sa couleur et son signe */
-function subjOf(x,inner){const u=rel(x);if(!/^matieres\/index\.html\?s=/.test(u)&&(inner||!/^partiels\/index\.html#/.test(u)))return null;
+function subjOf(x,inner){const u=rel(x);
+  /* 3.29 : une tâche s'ouvre comme l'appli : fond vert et logo qui se dessine, puis le cours et les exercices arrivent */
+  if(/^partiels\/jour\.html/.test(u)||!inner&&/^cours\/index\.html#t-/.test(u))return {t:1};if(!/^matieres\/index\.html\?s=/.test(u)&&(inner||!/^partiels\/index\.html#/.test(u)))return null;
   const s=__hub.subjects().find(s=>new URL(s.url,BASE).href===x.href)||__hub.subjects().find(s=>s.id===x.searchParams.get('s'));if(s)return {c:s.c,i:s.ic};
   const k=x.hash.slice(1);return PIC[k]?{c:PCOL[k],i:PIC[k]}:null}
 /* un disque part du doigt jusqu'au coin le plus loin : seule son échelle change, donc aucun calcul de mise en page */
@@ -175,13 +177,14 @@ function bubOff(){bub?.remove();bub=null}
 function bubble(x,o){
   if(RM())return null;const s=subjOf(x,!!o.win);if(!s)return null;let [X,Y]=o.xy;
   if(o.win)for(const f of FR.values())if(f.e.contentWindow===o.win){const r=f.e.getBoundingClientRect();X+=r.left;Y+=r.top}
-  const b=bub=document.createElement('div');b.id='dkbub';b.innerHTML=`<b>${E(s.i)}</b>`;document.body.append(b);
-  const a=disc(b,X,Y,`color-mix(in srgb,${s.c} ${dark()?46:62}%,${dark()?'#0b1714':'#fff'})`,270,'cubic-bezier(.45,.05,.55,1)');b.append(b.firstChild);
+  const b=bub=document.createElement('div');b.id='dkbub';if(s.t)b.className='tk';b.innerHTML=`<b>${s.t?LOGO:E(s.i)}</b>`;document.body.append(b);
+  const a=disc(b,X,Y,s.t?'var(--tk)':`color-mix(in srgb,${s.c} ${dark()?46:62}%,${dark()?'#0b1714':'#fff'})`,270,'cubic-bezier(.45,.05,.55,1)');b.append(b.firstChild);
   anim(b.lastChild,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'none'}],{duration:240,delay:70,easing:'cubic-bezier(.2,.9,.3,1.25)',fill:'both'});
-  return {full:a.finished.catch(()=>{}),show(w){
-    requestAnimationFrame(()=>{if(bub!==b)return;anim(w.document.body,[{transform:'translateY(18px)'},{transform:'none'}],{duration:300,easing:EZ});
+  return {full:Promise.all([a.finished.catch(()=>{}),s.t?new Promise(r=>setTimeout(r,390)):0]),show(w){
+    setTimeout(()=>{b.remove();if(bub===b)bub=null},1100);   /* sécurité : le voile ne reste jamais */
+    requestAnimationFrame(()=>{if(bub!==b)return;try{w.REVIN?.()}catch(e){}if(!w.REVIN)anim(w.document.body,[{transform:'translateY(18px)'},{transform:'none'}],{duration:300,easing:EZ});
       anim(b.lastChild,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.35)'}],{duration:170,easing:'ease-in',fill:'forwards'});b.style.pointerEvents='none';
-      anim(b,[{opacity:1},{opacity:0}],{duration:210,easing:'ease-out',fill:'forwards'}).onfinish=()=>{b.remove();if(bub===b)bub=null}})}}
+      anim(b,[{opacity:1},{opacity:0}],{duration:s.t?170:210,easing:'ease-out',fill:'forwards'}).onfinish=()=>{b.remove();if(bub===b)bub=null}})}}
 }
 /* vague du minuteur : elle s'anime pendant le travail, se calme en pause, et ne calcule plus rien une fois posée ou hors de l'écran */
 const wave=(()=>{let c=null,g,W=0,H=0,to=0,a=0,ph=0,raf=0,lt=0,col='',vis=true;
@@ -239,7 +242,8 @@ function fill(v){$$('[data-v]',v).forEach(i=>i.style.setProperty('--v',i.dataset
 const seen=new Set();
 function enter(v,wait=0){
   if(RM()){fill(v);return}
-  const k=v.id;if(MOB()){fill(v);const x=mv==='push'?'34%':mv==='pop'?'-22%':mv*26+'px';anim(v,mv==='pop'&&fcur?[{transform:`translateX(${x})`},{transform:'none'}]:[{opacity:.25,transform:`translateX(${x})`},{opacity:1,transform:'none'}],{duration:mv?280:180,easing:EZ});return}
+  const k=v.id;if(MOB()&&wait){fill(v);[...v.children].slice(0,5).forEach((c,i)=>anim(c,[{transform:`translateY(${50+i*22}px)`},{transform:'none'}],{duration:620,delay:wait+40,easing:EZ,fill:'backwards'}));return}
+  if(MOB()){fill(v);const x=mv==='push'?'34%':mv==='pop'?'-22%':mv*26+'px';anim(v,mv==='pop'&&fcur?[{transform:`translateX(${x})`},{transform:'none'}]:[{opacity:.25,transform:`translateX(${x})`},{opacity:1,transform:'none'}],{duration:mv?280:180,easing:EZ});return}
   if(seen.has(k)){fill(v);anim(v,[{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:170,easing:'cubic-bezier(.2,.8,.2,1)'});return}
   seen.add(k);
   $$('[data-in]',v).filter(e=>e.offsetParent).forEach((c,i)=>anim(c,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:wait?520:260,delay:wait+Math.min(i,8)*(wait?34:14),easing:wait?SPR:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
@@ -481,9 +485,13 @@ let wasM=MOB();
 addEventListener('resize',()=>{if(on){scale();if(wasM!==MOB()){wasM=!wasM;for(const k of ['home','co','bu'])$('#dk-'+k)?.classList.remove('mo','tm');if(!fcur&&window.__hub)__hub.render()}if(mark.k)mark(mark.k,true)}});
 
 /* écran d'ouverture : le logo se dessine, rejoint la barre, puis le tableau de bord s'ouvre en cercle */
-const INTRO=1080;
+const INTRO=MOB()?760:1080;
 function splash(){
   const s=document.createElement('div');s.id='dkspl';s.innerHTML=`<div class="m"><div class="lo">${LOGO}</div><span class="ser">Mes révisions</span></div>`;document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';
+  /* téléphone : le logo se dessine, puis le rideau se lève (un seul déplacement, donc fluide) */
+  if(MOB()){s.classList.add('tel');const end=()=>s.remove();s.addEventListener('pointerdown',end);
+    setTimeout(()=>{if(!s.isConnected)return;s.style.pointerEvents='none';anim($('.m',s),[{opacity:1},{opacity:0}],{duration:240,easing:'ease-in',fill:'forwards'});
+      const a=anim(s,[{transform:'none'},{transform:'translateY(-102%)'}],{duration:520,easing:'cubic-bezier(.6,.02,.2,1)',fill:'forwards'});a?a.onfinish=end:end()},INTRO);return}
   const lo=$('.lo',s),b=$('#dkbar .lg svg').getBoundingClientRect(),a=lo.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
   s.style.setProperty('--x',x+'px');s.style.setProperty('--y',y+'px');s.style.setProperty('--R',Math.hypot(innerWidth-x,innerHeight-y)+20+'px');
   anim($('.ser',s),[{opacity:1},{opacity:0,transform:'translateY(8px)'}],{duration:220,delay:640,fill:'forwards',easing:'ease-in'});
@@ -528,7 +536,7 @@ window.REVDESK={fin,later,cover,typing,get on(){return on},get framed(){return !
 let first=false;
 if(MQ.matches)addEventListener('load',()=>setTimeout(warm,first?2300:MOB()?500:900));
 /* départ */
-try{first=MQ.matches&&!MOB()&&!RM()&&!sessionStorage.getItem('dk-spl');if(first)sessionStorage.setItem('dk-spl','1')}catch(e){}
+try{first=MQ.matches&&!RM()&&!sessionStorage.getItem('dk-spl');if(first)sessionStorage.setItem('dk-spl','1')}catch(e){}
 boot=first;set();if(first)splash();root.classList.remove('dk-boot');
 if(first)setTimeout(()=>boot=false,200);
 })();

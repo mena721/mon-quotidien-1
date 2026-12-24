@@ -47,6 +47,7 @@ details{border-top:1px solid var(--l);margin-top:14px;padding-top:4px}summary{cu
 .ce{text-align:center}.ce img{width:min(300px,76%);height:210px;object-fit:contain;display:block;margin:0 auto 10px}.n{font-size:66px;line-height:1;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:12px 0}
 .r{width:200px;height:200px;border-radius:50%;margin:20px auto 26px;display:grid;place-items:center;background:var(--a);color:var(--on);font-weight:680;font-size:20px;transform:scale(.62);transition:transform 4s ease-in-out}
 @media (max-width:700px){.o{place-items:stretch}.d{width:100%;height:100%;border-radius:0;padding-top:env(safe-area-inset-top,0px)}.h{padding-left:20px}.g{margin:0 20px}.c{padding:18px 20px 24px}}
+@media (max-height:700px){.k{gap:8px;margin-top:14px}.k button{padding:10px 18px}h2{font-size:26px}}
 @media (prefers-reduced-motion:reduce){.o,.d,.r{transition:none}}
 </style><div class="o"><div class="d" role="dialog" aria-modal="true" aria-label="Pas motivé ?"><div class="h"><span></span><time hidden></time><button class="x" aria-label="Fermer">×</button></div><div class="g" hidden><i></i></div><div class="c" tabindex="-1"></div><div class="f"></div></div></div>`;
   O=Q.querySelector('.o');B=Q.querySelector('.c');
@@ -65,11 +66,25 @@ function bar(left,tot){const t=Q.querySelector('time'),g=Q.querySelector('.g');t
 const stop=()=>{clearInterval(tick);tick=null;run++};
 
 function home(){stop();save();job=null;bar();show('Pas motivé ?',`<div class="mid"><h2>C’est pas grave. On fait juste un petit pas.</h2><p class="m">L’envie vient souvent après avoir commencé. Et tu as le droit d’arrêter juste après.</p>
-  <div class="k"><button data-a="work"><b>Travailler 5 minutes</b><small>Un seul exercice, déjà choisi pour toi</small></button><button data-a="move"><b>Bouger 2 minutes</b><small>3 mouvements faciles, sans matériel</small></button><button data-a="rest"><b>Je suis crevé</b><small>Souffler une minute, puis se reposer</small></button></div></div>`)}
+  <div class="k"><button data-a="work"><b>Travailler 5 minutes</b><small>Un seul exercice, déjà choisi pour toi</small></button>${BETA?`<button data-a="lire"><b>Juste lire</b><small>Un bout de cours utile pour tes partiels, sans exercice</small></button>`:''}<button data-a="move"><b>Bouger 2 minutes</b><small>3 mouvements faciles, sans matériel</small></button><button data-a="rest"><b>Je suis crevé</b><small>Souffler une minute, puis se reposer</small></button></div></div>`)}
 async function work(){show('5 minutes','<p class="mid m">Je te cherche un exercice…</p>');const me=run;
   try{await load()}catch(e){if(me===run)show('5 minutes','<p class="mid">Impossible de charger les exercices. Vérifie ta connexion, puis réessaie.</p>',btn('home','Retour')+btn('work','Réessayer',1));return}
   if(me!==run)return;const l=picks();if(!l.length){show('5 minutes','<div class="mid"><h2>Rien à faire ici, tout est coché.</h2><p class="m">Profite, tu l’as mérité.</p></div>',btn('close','Fermer',1));return}
   job={l,i:0,s:0,end:0,tot:0};ask()}
+/* « Juste lire » (bêta) : trois petites pages tirées d'un cours condensé, puis un exercice proposé, jamais imposé */
+let lec=null;
+async function lire(){stop();job=null;bar();show('Juste lire','<p class="mid m">Je te cherche quelque chose à lire…</p>');const me=run;
+  try{await load();if(!window.COURST)await js('beta/cours/map.js');if(!window.COURS)await js('beta/cours/data.js')}catch(e){if(me===run)show('Juste lire','<p class="mid">Impossible de charger les cours. Vérifie ta connexion, puis réessaie.</p>',btn('home','Retour')+btn('lire','Réessayer',1));return}
+  if(me!==run)return;const l=picks(),P=window.PLAN2,D=window.PARTIELS,t=today(),st=P.load().k,vu=new Set(),c=[];
+  /* d'abord les chapitres des séances à faire, dans l'ordre du planning ; un seul par séance */
+  const ks=[...l.map(x=>x.k),...P.tasks.filter(k=>!P.done(st,k.id,D)&&P.examOf(D,k.sid)>t)];
+  for(const k of ks){const h=COURS.of(k.id).find(h=>!vu.has(h.id));if(h){vu.add(h.id);c.push(h)}}
+  if(!c.length)c.push(...COURS.C);lec={c,i:0,l};lis1()}
+const DJ=c=>{const D=window.PARTIELS,n=Math.round((new Date(window.PLAN2.examOf(D,c.sid)+'T12:00')-new Date(today()+'T12:00'))/864e5);return n>1?`Partiel dans ${n} jours`:n===1?'Partiel demain':''};
+function lis1(){const c=lec.c[lec.i];show('Page 1 sur 3',`<p class="m">${E(SN(c.sid))}</p><h2>${E(c.n)}</h2><p class="m">Rien à retenir, rien à faire. Juste lire, une ou deux minutes.</p><div class="t"><ul>${c.key.map(x=>`<li>${M(x)}</li>`).join('')}</ul></div>`,(lec.c.length>1?btn('lisautre','Autre sujet'):'')+btn('lis2','Continuer',1))}
+function lis2(){const c=lec.c[lec.i],s=c.s.find(s=>/exemple/i.test(s[0]))||[...c.s].sort((a,b)=>a[1].length-b[1].length)[0];show('Page 2 sur 3',`<h2>${E(s[0])}</h2><div class="t">${M(s[1])}</div>`,btn('lis1','Page d’avant')+btn('lis3','Continuer',1))}
+function lis3(){const c=lec.c[lec.i],x=lec.l.find(x=>COURS.of(x.k.id).includes(c)),d=DJ(c);show('Page 3 sur 3',`<h2>À quoi ça sert pour l’examen</h2>${d?`<p class="m">${d}</p>`:''}<div class="t"><p>${M(c.ex)}</p><h4>Un piège à éviter</h4><p>${M(c.pi[0])}</p></div>${x?`<h4>Envie d’essayer ?</h4><p>${E(EN(x))}, ${x.e.min} min. Le corrigé est juste en dessous.</p>`:'<p>Tu as avancé, même sans exercice.</p>'}`,btn('close','J’arrête là')+(x?btn('lisexo','Essayer l’exercice',1):btn('lisautre','Lire autre chose',1)))}
+function lisexo(){const c=lec.c[lec.i],i=lec.l.findIndex(x=>COURS.of(x.k.id).includes(c));job={l:lec.l,i,s:0,end:0,tot:0};ask()}
 function ask(){const x=job.l[job.i];show('Étape 1 sur 3',`<div class="mid"><h2>Prends une feuille et un stylo.</h2><p>C’est la seule chose à faire maintenant.</p><p class="m">Ensuite, 5 minutes sur : <b>${E(SN(x.k.sid))}</b>, ${E(EN(x))}.</p></div>`,(job.l.length>1?btn('other','Autre exercice'):'')+btn('read','C’est fait',1))}
 function read(){const x=job.l[job.i];clock(300);show('Étape 2 sur 3',`<h2>Lis juste ça.</h2><p class="m">Pas besoin de tout retenir : tu pourras revenir ici.</p><div class="t">${M(x.s.no||'')}</div>`,btn('try','Passer à l’exercice',1))}
 function attempt(){const x=job.l[job.i];show('Étape 3 sur 3',`<h2>Essaie de commencer.</h2><p class="m">Si tu bloques, ouvre le corrigé et recopie-le en cherchant à comprendre. Ça compte aussi.</p><h3>${E(EN(x))}</h3><div class="t">${M(x.e.e)}</div><details><summary>Voir le corrigé</summary><div class="t">${M(x.e.c||'')}</div></details>`,btn('read2','Relire le cours')+btn('done','J’ai fini',1));if(job.up)over()}
@@ -94,7 +109,7 @@ function rest(){stop();const me=run;let n=0,s=0;show('Souffler',`<div class="mid
   void c.offsetWidth;step();let t=0;tick=setInterval(()=>{t++;if(s===0&&t===4){s=1;t=0;step()}else if(s===1&&t===6){s=0;t=0;n++;if(n>=6)restend();else step()}},1000)}
 function restend(){stop();show('Repos',`<div class="mid"><h2>Repose-toi pour de vrai.</h2><p>Dormir ou couper un moment, c’est aussi avancer. Pose l’appli, elle sera là demain.</p><p class="m">Si tu n’as envie de rien depuis un moment, parles-en à quelqu’un de proche. Tu n’as pas à gérer ça seul.</p></div>`,btn('work','Finalement, 5 min')+btn('close','Je me repose',1))}
 
-const ACT={home,work:()=>{stop();save();bar();work()},move,rest,restend,other:()=>{job.i=(job.i+1)%job.l.length;ask()},read,read2:()=>{read();if(job.up)over()},try:attempt,done,more:()=>{clock(300);attempt()},close:()=>shut(),sport:()=>{shut();BETA&&window.REVDESK?.on?REVDESK.open('sport/index.html'):location.href=BETA?'sport/index.html':ROOT+'sport/'}};
+const ACT={home,lire,lis1,lis2,lis3,lisexo,lisautre:()=>{lec.i=(lec.i+1)%lec.c.length;lis1()},work:()=>{stop();save();bar();work()},move,rest,restend,other:()=>{job.i=(job.i+1)%job.l.length;ask()},read,read2:()=>{read();if(job.up)over()},try:attempt,done,more:()=>{clock(300);attempt()},close:()=>shut(),sport:()=>{shut();BETA&&window.REVDESK?.on?REVDESK.open('sport/index.html'):location.href=BETA?'sport/index.html':ROOT+'sport/'}};
 function open(){if(!host)build();from=document.activeElement;home();document.documentElement.style.overflow='hidden';void host.offsetWidth;O.classList.add('on');for(const t of [50,350])setTimeout(()=>{if(O.classList.contains('on')&&!Q.activeElement)B.focus({preventScroll:true})},t)}
 function shut(){stop();save();job=null;O.classList.remove('on');document.documentElement.style.overflow='';from?.focus?.({preventScroll:true})}
 window.REVELAN={open,close:shut};

@@ -537,3 +537,9 @@ html.cote:not(.mob) body{padding-left:calc((100vw - var(--rs)*5.6)*.46)}
 html.cote:not(.mob) .czl{display:none}
 html.incote.desk.sub-page{padding-left:0}.incote .top{display:none}html.incote.desk body.halo .wrap{padding:4px 20px 40px}.incote h1{font-size:26px}
 html.incote,html.incote body.halo{background:transparent!important}
+/* 3.29 : ouverture d'une tâche */
+#dkbub.tk{--tk:oklch(from var(--c2) 0.235 calc(min(c,.11)*0.38) h)}
+#dkbub.tk b{color:oklch(from var(--c2) 0.982 calc(min(c,.11)*0.25) h)}
+#dkbub.tk svg{width:5rem;height:5rem;display:block}
+#dkbub.tk path{stroke-dasharray:1;stroke-dashoffset:1;animation:dkD .28s .02s cubic-bezier(.3,.7,.2,1) forwards}#dkbub.tk path:nth-of-type(2){animation-delay:.08s}#dkbub.tk circle{transform-box:fill-box;transform-origin:center;animation:dkP .28s .2s var(--spring) both}
+#dkspl.tel{-webkit-mask:none;mask:none;will-change:transform;border-radius:0 0 2.2rem 2.2rem;inset:0 0 -2.2rem}#dkspl.tel .lo{width:4.6rem;height:4.6rem}

@@ -4,6 +4,97 @@
 const R=String.raw,C=[];const ch=o=>C.push(o);
 
 /* ===================== MÉTHODES NUMÉRIQUES ===================== */
+ch({id:'m-eq',sid:'methodes',n:'Résoudre f(x) = 0',c:'Chapitre 1',min:9,
+key:[
+R`<b>Dichotomie</b> : on coupe l’intervalle en deux. Toujours sûre si $f$ est continue et $f(a)f(b)<0$, mais lente.`,
+R`<b>Newton</b> : $x_{n+1}=x_n-\dfrac{f(x_n)}{f'(x_n)}$. Très rapide, mais il faut partir assez près de la racine.`,
+R`<b>Point fixe</b> : on écrit $f(x)=0$ sous la forme $x=g(x)$, puis $x_{n+1}=g(x_n)$. Ça marche si $g$ est strictement contractante.`,
+R`<b>Ordre</b> $\alpha$ : $|x_{n+1}-x^*|\approx\lambda|x_n-x^*|^\alpha$. Ordre 1 : linéaire. Ordre 2 : quadratique, comme Newton.`],
+s:[
+['Dichotomie',R`<ol><li>Prendre le milieu $x=\frac{a+b}2$.</li><li>Si $f(a)f(x)>0$, la racine est à droite : $a=x$. Sinon $b=x$.</li><li>Recommencer jusqu’au test d’arrêt.</li></ol>
+$$|x_n-x^*|\le\frac{b-a}{2^n}$$
+<p><b>Tests d’arrêt</b> possibles : $|x_{n+1}-x_n|<\varepsilon$, $|f(x_n)|<\varepsilon$, ou l’écart relatif $\frac{|x_{n+1}-x_n|}{|x_{n+1}|}<\varepsilon$.</p>
+<p><b>Échec du cours</b> : $e^x-x=0$ n’a pas de racine et $f(a)f(b)>0$. L’algorithme renvoie quand même un nombre : toujours vérifier que $f(x^*)\simeq0$.</p>`],
+['Newton',R`<p>On remplace la courbe par sa tangente, et on prend le point où elle coupe l’axe.</p>
+<p><b>Exemple</b> : $\cos x-x=0$ avec $x_0=1$ donne $0{,}7504$, puis $0{,}7391$, puis $0{,}7391$. Trois pas suffisent.</p>
+<p><b>Théorème</b> : si $f\in C^2$ et $f'(x^*)\ne0$ (racine simple), Newton converge dès que $x_0$ est assez proche de $x^*$, et il est au moins d’ordre 2.</p>
+<ul><li><b>Défauts</b> : le choix de $x_0$, et $f'(x_n)$ à calculer à chaque pas.</li><li><b>Sécante</b> : on remplace $f'(x_n)$ par $\frac{f(x_n)-f(x_{n-1})}{x_n-x_{n-1}}$, avec deux points de départ.</li></ul>
+<p><b>Pour un système</b> $F(X)=0$, avec $J_F$ la matrice jacobienne :</p>$$X^{(n+1)}=X^{(n)}-J_F(X^{(n)})^{-1}F(X^{(n)})$$`],
+['Point fixe : le théorème',R`<p>Si</p><ol><li>$x\in[a,b]\Rightarrow g(x)\in[a,b]$,</li><li>$|g(x)-g(y)|\le L|x-y|$ avec $0\le L<1$,</li></ol>
+<p>alors $g$ a un <b>unique</b> point fixe $x^*$ dans $[a,b]$, la suite converge vers lui pour tout $x_0\in[a,b]$, et</p>$$|x_n-x^*|\le\frac{L^n}{1-L}\,|x_1-x_0|$$
+<p><b>En pratique</b>, le point 2 se montre avec $\max_{[a,b]}|g'|=L<1$.</p>
+<p><b>Exemple</b> : pour $\cos x=x$, $g(x)=\cos x$ converge. Mais $g(x)=\frac{\cos^2x}x$, pourtant équivalente, ne converge pas.</p>`],
+['Ordre de convergence',R`$$\lim_{n\to\infty}\frac{|x_{n+1}-x^*|}{|x_n-x^*|^\alpha}=\lambda>0$$
+<p>Pour un point fixe, on développe $g$ autour de $x^*$. <b>La première dérivée non nulle donne l’ordre</b> : $g'(x^*)\ne0$ : ordre 1. $g'(x^*)=0$ et $g''(x^*)\ne0$ : ordre 2.</p>
+<p>La dichotomie n’a pas d’ordre de convergence.</p>
+<p><b>Steffensen</b> transforme une méthode d’ordre 1 en méthode d’ordre 2 au moins :</p>$$G(x)=\frac{x\,g(g(x))-g(x)^2}{g(g(x))-2g(x)+x}$$`]],
+pi:[R`$|g'(x)|<1$ partout ne suffit pas : il faut un maximum $L$ <b>strictement</b> plus petit que 1. Contre-exemple : $g(x)=x+\frac1x$ sur $[1,+\infty[$ n’a aucun point fixe.`,R`Ne pas oublier de vérifier que $g$ envoie $[a,b]$ <b>dans</b> $[a,b]$.`,R`Newton peut ne jamais converger si $x_0$ est mal choisi.`],
+ex:R`<b>À voir en dernier</b> : ton examen porte sur les chapitres 4 et 5, et ce chapitre n’apparaît dans aucune des trois annales. Le point fixe sert quand même à résoudre un schéma implicite.`,
+src:'Slides du chapitre 1',pdf:['Slide_Ch1.pdf']});
+
+ch({id:'m-int',sid:'methodes',n:'Interpolation polynomiale et moindres carrés',c:'Chapitre 2',min:9,
+key:[
+R`Par $n+1$ points d’abscisses différentes passe <b>un seul</b> polynôme de degré $\le n$, noté $P_n$.`,
+R`<b>Lagrange</b> : $P_n(x)=\displaystyle\sum_{i=0}^nf(x_i)L_{n,i}(x)$ avec $L_{n,i}(x)=\prod_{k\ne i}\frac{x-x_k}{x_i-x_k}$.`,
+R`<b>Newton</b> : on construit le même polynôme avec les différences divisées. Pratique pour ajouter un point.`,
+R`<b>Moindres carrés</b> : le polynôme passe <b>au plus près</b> des points, pas forcément dessus. On résout $U^TUa=U^TY$.`],
+s:[
+['Lagrange',R`<p>$L_{n,i}$ vaut 1 en $x_i$ et 0 aux autres points. C’est ce qui fait marcher la formule.</p>
+<p><b>Avec 2 points</b> :</p>$$P_1(x)=f(x_0)\frac{x-x_1}{x_0-x_1}+f(x_1)\frac{x-x_0}{x_1-x_0}$$
+<p>C’est la base des <b>schémas d’Adams</b> du chapitre 4 : on remplace $f$ par ce polynôme, puis on l’intègre.</p>
+<p>On peut aussi trouver les coefficients avec un système linéaire, mais la matrice est mal conditionnée : on s’en sert peu.</p>`],
+['L’erreur d’interpolation',R`<p>Si $f\in C^{n+1}$ :</p>$$f(x)-P_n(x)=\frac{f^{(n+1)}(\xi)}{(n+1)!}(x-x_0)\cdots(x-x_n)$$
+<p>donc</p>$$\begin{aligned}|f(x)&-P_n(x)|\\&\le\frac{|(x-x_0)\cdots(x-x_n)|}{(n+1)!}\max_{[a,b]}|f^{(n+1)}|\end{aligned}$$
+<p>où $[a,b]$ est le plus petit intervalle qui contient $x$ et tous les $x_i$.</p>`],
+['Newton et les différences divisées',R`$$f[x_0]=f(x_0),\qquad f[x_0,x_1]=\frac{f[x_1]-f[x_0]}{x_1-x_0}$$ $$f[x_0,x_1,x_2]=\frac{f[x_1,x_2]-f[x_0,x_1]}{x_2-x_0}$$
+$$\begin{aligned}P_n(x)=f[x_0]&+f[x_0,x_1](x-x_0)\\&+f[x_0,x_1,x_2](x-x_0)(x-x_1)+\dots\end{aligned}$$
+<p><b>Exemple du cours</b> : points $(0,0)$, $(1,1)$, $(2,4)$, $(3,9)$, $(4,16)$.</p>
+<ul><li>Ordre 1 : 1, 3, 5, 7.</li><li>Ordre 2 : 1, 1, 1.</li><li>Ordres 3 et 4 : 0.</li></ul>
+<p>Donc $P(x)=0+1\cdot x+1\cdot x(x-1)=x^2$. Ajouter $(5,25)$ ne change rien : le nouveau coefficient est nul.</p>`],
+['Moindres carrés',R`<p>On cherche $P_m$ de degré $m\le n$ qui rend $\sum_i\big(f(x_i)-P_m(x_i)\big)^2$ le plus petit possible. Utile quand il y a beaucoup de points, ou des mesures pas exactes.</p>
+<ol><li>$U$ a pour lignes $(1,x_i,\dots,x_i^m)$ et $Y$ contient les $f(x_i)$.</li><li>Résoudre $U^TU\,a=U^TY$.</li></ol>
+<p><b>Pour une droite</b> $a_0+a_1x$, avec $N$ points :</p>$$\begin{pmatrix}N&\sum x_i\\\sum x_i&\sum x_i^2\end{pmatrix}\begin{pmatrix}a_0\\a_1\end{pmatrix}=\begin{pmatrix}\sum y_i\\\sum x_iy_i\end{pmatrix}$$
+<p><b>Mini-exemple</b> (fabriqué) : $(0,1)$, $(1,2)$, $(2,2)$. On a $3a_0+3a_1=5$ et $3a_0+5a_1=6$, donc $a_1=\frac12$ et $a_0=\frac76$.</p>
+<p>Si $m=n$, on retrouve le polynôme d’interpolation.</p>`]],
+pi:[R`$n+1$ points donnent un degré $n$ <b>au plus</b>, pas $n+1$.`,R`Dans l’erreur, c’est la dérivée d’ordre $n+1$ et $(n+1)!$.`,R`Au dénominateur d’une différence divisée : la <b>dernière</b> abscisse moins la <b>première</b>.`],
+ex:R`Ton examen porte sur les chapitres 4 et 5, mais <b>Lagrange est à savoir</b> : il sert à construire un schéma d’Adams (2022 et 2025). La formule de l’erreur a été demandée telle quelle en 2024, pour 2 points.`,
+src:'Slides du chapitre 2',pdf:['Slide_Ch2.pdf']});
+
+ch({id:'m-der',sid:'methodes',n:'Dériver et intégrer avec des points',c:'Chapitre 3',min:11,
+key:[
+R`<b>Dérivée, schéma centré</b> (ordre 2) : $f'(x_0)\simeq\dfrac{f(x_0+h)-f(x_0-h)}{2h}$.`,
+R`<b>Trapèze</b> : $\displaystyle\int_a^bf\simeq\frac{b-a}2\big(f(a)+f(b)\big)$.`,
+R`<b>Simpson</b> : $\displaystyle\int_a^bf\simeq\frac{b-a}6\Big(f(a)+4f\big(\tfrac{a+b}2\big)+f(b)\Big)$.`,
+R`<b>Degré de précision $n$</b> : la formule est exacte pour $1,x,\dots,x^n$, mais pas pour $x^{n+1}$.`],
+s:[
+['Les schémas pour f ′',R`<p>On note $f_k=f(x_0+kh)$, donc $f_0=f(x_0)$ et $f_{-1}=f(x_0-h)$.</p>
+<ul><li><b>2 points</b> : $\dfrac{f_1-f_0}h$, erreur en $O(h)$.</li>
+<li><b>Centré, 3 points</b> : $\dfrac{f_1-f_{-1}}{2h}$, erreur $-\frac{h^2}6f^{(3)}(\xi)$.</li>
+<li><b>Décentré, 3 points</b> : $\dfrac{-3f_0+4f_1-f_2}{2h}$, erreur $\frac{h^2}3f^{(3)}(\xi)$.</li>
+<li><b>Centré, 5 points</b> : $\dfrac{f_{-2}-8f_{-1}+8f_1-f_2}{12h}$, erreur $\frac{h^4}{30}f^{(5)}(\xi)$.</li></ul>`],
+['Trouver un schéma soi-même',R`<p><b>Avec Taylor</b> : on développe en chaque point, puis on combine pour éliminer ce qu’on ne veut pas.</p>
+$$f(x_0+h)=f+hf'+\tfrac{h^2}2f''+\tfrac{h^3}6f'''+\dots$$ $$f(x_0-h)=f-hf'+\tfrac{h^2}2f''-\tfrac{h^3}6f'''+\dots$$
+<ul><li><b>Différence</b> : on trouve le schéma centré pour $f'$.</li><li><b>Somme</b> : on trouve $f''$.</li></ul>
+$$f''(x_0)\simeq\frac{f(x_0+h)-2f(x_0)+f(x_0-h)}{h^2}$$<p>Erreur : $-\frac{h^2}{12}f^{(4)}(\xi)$. Cette formule vient de l’annale 2024.</p>
+<p><b>Avec l’interpolation</b> : on dérive $P_n$ au point $x_0$.</p>$$f'(x_0)-P_n'(x_0)=\frac{f^{(n+1)}(\xi)}{(n+1)!}(x_0-x_1)\cdots(x_0-x_n)$$
+<p><b>Annale 2022</b>, 4 points $x_0,\dots,x_0+3h$, ordre 3 :</p>$$f'(x_0)\simeq\frac{-11f_0+18f_1-9f_2+2f_3}{6h}$$`],
+['Extrapolation de Richardson',R`<p>Si $A(h)$ approche $A$ avec une erreur en $h^n$, on combine deux pas pour faire disparaître cette erreur :</p>$$A\simeq\frac{2^nA(h)-A(2h)}{2^n-1}$$<p>Avec le schéma centré à 3 points ($n=2$), on retrouve celui à 5 points.</p>`],
+['Trapèze et Simpson',R`<p>On intègre le polynôme d’interpolation : 2 points donnent le trapèze, 3 points donnent Simpson.</p>
+<ul><li><b>Trapèze</b> : degré de précision 1, erreur au plus $\frac{(b-a)^3}{12}\max|f''|$.</li>
+<li><b>Simpson</b> : degré de précision 3, erreur au plus $\frac1{90}\big(\frac{b-a}2\big)^5\max|f^{(4)}|$.</li></ul>
+<p><b>Exemple du cours</b> : $\int_0^1(1-x^2)^{3/2}dx=\frac{3\pi}{16}\simeq0{,}589$. Trapèze : $0{,}5$. Simpson : $0{,}5997$.</p>`],
+['Trouver les coefficients d’une formule',R`<p>On écrit que la formule est exacte pour $1$, $x$, $x^2$… et on résout.</p>
+<p><b>Annale 2024</b> : $\int_{-1}^1f\simeq c_1f(\alpha)+c_2f(\beta)$ avec $\alpha<\beta$.</p>
+<ol><li>$f=1$ : $c_1+c_2=2$.</li><li>$f=x$ : $c_1\alpha+c_2\beta=0$.</li><li>$f=x^2$ : $c_1\alpha^2+c_2\beta^2=\frac23$.</li><li>$f=x^3$ : $c_1\alpha^3+c_2\beta^3=0$.</li></ol>
+<p>On trouve $c_1=c_2=1$, $\alpha=-\frac1{\sqrt3}$, $\beta=\frac1{\sqrt3}$. Pour $x^4$ : $\frac25\ne\frac29$, donc le degré de précision est <b>3</b>.</p>`],
+['Grand intervalle : méthodes composites',R`<p>On découpe $[a,b]$ en $n$ morceaux de longueur $h=\frac{b-a}n$, et on applique la formule sur chacun.</p>
+<p><b>Trapèze composite</b>, avec $x_i=a+ih$ :</p>$$\frac h2\Big(f(a)+2\sum_{i=1}^{n-1}f(x_i)+f(b)\Big)$$
+<p><b>Simpson composite</b> :</p>$$\frac h6\sum_{i=0}^{n-1}\Big(f(x_i)+4f\big(x_i+\tfrac h2\big)+f(x_{i+1})\Big)$$
+<p>Erreur : en $h^2$ pour le trapèze, en $h^4$ pour Simpson.</p>`]],
+pi:[R`Simpson est construit pour le degré 2, mais son degré de précision est <b>3</b>.`,R`Prendre $h$ trop petit n’aide pas toujours : on divise par $h$, donc les <b>arrondis</b> grossissent.`,R`Pour prouver un degré de précision, il faut aussi montrer que ça <b>rate</b> pour $x^{n+1}$.`],
+ex:R`Ton examen porte sur les chapitres 4 et 5, mais ce chapitre est souvent dans les annales : une formule pour $f'$ à 4 points en 2022, et en 2024 le schéma centré, une formule d’intégration et l’approximation de $f''$. À voir après les chapitres 4 et 5.`,
+src:'Slides du chapitre 3, et les annales 2022 et 2024 quand c’est indiqué',pdf:['Slide_Ch3.pdf']});
+
 ch({id:'m-edo',sid:'methodes',n:'Schémas pour les équations différentielles',c:'Chapitre 4',min:12,
 key:[
 R`<b>Le problème de Cauchy</b> : trouver $y$ telle que $y'=f(t,y)$ et $y(a)=\alpha$. On calcule des valeurs $y_i\approx y(t_i)$ avec $t_i=a+ih$ et $h=\frac{b-a}N$.`,
@@ -33,7 +124,7 @@ s:[
 <p>Correcteur d’ordre $k+1$ avec prédicteur d’ordre $k$ : l’ensemble est d’ordre $k+1$.</p>`],
 ['Équation d’ordre 2, ou plus',R`<p>On se ramène à un système d’ordre 1. Pour $\theta''=-\frac gL\theta$, on pose $Y=\begin{pmatrix}\theta\\\theta'\end{pmatrix}$ :</p>$$Y'=\begin{pmatrix}0&1\\-\frac gL&0\end{pmatrix}Y,\qquad Y(0)=\begin{pmatrix}\theta_0\\0\end{pmatrix}$$<p>Ensuite Euler ou Heun s’appliquent, avec des vecteurs.</p>`]],
 pi:[R`Dans Heun, la deuxième pente se prend en $(t_{i+1},y^*)$, pas en $(t_{i+1},y_i)$.`,R`Dans Adams, vérifier que la somme des coefficients vaut 1 : $\frac{3-1}2=1$ et $\frac{5+8-1}{12}=1$. Sinon il y a une erreur de calcul.`,R`« Implicite » veut dire que l’inconnue apparaît aussi <b>dans</b> $f$.`],
-ex:R`Sans calculatrice. Construire un schéma en intégrant le polynôme d’interpolation est tombé en 2022 et en 2025, avec le prédicteur-correcteur à chaque fois. Il y a aussi du <b>Python</b> dans les trois annales : compléter une ligne, dire ce qui s’affiche ou écrire le programme. Tombés aussi, mais pas dans tes cours 4 et 5 : les formules pour approcher $f'$ et $f''$, et les formules d’intégration.`,
+ex:R`Sans calculatrice. Construire un schéma en intégrant le polynôme d’interpolation est tombé en 2022 et en 2025, avec le prédicteur-correcteur à chaque fois. Il y a aussi du <b>Python</b> dans les trois annales : compléter une ligne, dire ce qui s’affiche ou écrire le programme. Tombées aussi : des questions du chapitre 3 (approcher $f'$ et $f''$, intégrer). Le chapitre 6 est de l’approfondissement, d’après ce que tu te souviens du prof.`,
 src:'Slides du chapitre 4',pdf:['Slide_Ch4.pdf']});
 
 ch({id:'m-err',sid:'methodes',n:'Analyse des erreurs : consistance, stabilité, ordre',c:'Chapitre 5',min:12,
