@@ -543,3 +543,6 @@ html.incote,html.incote body.halo{background:transparent!important}
 #dkbub.tk svg{width:5rem;height:5rem;display:block}
 #dkbub.tk path{stroke-dasharray:1;stroke-dashoffset:1;animation:dkD .28s .02s cubic-bezier(.3,.7,.2,1) forwards}#dkbub.tk path:nth-of-type(2){animation-delay:.08s}#dkbub.tk circle{transform-box:fill-box;transform-origin:center;animation:dkP .28s .2s var(--spring) both}
 #dkspl.tel{-webkit-mask:none;mask:none;will-change:transform;border-radius:0 0 2.2rem 2.2rem;inset:0 0 -2.2rem}#dkspl.tel .lo{width:4.6rem;height:4.6rem}
+/* 3.30 : un espace entre les onglets collés en haut et ce qui défile dessous */
+html.framed.stk::after{content:"";position:fixed;z-index:4;inset:0 0 auto 0;height:var(--stk);pointer-events:none;background:var(--dbg);background-size:100vw 100vh;background-repeat:no-repeat;-webkit-mask:linear-gradient(#000 calc(100% - 12px),transparent);mask:linear-gradient(#000 calc(100% - 12px),transparent)}
+html.framed body.pg-part .seg[role=tablist]{top:12px}

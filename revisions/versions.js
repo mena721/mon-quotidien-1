@@ -345,6 +345,13 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.30",
+   "d": "2026-12-24",
+   "n": [
+    "Partiels : un espace entre les onglets du haut et ce qui défile dessous"
+   ]
+  },
+  {
    "v": "3.29",
    "d": "2026-12-24",
    "n": [

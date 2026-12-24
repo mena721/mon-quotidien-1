@@ -28,6 +28,10 @@ if(SUB){
   const OV='.ov,#ai:not([hidden]),#cSheet:not([hidden]),#play:not([hidden])',cover=()=>D.cover(window,!!$(OV));
   addEventListener('DOMContentLoaded',()=>new MutationObserver(cover).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']}));
   addEventListener('focusin',e=>D.typing(e.target));addEventListener('focusout',()=>D.typing(null));
+  /* 3.30 : onglets collés en haut : ce qui défile disparaît un peu avant la barre, jamais contre elle */
+  addEventListener('DOMContentLoaded',()=>{const g=$('body.pg-part .seg[role=tablist]');if(!g||getComputedStyle(g).position!=='sticky')return;let f=0;
+    const put=()=>{f=0;const r=g.getBoundingClientRect(),s=scrollY>2&&r.top<=(parseFloat(getComputedStyle(g).top)||0)*(+getComputedStyle(root).getPropertyValue('--zoom')||1)+1.5;root.classList.toggle('stk',s);if(s)root.style.setProperty('--stk',Math.round(r.bottom+22)+'px')};
+    const q=()=>{if(!f)f=setTimeout(put,0)};addEventListener('scroll',q,{passive:true});addEventListener('resize',q)});
   addEventListener('keydown',()=>D.alive(),{passive:true});addEventListener('pointermove',()=>D.alive(),{passive:true});
   return;
 }
