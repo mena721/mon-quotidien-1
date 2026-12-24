@@ -37,7 +37,7 @@ button,a.b{font:inherit;color:inherit;border:0;background:none;cursor:pointer;te
 .h{display:flex;align-items:center;gap:12px;padding:12px 12px 8px 24px;min-height:64px}.h span{flex:1;font-weight:650;color:var(--m);font-size:15px}.h time{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
 .x{width:44px;height:44px;border-radius:50%;font-size:26px;line-height:1;padding:0}.x:hover{background:var(--s)}
 .g{height:5px;margin:0 24px;border-radius:5px;background:var(--s);overflow:hidden}.g i{display:block;height:100%;background:var(--a);transform-origin:0 50%;transform:scaleX(var(--v,0));transition:transform 1s linear}.g[hidden],time[hidden]{display:none}
-.c{flex:1;overflow:hidden auto;padding:18px 24px 24px;display:flex;flex-direction:column}.c>.mid{margin:auto 0}
+.c:focus{outline:0}.c{flex:1;overflow:hidden auto;padding:18px 24px 24px;display:flex;flex-direction:column}.c>.mid{margin:auto 0}
 h2{font-size:31px;line-height:1.14;letter-spacing:-.03em;margin:0 0 10px;font-weight:700;text-wrap:balance}h3{font-size:20px;margin:0 0 8px;line-height:1.3}h4{margin:18px 0 6px;font-size:15px;color:var(--a)}
 p{margin:0 0 12px;text-wrap:pretty}.m{color:var(--m);font-size:15.5px}
 .k{display:grid;gap:12px;margin-top:22px}.k button{display:block;width:100%;text-align:left;padding:17px 20px;border-radius:20px;background:var(--s);transition:transform .18s}.k button:active{transform:scale(.98)}.k b{display:block;font-size:19px;font-weight:680}.k small{display:block;font-size:15px;color:var(--m)}.k button:first-child{background:var(--a);color:var(--on)}.k button:first-child small{color:inherit;opacity:.88}
@@ -94,7 +94,7 @@ function rest(){stop();const me=run;let n=0,s=0;show('Souffler',`<div class="mid
 function restend(){stop();show('Repos',`<div class="mid"><h2>Repose-toi pour de vrai.</h2><p>Dormir ou couper un moment, c’est aussi avancer. Pose l’appli, elle sera là demain.</p><p class="m">Si tu n’as envie de rien depuis un moment, parles-en à quelqu’un de proche. Tu n’as pas à gérer ça seul.</p></div>`,btn('work','Finalement, 5 min')+btn('close','Je me repose',1))}
 
 const ACT={home,work:()=>{stop();save();bar();work()},move,rest,restend,other:()=>{job.i=(job.i+1)%job.l.length;ask()},read,read2:()=>{read();if(job.up)over()},try:attempt,done,more:()=>{clock(300);attempt()},close:()=>shut(),sport:()=>{shut();BETA&&window.REVDESK?.on?REVDESK.open('sport/index.html'):location.href=BETA?'sport/index.html':ROOT+'sport/'}};
-function open(){if(!host)build();from=document.activeElement;home();document.documentElement.style.overflow='hidden';void host.offsetWidth;O.classList.add('on')}
+function open(){if(!host)build();from=document.activeElement;home();document.documentElement.style.overflow='hidden';void host.offsetWidth;O.classList.add('on');setTimeout(()=>B.focus({preventScroll:true}),50)}
 function shut(){stop();save();job=null;O.classList.remove('on');document.documentElement.style.overflow='';from?.focus?.({preventScroll:true})}
 window.REVELAN={open,close:shut};
 })();

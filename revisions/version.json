@@ -1,7 +1,17 @@
 {
- "v": "6.15",
- "build": "20261224000557",
+ "v": "6.16",
+ "build": "20261224001400",
  "notes": [
+  {
+   "b": "20261224001400",
+   "v": "6.16",
+   "t": "Accueil plus léger : le bilan de la semaine est replié, le bouton « Pas motivé ? » est plus petit"
+  },
+  {
+   "b": "20261224001400",
+   "v": "6.16",
+   "t": "Partiels : la version courte est choisie par défaut chaque jour"
+  },
   {
    "b": "20261224000557",
    "v": "6.15",
@@ -191,16 +201,6 @@
    "b": "20261221183128",
    "v": "5.0",
    "t": "Mode sombre harmonisé sur tous les onglets, Réglages compris"
-  },
-  {
-   "b": "20261221181632",
-   "v": "4.5",
-   "t": "Sport : la séance du programme s'ajoute toute seule aux objectifs du jour (obligatoire) et se coche une fois finie"
-  },
-  {
-   "b": "20261221181632",
-   "v": "4.5",
-   "t": "Sport : durée réglable, 2, 3 ou 4 tours, pour faire grossir les bras plus vite"
   }
  ]
 }

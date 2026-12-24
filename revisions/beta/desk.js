@@ -272,7 +272,7 @@ function sets(){const h=__hub,p=h.efe().p||{};return (window.SETS||[]).map((s,i)
 function homeSkel(){
   return `<div class="hm">
    <header class="hero2 dbn" data-in><div style="min-width:0">${H1([['Un peu '],['chaque jour',1],[', ça paie']])}<div class="ln"><p id="d-hi"></p><a class="dbtn o" id="d-cta"></a></div></div><div class="rt"><div class="days" id="d-days" role="img"></div><span class="dd" id="d-str"></span></div></header>
-   <section class="dc mday" id="m-day"></section><div class="mqk" id="m-qk"></div><button class="mmore" data-x="mo"></button>
+   <section class="dc mday" id="m-day" data-in></section><div class="mqk" id="m-qk"></div><button class="mmore" data-x="mo"></button>
    <div class="r2">
     <section class="dc" data-in><div class="dhead"><h2>Mes espaces</h2></div><div class="mts" id="d-mts"></div></section>
     <section class="dc" data-in><div class="voc"><h2 style="font-size:1rem;font-weight:500"><span id="d-vt"></span> <a id="d-vl" class="dic" aria-label="Voir le planning">${I.up}</a></h2><div class="dbig"><span id="d-vm"></span><small id="d-vs"></small></div><div class="sg" id="d-sg"></div></div></section>
@@ -295,23 +295,25 @@ function pMob(v,o){
   const l=td.map(x=>row(`data-ck="${x.id}"`,x.ok,A.url(A.t),h.sname(x.sid)+' · '+PLAN2.hm(x.min)+(x.ex?' · exo':''),x.t));
   if(SP?.KINDS[sn?.kind]||sd)l.push(row('',sd,'sport/index.html',sd?'Sport : fait':'Sport · '+Math.round(SP.total(sn.kind)/60)+' min',sd?'Bravo':SP.KINDS[sn.kind].n,sd?I.check:I.sport));
   if(os?.n)l.push(row('',os.k===os.n,'objectifs/index.html',`Objectifs · ${os.k} / ${os.n}`,os.k===os.n?'Tout est fait':'Touche pour les cocher',os.k===os.n?I.check:I.target));
-  html($('#m-day'),`<div class="dhead"><h2>Aujourd'hui</h2>${td.length?`<span class="chipg">${td.length-lf.length} / ${td.length}</span>`:''}</div><div class="nl2">${l.join('')||'<p class="dsub">Rien de prévu, profite.</p>'}</div>${A?.late.length?`<a class="mlt" href="partiels/index.html">${A.late.length} séance${S1(A.late.length)} à rattraper${I.r}</a>`:''}<button class="mlt el" data-x="elan"><span>Pas motivé ?<small>5 minutes, un seul petit pas</small></span>${I.r}</button>`);
+  html($('#m-day'),`<div class="dhead"><h2>Aujourd'hui</h2>${td.length?`<span class="chipg">${td.length-lf.length} / ${td.length}</span>`:''}</div><div class="nl2">${l.join('')||'<p class="dsub">Rien de prévu, profite.</p>'}</div><div class="ml2">${A?.late.length?`<a class="mlt" href="partiels/index.html">${A.late.length} à rattraper</a>`:''}<button class="mlt el" data-x="elan">Pas motivé ?</button></div>`);
   html($('#m-qk'),[['href="partiels/index.html#methodes"',I.pen,'Formulaire',0],['data-x="tm"',I.clock,'Minuteur',1],['data-x="tx"',I.plus,'Dépense',5],['href="objectifs/index.html"',I.target,'Objectifs',2]].map(([a,ic,t,i])=>`<${a[0]==='h'?'a':'button'} class="mt" ${a}><span class="av" style="--b:${BGS[i]}">${ic}</span><span>${t}</span></${a[0]==='h'?'a':'button'}>`).join(''));
   moTx(v);if(h.timer().run)v.classList.add('tm');
 }
-const moTx=v=>{const o=v.classList.contains('mo');$$('.mmore',v).forEach(b=>{html(b,(o?'Voir moins':v.id==='dk-home'?'Calendrier, statistiques, échéances…':'Voir le détail')+I.r);b.setAttribute('aria-expanded',o)})};
+const moTx=v=>{const o=v.classList.contains('mo');$$('.mmore',v).forEach(b=>{html(b,(o?'Voir moins':v.id==='dk-home'?MOB()?'Raccourcis, calendrier, statistiques…':'Tout le tableau de bord':'Voir le détail')+I.r);b.setAttribute('aria-expanded',o)})};
 function pHome(v){
+  const full=v.classList.contains('mo');
   const h=__hub,H=h.H(),A=h.acad(),n=h.acts()[h.day()]?.c||0,m=h.monthStats(h.ym()),SP=window.SPORT,O=window.OBJ,os=O?.score(O.today());
   const D4=days(400),lg={};D4.forEach(d=>{if(d.c||d.m)lg[d.k]=1});const k=h.streakOf(lg),d7=D4.slice(-7);
   const td=A?.today||[],lf=td.filter(x=>!x.ok),nm=l=>[...new Set(l.map(x=>h.sname(x.sid)))],hr=new Date().getHours(),mn=l=>l.reduce((a,x)=>a+x.min,0);
   const me=h.nextExam(),jx=me&&!me.sid?(me.n?`Contrôle dans ${me.n} jour${S1(me.n)} : ${me.name}.`:`Contrôle aujourd'hui : ${me.name}.`):A?.next?(A.next.n===0?`Partiel aujourd'hui : ${A.next.name}, ${A.next.h}.`:`Premier partiel dans ${A.next.n} jour${S1(A.next.n)}.`):'';
-  $('#d-hi').textContent=(hr<5||hr>=18?'Bonsoir. ':'Bonjour. ')+(!A?'Une fiche ou quelques cartes, et c\'est bon.':A.rest?'Repos aujourd\'hui, profite.':lf.length?MOB()?`${lf.length} séance${S1(lf.length)}, ${PLAN2.hm(mn(lf))}.`:`${lf.length} séance${S1(lf.length)}, ${PLAN2.hm(mn(lf))} : ${nm(lf).join(', ')}.`:td.length?'Tes séances du jour sont faites, bravo.':'Pas de séance prévue aujourd\'hui.')+(jx?' '+jx:'');
+  $('#d-hi').textContent=(hr<5||hr>=18?'Bonsoir. ':'Bonjour. ')+(!A?'Une fiche ou quelques cartes, et c\'est bon.':A.rest?'Repos aujourd\'hui, profite.':lf.length?MOB()||!full?`${lf.length} séance${S1(lf.length)}, ${PLAN2.hm(mn(lf))}.`:`${lf.length} séance${S1(lf.length)}, ${PLAN2.hm(mn(lf))} : ${nm(lf).join(', ')}.`:td.length?'Tes séances du jour sont faites, bravo.':'Pas de séance prévue aujourd\'hui.')+(jx?' '+jx:'');
   const cta=$('#d-cta'),ex=lf.length&&A.url(A.t);cta.href=ex||'index.html#co';html(cta,ex?I.play+(ex.includes('jour')?'Exercices du jour':'Voir le planning'):I.book+'Réviser mes cours');
   html($('#d-days'),d7.map(d=>`<span class="${d.c||d.m?'on':''}" title="${d.x.toLocaleDateString('fr-FR',{weekday:'long'})}">${d.x.toLocaleDateString('fr-FR',{weekday:'narrow'})}</span>`).join(''));
   $('#d-days').setAttribute('aria-label',`${d7.filter(d=>d.c||d.m).length} jours travaillés sur les 7 derniers`);
   $('#d-str').textContent=k?`${k} jour${k>1?'s':''} de suite`:'Commence ta série';
   const sn=SP?.next(),sd=SP?.logs().some(l=>l.d===h.day()),cn=h.subjects().reduce((a,x)=>a+x.p.due,0);
-  if(MOB()){pMob(v,{A,td,lf,sd,sn,SP,os,n,me});if(!v.classList.contains('mo')){pTimer(true);return}}
+  /* accueil simple : la journée, et c'est tout ; le tableau de bord complet est derrière le bouton du bas */
+  pMob(v,{A,td,lf,sd,sn,SP,os,n,me});if(!full){pTimer(true);if(!MOB())pCal();return}
   html($('#d-mts'),[['co','#co','Cours',cn+' cartes à revoir',I.book,0],['','partiels/index.html','Partiels',A?.next?'J-'+A.next.n:A?'En cours':'Terminés',I.cal,A?A.k/A.n:0],['','objectifs/index.html','Objectifs',os?.n?os.k+' / '+os.n+' faits':'À fixer',I.target,os?.pct/100||0],
     ['','sport/index.html','Sport',sd?'Fait aujourd\'hui':SP?.KINDS[sn?.kind]?Math.round(SP.total(sn.kind)/60)+' min':'Repos',I.sport,sd?1:0],['ma','#ma','Calculatrice','et formulaire',I.ma,0],['bu','#bu','Budget',m.budget?h.eur0(m.budget-m.spent):m.spent?h.eur0(m.spent):'À définir',I.bu,m.budget?Math.max(0,1-m.spent/m.budget):0]]
     .map(([g,u,t,s,ic,p],i)=>`<a class="mt" href="${u}"${g?` data-go="${g}"`:''}><span class="av" style="--b:${BGS[i]}">${pring(p)}${ic}</span><span>${t}<small>${s}</small></span></a>`).join(''));
@@ -451,7 +453,7 @@ function adopt(k,v){
 /* ================= cycle de vie ================= */
 let on=false,boot=false;
 const PAINT={home:pHome,co:pCo,en:pEn,ma:pMa,bu:pBu};
-function view(k){const t=$('#t-'+k);let v=$('.dk',t);if(!v){v=document.createElement('div');v.className='dk';v.id='dk-'+k;t.prepend(v);if(k==='home')v.innerHTML=homeSkel()}return v}
+function view(k){const t=$('#t-'+k);let v=$('.dk',t);if(!v){v=document.createElement('div');v.className='dk';v.id='dk-'+k;t.prepend(v);if(k==='home'){v.innerHTML=homeSkel();try{if(!MOB()&&localStorage.getItem('dk-full'))v.classList.add('mo')}catch(e){}}}return v}
 function render(k){
   if(!on||!window.__hub)return;const v=view(k);PAINT[k](v);adopt(k,v);if(!fcur)mark(k,shown===null&&boot);
   if(shown!==k){shown=k;enter(v,boot?INTRO:0)}else fill(v)
@@ -493,7 +495,7 @@ document.addEventListener('click',e=>{
   if(q('#dk-home')&&(b=q('[data-gl]'))){h.goalSheet(h.H().goals[b.dataset.gl]);return}
   if((b=q('#e-f [data-f]'))){flt=b.dataset.f;pEn(view('en'));$$('#e-g .gc:not([hidden])').forEach((c,i)=>anim(c,[{opacity:0,transform:'translateY(22px) scale(.95)'},{opacity:1,transform:'none'}],{duration:280,delay:Math.min(i,10)*12,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));return}
   if((b=q('[data-x]'))){const x=b.dataset.x;if(x==='say')$('#wSay').click();if(x==='star')$('#wStar').click();if(x==='next')$('#wNext').click();if(x==='show')$('#wReveal')?.click();
-    if(x==='mo'){const v=q('.dk');const o=v.classList.toggle('mo');moTx(v);h.render();if(o)$$(v.id==='dk-home'?'.rc>section,.r2>section,.stt,.avm':'.m7,#b-4>:nth-child(n+3)',v).filter(e=>e.offsetParent).forEach((e,i)=>anim(e,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:300,delay:Math.min(i,4)*35,easing:EZ,fill:'backwards'}));return}
+    if(x==='mo'){const v=q('.dk');const o=v.classList.toggle('mo');moTx(v);h.render();if(v.id==='dk-home'&&!MOB()){try{localStorage.setItem('dk-full',o?1:'')}catch(e){}if(!o)scrollTo({top:0})}if(o)$$(v.id==='dk-home'?'.rc>section,.r2>section,.stt,.avm':'.m7,#b-4>:nth-child(n+3)',v).filter(e=>e.offsetParent).forEach((e,i)=>anim(e,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:300,delay:Math.min(i,4)*35,easing:EZ,fill:'backwards'}));return}
     if(x==='tm'){const v=q('.dk');if(v.classList.toggle('tm'))h.render(),anim($('.tmr',v),[{opacity:0,transform:'translateY(-10px) scale(.97)'},{opacity:1,transform:'none'}],{duration:280,easing:EZ}),$('.tmr',v).scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});return}
     if(x==='elan'){window.REVELAN?.open();return}
     if(x==='live'){REVDESK.live=true;root.classList.add('live3');h.render();return}

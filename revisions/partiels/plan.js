@@ -131,12 +131,12 @@ days:[
   P.tasks=[];for(const d of P.days)for(const t of d.t)P.tasks.push({id:t[0],sid:t[1],t:t[2],min:t[3],min0:t[3],short:!!t[4],ex:!!t[5],date:d.d,d0:d.d,s0:!!t[4],k:'p2:'+t[0]});
   P.done=(st,id,D)=>{const r=st['p2:'+id];if(r)return !!r.v;const o=OLD[id];if(!o||!D)return false;
     const d=D.P[o[0]]?.d?.[o[1]];return !!(d&&st[`plan:${o[0]}:${d[0]}:${o[1]}`]?.v)};
-  P.short=(st,date)=>!!st['mode:'+date]?.v;
+  P.short=(st,date)=>{const r=st['mode:'+date];return r?!!r.v:true};   /* courte par défaut, tant qu'on n'a pas choisi */
   P.day=date=>P.days.find(x=>x.d===date);
   /* rattrapage réparti : clé 'mv:<id>' (v = nouvelle date, '' = date d'origine) */
   /* les reports faits avant la dernière réorganisation du planning ne comptent plus */
   P.REPLAN=1797990919283;
-  P.mv=st=>{for(const x of P.tasks){const r=st['mv:'+x.id],m=r&&r.u>P.REPLAN?r.v:'';x.date=m||x.d0;x.moved=!!m&&m!==x.d0;x.cond=!!st['cd:'+x.id]?.v&&(x.moved||!!st['p2:'+x.id]?.v);x.min=x.cond?P.cmin(x):x.min0;x.short=x.moved?x.cond:x.s0}return P.tasks};
+  P.mv=st=>{for(const x of P.tasks){const r=st['mv:'+x.id],m=r&&r.u>P.REPLAN?r.v:'';x.date=m||x.d0;x.moved=!!m&&m!==x.d0;x.cond=!!st['cd:'+x.id]?.v&&(x.moved||!!st['p2:'+x.id]?.v);x.min=x.cond?P.cmin(x):x.min0;x.short=x.moved||x.s0}return P.tasks};
   /* rattrapage en version courte : seulement les séances de la version courte, et les longues en condensé (« À savoir » + l'exercice principal).
      clés : 'mode:late' (1 = courte, le choix par défaut) et 'cd:<id>' (séance reportée ou faite en condensé) */
   P.cmin=x=>x.min0>60?x.min0/2:Math.min(x.min0,30);

@@ -166,7 +166,8 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 .wkb .dots i u{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#d0a44a,#7a3592);border-radius:10px}
 .wkb .dots .td0 span{color:var(--ink)}
 .wkb p{margin:10px 0 0;font-size:14.5px;line-height:1.45}
-.elb{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:-8px 0 22px;padding:14px 18px;border:0;border-radius:22px;text-align:left;font:inherit;color:var(--ink);background:var(--soft);cursor:pointer;transition:transform .2s}.elb:active{transform:scale(.98)}.elb b{display:block;font-size:18px}.elb small{color:var(--mute);font-size:14.5px}.elb>span:last-child{font-size:20px;color:var(--mute)}
+.elb{display:block;margin:-8px auto 18px;min-height:44px;padding:0 20px;border:0;border-radius:99px;font:inherit;font-size:15px;font-weight:650;color:var(--ink);background:var(--soft);cursor:pointer}.elb:active{transform:scale(.97)}
+.wkd{margin-top:18px}.wkd>summary{list-style:none;cursor:pointer;text-align:center;padding:12px;font-size:15px;font-weight:650;color:var(--mute)}.wkd>summary::-webkit-details-marker{display:none}.wkd>summary:after{content:" ›"}.wkd[open]>summary:after{content:" ⌄"}.wkd .wkb{margin-top:6px}
 </style>
 <link rel="stylesheet" href="halo.css">
 </head>
@@ -181,13 +182,13 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
   <section id="vHome">
     <a class="og" id="obj" href="objectifs/"><span id="ogG"></span><span><span class="cp">Objectifs du jour <span class="bt">BÊTA</span></span><span class="nb" id="ogN">–</span><span class="ln" id="ogL"></span><span class="tm" id="ogT" hidden></span></span><span class="ar">›</span></a>
     <a class="pl" id="part" href="partiels/" hidden><span class="bd">◆ ÉDITION LIMITÉE</span><span class="j" id="plJ"></span><b>Partiels</b><small id="plS">Planning et formulaire · jusqu’au 20 janvier</small></a>
-    <button class="elb" id="elan"><span><b>Pas motivé ?</b><small>5 minutes, un seul petit pas</small></span><span aria-hidden="true">→</span></button>
+    <button class="elb" id="elan">Pas motivé ?</button>
     <h2>Que veux-tu faire ?</h2>
     <div class="duo">
     <a class="td big2" id="cours" href="#cours" style="--sc:var(--c2)"><span class="art">∫</span><span class="w" id="coW">Révisions</span><b>Cours</b><small id="coS">Fiches, cartes et quiz</small><small id="coE"></small><span class="cta">Réviser →</span></a>
   <a class="td big2" id="sport" href="sport/" style="--sc:#ff5a36"><span class="art fig" id="spFig"></span><span class="w" id="spW">Bras · 10 min · sans matériel</span><b id="spT">Séance du jour</b><small id="spS"></small><span class="spp" id="spP"></span><span class="cta">Commencer →</span></a>
     </div>
-    <section class="wkb" id="wkb"></section>
+    <details class="wkd"><summary>Bilan de ta semaine</summary><section class="wkb" id="wkb"></section></details>
   </section>
   <section id="vCours" hidden>
     <button class="bk" id="bk">‹ Accueil</button>

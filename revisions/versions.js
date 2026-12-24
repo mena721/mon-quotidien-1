@@ -2,6 +2,14 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "6.16",
+   "d": "2026-12-24",
+   "n": [
+    "Accueil plus léger : le bilan de la semaine est replié, le bouton « Pas motivé ? » est plus petit",
+    "Partiels : la version courte est choisie par défaut chaque jour"
+   ]
+  },
+  {
    "v": "6.15",
    "d": "2026-12-24",
    "n": [
