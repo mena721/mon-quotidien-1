@@ -32,13 +32,16 @@ def build(build_id):
                 s = swap(s, "/* clé Gemini */", "{const W=window.REVFRAME&&parent.REVWID;if(W){$('#wdg').hidden=false;W.ui($('#wd'))}}\n/* clé Gemini */")
                 s = swap(s, '.fl{display:grid;', '.wdl{margin:12px 0;padding-left:22px;display:grid;gap:14px;line-height:1.45}\n.fl{display:grid;')
             d.write_text(s)
-        elif r.name in ('desk.js', 'desk.css', 'cursor.js', 'nuit.js', 'theme.js', 'manifest.json', 'sw.js') and len(r.parts) == 1:
+        elif r.name in ('desk.js', 'desk.css', 'cursor.js', 'nuit.js', 'sync.js', 'theme.js', 'manifest.json', 'sw.js') and len(r.parts) == 1:
             s = f.read_text()
             if r.name == 'desk.js':
                 s = swap(s, 'function enter(v,wait=0){', 'function enter(v,wait=0){if(window.REVA?.enter(v,wait,fill,mv,!!fcur)){seen.add(v.id);return}')
                 s = swap(s, 'function splash(){', "function splash(){if(window.REVINTRO?.run({INTRO,anim})){root.classList.remove('dk-boot');return}")
                 s = swap(s, "else if(!fcur&&k===h.cur())scrollTo({top:0,behavior:RM()?'auto':'smooth'});", "else if(!fcur&&k===h.cur()){if(scrollY>90||RM())scrollTo({top:0,behavior:RM()?'auto':'smooth'});else{scrollTo(0,0);REVA.replay(view(k),fill)}}")
                 s = swap(s, 'const INTRO=MOB()?760:1080;', 'const INTRO=window.REVINTRO?MOB()?1350:1650:MOB()?760:1080;')
+                # tant qu'aucune musique d'intro n'est choisie, la carte de l'accueil la propose
+                s = swap(s, "const bn=$('#m-bn');bn.classList.toggle('ok',!!lu);", "const bn=$('#m-bn'),im=window.REVINTRO?.carte()||'';bn.classList.toggle('ok',!!lu&&!im);")
+                s = swap(s, "html(bn,lu?", "html(bn,im?im:lu?")
                 # l'intro se joue à chaque chargement, et commence quand l'appareil est disponible (REVA.intro)
                 s = swap(s, "&&!sessionStorage.getItem('dk-spl');if(first)sessionStorage.setItem('dk-spl','1')", "")
                 s = swap(s, "document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';", "s.className='wait';document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';REVA.intro(()=>{if(!s.isConnected)return;s.classList.remove('wait');window.REVSPL=performance.now();")
@@ -64,6 +67,8 @@ def build(build_id):
                 # les aperçus ne travaillent que s'ils sont à l'écran, et pas pendant l'ouverture de la page
                 s = swap(s, "let lc=-1,L=0;\n  const f=t=>{if(!c.isConnected)return;requestAnimationFrame(f);if(!c.checkVisibility()||document.hidden)return;", "let lc=-1,L=0,go=0,rf=0;\n  new IntersectionObserver(l=>{const v=l[l.length-1].isIntersecting;clearTimeout(go);if(v)go=setTimeout(()=>{go=0;rf=rf||requestAnimationFrame(f)},380);else{cancelAnimationFrame(rf);rf=0}}).observe(c);\n  const f=t=>{rf=0;if(!c.isConnected)return;rf=requestAnimationFrame(f);if(document.hidden)return;")
                 s = swap(s, "q.stroke(ARROW);q.restore()}};requestAnimationFrame(f)}", "q.stroke(ARROW);q.restore()}}}")
+            elif r.name == 'sync.js':
+                s = swap(s, "'part-v1','sport-v1'];", "'part-v1','sport-v1','zik-v1'];")
             elif r.name == 'nuit.js':
                 # page encore cachée : le bouton jour / nuit est dessiné tout de suite, pas au moment où la page s'ouvre
                 s = swap(s, "g.uniform1f(B.u('W'),.553+sq*.03);g.drawArrays(g.TRIANGLES,0,3)}", "g.uniform1f(B.u('W'),.553+sq*.03);g.drawArrays(g.TRIANGLES,0,3);if(window.REVHID?.())g.flush()}")

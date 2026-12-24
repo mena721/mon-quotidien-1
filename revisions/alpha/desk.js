@@ -316,8 +316,8 @@ function pMob(v,o){
   html($('#m-qk'),[['href="partiels/index.html#methodes"',I.pen,'Formulaire',0],['data-x="tm"',I.clock,'Minuteur',1],['data-x="tx"',I.plus,'Dépense',5],['href="objectifs/index.html"',I.target,'Objectifs',2]].map(([a,ic,t,i])=>`<${a[0]==='h'?'a':'button'} class="mt" ${a}><span class="av" style="--b:${BGS[i]}">${ic}</span><span>${t}</span></${a[0]==='h'?'a':'button'}>`).join(''));
   /* avertissement : la bêta est en pause ; en grand tant qu'il n'est pas lu, puis une ligne */
   let lu=0;try{lu=+localStorage.getItem('dk-alpha')||0}catch(e){}
-  const bn=$('#m-bn');bn.classList.toggle('ok',!!lu);
-  html(bn,lu?'<p>Version alpha : un essai, avec plus d’animations. <button data-x="cur">Version actuelle</button></p>'
+  const bn=$('#m-bn'),im=window.REVINTRO?.carte()||'';bn.classList.toggle('ok',!!lu&&!im);
+  html(bn,im?im:lu?'<p>Version alpha : un essai, avec plus d’animations. <button data-x="cur">Version actuelle</button></p>'
    :'<div><b>Tu es sur la version alpha</b><p>C’est la bêta avec plus d’animations, pour essayer. Touche « Accueil » quand tu y es déjà pour revoir l’écran se construire.</p></div><div class="bb"><button data-x="cur">Version actuelle</button><button class="go" data-x="pau">Compris</button></div>');
   /* progression : partiels et sport */
   const pg=SP?.progress?.(),tile=(u,ic,b,t,k,n,s,p)=>`<a class="dc pgt" href="${u}"><span class="hd"><span class="av" style="--b:${b}">${ic}</span>${t}</span><span class="nb"><b>${k}</b> / ${n}</span><span class="track"><span class="fillx" data-v="${Math.max(0,Math.min(1,p))}"></span></span><small>${s}</small></a>`;

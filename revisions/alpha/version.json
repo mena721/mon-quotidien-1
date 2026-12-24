@@ -1,7 +1,12 @@
 {
  "v": "0.1",
- "build": "20261224233019",
+ "build": "20261224233854",
  "notes": [
+  {
+   "b": "20261224233854",
+   "v": "0.1",
+   "t": "Le son de l'intro s'installe d'un seul bouton et suit ton compte"
+  },
   {
    "b": "20261224233019",
    "v": "0.1",

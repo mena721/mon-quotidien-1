@@ -7,7 +7,7 @@ if(window.REVFRAME&&parent.REVSYNC){window.REVSYNC=parent.REVSYNC;return}   // u
 const CFG=window.REV_FIREBASE||{};
 const ready=()=>!!(CFG.apiKey&&CFG.projectId);
 const AK='rev-auth',META='rev-sync';
-const KEYS=['efe-v1','hub-v1','mat-v1','obj-v1','part-v1','sport-v1'];  // mêmes données que la version actuelle + accueil (budget, contrôles, minuteur)
+const KEYS=['efe-v1','hub-v1','mat-v1','obj-v1','part-v1','sport-v1','zik-v1'];  // mêmes données que la version actuelle + accueil (budget, contrôles, minuteur)
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const J=(s,d)=>{try{return JSON.parse(s)??d}catch(e){return d}};
 let auth=J(ls.get(AK),null);

@@ -56,7 +56,43 @@ const PRE=4.8,TAIL=1.5,HOP=.02,KM='rev-intro';
 const zdb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('rev-intro',1);r.onupgradeneeded=()=>r.result.createObjectStore('z');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
 const ztx=async(m,f)=>{const d=await zdb();return new Promise((ok,ko)=>{const t=d.transaction('z',m),q=f(t.objectStore('z'));t.oncomplete=()=>{d.close();ok(q?.result)};t.onerror=t.onabort=()=>{d.close();ko(t.error)}})};
 const meta=()=>{try{return JSON.parse(localStorage.getItem(KM)||'null')}catch(e){return null}},setM=m=>{try{m?localStorage.setItem(KM,JSON.stringify(m)):localStorage.removeItem(KM)}catch(e){}};
-const AC=()=>new (window.AudioContext||window.webkitAudioContext)();
+/* « playback » : sur iPhone, la musique de l'intro s'entend même quand le téléphone est en silencieux */
+const AC=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}return new (window.AudioContext||window.webkitAudioContext)()};
+/* une vidéo que le navigateur refuse de lire comme un son : on en sort la piste audio (AAC) pour la lui donner seule */
+function aac(ab){
+  const d=new DataView(ab),S=o=>String.fromCharCode(d.getUint8(o),d.getUint8(o+1),d.getUint8(o+2),d.getUint8(o+3)),kids=(a,b)=>{const o=[];while(a+8<=b){let n=d.getUint32(a),h=8;if(n===1){n=d.getUint32(a+8)*2**32+d.getUint32(a+12);h=16}else if(!n)n=b-a;if(n<h)break;o.push({t:S(a+4),a:a+h,b:Math.min(b,a+n)});a+=n}return o},one=(x,...p)=>{for(const t of p){x=x&&kids(x.a,x.b).find(k=>k.t===t)}return x};
+  const mv=kids(0,ab.byteLength).find(k=>k.t==='moov');if(!mv)return null;
+  for(const k of kids(mv.a,mv.b).filter(k=>k.t==='trak')){const h=one(k,'mdia','hdlr');if(!h||S(h.a+8)!=='soun')continue;const st=one(k,'mdia','minf','stbl'),g=t=>one(st,t),sd=g('stsd');if(!sd||S(sd.a+12)!=='mp4a')continue;
+    /* réglages du codec : le petit bloc 05 dans « esds » */
+    let e=-1;for(let i=sd.a+16;i<sd.b-4;i++)if(S(i)==='esds'){e=i+8;break}if(e<0)continue;const len=()=>{let n=0,c;do{c=d.getUint8(e++);n=n<<7|c&127}while(c&128);return n};let cfg=0;
+    while(e<sd.b){const t=d.getUint8(e++),n=len();if(t===3){const f=d.getUint8(e+2);e+=3+(f&128?2:0)+(f&64?1+d.getUint8(e+3):0)+(f&32?2:0)}else if(t===4)e+=13;else if(t===5){cfg=d.getUint16(e);break}else e+=n}
+    let ob=cfg>>11,sf=cfg>>7&15,cc=cfg>>3&15;if(!cfg||sf===15||!cc)continue;if(ob<1||ob>4)ob=2;
+    const z=g('stsz'),c=g('stsc'),o4=g('stco'),o8=g('co64'),o=o4||o8;if(!z||!c||!o)continue;const fx=d.getUint32(z.a+4),N=d.getUint32(z.a+8),nc=d.getUint32(c.a+4),no=d.getUint32(o.a+4),out=[];let i=0,q=0;
+    for(let j=0;j<no&&i<N;j++){while(q+1<nc&&d.getUint32(c.a+8+12*(q+1))<=j+1)q++;let p=o4?d.getUint32(o.a+8+4*j):d.getUint32(o.a+8+8*j)*2**32+d.getUint32(o.a+12+8*j);
+      for(let m=d.getUint32(c.a+12+12*q);m--&&i<N;i++){const n=fx||d.getUint32(z.a+12+4*i),L=n+7;out.push(new Uint8Array([255,241,(ob-1)<<6|sf<<2|cc>>2,(cc&3)<<6|L>>11,L>>3&255,(L&7)<<5|31,252]),new Uint8Array(ab,p,n));p+=n}}
+    if(out.length)return new Blob(out,{type:'audio/aac'})}
+  return null}
+async function dec(c,file){const ab=await file.arrayBuffer();try{const b=await c.decodeAudioData(ab.slice(0));if(b?.duration)return b}catch(e){}const x=aac(ab);if(!x)throw Error('format');return c.decodeAudioData(await x.arrayBuffer())}
+/* son reçu tout prêt (« zik=durée.son ») par un lien personnel, un collage ou la synchro du compte : jamais dans le site, seulement chez la personne */
+const ZK='zik-v1',zik=()=>{try{return JSON.parse(localStorage.getItem(ZK)||'null')}catch(e){return null}},setZ=(lead,s)=>{localStorage.setItem(ZK,JSON.stringify({at:Date.now(),lead,s}));window.REVSYNC?.dirty()};
+function recu(t){const m=/zik=(\d+(?:\.\d+)?)~([\w-]{2000,400000})/.exec(t||'');if(!m)return false;setZ(+m[1],m[2]);return true}
+const neuf=()=>{const z=zik();return !!z&&z.at!==meta()?.z&&(!!z.s||!!meta()?.z)};
+async function prends(){const z=zik();if(!neuf())return;if(!z.s){setM(null);return}
+  const c=AC();let b;try{b=await c.decodeAudioData(Uint8Array.from(atob(z.s.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0)).buffer)}finally{c.close()}
+  const f={sr:b.sampleRate,ch:[...Array(b.numberOfChannels)].map((_,i)=>Int16Array.from(b.getChannelData(i),v=>Math.max(-1,Math.min(1,v))*32767)),n:'Ma musique'};await ztx('readwrite',s=>s.put(f,'tout'));await cut(f,z.lead)}
+if(location.hash.startsWith('#zik=')){recu(location.hash);history.replaceState(null,'',location.pathname+location.search)}
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#zik='))location.reload()});
+addEventListener('revsync:updated',e=>{if(e.detail?.keys?.includes(ZK))prends().catch(()=>{})});
+/* la carte de l'accueil, tant qu'aucune musique n'est choisie */
+let fait=false;const non=()=>{try{return localStorage.getItem('rev-intro-non')}catch(e){return 1}};
+const carte=()=>fait&&meta()?'<div><b>La musique de l’intro est prête</b><p>L’appli s’ouvrira quand elle se calme.</p></div><div class="bb"><button data-im="non">Fermer</button><button class="go" data-im="voir">Voir l’intro</button></div>'
+  :meta()||non()?'':'<div><b>Mets ta musique dans l’intro</b><p role="status">Choisis ta vidéo une seule fois, l’appli prend le bon passage. Rien n’est envoyé.</p></div><div class="bb"><button data-im="non">Plus tard</button><button data-im="col">Coller</button><button class="go" data-im="ch">Choisir ma vidéo</button></div>';
+document.addEventListener('click',e=>{const k=e.target.closest?.('[data-im]')?.dataset.im;if(!k)return;const B=e.target.closest('.bnt');
+  if(k==='voir'){location.reload();return}if(k==='non'){fait=false;try{localStorage.setItem('rev-intro-non',1)}catch(x){}B.innerHTML='';B.style.display='none';return}
+  if(k==='col'){const p=B.querySelector('p');navigator.clipboard.readText().then(async t=>{if(!recu(t)){p.textContent='Il n’y a pas de son copié. Touche d’abord « Copier » sur la page de ton son.';return}await prends();fait=true;B.innerHTML=carte()}).catch(()=>{p.textContent='Le collage a été refusé. Réessaie et accepte « Coller ».'});return}
+  let i=document.getElementById('imf');if(!i){i=document.createElement('input');i.type='file';i.id='imf';i.accept='video/*,audio/*';i.style.cssText='position:fixed;left:-99px;width:1px;opacity:0';document.body.append(i)}
+  i.onchange=async()=>{const f=i.files?.[0];if(!f)return;const p=B.querySelector('p');p.textContent='Un instant, je prépare la musique…';try{await choose(f);fait=true;B.innerHTML=carte()}catch(x){p.textContent=err(x)}i.value=''};i.click()});
+const err=x=>x.message==='court'?'Ce son est trop court, il faut au moins 3 secondes.':x.name==='QuotaExceededError'?'Pas assez de place sur l’appareil.':'Impossible de lire le son de ce fichier sur cet appareil. Essaie un autre fichier, par exemple un mp3.';
 /* graves seuls : c'est eux qui portent le rythme et qui disparaissent quand ça se calme */
 async function low(buf){const O=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,buf.length,buf.sampleRate),s=O.createBufferSource();s.buffer=buf;let n=s;for(let i=0;i<2;i++){const f=O.createBiquadFilter();f.type='lowpass';f.frequency.value=150;n.connect(f);n=f}n.connect(O.destination);s.start();
   const d=(await O.startRendering()).getChannelData(0),h=Math.round(buf.sampleRate*HOP),e=new Float32Array(Math.floor(d.length/h));for(let i=0;i<e.length;i++){let a=0;for(let k=i*h;k<(i+1)*h;k++)a+=d[k]*d[k];e[i]=Math.sqrt(a/h)}return e}
@@ -67,12 +103,12 @@ function calm(e){const n=e.length,D=Float32Array.from(e,v=>20*Math.log10(v+1e-4)
   if(at>0){let g=-99,q=at;for(let i=Math.max(4,at-15);i<Math.min(n-4,at+15);i++){const v=m(i-4,i)-m(i,i+4);if(v>g){g=v;q=i}}at=q}
   return best>8?at*HOP:Math.min(n*HOP*.9,Math.max(PRE,n*HOP*.5))}
 /* le son entier (60 s autour du moment choisi) est gardé pour pouvoir changer d'avis, et l'extrait à part pour s'ouvrir vite */
-async function choose(file){const c=AC();let b;try{b=await c.decodeAudioData(await file.arrayBuffer())}finally{c.close()}if(!b||b.duration<3)throw Error('court');
+async function choose(file){const c=AC();let b;try{b=await dec(c,file)}finally{c.close()}if(!b||b.duration<3)throw Error('court');
   const at=calm(await low(b)),sr=b.sampleRate,a=Math.floor(Math.max(0,Math.min(at-45,b.duration-60))*sr),n=Math.min(b.length-a,60*sr),ch=[...Array(Math.min(2,b.numberOfChannels))].map((_,i)=>Int16Array.from(b.getChannelData(i).subarray(a,a+n),v=>Math.max(-1,Math.min(1,v))*32767));
   const f={sr,ch,n:file.name.replace(/\.[^.]+$/,'').slice(0,40)};await ztx('readwrite',s=>s.put(f,'tout'));return cut(f,at-a/sr)}
 const toBuf=(c,r)=>{const b=c.createBuffer(r.ch.length,r.ch[0].length,r.sr);r.ch.forEach((d,i)=>{const o=b.getChannelData(i);for(let k=0;k<d.length;k++)o[k]=d[k]/32767});return b};
 async function cut(f,at){const L=f.ch[0].length/f.sr;at=Math.max(1.5,Math.min(L-.1,at));const s=Math.max(0,at-PRE),z=Math.min(L,at+TAIL),r={sr:f.sr,ch:f.ch.map(d=>d.slice(Math.floor(s*f.sr),Math.floor(z*f.sr))),lead:at-s};
-  const O=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,f.sr),e=await low(toBuf(O,r)),m=Math.max(...e,1e-4);r.env=Float32Array.from(e,v=>v/m);await ztx('readwrite',o=>o.put(r,'extrait'));const M={on:true,at,len:L,n:f.n};setM(M);return M}
+  const O=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,f.sr),e=await low(toBuf(O,r)),m=Math.max(...e,1e-4);r.env=Float32Array.from(e,v=>v/m);await ztx('readwrite',o=>o.put(r,'extrait'));const M={on:true,at,len:L,n:f.n,z:zik()?.at};setM(M);return M}
 function play(c,r){const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime+.02,L=r.ch[0].length/r.sr;s.buffer=toBuf(c,r);s.connect(g).connect(c.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.05);const f=Math.min(r.lead+.15,L-.1);g.gain.setValueAtTime(.9,t+f);g.gain.linearRampToValueAtTime(0,t+L);s.start(t);
   s.onended=()=>c.close().catch(()=>{});return{stop(){try{g.gain.cancelScheduledValues(0);g.gain.setTargetAtTime(0,c.currentTime,.07);s.stop(c.currentTime+.4)}catch(e){}}}}
 /* la partie « Intro » de la feuille Musique */
@@ -84,11 +120,11 @@ function ui(B){let msg='',busy=false;const hm=t=>String(Math.floor(t/60))+':'+(t
   const hear=async()=>{ess?.stop();const c=AC();c.resume();const r=await ztx('readonly',s=>s.get('extrait'));if(r)ess=play(c,r)};
   B.oninput=e=>{if(e.target.type==='range')B.querySelector('.iv').textContent=hm(+e.target.value)};
   B.onchange=async e=>{if(e.target.type==='range'){const f=await ztx('readonly',s=>s.get('tout'));if(f){await cut(f,+e.target.value);hear()}return}
-    const f=e.target.files?.[0];if(!f)return;busy=true;msg='';draw();try{const m=await choose(f);msg=`C’est prêt : l’appli s’ouvrira à ${hm(m.at)}. Tu peux décaler ce moment avec le curseur.`}catch(x){msg=x.message==='court'?'Ce son est trop court, il faut au moins 3 secondes.':x.name==='QuotaExceededError'?'Pas assez de place sur l’appareil.':'Impossible de lire le son de ce fichier sur cet appareil. Essaie avec un autre format, par exemple mp3.'}busy=false;draw()};
-  B.onclick=async e=>{const k=e.target.closest('[data-i]')?.dataset.i;if(k==='on'){const m=meta();setM({...m,on:!m.on});draw()}else if(k==='ec')hear();else if(k==='re'){const m=meta();setM({...m,on:true});location.reload()}else if(k==='del'){ess?.stop();setM(null);msg='';draw();ztx('readwrite',s=>s.clear()).catch(()=>{})}}}
+    const f=e.target.files?.[0];if(!f)return;busy=true;msg='';draw();try{const m=await choose(f);msg=`C’est prêt : l’appli s’ouvrira à ${hm(m.at)}. Tu peux décaler ce moment avec le curseur.`}catch(x){msg=err(x)}busy=false;draw()};
+  B.onclick=async e=>{const k=e.target.closest('[data-i]')?.dataset.i;if(k==='on'){const m=meta();setM({...m,on:!m.on});draw()}else if(k==='ec')hear();else if(k==='re'){const m=meta();setM({...m,on:true});location.reload()}else if(k==='del'){ess?.stop();setM(null);if(zik()?.s)setZ(0,'');msg='';draw();ztx('readwrite',s=>s.clear()).catch(()=>{})}}}
 /* au démarrage : prête l'extrait, puis attend l'accord du navigateur (souvent un toucher) */
 const Zk={done:true,ask:false,r:null,c:null};
-if(R.classList.contains('dk-boot')&&meta()?.on){Zk.done=false;(async()=>{try{const r=await ztx('readonly',s=>s.get('extrait'));if(!r)throw 0;const c=Zk.c=AC();c.resume().catch(()=>{});for(let i=0;i<6&&c.state!=='running';i++)await new Promise(k=>setTimeout(k,50));Zk.r=r;if(c.state==='running')Zk.done=true;else Zk.ask=true}catch(e){Zk.r=null;Zk.done=true}})();setTimeout(()=>{if(!Zk.r)Zk.done=true},4000)}
+if(R.classList.contains('dk-boot')&&(meta()?.on||neuf())){Zk.done=false;(async()=>{try{await prends().catch(e=>console.warn('son',e));if(!meta()?.on)throw 0;const r=await ztx('readonly',s=>s.get('extrait'));if(!r)throw 0;const c=Zk.c=AC();c.resume().catch(()=>{});for(let i=0;i<6&&c.state!=='running';i++)await new Promise(k=>setTimeout(k,50));Zk.r=r;if(c.state==='running')Zk.done=true;else Zk.ask=true}catch(e){Zk.r=null;Zk.done=true}})();setTimeout(()=>{if(!Zk.r)Zk.done=true},4000)}
 const SG=new Float32Array(24),WI=new Float32Array(6);
 /* une image : t en secondes depuis le début, x = force du verre */
 function frame(t,x=1,m=null){const {g,cv,u}=G,r=cv.isConnected?cv.getBoundingClientRect():{left:0,top:0,width:1};WI.fill(0);
@@ -130,5 +166,5 @@ function run({INTRO,anim,later}){
       const la=()=>{b.style.opacity='';anim(b,[{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'});anim(L,[{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'});setTimeout(fin,lg?260:1000)};f?f.onfinish=la:la();setTimeout(()=>b.style.opacity='',900)},INTRO-420)},pret);
   return true}
 if(R.classList.contains('dk-boot'))prep();
-window.REVINTRO={run,ui,lead:0,choose};
+window.REVINTRO={run,ui,carte,aac,lead:0,choose};
 })();
