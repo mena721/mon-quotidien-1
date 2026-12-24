@@ -1,7 +1,17 @@
 {
- "v": "3.35",
- "build": "20261224193622",
+ "v": "3.36",
+ "build": "20261224195212",
  "notes": [
+  {
+   "b": "20261224195212",
+   "v": "3.36",
+   "t": "Liquid Glass plus proche d'Apple : verre clair, bords épais, et une loupe dans la barre qui suit ton doigt"
+  },
+  {
+   "b": "20261224195212",
+   "v": "3.36",
+   "t": "Bouton jour / nuit fluide : l'écran s'assombrit pendant l'éclipse, puis revient dans ses nouvelles couleurs"
+  },
   {
    "b": "20261224193622",
    "v": "3.35",
@@ -191,16 +201,6 @@
    "b": "20261222200213",
    "v": "3.16",
    "t": "Dernière séance du jour cochée : l'écran « Fini ! »"
-  },
-  {
-   "b": "20261222181314",
-   "v": "3.15",
-   "t": "Accueil sur ordi : la carte Mes matières s'affiche en entier sur tous les écrans"
-  },
-  {
-   "b": "20261222181021",
-   "v": "3.15",
-   "t": "Téléphone : transitions douces à chaque clic (onglets, pages, volets, fenêtres, cases)"
   }
  ]
 }

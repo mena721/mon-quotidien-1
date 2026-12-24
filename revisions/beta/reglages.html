@@ -39,6 +39,7 @@ h2{font-size:19px;margin:28px 0 10px;font-weight:800}
 .sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .sw button{border:2.5px solid transparent;border-radius:18px;padding:0;overflow:hidden;background:var(--soft);text-align:left;transition:transform .15s}
 .sw button:active{transform:scale(.95)}
+#look i:after{display:none}#look i{height:76px}#look .vr i:before{content:"";position:absolute;left:14%;right:14%;top:25px;height:26px;border-radius:99px;background:radial-gradient(circle at 15px 50%,rgb(255 255 255/.6) 0 9px,transparent 10px),rgb(255 255 255/.16);box-shadow:inset 1px 1px 1px rgb(255 255 255/.9),inset -1px -1px 1px rgb(255 255 255/.6),0 5px 12px -5px rgb(0 0 0/.4)}
 #look{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:760px){#look{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sw button[aria-pressed=true]{border-color:var(--ink)}
 .sw i{display:block;height:58px;position:relative}
@@ -93,13 +94,12 @@ a{color:var(--hot);font-weight:700}
 
   <h2>Compte et synchronisation</h2>
   <div class="card" id="acct"></div>
-  <h2>Couleurs</h2>
-  <div class="sw" id="sw"></div>
-  <p class="muted" id="swh" hidden>Avec Liquid Glass, la couleur vient du verre. Celle-ci reviendra avec les styles Nouveau et Ancien.</p>
+  <div id="swb"><h2>Couleurs</h2>
+  <div class="sw" id="sw"></div></div>
 
   <h2 id="style">Style</h2>
   <div class="sw" id="look"></div>
-  <p class="muted">Tu peux changer quand tu veux, rien d’autre ne bouge.</p>
+  <p class="muted" id="lkh"></p>
 
   <h2>Apparence</h2>
   <div id="nj" style="margin-bottom:12px"></div>
@@ -142,8 +142,9 @@ function render(){
   $('#sw').innerHTML=Object.entries(U.PRESETS).map(([k,p])=>`<button data-p="${k}" aria-pressed="${v.preset===k}"><i style="background:linear-gradient(135deg,${p.c1},${p.c2});--a:${p.hot}"></i><span>${p.n}</span></button>`).join('');
   $('#mode').innerHTML=Object.entries(U.MODES).map(([k,n])=>`<button data-m="${k}" aria-pressed="${v.mode===k}">${n}</button>`).join('');
   $('#mhelp').textContent=MH[v.mode];
-  const lk=REVLOOK.get();$('#look').innerHTML=[['1','nouveau','Nouveau','linear-gradient(90deg,#16382d 28%,#d8e8e0 28%)'],['0','ancien','Ancien','linear-gradient(135deg,#8fd3bd,#eaf3ee 55%,#ecd5c3)'],...REVDK?[['metal','metal','Liquid Glass métal','url(img/verre-metal.webp) center/cover'],['vert','vert','Liquid Glass vert','url(img/verre-vert.webp) center/cover']]:[]].map(([k,v,n,b])=>`<button data-look="${k}" aria-pressed="${lk===v}"><i style="background:${b};--a:#ff9a62"></i><span>${n}</span></button>`).join('');
-  $('#swh').hidden=lk!=='metal'&&lk!=='vert';
+  const lk=REVLOOK.get();$('#look').innerHTML=[['1','nouveau','Nouveau','linear-gradient(90deg,#16382d 28%,#d8e8e0 28%)'],['0','ancien','Ancien','linear-gradient(135deg,#8fd3bd,#eaf3ee 55%,#ecd5c3)'],...REVDK?[['metal','metal','Liquid Glass métal','url(img/verre-metal.webp) center/cover'],['vert','vert','Liquid Glass vert','url(img/verre-vert.webp) center/cover']]:[]].map(([k,v,n,b])=>`<button data-look="${k}" aria-pressed="${lk===v}" class="${v==='metal'||v==='vert'?'vr':''}"><i style="background:${b};--a:#ff9a62"></i><span>${n}</span></button>`).join('');
+  /* avec Liquid Glass la couleur vient du verre : le choix des couleurs se range */
+  const gl=lk==='metal'||lk==='vert';$('#swb').hidden=gl;$('#lkh').textContent=gl?'Tu peux changer quand tu veux. Le choix des couleurs revient avec Nouveau et Ancien.':'Tu peux changer quand tu veux, rien d’autre ne bouge.';
   $('#zoom').innerHTML=Object.entries(U.SIZES).map(([k,n])=>`<button data-z="${k}" aria-pressed="${+v.zoom===+k}">${n}</button>`).join('');
   $('#mot').setAttribute('aria-checked',v.motion!=='off');
   if(window.REVCUR?.ok){const R=REVCUR,first=$('#souris').hidden;$('#souris').hidden=false;

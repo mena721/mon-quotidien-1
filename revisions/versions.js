@@ -345,6 +345,14 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.36",
+   "d": "2026-12-24",
+   "n": [
+    "Liquid Glass plus proche d'Apple : verre clair, bords épais, et une loupe dans la barre qui suit ton doigt",
+    "Bouton jour / nuit fluide : l'écran s'assombrit pendant l'éclipse, puis revient dans ses nouvelles couleurs"
+   ]
+  },
+  {
    "v": "3.35",
    "d": "2026-12-24",
    "n": [

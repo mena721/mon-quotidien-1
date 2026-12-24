@@ -655,3 +655,52 @@ html.lg .dk .bst{margin-top:.8rem;padding-top:1rem;border-radius:26px;z-index:au
 html.lg body.pg-obj .row,html.lg body.pg-obj .row>button{border-radius:20px}html.lg body.pg-obj .row>button{background:var(--sol)!important}
 html.lg.desk body.pg-obj .comp{background:none!important}html.lg body.pg-obj .comp>*{background:var(--sol)!important;border-radius:22px}
 html.lg #revelan{--card:var(--pg)}
+
+/* ====== 3.36 : verre plus proche d'Apple. Clair au lieu de laiteux, bord épais, reflet qui fait le tour du contour (html.lg …, et verre.js pour la loupe et la réfraction) ====== */
+html.lg.desk{--sc:linear-gradient(light-dark(transparent,rgb(0 0 0/.10)),light-dark(transparent,rgb(0 0 0/.10)));--gl:light-dark(rgb(var(--tj)/.30),rgb(var(--tn)/.30));--gl2:light-dark(rgb(255 255 255/.30),rgb(255 255 255/.09));
+ --acc:light-dark(#b5480f,#ffb184);--bl:blur(13px) saturate(1.8) brightness(light-dark(1.05,1));--blr:blur(13px) saturate(1.8);
+ --arc:conic-gradient(from 312deg,rgb(255 255 255/.98),rgb(255 255 255/.42) 38deg,rgb(255 255 255/.10) 88deg,rgb(255 255 255/.22) 130deg,rgb(255 246 236/.95) 178deg,rgb(255 246 236/.40) 222deg,rgb(255 255 255/.10) 268deg,rgb(255 255 255/.36) 322deg,rgb(255 255 255/.98));
+ --rim:inset 0 0 16px light-dark(rgb(255 255 255/.45),rgb(255 255 255/.06)),inset 7px 8px 12px -9px light-dark(#fff,rgb(255 255 255/.45)),inset -7px -8px 13px -9px light-dark(rgb(255 250 244/.95),rgb(255 226 200/.36)),inset 0 0 0 .5px light-dark(rgb(255 255 255/.35),rgb(255 255 255/.08)),0 1px 2px light-dark(rgb(60 40 25/.10),rgb(0 0 0/.3)),0 16px 34px -18px light-dark(rgb(60 40 25/.42),rgb(0 0 0/.8));
+ --rimp:inset 2px 2.5px 3px -2px light-dark(#fff,rgb(255 255 255/.65)),inset -2px -2.5px 3px -2px light-dark(#fff,rgb(255 238 220/.45)),inset 0 0 7px light-dark(rgb(255 255 255/.5),rgb(255 255 255/.07)),0 0 0 .5px light-dark(rgb(255 255 255/.5),rgb(255 255 255/.12)),0 5px 12px -7px light-dark(rgb(60 40 25/.45),rgb(0 0 0/.7))}
+html.lg.desk.sub-page{--sc:linear-gradient(light-dark(rgb(255 255 255/.10),rgb(0 0 0/.26)),light-dark(rgb(255 255 255/.10),rgb(0 0 0/.26)));--gl:light-dark(rgb(var(--tj)/.42),rgb(var(--tn)/.46))}
+/* le verre lui-même */
+html.lg :is(.dk .dc,.dk .dbn,.bnt),html.lg.mob :is(.dk .dc,.dk .dbn,.dk .gd,.bnt){border-radius:30px;-webkit-backdrop-filter:var(--blr);backdrop-filter:var(--blr)}
+html.lg.rfr:not(.mob) :is(.dk .dc,.dk .dbn,.bnt,body.pg-part .hero){backdrop-filter:var(--rf,blur(10px)) saturate(1.7)!important}
+html.lg body.halo:is(.pg-part,.pg-obj,.pg-mat,.pg-sport) :is(.today,.late,.vs,.day,.hero,.seg),html.lg body .card,html.lg .tg{-webkit-backdrop-filter:var(--blr)!important;backdrop-filter:var(--blr)!important}
+html.lg body.halo :is(.today,.late,.vs,.day,.card,.hero),html.lg body .card{border-radius:30px!important}
+html.lg body.halo :is(.today,.late,.vs,.day,.card) :is(.day,.card,.seg){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* le reflet du contour : vif en haut à gauche et en bas à droite, presque éteint ailleurs */
+html.lg :is(.dk .dc,.dk .dbn,.bnt,#dknj),html.lg body.halo :is(.today,.late,.vs,.hero),html.lg:not(.mob) #dkbar{position:relative}html.lg #dknj,html.lg.desk #dkbar{position:fixed}
+html.lg :is(.dk .dc,.dk .dbn,.bnt,.mob .gd):after,html.lg body.halo.halo.halo :is(.today,.late,.vs,.hero):after,html.lg #dkbar:after{content:""!important;display:block!important;position:absolute;inset:0;z-index:3;width:auto;height:auto;border:0;border-radius:inherit;padding:1.3px;background:var(--arc);box-shadow:none;opacity:light-dark(1,.8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+html.lg[data-theme=dark] :is(.dc,.dbn,.bnt,.hero,.today,.late,.vs,#dkbar):after{opacity:.72}
+html.lg.mob .dk .mag .st3{-webkit-backdrop-filter:none;backdrop-filter:none}html.lg.mob .dk .mag .st3:after{display:none!important}
+/* barre */
+html.lg.desk #dkbar{background:light-dark(rgb(var(--tj)/.26),rgb(var(--tn)/.34))!important;-webkit-backdrop-filter:blur(9px) saturate(1.9);backdrop-filter:blur(9px) saturate(1.9)}
+html.lg.rfr:not(.mob) #dkbar{backdrop-filter:var(--rf,blur(9px)) saturate(1.8)!important}
+html.lg.mob{--barh:4.15rem}html.lg.mob #dkbar{border-radius:99px;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;touch-action:none}
+html.lg.mob #dkbar:before{content:"";position:absolute;inset:0;border-radius:inherit;background:light-dark(rgb(var(--tj)/.46),rgb(var(--tn)/.50));-webkit-backdrop-filter:blur(11px) saturate(2);backdrop-filter:blur(11px) saturate(2);pointer-events:none}
+html.lg #dkbar .dki[aria-current]{color:var(--acc)!important}html.lg:not(.mob) #dkbar .dkin{background:var(--gl2)!important}
+#dkbar :is(.lz,.lzb,.lzi,.lzr){position:absolute;left:0;top:0;pointer-events:none}#dkbar:not(.gz) :is(.lz,.lzb){display:none}
+#dkbar.gz .dkin{visibility:hidden}#dkbar.gz .dki.tel>*{opacity:0!important}
+#dkbar :is(.lzb,.lzi){display:flex;padding:0 .35rem;box-sizing:border-box;transform-origin:0 0}#dkbar .lzb{color:var(--ink)}#dkbar .lzi{color:var(--acc)}
+#dkbar .lzt{flex:1 1 0;min-width:0;position:relative;display:grid;align-content:center;justify-items:center;gap:.3rem;font-size:1.1rem}#dkbar .lzt svg{width:1.2em;height:1.2em}#dkbar .lzt b{font-size:.7rem;font-weight:550;letter-spacing:-.01em;line-height:1}#dkbar .lzi .lzt b{font-weight:680}#dkbar .lzt i{position:absolute;right:calc(50% - 1rem);top:.7rem;width:.5rem;height:.5rem;border-radius:50%;background:#ff5a36}
+#dkbar .lz{z-index:2;overflow:hidden;border-radius:999px;background:light-dark(rgb(255 255 255/calc(.50 - .38*var(--g,0))),rgb(255 255 255/calc(.13 - .07*var(--g,0))));will-change:transform}
+#dkbar .lz.up{-webkit-backdrop-filter:saturate(1.7) brightness(1.08);backdrop-filter:saturate(1.7) brightness(1.08)}
+#dkbar .lzr{inset:0;border-radius:inherit;box-shadow:var(--rimp),inset 5px 0 9px -5px rgb(110 200 255/calc(.55*var(--g,0))),inset -5px 0 9px -5px rgb(255 150 90/calc(.6*var(--g,0))),inset 0 -7px 12px -6px rgb(255 255 255/calc(.8*var(--g,0)))}
+/* petits boutons : gouttes de verre, qui gonflent au toucher */
+html.lg :is(.mlt,.dk .dbtn:not(.o),.bnt button,.dk .cz,.dk .elx,.mmore,.dk .arr .dic){box-shadow:var(--rimp)!important}
+html.lg :is(.mlt,.dk .dbtn,.bnt button,.dk .cz,#dkel,.dk .arr .dic,.mt .av){transition:transform .45s var(--spring),filter .2s!important}html.lg :is(.mlt,.dk .dbtn,.bnt button,.dk .cz,.dk .arr .dic,#dkel):active,html.lg .mt:active .av{transform:scale(1.07)!important;filter:brightness(1.07)}
+html.lg :is(.dk .dbtn.o,#d-cta),html.lg body.pg-part :is(.lb button,.obj){background:linear-gradient(175deg,rgb(255 176 124/.94),rgb(255 134 66/.94))!important;box-shadow:inset 2px 2.5px 3px -2px #fff,inset -2px -2.5px 3px -2px rgb(255 240 225/.9),inset 0 0 9px rgb(255 226 200/.55),0 10px 20px -11px rgb(200 90 20/.8)!important}
+html.lg.mob #dkel.sm{width:2.9rem;height:2.9rem;padding:0;justify-content:center}html.lg.mob #dkel{background:light-dark(rgb(var(--tj)/.46),rgb(var(--tn)/.5))!important;-webkit-backdrop-filter:blur(11px) saturate(2);backdrop-filter:blur(11px) saturate(2);box-shadow:var(--rimp)!important}
+/* feuille « Plus » et autres : une plaque de verre qui flotte, avec un flou fort pour que tout se lise */
+html.lg.desk #ov{animation:none;background:rgb(0 0 0/.14)}
+html.lg .sheet{background:light-dark(rgb(var(--oj)/.62),rgb(var(--on)/.62))!important;-webkit-backdrop-filter:blur(34px) saturate(1.9);backdrop-filter:blur(34px) saturate(1.9);border-radius:38px!important}
+html.lg.mob .sheet{width:calc(100% - 16px);margin-bottom:calc(8px + env(safe-area-inset-bottom,0px)*.35);padding-bottom:18px}
+/* sélecteurs et interrupteurs */
+html.lg body.halo .seg,html.lg .seg,html.lg .seg2{padding:4px;border-radius:99px!important;background:light-dark(rgb(90 70 55/.10),rgb(255 255 255/.07))!important;box-shadow:inset 0 1px 3px light-dark(rgb(60 40 25/.16),rgb(0 0 0/.4)),0 .5px 0 light-dark(rgb(255 255 255/.7),rgb(255 255 255/.1))!important}
+html.lg :is(.seg,.seg2) button{border-radius:99px!important}html.lg :is(.seg,.seg2) button[aria-pressed=true],html.lg body.halo :is(.seg,.tg) :is(button[aria-pressed=true],[aria-selected=true]){background:light-dark(rgb(255 255 255/.62),rgb(255 255 255/.17))!important;box-shadow:var(--rimp)!important;color:var(--ink)!important}
+html.lg .sl{width:64px;height:30px;border-radius:99px;box-shadow:inset 0 1px 3px rgb(0 0 0/.22)}html.lg .sl:after{width:38px;height:24px;border-radius:99px;box-shadow:0 2px 7px rgb(0 0 0/.24),inset 0 0 4px rgb(0 0 0/.05)}html.lg .sl[aria-checked=true]:after{transform:translateX(20px)}
+html.lg .sw button{border-radius:24px;background:var(--gl);box-shadow:var(--rim);-webkit-backdrop-filter:var(--blr);backdrop-filter:var(--blr)}html.lg .tg{border-radius:24px;background:var(--gl)}html.lg .pv{background:var(--gl);color:var(--ink);border-radius:30px;box-shadow:var(--rim)}html.lg .pv:after{display:none}
+html.lg .nuit{border-radius:30px}
+@media(prefers-reduced-transparency:reduce){html.lg.desk{--gl:light-dark(rgb(var(--tj)/.86),rgb(var(--tn)/.88))}}
+html.lg body.pg-obj .dash{background:var(--gl)!important;border-color:transparent;border-radius:30px;box-shadow:var(--rim)!important;-webkit-backdrop-filter:var(--blr)!important;backdrop-filter:var(--blr)!important}

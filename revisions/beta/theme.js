@@ -36,12 +36,14 @@ const MODES={auto:'Auto',clair:'Clair',sombre:'Sombre',nuit:'Nuit'};
 const SIZES={1:'Normal',1.1:'Grand',1.2:'Très grand'};
 const DEF={preset:'ocean',mode:'auto',zoom:1,motion:'on',cur:'normal',clic:'non'};
 const KEY='rev-ui';
+let did='';
 const NIGHT={'--bg':'#000000','--ink':'#ece4d6','--soft':'#15120e','--line':'#2c2721','--mute':'#a69d8b'};
 /* avec la nouvelle interface la couleur de la bêta est rangée à part (desk) : vert menthe au départ, et la version actuelle garde la sienne */
 const DK=()=>window.REVDK,raw=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
 function get(){const j=raw(),v={...DEF,...j};if(DK())v.preset=j.desk||'menthe';return v}
 function set(patch){const j={...DEF,...raw(),...patch};if(patch.preset&&DK()){j.desk=patch.preset;j.preset=raw().preset||DEF.preset}try{localStorage.setItem(KEY,JSON.stringify(j))}catch(e){}apply();return get()}
 function apply(v){
+  if(!v)try{did=localStorage.getItem(KEY)}catch(e){}
   v=v||get();const r=document.documentElement,p=PRESETS[v.preset]||PRESETS.ocean,night=v.mode==='nuit';
   if(v.mode==='clair')r.dataset.theme='light';else if(v.mode==='sombre'||night)r.dataset.theme='dark';else delete r.dataset.theme;
   r.dataset.motion=v.motion;
@@ -59,10 +61,11 @@ const css=document.createElement('style');
 css.textContent=':root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}body{zoom:var(--zoom,1)}:root[data-motion=off] *,:root[data-motion=off] *:before,:root[data-motion=off] *:after{animation:none!important;transition:none!important}';
 document.head.appendChild(css);
 apply();
-addEventListener('storage',e=>{if(e.key===KEY)apply()});
+/* déjà appliqué (bouton jour / nuit) : on ne recommence pas */
+addEventListener('storage',e=>{if(e.key===KEY&&did!==e.newValue)apply()});
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…), version suivante entière (2.0) pour un gros changement */
-window.REV_VERSION='3.35';window.REV_BUILD='20261224193622';window.REV_BETA=true;
+window.REV_VERSION='3.36';window.REV_BUILD='20261224195212';window.REV_BETA=true;
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
 /* curseurs (cursor.js) : chargés sur ordinateur seulement */
@@ -70,12 +73,12 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){const s=document.crea
 /* 3.32 : deux styles au choix, « nouveau » (classe « la », sans fioritures) et « ancien » (tout comme avant). On change à tout moment, sans rien perdre.
    Les couleurs et les formes sont dans desk.css (html.la …) ; ici : le choix, et les petits signes dans les textes (flèches, étincelles, « · »), remis tels quels avec l'ancien style. */
 (function(){
-const K='rev-look',r=document.documentElement,O=new WeakMap();
+const SV=new URL('verre.js',document.currentScript.src).href,K='rev-look',r=document.documentElement,O=new WeakMap();
 /* jamais dans le contenu des cours et des exercices : une flèche y a un sens */
 const NO='.katex,pre,code,script,style,textarea,input,.jx,.q,.cr,.ex,.no,.svc .jx,#svgh,details div.co,.t,.exo .tl,[data-tex],.ms,#pxMs';
 /* 3.35 : deux styles « Liquid Glass » en plus, « metal » et « vert » (classes lg + lgm / lgv, dans desk.css) : ils partent du nouveau style */
 const V=['nouveau','ancien','metal','vert'],get=()=>{let v;try{v=localStorage.getItem(K)}catch(e){}return V.includes(v)?v:'nouveau'},on=()=>get()!=='ancien';
-const cls=()=>{const v=get(),g=window.REVDK&&(v==='metal'||v==='vert');r.classList.toggle('la',v!=='ancien');r.classList.toggle('lg',g);r.classList.toggle('lgm',g&&v==='metal');r.classList.toggle('lgv',g&&v==='vert')};
+const cls=()=>{const v=get(),g=window.REVDK&&(v==='metal'||v==='vert');r.classList.toggle('la',v!=='ancien');r.classList.toggle('lg',g);r.classList.toggle('lgm',g&&v==='metal');r.classList.toggle('lgv',g&&v==='vert');if(g&&!window.REVVJS){window.REVVJS=1;const s=document.createElement('script');s.src=SV;s.async=false;document.head.append(s)}};
 const cut=t=>t.replace(/^\s*[↪✨◆📚📅]\uFE0F?\s*/u,'').replace(/\s*→\s*$/,'').replace(/\s*✨\s*$/,'').replace(/^(À rattraper) · (\d+)$/,'$1 : $2').replace(/ · /g,', ');
 function clean(e,v){const w=document.createTreeWalker(e,4);let n=e.nodeType===3?e:w.nextNode();for(;n;n=w.nextNode()){const o=O.get(n);
   if(!v){if(o&&n.data===o[1])n.data=o[0];O.delete(n);continue}
