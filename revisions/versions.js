@@ -687,7 +687,8 @@ window.REV_VERSIONS={
     "Nouvelle intro en verre : le logo déforme le fond, avec des reflets",
     "Réglages et les matières s'ouvrent plus vite",
     "Musique dans l'intro : choisis ta vidéo, l'appli s'ouvre quand la musique se calme",
-    "Le son de l'intro s'installe d'un seul bouton et suit ton compte"
+    "Le son de l'intro s'installe d'un seul bouton et suit ton compte",
+    "Bouton Coller dans Musique, pour changer le son de l'intro"
    ]
   }
  ]
