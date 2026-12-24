@@ -73,7 +73,7 @@ function buildBar(){
   const ep=document.createElement('button');ep.id='dkel';ep.type='button';ep.onclick=()=>window.REVELAN?.open();ep.setAttribute('aria-label','Pas motivé ?');ep.innerHTML=BOLT+'<span>Pas motivé ?</span>';document.body.append(ep);
   bar.addEventListener('click',e=>{
     const a=e.target.closest('[data-a]')?.dataset.a;
-    if(a==='theme'){REVUI.set({mode:dark()?'clair':'sombre'});return}
+    if(a==='theme'){if(!window.REVNUIT?.open(e.target.closest('[data-a]')))REVUI.set({mode:dark()?'clair':'sombre'});return}
     if(a==='plus'){more();return}
     if(a==='elan'){window.REVELAN?.open();return}
     if(a==='ver'){$('#revside')?.shadowRoot?.querySelector('.t')?.click();return}
@@ -92,9 +92,11 @@ function buildBar(){
 }
 /* téléphone : le reste de l'appli, dans une feuille */
 function more(){
-  const h=__hub,x=[['obj','Objectifs',I.target],['bu','Budget',I.bu],['files','Mes fichiers',I.file],['set','Réglages',I.gear,'et synchro'],['theme',dark()?'Mode clair':'Mode sombre',I.sun],...$('#revside')?[['ver','Version',I.swap,'Bêta '+window.REV_VERSION]]:[]];
-  h.sheet('Plus',`<div class="mts more">${x.map(([k,n,ic,m],i)=>`<button class="mt" data-m="${k}"><span class="av" style="--b:${BGS[i]}">${ic}</span><span>${n}${m?`<small>${m}</small>`:''}</span></button>`).join('')}</div>
+  const h=__hub,nj=window.REVNUIT?.ok(),x=[['obj','Objectifs',I.target],['bu','Budget',I.bu],['files','Mes fichiers',I.file],['set','Réglages',I.gear,'et synchro'],...nj?[]:[['theme',dark()?'Mode clair':'Mode sombre',I.sun]],...$('#revside')?[['ver','Version',I.swap,'Bêta '+window.REV_VERSION]]:[]];
+  h.sheet('Plus',`${nj?'<div class="njb"></div>':''}<div class="mts more">${x.map(([k,n,ic,m],i)=>`<button class="mt" data-m="${k}"><span class="av" style="--b:${BGS[i]}">${ic}</span><span>${n}${m?`<small>${m}</small>`:''}</span></button>`).join('')}</div>
    <div class="qa"><button data-m="tx"><span class="ic">${I.plus}</span><span>Ajouter une dépense</span></button><button data-m="ex"><span class="ic">${I.cal}</span><span>Ajouter un contrôle</span></button></div>`,s=>{
+    /* le vrai bouton jour / nuit, dans la feuille ; il est libéré quand elle se ferme */
+    const nb=s.querySelector('.njb');if(nb){const w=REVNUIT.mount(nb,{h:150});if(w){const t=setInterval(()=>{if(!nb.offsetParent){clearInterval(t);w.free()}},1500)}}
     s.querySelectorAll('.more,.qa').forEach(b=>b.onclick=e=>{const k=e.target.closest('[data-m]')?.dataset.m;if(!k)return;
       if(k==='tx'){h.txSheet();return}if(k==='ex'){h.examSheet();return}
       h.closeSheet();if(k==='theme'){const s=()=>REVUI.set({mode:dark()?'clair':'sombre'});setTimeout(()=>document.startViewTransition&&!RM()?document.startViewTransition(s):s(),230)}else if(k==='ver')$('#revside')?.shadowRoot?.querySelector('.t')?.click();else if(k==='bu')h.go('bu');else open([...NAV,...BOT].find(n=>n[0]===k)[3])})});

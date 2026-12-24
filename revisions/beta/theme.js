@@ -62,7 +62,7 @@ apply();
 addEventListener('storage',e=>{if(e.key===KEY)apply()});
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…), version suivante entière (2.0) pour un gros changement */
-window.REV_VERSION='3.33';window.REV_BUILD='20261224191352';window.REV_BETA=true;
+window.REV_VERSION='3.34';window.REV_BUILD='20261224192539';window.REV_BETA=true;
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
 /* curseurs (cursor.js) : chargés sur ordinateur seulement */

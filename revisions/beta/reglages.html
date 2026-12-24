@@ -11,6 +11,7 @@
 <title>Réglages</title>
 <meta name="description" content="Réglages de l'app Mes révisions : couleur de l'interface, mode clair, sombre ou nuit, taille du texte, animations et clé de l'assistant IA Gemini.">
 <script src="theme.js"></script>
+<script src="nuit.js"></script>
 <script src="sync-config.js"></script>
 <script src="sync.js" defer></script>
 <script src="store.js"></script>
@@ -99,6 +100,7 @@ a{color:var(--hot);font-weight:700}
   <p class="muted">Tu peux changer quand tu veux, rien d’autre ne bouge.</p>
 
   <h2>Apparence</h2>
+  <div id="nj" style="margin-bottom:12px"></div>
   <div class="seg" id="mode" style="--n:4"></div>
   <p class="muted" id="mhelp"></p>
 
@@ -154,6 +156,7 @@ document.body.addEventListener('click',e=>{
   const z=e.target.closest('[data-z]');if(z){U.set({zoom:+z.dataset.z});render()}
 });
 $('#mot').onclick=()=>{U.set({motion:U.get().motion==='off'?'on':'off'});render()};
+REVNUIT.mount($('#nj'),{h:innerWidth>700?230:180,change:render});
 addEventListener('revlook',render);addEventListener('load',render);
 $('#rz').onclick=()=>{U.set({preset:window.REVDK?'menthe':'ocean',mode:'auto',zoom:1,motion:'on',cur:'normal',clic:'non'});render()};
 $('#back').onclick=()=>{if(history.length>1&&document.referrer.startsWith(location.origin))history.back();else location.href='./'};

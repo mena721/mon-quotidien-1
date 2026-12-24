@@ -596,3 +596,6 @@ html.la body.pg-obj .cap,html.la .hx-ey,html.la body.halo .eb,html.la body.pg-ma
 html.la.sub-page :is(#pxFab,#cFab){background:var(--deep)!important;color:#fff!important;box-shadow:none!important;border-radius:9px!important}html.la #cFab span,html.la .cav,html.la .why.ia:before{display:none}
 html.la.mob.sub-page :is(#pxFab,#cFab){border-radius:50%!important}html.la.mob.sub-page #pxFab::before,html.la.mob.sub-page #cFab::before{content:"?";font-size:23px;font-weight:650}
 html.la #dkspl .ser{font:600 1.15rem Geist,system-ui,sans-serif}html.la #dkspl{background:oklch(from var(--c2) 0.25 calc(min(c,.11)*0.38) h)}
+
+/* 3.34 : bouton jour / nuit en verre, dans la feuille « Plus » du téléphone */
+html.mob .njb{margin:2px 0 14px}

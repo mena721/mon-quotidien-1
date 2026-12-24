@@ -345,6 +345,14 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.34",
+   "d": "2026-12-24",
+   "n": [
+    "Nouveau bouton jour / nuit en verre : le soleil devient une éclipse, puis un croissant de lune",
+    "Sur téléphone il est dans « Plus » (touche-le ou fais-le glisser), sur ordi il s'ouvre avec le soleil de la barre, et il est aussi dans Réglages"
+   ]
+  },
+  {
    "v": "3.33",
    "d": "2026-12-24",
    "n": [
