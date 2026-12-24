@@ -39,6 +39,7 @@ const RM=()=>!!window.REVUI?.reduced?.();
 const SPR='linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001)';
 const anim=(el,k,o)=>{if(!el||RM())return null;try{return el.animate(k,o)}catch(e){return el.animate(k,{...o,easing:'cubic-bezier(.2,.8,.2,1)'})}};
 const svg=(d,x='')=>`<svg viewBox="0 0 24 24" ${x}>${d}</svg>`;
+const NOTE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>';
 const I={
  book:svg('<path d="M12 6c-2-1.6-4.6-2-8-2v14c3.4 0 6 .4 8 2 2-1.6 4.6-2 8-2V4c-3.4 0-6 .4-8 2zM12 6v14"/>'),target:svg('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>'),sport:svg('<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>'),check:svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
  home:svg('<circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="7" r="2.2"/><circle cx="7" cy="17" r="2.2"/><circle cx="17" cy="17" r="2.2"/>'),
@@ -67,13 +68,14 @@ function buildBar(){
   bar=document.createElement('div');bar.id='dkbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Navigation');
   const it=([k,n,ic,h])=>`<a class="dki${TEL[k]?' tel':''}" data-n="${k}" href="${h}" aria-label="${n}">${ic}<span class="tip">${n}</span>${TEL[k]?`<span class="lb">${TEL[k]}</span>`:''}${k==='set'?'<span class="dot2" hidden></span>':''}</a>`;
   bar.innerHTML=`<a class="lg" href="#home" data-n="home" aria-label="Mes révisions, accueil">${LOGO}</a><span class="dkin" aria-hidden="true"></span>${NAV.map(it).join('')}<button class="dki elb2" data-a="elan" aria-label="Pas motivé ?">${BOLT}<span class="tip">Pas motivé ?</span></button><span class="sp"></span>
-   ${BOT.map(it).join('')}<button class="dki" data-a="theme" aria-label="Clair ou sombre">${I.sun}<span class="tip">Clair ou sombre</span></button><button class="dki" data-a="ver" aria-label="Changer de version">${I.swap}<span class="tip">Changer de version</span></button><button class="dki tel plus" data-a="plus" aria-label="Plus : objectifs, budget, fichiers, réglages">${I.dots}<span class="lb">Plus</span><span class="dot2" hidden></span></button>`;
+   ${BOT.map(it).join('')}<button class="dki" data-a="son" aria-label="Musique d’ambiance">${NOTE}<span class="tip">Musique</span></button><button class="dki" data-a="theme" aria-label="Clair ou sombre">${I.sun}<span class="tip">Clair ou sombre</span></button><button class="dki" data-a="ver" aria-label="Changer de version">${I.swap}<span class="tip">Changer de version</span></button><button class="dki tel plus" data-a="plus" aria-label="Plus : objectifs, budget, fichiers, réglages">${I.dots}<span class="lb">Plus</span><span class="dot2" hidden></span></button>`;
   document.body.append(bar);
   /* « Pas motivé ? » partout : dans la barre sur ordi, en pastille au-dessus de la barre sur téléphone ; l'accueil a déjà le sien */
   const ep=document.createElement('button');ep.id='dkel';ep.type='button';ep.onclick=()=>window.REVELAN?.open();ep.setAttribute('aria-label','Pas motivé ?');ep.innerHTML=BOLT+'<span>Pas motivé ?</span>';document.body.append(ep);
   bar.addEventListener('click',e=>{
     const a=e.target.closest('[data-a]')?.dataset.a;
     if(a==='theme'){if(!window.REVNUIT?.open(e.target.closest('[data-a]')))REVUI.set({mode:dark()?'clair':'sombre'});return}
+    if(a==='son'){REVSON.open();return}
     if(a==='plus'){more();return}
     if(a==='elan'){window.REVELAN?.open();return}
     if(a==='ver'){$('#revside')?.shadowRoot?.querySelector('.t')?.click();return}
@@ -92,13 +94,13 @@ function buildBar(){
 }
 /* téléphone : le reste de l'appli, dans une feuille */
 function more(){
-  const h=__hub,nj=window.REVNUIT?.ok(),x=[['obj','Objectifs',I.target],['bu','Budget',I.bu],['files','Mes fichiers',I.file],['set','Réglages',I.gear,'et synchro'],...nj?[]:[['theme',dark()?'Mode clair':'Mode sombre',I.sun]],...$('#revside')?[['ver','Version',I.swap,'Alpha '+window.REV_VERSION]]:[]];
+  const h=__hub,nj=window.REVNUIT?.ok(),x=[['obj','Objectifs',I.target],['bu','Budget',I.bu],['files','Mes fichiers',I.file],['son','Musique',NOTE,REVSON.on?'En cours':'D’ambiance'],['set','Réglages',I.gear,'et synchro'],...nj?[]:[['theme',dark()?'Mode clair':'Mode sombre',I.sun]],...$('#revside')?[['ver','Version',I.swap,'Alpha '+window.REV_VERSION]]:[]];
   h.sheet('Plus',`${nj?'<div class="njb"></div>':''}<div class="mts more">${x.map(([k,n,ic,m],i)=>`<button class="mt" data-m="${k}"><span class="av" style="--b:${BGS[i]}">${ic}</span><span>${n}${m?`<small>${m}</small>`:''}</span></button>`).join('')}</div>
    <div class="qa"><button data-m="tx"><span class="ic">${I.plus}</span><span>Ajouter une dépense</span></button><button data-m="ex"><span class="ic">${I.cal}</span><span>Ajouter un contrôle</span></button></div>`,s=>{
     /* le vrai bouton jour / nuit, dans la feuille ; il est libéré quand elle se ferme */
     const nb=s.querySelector('.njb');if(nb){const w=REVNUIT.mount(nb,{h:150});if(w){const t=setInterval(()=>{if(!nb.offsetParent){clearInterval(t);w.free()}},1500)}}
     s.querySelectorAll('.more,.qa').forEach(b=>b.onclick=e=>{const k=e.target.closest('[data-m]')?.dataset.m;if(!k)return;
-      if(k==='tx'){h.txSheet();return}if(k==='ex'){h.examSheet();return}
+      if(k==='tx'){h.txSheet();return}if(k==='ex'){h.examSheet();return}if(k==='son'){REVSON.open();return}
       h.closeSheet();if(k==='theme'){const s=()=>REVUI.set({mode:dark()?'clair':'sombre'});setTimeout(()=>document.startViewTransition&&!RM()?document.startViewTransition(s):s(),230)}else if(k==='ver')$('#revside')?.shadowRoot?.querySelector('.t')?.click();else if(k==='bu')h.go('bu');else open([...NAV,...BOT].find(n=>n[0]===k)[3])})});
 }
 function mark(k,now){
@@ -286,7 +288,7 @@ function sets(){const h=__hub,p=h.efe().p||{};return (window.SETS||[]).map((s,i)
 function homeSkel(){
   return `<div class="hm">
    <header class="hero2 dbn" data-in><div style="min-width:0">${H1([['Un peu '],['chaque jour',1],[', ça paie']])}<div class="ln"><p id="d-hi"></p><a class="dbtn o" id="d-cta"></a></div></div><div class="rt"><div class="days" id="d-days" role="img"></div><span class="dd" id="d-str"></span></div></header>
-   <section class="dc mday" id="m-day" data-in></section><div class="mqk" id="m-qk"></div><div class="mpg" id="m-pg" data-in></div><div class="bnt" id="m-bn"></div><button class="mmore" data-x="mo"></button>
+   <section class="dc mday" id="m-day" data-in></section><section class="dc" id="m-mo" data-in></section><div class="mqk" id="m-qk"></div><div class="mpg" id="m-pg" data-in></div><div class="bnt" id="m-bn"></div><button class="mmore" data-x="mo"></button>
    <div class="r2">
     <section class="dc" data-in><div class="dhead"><h2>Mes espaces</h2></div><div class="mts" id="d-mts"></div></section>
     <section class="dc" data-in><div class="voc"><h2 style="font-size:1rem;font-weight:500"><span id="d-vt"></span> <a id="d-vl" class="dic" aria-label="Voir le planning">${I.up}</a></h2><div class="dbig"><span id="d-vm"></span><small id="d-vs"></small></div><div class="sg" id="d-sg"></div></div></section>
@@ -320,7 +322,7 @@ function pMob(v,o){
   const pg=SP?.progress?.(),tile=(u,ic,b,t,k,n,s,p)=>`<a class="dc pgt" href="${u}"><span class="hd"><span class="av" style="--b:${b}">${ic}</span>${t}</span><span class="nb"><b>${k}</b> / ${n}</span><span class="track"><span class="fillx" data-v="${Math.max(0,Math.min(1,p))}"></span></span><small>${s}</small></a>`;
   html($('#m-pg'),(A?tile('partiels/index.html',I.cal,BGS[1],'Partiels',A.k,A.n+' séances',A.next?(A.next.n?`1er examen dans ${A.next.n} jour${S1(A.next.n)}`:'Examen aujourd\'hui'):'Dernière ligne droite',A.k/A.n):'')
    +(pg?tile('sport/index.html',I.sport,BGS[3],'Sport',Math.round(pg.pts),pg.goalPts+' points',sd?'Séance du jour faite':pg.pts?'Continue, ça monte':'Ta première séance t\'attend',pg.pts/pg.goalPts):''));
-  moTx(v);if(h.timer().run)v.classList.add('tm');
+  moTx(v);window.REVMOIS?.card();if(h.timer().run)v.classList.add('tm');
 }
 const moTx=v=>{const o=v.classList.contains('mo');$$('.mmore',v).forEach(b=>{html(b,(o?'Voir moins':v.id==='dk-home'?MOB()?'Calendrier, statistiques…':'Tout le tableau de bord':'Voir le détail')+I.r);b.setAttribute('aria-expanded',o)})};
 function pHome(v){

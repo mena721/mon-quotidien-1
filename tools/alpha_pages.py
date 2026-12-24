@@ -26,6 +26,7 @@ def build(build_id):
             s = s.replace('(bêta)', '(alpha)').replace('Révisions β', 'Révisions α').replace('</span> bêta</p>', '</span> alpha</p>')
             if r.as_posix() == 'index.html':
                 s = swap(s, "'dk-spl'", "'dk-spl-a'")
+                s = swap(s, '<script src="alpha.js"></script>', '<script src="son.js"></script>\n<script src="mois.js"></script>\n<script src="alpha.js"></script>')
             d.write_text(s)
         elif r.name in ('desk.js', 'desk.css', 'theme.js', 'manifest.json', 'sw.js') and len(r.parts) == 1:
             s = f.read_text()
@@ -36,6 +37,14 @@ def build(build_id):
                 s = swap(s, 'dk-spl\'', "dk-spl-a'", 2)
                 s = swap(s, "'dk-pause'", "'dk-alpha'", 2)
                 s = swap(s, "'Bêta '+window.REV_VERSION", "'Alpha '+window.REV_VERSION")
+                # « Mon mois » sur l'accueil, et la musique (menu « Plus » du téléphone, barre de l'ordinateur)
+                s = swap(s, '<div class="mqk" id="m-qk"></div>', '<section class="dc" id="m-mo" data-in></section><div class="mqk" id="m-qk"></div>')
+                s = swap(s, "moTx(v);if(h.timer().run)v.classList.add('tm');", "moTx(v);window.REVMOIS?.card();if(h.timer().run)v.classList.add('tm');")
+                s = swap(s, "['files','Mes fichiers',I.file],['set'", "['files','Mes fichiers',I.file],['son','Musique',NOTE,REVSON.on?'En cours':'D’ambiance'],['set'")
+                s = swap(s, "if(k==='ex'){h.examSheet();return}", "if(k==='ex'){h.examSheet();return}if(k==='son'){REVSON.open();return}")
+                s = swap(s, 'const I={', '''const NOTE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>';\nconst I={''')
+                s = swap(s, '<button class="dki" data-a="theme"', '<button class="dki" data-a="son" aria-label="Musique d’ambiance">${NOTE}<span class="tip">Musique</span></button><button class="dki" data-a="theme"')
+                s = swap(s, "    if(a==='plus'){more();return}", "    if(a==='son'){REVSON.open();return}\n    if(a==='plus'){more();return}")
                 s = swap(s, 'Version bêta, en pause : les bugs ne sont pas corrigés pour le moment.', 'Version alpha : un essai, avec plus d’animations.')
                 s = swap(s, 'Tu es sur la version bêta', 'Tu es sur la version alpha')
                 s = swap(s, 'Elle est en pause : si un bug apparaît, il ne sera pas corrigé pour le moment. En cas de souci, passe sur la version actuelle, tes données suivent.', 'C’est la bêta avec plus d’animations, pour essayer. Touche « Accueil » quand tu y es déjà pour revoir l’écran se construire.')
@@ -54,11 +63,21 @@ def build(build_id):
                 s = s.replace('/* Bêta 3.8', '/* Alpha, sur la base de la bêta 3.8')
                 s = s.replace("'revb-", "'reva-")
                 s = re.sub(r"const C='[^']*'", f"const C='reva-{build_id}'", s, count=1)
-                s = swap(s, '"desk.js",', '"alpha.js", "desk.js", "../beta/cours/map.js", "../beta/cours/data.js",')
+                s = swap(s, '"desk.js",', '"alpha.js", "son.js", "mois.js", "desk.js", "../beta/cours/map.js", "../beta/cours/data.js",')
+                # musiques : cache à part (gardé d'une version à l'autre) ; un lecteur audio demande des morceaux de fichier, on les découpe
+                s = swap(s, "  e.respondWith((async()=>{", "  if(u.pathname.includes('/alpha/son/')){e.respondWith(son(e.request));return}\n  e.respondWith((async()=>{")
+                s += '''
+async function son(q){const c=await caches.open('revson-1'),r=await c.match(q.url),g=q.headers.get('range');
+  if(!r){const n=await fetch(q);if(!g&&n.status===200)await c.put(q.url,n.clone());return n}
+  if(!g)return r;const b=await r.blob(),m=/bytes=(\\d*)-(\\d*)/.exec(g)||[],a=m[1]?+m[1]:Math.max(0,b.size-(+m[2]||0)),z=m[1]&&m[2]?Math.min(+m[2],b.size-1):b.size-1;
+  return new Response(b.slice(a,z+1),{status:206,headers:{'Content-Type':'audio/mp4','Accept-Ranges':'bytes','Content-Range':`bytes ${a}-${z}/${b.size}`,'Content-Length':String(z-a+1)}})}
+'''
             d.write_text(s)
         else:
             shutil.copyfile(f, d)
-    shutil.copyfile(T / 'alpha' / 'alpha.js', A / 'alpha.js'); want.add(pathlib.Path('alpha.js'))
+    (A / 'son').mkdir(parents=True, exist_ok=True)
+    for n in ['alpha.js', 'son.js', 'mois.js'] + ['son/' + f.name for f in sorted((T / 'alpha' / 'son').glob('*.m4a'))]:
+        shutil.copyfile(T / 'alpha' / n, A / n); want.add(pathlib.Path(n))
     j = json.loads(keep) if keep else {'notes': []}
     (A / 'version.json').write_text(json.dumps({'v': VER(), 'build': build_id, 'notes': j['notes']}, ensure_ascii=False, indent=1) + '\n')
     want.add(pathlib.Path('version.json'))

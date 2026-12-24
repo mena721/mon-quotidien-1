@@ -676,7 +676,9 @@ window.REV_VERSIONS={
     "Les écrans se construisent morceau par morceau : la barre, le titre mot par mot, les cartes avec un reflet, puis les lignes",
     "Toucher « Accueil » quand on y est déjà : tout se démonte et se reconstruit",
     "Confettis quand tu coches une séance, et la sélection du calendrier s'étire d'un jour à l'autre",
-    "Quoi de neuf : lisible avec les styles en verre"
+    "Quoi de neuf : lisible avec les styles en verre",
+    "Mon mois : une case par jour pour chaque chose faite, qui s'allument l'une après l'autre ; touche la carte pour la voir en grand",
+    "Musique d'ambiance : Nuit, Aube, Pluie, Vagues, ou une musique de ton appareil"
    ]
   }
  ]

@@ -20,7 +20,8 @@ const inn=(el,d,{x=0,y=0,s=1,t=560,e=SPR}={})=>{an(el,[{opacity:0},{opacity:1}],
 const later=(f,t)=>timers.push(setTimeout(f,t));
 let onEnd=null;
 function stop(){const r=run,f=onEnd;run=[];onEnd=null;busy=false;timers.forEach(clearTimeout);timers=[];r.forEach(a=>{try{a.finish()}catch(e){}});bits.forEach(b=>b.remove());bits=[];f?.()}
-addEventListener('pointerdown',()=>{if(busy)stop()},true);
+let cut=false;
+addEventListener('pointerdown',()=>{if(busy){cut=true;stop();cut=false}},true);
 const vis=e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&r.top<innerHeight+60&&r.bottom>-20?r:null};
 /* le « fantôme » d'une carte : ses vraies formes en gris, et un reflet qui passe */
 const LEAF='h1,h2,b,small,p,.ckb,.sy,.cz,.nb,.track,button,.av,.dbtn,.days>span,canvas';
@@ -54,7 +55,7 @@ function zero(v){const z=$$('[data-v],[data-off]',v);z.forEach(i=>{i.style.trans
 /* construction complète */
 function build(v,fill,withBar){
   stop();R.classList.remove('aboot');const C=cards(v),G=C.map(c=>c.matches('.mt,.gc,.mmore,.bnt,[data-flat]')?null:ghost(c)),RW=C.map(rows);zero(v);busy=true;
-  onEnd=()=>fill(v);if(withBar)bar(0);
+  onEnd=()=>{fill(v);if(cut)window.REVMOIS?.still()};if(withBar)bar(0);{const m=C.findIndex(c=>c.id==='m-mo');window.REVMOIS?.play(m<0?600:(withBar?190:40)+Math.min(m,9)*85+560)}
   const T0=withBar?190:40;let end=0;
   C.forEach((c,i)=>{
     const d=T0+Math.min(i,9)*85,g=G[i],hero=c.matches('.hero2'),hold=g?hero?250:430:60;
