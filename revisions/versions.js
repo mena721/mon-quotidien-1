@@ -338,6 +338,14 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.22",
+   "d": "2026-12-24",
+   "n": [
+    "Accueil simple : seulement ta journée, le reste est derrière un bouton en bas",
+    "Partiels : la version courte est choisie par défaut chaque jour"
+   ]
+  },
+  {
    "v": "3.21",
    "d": "2026-12-24",
    "n": [

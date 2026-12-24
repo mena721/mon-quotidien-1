@@ -1,7 +1,17 @@
 {
- "v": "3.21",
- "build": "20261224000600",
+ "v": "3.22",
+ "build": "20261224001403",
  "notes": [
+  {
+   "b": "20261224001403",
+   "v": "3.22",
+   "t": "Accueil simple : seulement ta journée, le reste est derrière un bouton en bas"
+  },
+  {
+   "b": "20261224001403",
+   "v": "3.22",
+   "t": "Partiels : la version courte est choisie par défaut chaque jour"
+  },
   {
    "b": "20261224000600",
    "v": "3.21",
