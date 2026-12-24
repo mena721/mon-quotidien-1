@@ -345,6 +345,14 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.27",
+   "d": "2026-12-24",
+   "n": [
+    "Cours condensés : 24 chapitres avec l'essentiel, le détail, les pièges et ce qui tombe à l'examen, à ouvrir depuis chaque tâche ou depuis Cours",
+    "Tes PDF de cours peuvent s'ouvrir depuis le bon chapitre, ils restent sur ton appareil"
+   ]
+  },
+  {
    "v": "3.26",
    "d": "2026-12-24",
    "n": [

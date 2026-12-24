@@ -18,6 +18,7 @@
 <script src="../sync.js" defer></script>
 <link rel="stylesheet" href="../../lib/katex/katex.min.css">
 <script src="../../lib/katex/katex.min.js"></script>
+<script src="../cours/map.js"></script>
 <script src="../../partiels/data.js"></script>
 <script src="../../partiels/plan.js"></script>
 <script src="../../partiels/exos.js"></script>
@@ -301,7 +302,7 @@ function item(x,withDate){
   const c=x.exam?COL[x.s.id]:(COL[x.sid]||'var(--gold)');
   if(x.exam)return `<div class="it exam" style="--c:${c}"><span class="ex">!</span><div><span class="s">${esc(x.s.n)}</span><span class="h">${esc(x.label)}</span><p>${esc(x.t)}</p></div></div>`;
   const ok=done(x);
-  return `<label class="it${ok?' done':''}" style="--c:${c}"><input type="checkbox" data-k="${x.k}"${ok?' checked':''}><div><span class="s">${esc(SN(x.sid))}</span><span class="h">${withDate?esc(fd(x.date,{weekday:'short',day:'numeric',month:'short'}))+' · ':''}${P2.hm(x.min)}${x.short?'':' · version normale'}</span>${x.ex?'<span class="xo">exo</span>':''}<p>${esc(x.t)}</p>${cdn(x)}${x.moved?`<span class="mvd">↪ reportée du ${esc(fd(x.d0,{weekday:'short',day:'numeric',month:'short'}))}</span>`:''}<span class="acts">${!ok?`<button class="co" data-px="chrono" data-id="${x.id}">▶ Chrono${TM(x)}</button>`:TM(x)?`<span class="co" style="color:var(--mute)">⏱${TM(x)}</span>`:''}${P2.MAT[x.sid]&&M_OK(x.sid)?`<a class="co" href="../matieres/?s=${P2.MAT[x.sid]}">Ouvrir le cours →</a>`:''}</span></div></label>${exo(x,ok,c)}`}
+  return `<label class="it${ok?' done':''}" style="--c:${c}"><input type="checkbox" data-k="${x.k}"${ok?' checked':''}><div><span class="s">${esc(SN(x.sid))}</span><span class="h">${withDate?esc(fd(x.date,{weekday:'short',day:'numeric',month:'short'}))+' · ':''}${P2.hm(x.min)}${x.short?'':' · version normale'}</span>${x.ex?'<span class="xo">exo</span>':''}<p>${esc(x.t)}</p>${cdn(x)}${x.moved?`<span class="mvd">↪ reportée du ${esc(fd(x.d0,{weekday:'short',day:'numeric',month:'short'}))}</span>`:''}<span class="acts">${!ok?`<button class="co" data-px="chrono" data-id="${x.id}">▶ Chrono${TM(x)}</button>`:TM(x)?`<span class="co" style="color:var(--mute)">⏱${TM(x)}</span>`:''}${window.COURST?.[x.id]?`<a class="co" href="../cours/index.html#t-${x.id}">Relire le cours →</a>`:''}</span></div></label>${exo(x,ok,c)}`}
 function TM(x){const s=ST.k['tm:'+x.id]?.v?.s;return s?' · '+Math.max(1,Math.round(s/60))+' min faites':''}
 
 /* bascule Normale / Courte d'une journée */

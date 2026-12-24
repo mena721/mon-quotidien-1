@@ -70,7 +70,13 @@ def build():
             s = swap(s, "  $('#tl').innerHTML=h}", "  if(more>0)h+='<button class=\"mall\" id=\"mall\">Voir tout le planning</button>';\n  $('#tl').innerHTML=h;if(more>0)$('#mall').onclick=()=>{ALLD=true;const y=scrollY;plan();scrollTo(0,y)}}")
         if page == 'partiels/jour.html':
             s = lazy_jour(s)
+            # cours condensé de chaque séance (beta/cours)
+            s = swap(s, '<script src="../../partiels/data.js"></script>', '<script src="../cours/map.js"></script>\n<script src="../../partiels/data.js"></script>')
+            s = swap(s, '<p class="src">${s.src}</p>', '<p class="src">${s.src}</p>${window.COURST?.[s.id]?`<a class="czl" href="../cours/index.html#t-${s.id}"><span>Relire le cours<small>L’essentiel, en version condensée</small></span>→</a>`:\'\'}')
         if page == 'partiels/index.html':
+            # « Ouvrir le cours » de chaque séance : la version condensée du bon chapitre
+            s = swap(s, '<script src="../../partiels/data.js"></script>', '<script src="../cours/map.js"></script>\n<script src="../../partiels/data.js"></script>')
+            s = swap(s, "${P2.MAT[x.sid]&&M_OK(x.sid)?`<a class=\"co\" href=\"../matieres/?s=${P2.MAT[x.sid]}\">Ouvrir le cours →</a>`:''}", "${window.COURST?.[x.id]?`<a class=\"co\" href=\"../cours/index.html#t-${x.id}\">Relire le cours →</a>`:''}")
             s = swap(s, "hero();\nconst st0=", "/* bêta : la coquille change la matière demandée sans recharger */\naddEventListener('hashchange',()=>{const h=location.hash.slice(1);if(subj(h)){cur=h;$('#q').value='';tab('form')}});\nhero();\nconst st0=")
         if page == 'sport/index.html':
             # la carte choisie est amenée à l'écran sans faire défiler toute la page
@@ -103,7 +109,7 @@ def files():
     off = ['side.js', 'histo.js', 'elan.js', 'halo.css', 'versions.js']
     for d in ('matieres', 'partiels', 'sport', 'objectifs', 'lib'):
         off += [f.relative_to(R).as_posix() for f in sorted((R / d).rglob('*')) if f.is_file() and f.suffix != '.html' and 'src' not in f.parts and f.suffix in ('.js', '.css', '.woff2', '.webp', '.glb')]
-    dirs = ['./'] + [d + '/' for d in ('anglais', 'matieres', 'partiels', 'sport', 'objectifs')]
+    dirs = ['./'] + [d + '/' for d in ('anglais', 'cours', 'matieres', 'partiels', 'sport', 'objectifs')]
     return dirs + own + ['../' + f for f in off]
 def worker(build_id):
     p = B / 'sw.js'

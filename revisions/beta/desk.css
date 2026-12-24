@@ -520,3 +520,9 @@ html.mob.sub-page body{padding-bottom:calc(var(--lift) + 3.2rem)!important}
 .dk .bnt.ok{background:none;padding:0;justify-content:center;font-size:.82rem;color:var(--mute);text-align:center}.dk .bnt.ok button{text-decoration:underline;text-underline-offset:.15em;color:inherit;font:inherit;border:0;background:none;padding:.5rem .2rem;cursor:pointer}
 .mob .dk .bnt{grid-column:1/-1;order:1}.mob .dk .bnt:not(.ok){display:block}.mob .dk .bnt .bb{margin-top:.8rem}.mob .dk .bnt .bb button{flex:1;padding:0 .5rem}.mob #dk-home .bnt.ok{order:11}
 html:not(.mob) #dk-home:not(.mo) .bnt{grid-area:4/1/5/-1}html:not(.mob) #dk-home:not(.mo) .bnt.ok{grid-area:6/1/7/-1;align-self:start}html:not(.mob) #dk-home.mo .bnt{order:9}
+/* 3.27 : cours condensés */
+.dk .mday .se .cz{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0 1rem;border-radius:9rem;font-size:.86rem;font-weight:600;white-space:nowrap;color:var(--ink);background:light-dark(rgb(0 0 0/.055),rgb(255 255 255/.09))}
+.dk .mday .se:has(.cz){grid-template-columns:auto 1fr auto auto}
+.dk .mday .se:has(.cz) .cz{opacity:1}html:not(.mob) .dk .mday .se .cz:hover{color:var(--acc)}
+.czl{display:flex;align-items:center;gap:12px;min-height:54px;margin:0 0 12px;padding:10px 16px;border-radius:16px;background:color-mix(in srgb,var(--c) 13%,var(--card));color:inherit;text-decoration:none;font-weight:650;line-height:1.3}.czl span{flex:1}.czl small{display:block;font-weight:500;font-size:14px;color:var(--mute)}
+.mob .dk .mday .se:has(.cz){grid-template-columns:auto 1fr auto}.mob .dk .mday .se:has(.cz) .sy{display:none}

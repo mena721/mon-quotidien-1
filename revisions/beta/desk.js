@@ -106,7 +106,7 @@ function mark(k,now){
 /* ================= cadres : les autres pages, gardées ouvertes ================= */
 const FR=new Map();let fcur=null,want=null,ftok=0,box=null,lastIn=0;
 const keyOf=x=>x.pathname.replace(/\/$/,'/index.html')+x.search,rel=x=>x.pathname.slice(new URL(BASE).pathname.length)+x.search+x.hash;
-const nOf=x=>{const p=rel(x);return p.startsWith('partiels')?'part':p.startsWith('sport')?'sport':p.startsWith('objectifs')?'obj':p.startsWith('matieres')?'co':p.startsWith('anglais')?'co':x.hash==='#fichiers'?'files':'set'};
+const nOf=x=>{const p=rel(x);return p.startsWith('partiels')?'part':p.startsWith('sport')?'sport':p.startsWith('objectifs')?'obj':/^(matieres|cours)/.test(p)?'co':p.startsWith('anglais')?'co':x.hash==='#fichiers'?'files':'set'};
 function frame(url){
   const x=new URL(url,BASE),k=keyOf(x);let f=FR.get(k);if(f)return f;
   if(!box){box=document.createElement('div');box.id='dkfr';document.body.append(box)}
@@ -114,7 +114,7 @@ function frame(url){
   f={e,k,hash:x.hash,ready:false};f.ok=new Promise(r=>e.addEventListener('load',()=>{f.ready=true;try{f.e.contentDocument.documentElement.style.setProperty('--sab',sab()+'px')}catch(e){}r();if(fcur===f)f.e.contentWindow.REVVIS?.(true)}));
   FR.set(k,f);box.append(e);
   /* on garde au plus 8 pages ouvertes : la plus ancienne fiche de matière est refermée */
-  if(FR.size>(MOB()?6:8)){const o=[...FR.values()].find(o=>o!==f&&o!==fcur&&o!==want&&/matieres|jour/.test(o.k));if(o){o.e.remove();FR.delete(o.k)}}
+  if(FR.size>(MOB()?6:8)){const o=[...FR.values()].find(o=>o!==f&&o!==fcur&&o!==want&&/matieres|jour|cours\//.test(o.k));if(o){o.e.remove();FR.delete(o.k)}}
   return f}
 async function open(url,o={}){
   const x=new URL(url,BASE);
@@ -257,7 +257,7 @@ function pre(k){const v=view(k);if(v.firstElementChild)return;PAINT[k](v);adopt(
 /* téléphone : le sens du mouvement. Onglets : de gauche à droite comme dans la barre ; une page ouverte depuis une liste arrive par la droite, et repart par là */
 const EZ='cubic-bezier(.22,.9,.24,1)',TI=['home','co','part','sport','ma'],ix=k=>{const i=TI.indexOf(k);return i<0?5:i};
 let pos={i:0,d:0},mv=0,ua=false;
-const at=k=>({i:ix(k==='en'?'co':k),d:k==='en'?1:0}),atU=x=>({i:ix(nOf(x)),d:/^(matieres|anglais|partiels\/jour)/.test(rel(x))?(rel(x).startsWith('anglais')?2:1):0});
+const at=k=>({i:ix(k==='en'?'co':k),d:k==='en'?1:0}),atU=x=>({i:ix(nOf(x)),d:/^(matieres|cours|anglais|partiels\/jour)/.test(rel(x))?(rel(x).startsWith('anglais')?2:1):0});
 const trip=n=>{const o=pos;pos=n;return !MOB()||ua?0:n.d>o.d?'push':n.d<o.d?'pop':Math.sign(n.i-o.i)};
 /* change d'écran : immédiat */
 let shown=null;
@@ -295,8 +295,8 @@ function homeSkel(){
 const S1=n=>n>1?'s':'';
 /* accueil du téléphone : ce qu'il y a à faire, à cocher ; quatre raccourcis ; le reste derrière « Voir plus » */
 function pMob(v,o){
-  const h=__hub,{A,td,lf,sd,sn,SP,os,n,me}=o,row=(ck,on,u,t,s,x='',sy='',col='')=>`<div class="se${on?' ok':''}">${ck?`<button class="ckb" ${ck} aria-pressed="${on}" aria-label="Fait : ${E(t)}">${I.check}</button>`:`<span class="ckb i${on?' on':''}">${x}</span>`}<a href="${u}"><b>${E(t)}</b><small>${E(s)}</small></a>${sy?`<a class="sy" href="${u}" tabindex="-1" aria-hidden="true" style="--c:${col}">${sy}</a>`:''}</div>`;
-  const l=td.map(x=>row(`data-ck="${x.id}"`,x.ok,A.url(A.t),h.sname(x.sid)+' · '+PLAN2.hm(x.min)+(x.ex?' · exo':''),x.t,'',E(PIC[x.sid]||'◆'),PCOL[x.sid]||'#7a3592'));
+  const h=__hub,{A,td,lf,sd,sn,SP,os,n,me}=o,row=(ck,on,u,t,s,x='',sy='',col='',cz='')=>`<div class="se${on?' ok':''}">${ck?`<button class="ckb" ${ck} aria-pressed="${on}" aria-label="Fait : ${E(t)}">${I.check}</button>`:`<span class="ckb i${on?' on':''}">${x}</span>`}<a href="${u}"><b>${E(t)}</b><small>${E(s)}</small></a>${cz?`<a class="cz" href="cours/index.html#t-${cz}" aria-label="Cours condensé : ${E(t)}">Cours</a>`:''}${sy?`<a class="sy" href="${u}" tabindex="-1" aria-hidden="true" style="--c:${col}">${sy}</a>`:''}</div>`;
+  const l=td.map(x=>row(`data-ck="${x.id}"`,x.ok,A.url(A.t),h.sname(x.sid)+' · '+PLAN2.hm(x.min)+(x.ex?' · exo':''),x.t,'',E(PIC[x.sid]||'◆'),PCOL[x.sid]||'#7a3592',window.COURST?.[x.id]&&!x.ok?x.id:''));
   if(SP?.KINDS[sn?.kind]||sd)l.push(row('',sd,'sport/index.html',sd?'Sport : fait':'Sport · '+Math.round(SP.total(sn.kind)/60)+' min',sd?'Bravo':SP.KINDS[sn.kind].n,sd?I.check:I.sport,SP.KINDS[sn?.kind]?`<img src="../sport/img/${SP.KINDS[sn.kind].ex[0]}.webp" alt="" decoding="async">`:'','#ff9a6b'));
   if(os?.n)l.push(row('',os.k===os.n,'objectifs/index.html',`Objectifs · ${os.k} / ${os.n}`,os.k===os.n?'Tout est fait':'Touche pour les cocher',os.k===os.n?I.check:I.target));
   html($('#m-day'),`<div class="dhead"><h2>Aujourd'hui</h2>${td.length?`<span class="chipg">${td.length-lf.length} / ${td.length}</span>`:''}</div><div class="nl2">${l.join('')||'<p class="dsub">Rien de prévu, profite.</p>'}</div><div class="ml2">${A?.late.length?`<a class="mlt" href="partiels/index.html">${A.late.length>9?'Séances':A.late.length} à rattraper</a>`:''}<button class="mlt el" data-x="elan">Pas motivé ?</button></div>`);
@@ -395,7 +395,7 @@ function pNotes(sw){
 const PCOL={methodes:'#2f6df0',fourier:'#8f3fd0',bdd:'#c97a00',python:'#23864a',structures:'#c22439',optimisation:'#0f7f91',marches:'#8f7316',eco:'#1d7d50',all:'#7a3592'},PIC={methodes:'y′',fourier:'ℱ',bdd:'BDD',python:'Py',structures:'Δ',optimisation:'∇',marches:'€',eco:'♻',all:'↪'};
 function pCo(v){
   const h=__hub,A=h.acad(),su=h.subjects(),nf=su.reduce((a,x)=>a+x.nf,0),nc=su.reduce((a,x)=>a+x.p.n,0);
-  if(!$('.ph',v))v.innerHTML=`<div class="ph"><div>${H1([['Mes '],['cours',1]])}<p id="c-s"></p></div><div class="ac"><a class="dbtn s" href="partiels/index.html#methodes">${I.pen}Formulaire</a><a class="dbtn k" href="partiels/index.html">${I.cal}Planning des partiels</a></div></div>
+  if(!$('.ph',v))v.innerHTML=`<div class="ph"><div>${H1([['Mes '],['cours',1]])}<p id="c-s"></p></div><div class="ac"><a class="dbtn s" href="partiels/index.html#methodes">${I.pen}Formulaire</a><a class="dbtn s" href="partiels/index.html">${I.cal}Planning</a><a class="dbtn k" href="cours/index.html#tous">${I.book}Cours condensés</a></div></div>
    <div class="eng co"><div class="gd" id="c-g"></div><div class="col2 cw2"><section class="dc" data-in data-flat id="c-dc"><div class="dhead"><h2 id="c-dt"></h2><span class="chipg" id="c-dn"></span></div><div class="nl2" id="c-d"></div></section><section class="dc" data-in data-flat id="c-ec"><h2>Examens</h2><div class="clx" id="c-e"></div></section></div></div>`;
   $('#c-s').textContent=`${nf} fiches, ${nc} cartes`+(A?`, ${A.n} séances planifiées`:'')+(A?.next?`. Premier partiel dans ${A.next.n} jour${S1(A.next.n)}.`:'.');
   html($('#c-g'),su.map(x=>`<a class="gc" data-in data-flat href="${x.url}"><span class="im" style="--b:linear-gradient(150deg,color-mix(in srgb,${x.c} 34%,#fff),color-mix(in srgb,${x.c} 62%,#fff))"><span class="sq">${E(x.ic)}</span>${x.j!=null&&x.j>=0?`<span class="tag">${x.j?'J-'+x.j:'Aujourd\'hui'}</span>`:''}</span><b>${E(x.n)}</b><span class="ft">${E(h.sTxt(x))}${x.tot?`<br>${x.k} / ${x.tot} séances de révision`:''}<span class="track"><span class="fillx" data-v="${x.tot?x.k/x.tot:x.p.pct/100}"></span></span></span></a>`).join('')
