@@ -1,7 +1,12 @@
 {
- "v": "3.36",
- "build": "20261224195212",
+ "v": "3.37",
+ "build": "20261224195852",
  "notes": [
+  {
+   "b": "20261224195852",
+   "v": "3.37",
+   "t": "Bouton jour / nuit : plus d'arrêt sur l'éclipse, le bouton et la page changent ensemble d'un seul geste"
+  },
   {
    "b": "20261224195212",
    "v": "3.36",
@@ -196,11 +201,6 @@
    "b": "20261222200213",
    "v": "3.16",
    "t": "Minuteur : une vague bouge pendant le travail et se calme en pause"
-  },
-  {
-   "b": "20261222200213",
-   "v": "3.16",
-   "t": "Dernière séance du jour cochée : l'écran « Fini ! »"
   }
  ]
 }

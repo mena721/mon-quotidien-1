@@ -119,7 +119,7 @@ void main(){vec2 q=v*S;float N=U.x;vec3 c=bg(q,0.);
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 /* une surface : track = largeur de la capsule en pixels CSS */
 function gl(cv){
-  const g=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!g)return null;
+  const g=cv.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});if(!g)return null;
   const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(o));return o};
   const pr=f=>{const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,V));g.attachShader(p,sh(g.FRAGMENT_SHADER,f));g.bindAttribLocation(p,0,'p');g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));const u={};return{p,u:n=>u[n]??=g.getUniformLocation(p,n)}};
   const A=pr(BG),B=pr(FG);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
@@ -137,7 +137,7 @@ function gl(cv){
     free(){g.getExtension('WEBGL_lose_context')?.loseContext()}}}
 
 const st=document.createElement('style');st.textContent=`.nuit{position:relative;display:block;width:100%;overflow:hidden;border:0;padding:0;margin:0;background:#b9aea7;border-radius:22px;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;isolation:isolate}
-.nuit.n{background:#171413}.nuit canvas{display:block;width:100%;height:100%;pointer-events:none}.nuit:focus-visible{outline:2px solid var(--accent,#2f8f6b);outline-offset:3px}
+.nuit.n{background:#171413}html.njt::view-transition,html.njf::view-transition{pointer-events:none}html:is(.njt,.njf)::view-transition-old(root){animation:none!important;opacity:1;mix-blend-mode:normal}html:is(.njt,.njf)::view-transition-new(root){animation:njin .82s cubic-bezier(.35,.1,.3,1) both!important;mix-blend-mode:normal}html.njf::view-transition-new(root){animation-duration:.3s!important}html.njt::view-transition-group(njb){animation:none!important;z-index:2}html.njt::view-transition-old(njb){display:none!important}html.njt::view-transition-new(njb){animation:none!important;opacity:1;mix-blend-mode:normal}@keyframes njin{from{opacity:0}}.nuit canvas{display:block;width:100%;height:100%;pointer-events:none}.nuit:focus-visible{outline:2px solid var(--accent,#2f8f6b);outline-offset:3px}
 #dknj{position:fixed;z-index:900;width:340px;border-radius:26px;box-shadow:0 18px 50px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.14);transform-origin:0 100%;transition:opacity .2s,transform .32s cubic-bezier(.2,.9,.3,1.1)}#dknj .nuit{border-radius:26px;height:190px}#dknj.of{opacity:0;transform:translateX(-10px) scale(.94);pointer-events:none}
 @media(prefers-reduced-motion:reduce){#dknj{transition:none}}`;document.head.append(st);
 const R=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)'),dark=()=>R.dataset.theme?R.dataset.theme==='dark':mq.matches;
@@ -152,36 +152,41 @@ function mount(box,o={}){
   const track=()=>Math.min(b.clientWidth*.80,(b.clientHeight-44)*2.332,o.max||420);
   const lab=()=>{b.setAttribute('aria-checked',to===1);b.classList.toggle('n',s>.4)},draw=()=>{g?.draw(s,sq);lab()};
   const init=()=>{if(off)return;try{g??=gl(cv)}catch(e){console.warn('jour/nuit',e.message)}g?.tint(teinte());if(g?.size(track()))draw()};
-  /* 3.36 : comme une vraie éclipse, l'écran s'assombrit avec le soleil. Le changement de couleurs (long : toutes les pages sont recalculées) se fait
-     dans le noir, l'animation l'attend, puis tout réapparaît avec la lune. Rien ne se fige ni ne saute à l'image. */
-  let veil=null,hold=false;const TW=(()=>{try{return window.REVFRAME?parent:window}catch(e){return window}})();
-  const mkv=()=>{if(veil||REVUI.reduced())return;veil=TW.document.createElement('div');const q=b.getBoundingClientRect(),w=q.width,h=q.height,r=Math.min(parseFloat(getComputedStyle(b).borderTopLeftRadius)||22,h/2);let x=q.left+200,y=q.top+200;if(TW!==window&&window.frameElement){const f=frameElement.getBoundingClientRect();x+=f.left;y+=f.top}
-    const W=TW.innerWidth+400,H=TW.innerHeight+400;veil.className='njv';veil.style.cssText='position:fixed;inset:-200px;z-index:2147483000;pointer-events:none;background:#050404;opacity:0;will-change:opacity';
+  /* 3.37 : le bouton et la page changent ensemble, d'un seul geste et sans arrêt. Au toucher, les nouvelles couleurs sont calculées tout de suite (les pages cachées
+     attendent), puis la page se fond de l'ancien au nouveau mode pendant que le bouton glisse, vivant, par-dessus. Quand on fait glisser le bouton au doigt,
+     la page s'assombrit ou s'éclaircit avec lui, et le changement se fait une fois qu'il est posé. */
+  let veil=null,was=false;const TW=(()=>{try{return window.REVFRAME?parent:window}catch(e){return window}})();
+  const mkv=()=>{if(veil||REVUI.reduced())return;was=dark();veil=TW.document.createElement('div');const q=b.getBoundingClientRect(),w=q.width,h=q.height,r=Math.min(parseFloat(getComputedStyle(b).borderTopLeftRadius)||22,h/2);let x=q.left+200,y=q.top+200;if(TW!==window&&window.frameElement){const f=frameElement.getBoundingClientRect();x+=f.left;y+=f.top}
+    const W=TW.innerWidth+400,H=TW.innerHeight+400;veil.className='njv';veil.style.cssText=`position:fixed;inset:-200px;z-index:2147483000;pointer-events:none;background:${was?'#efe9e4':'#050404'};opacity:0;will-change:opacity`;
     veil.style.clipPath=`path(evenodd,"M0 0H${W}V${H}H0ZM${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z")`;TW.document.body.append(veil)};
-  const rmv=()=>{veil?.remove();veil=null},sha=()=>{if(veil)veil.style.opacity=hold?1:ss(.10,.44,s)*(1-ss(.58,.92,s))};
-  const turn=n=>{hold=true;const done=()=>{hold=false;last=0;run()};requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      if(off)return;REVUI.set({mode:n?'sombre':'clair'});
-      try{TW.REVUI?.apply();for(const f of TW.document.querySelectorAll('iframe'))try{if(f.contentWindow!==window)f.contentWindow.REVUI?.apply()}catch(e){}}catch(e){}
-      o.change?.(n);requestAnimationFrame(()=>setTimeout(()=>requestAnimationFrame(done),30))}))};
-  const app=()=>{if(hold||!(mine||drag))return;const n=drag?s>.51:to===1;if(dark()===n)return;if(REVUI.reduced()){REVUI.set({mode:n?'sombre':'clair'});o.change?.(n)}else if(drag||(n?s>=.51:s<=.51))turn(n)};
-  /* vitesse : départ et arrivée doux, ralenti sur l'éclipse */
-  const sp=()=>{const e=Math.min(1,Math.min(s,1-s)/.17);return 1.45*(.12+.88*Math.sqrt(e))*(1-.80*Math.exp(-(((s-.51)/.05)**2)))};
-  function step(t){raf=0;const dt=Math.max(.001,Math.min(.12,(t-last)/1000||.008));last=t;if(!drag&&!hold){const s0=s;/* petits pas : même sur un appareil lent, l'éclipse n'est jamais sautée */for(let k=Math.ceil(dt/.004),h=dt/k;k>0&&s!==to;k--){const d=to-s,v=sp()*h;s=Math.abs(d)<=v?to:s+Math.sign(d)*v}
-      /* arrêt au milieu, le temps de changer les couleurs */if(mine&&dark()!==(to===1)&&(s0-.51)*(s-.51)<=0)s=.51}
-    sq+=((drag||s!==to?1:0)-sq)*Math.min(1,dt*10);if(s===to&&!drag&&sq<.02)sq=0;app();draw();sha();if(hold)return;if(drag||s!==to||sq)run();else{mine=false;rmv();o.done?.()}}
-  const run=()=>{if(!raf&&!off&&!hold){if(!last||performance.now()-last>60)last=performance.now();raf=requestAnimationFrame(step)}};
-  function go(n,u=true){to=n?1:0;if(u)mine=true;if(REVUI.reduced()){s=to;sq=0;app();mine=false;draw();o.done?.();return}if(u)mkv();run()}
+  const rmv=()=>{veil?.remove();veil=null},sha=()=>{if(veil)veil.style.opacity=(was?.34:.42)*ss(.12,.92,was?1-s:s)};
+  const all=n=>{REVUI.set({mode:n?'sombre':'clair'});try{TW.REVUI?.apply();for(const f of TW.document.querySelectorAll('iframe'))try{if(f.contentWindow!==window&&getComputedStyle(f).visibility!=='hidden')f.contentWindow.REVUI?.apply()}catch(e){}}catch(e){}o.change?.(n)};
+  /* pendant le fondu le navigateur ne trouve plus le bouton sous le doigt : on se fie à l'endroit touché */
+  const hit=e=>{const q=b.getBoundingClientRect();if(b.contains(e.target)||e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)return;e.preventDefault();e.stopPropagation();go(to!==1)};
+  let vt=null;const flow=n=>{const D=document;b.style.viewTransitionName='njb';R.classList.add('njt');let k=false;const st=()=>{if(k||off)return;k=true;last=0;run()};
+    const v=vt=D.startViewTransition(()=>all(n));addEventListener('click',hit,true);v.ready.then(st,st);setTimeout(st,700);v.finished.catch(()=>{}).then(()=>{if(vt===v){vt=null;removeEventListener('click',hit,true);b.style.viewTransitionName='';R.classList.remove('njt')}})};
+  /* bouton posé : on applique */
+  const land=()=>{const n=to===1,m=mine;mine=false;if(!m||dark()===n){rmv();return}
+    const D=TW.document,f=()=>{all(n);rmv()};if(REVUI.reduced()){f();return}
+    if(D.startViewTransition){D.documentElement.classList.add('njf');const v=D.startViewTransition(f);v.ready.catch(()=>{});v.finished.catch(()=>{}).then(()=>D.documentElement.classList.remove('njf'))}
+    else{all(n);const w=veil;veil=null;w?.animate([{opacity:w.style.opacity},{opacity:0}],{duration:300,easing:'ease-out',fill:'forwards'}).finished.then(()=>w.remove())}};
+  /* vitesse : départ et arrivée doux, d'un seul geste */
+  const sp=()=>{const e=Math.min(1,Math.min(s,1-s)/.17);return 1.3*(.12+.88*Math.sqrt(e))};
+  function step(t){raf=0;const dt=Math.max(.001,Math.min(.12,(t-last)/1000||.008));last=t;if(!drag){/* petits pas : même sur un appareil lent, l'éclipse n'est jamais sautée */for(let k=Math.ceil(dt/.004),h=dt/k;k>0&&s!==to;k--){const d=to-s,v=sp()*h;s=Math.abs(d)<=v?to:s+Math.sign(d)*v}}
+    sq+=((drag||Math.abs(to-s)>.22?1:0)-sq)*Math.min(1,dt*13);if(s===to&&!drag&&sq<.04)sq=0;draw();sha();if(drag||s!==to||sq)run();else{land();o.done?.()}}
+  const run=()=>{if(!raf&&!off){if(!last||performance.now()-last>60)last=performance.now();raf=requestAnimationFrame(step)}};
+  function go(n,u=true,dr=false){to=n?1:0;if(u)mine=true;if(REVUI.reduced()){s=to;sq=0;land();draw();o.done?.();return}if(u&&!dr&&dark()!==n&&document.startViewTransition){mine=false;rmv();flow(n);return}if(u&&dark()!==n)mkv();run()}
   b.addEventListener('pointerdown',e=>{if(e.button)return;drag={x:e.clientX,s,m:false};b._d=true});
   b.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(!drag.m){if(Math.abs(dx)<7)return;drag.m=true;mkv();try{b.setPointerCapture(e.pointerId)}catch(x){}}s=cl(drag.s+dx/(track()/2.332*1.09));to=s>.5?1:0;run()});
-  const up=e=>{if(!drag)return;const m=drag.m;drag=null;if(m){b._s=performance.now();go(s>.5)}};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
+  const up=e=>{if(!drag)return;const m=drag.m;drag=null;if(m){b._s=performance.now();go(s>.5,true,true)}};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
   b.addEventListener('click',e=>{if(b._s&&performance.now()-b._s<300)return;go(to!==1)});
   b.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();go(e.key==='ArrowRight')}});
   for(const n of['touchstart','touchmove'])b.addEventListener(n,e=>{if(n==='touchstart'||drag?.m)e.stopPropagation()},{passive:true});
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();g=null});cv.addEventListener('webglcontextrestored',init);
   /* le mode a été changé ailleurs : le bouton suit */
-  const syn=()=>{if(!drag&&!mine&&!hold&&to!==(dark()?1:0))go(dark(),false)},mo=new MutationObserver(syn);mo.observe(R,{attributes:true,attributeFilter:['data-theme']});mq.addEventListener('change',syn);
+  const syn=()=>{if(!drag&&!mine&&to!==(dark()?1:0))go(dark(),false)},mo=new MutationObserver(syn);mo.observe(R,{attributes:true,attributeFilter:['data-theme']});mq.addEventListener('change',syn);
   const ro=new ResizeObserver(init);ro.observe(b);addEventListener('revlook',init);
-  return{el:b,go,get s(){return s},free(){off=true;cancelAnimationFrame(raf);rmv();ro.disconnect();mo.disconnect();removeEventListener('revlook',init);mq.removeEventListener('change',syn);g?.free();b.remove()}}}
+  return{el:b,go,get s(){return s},free(){off=true;vt?.skipTransition();cancelAnimationFrame(raf);rmv();ro.disconnect();mo.disconnect();removeEventListener('revlook',init);mq.removeEventListener('change',syn);g?.free();b.remove()}}}
 /* ordi : le bouton soleil de la barre ouvre une petite carte qui bascule toute seule ; elle se referme ensuite */
 let pop=null;
 function open(btn){

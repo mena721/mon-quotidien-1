@@ -20,7 +20,7 @@ if(!P)return;
 /* cadre caché : ses animations attendent, tout le temps de calcul va à l'écran visible */
 const raf=window.requestAnimationFrame.bind(window),q=[];let hid=true;
 window.requestAnimationFrame=f=>hid?-q.push(f):raf(f);
-window.REVSHOW=v=>{hid=!v;if(v)for(const f of q.splice(0))raf(f)};
+window.REVHID=()=>hid;window.REVSHOW=v=>{hid=!v;if(v)for(const f of q.splice(0))raf(f)};
 })();
 (function(){
 const PRESETS={
@@ -62,10 +62,13 @@ css.textContent=':root[data-theme=light]{color-scheme:light}:root[data-theme=dar
 document.head.appendChild(css);
 apply();
 /* déjà appliqué (bouton jour / nuit) : on ne recommence pas */
-addEventListener('storage',e=>{if(e.key===KEY&&did!==e.newValue)apply()});
+/* page cachée : elle attend que l'animation de l'écran visible soit finie, ou qu'on l'ouvre */
+let lt=0;const due=()=>{if(lt){clearTimeout(lt);lt=0;apply()}};
+addEventListener('storage',e=>{if(e.key!==KEY||did===e.newValue)return;if(window.REVFRAME&&window.REVHID?.()){clearTimeout(lt);lt=setTimeout(due,1300)}else apply()});
+if(window.REVSHOW){const o=REVSHOW;window.REVSHOW=v=>{if(v)due();o(v)}}
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…), version suivante entière (2.0) pour un gros changement */
-window.REV_VERSION='3.36';window.REV_BUILD='20261224195212';window.REV_BETA=true;
+window.REV_VERSION='3.37';window.REV_BUILD='20261224195852';window.REV_BETA=true;
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
 /* curseurs (cursor.js) : chargés sur ordinateur seulement */

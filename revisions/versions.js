@@ -345,6 +345,13 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.37",
+   "d": "2026-12-24",
+   "n": [
+    "Bouton jour / nuit : plus d'arrêt sur l'éclipse, le bouton et la page changent ensemble d'un seul geste"
+   ]
+  },
+  {
    "v": "3.36",
    "d": "2026-12-24",
    "n": [
