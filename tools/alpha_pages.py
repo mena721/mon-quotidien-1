@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fabrique l'alpha : la dernière bêta, plus la couche d'animations de tools/alpha/alpha.js. Lancé tout seul par ship.py.
 revisions/alpha est entièrement généré : ne rien y modifier à la main."""
-import json, pathlib, re, shutil
+import json, pathlib, re, shutil, subprocess
 T = pathlib.Path(__file__).resolve().parent
 R = T.parent / 'revisions'
 B, A = R / 'beta', R / 'alpha'
@@ -26,7 +26,11 @@ def build(build_id):
             s = s.replace('(bêta)', '(alpha)').replace('Révisions β', 'Révisions α').replace('</span> bêta</p>', '</span> alpha</p>')
             if r.as_posix() == 'index.html':
                 s = swap(s, "'dk-spl'", "'dk-spl-a'")
-                s = swap(s, '<script src="alpha.js"></script>', '<script src="son.js"></script>\n<script src="mois.js"></script>\n<script src="alpha.js"></script>')
+                s = swap(s, '<script src="alpha.js"></script>', '<script src="son.js"></script>\n<script src="mois.js"></script>\n<script src="gadget.js"></script>\n<script src="alpha.js"></script>')
+            if r.as_posix() == 'reglages.html':
+                s = swap(s, '  <h2 id="stockage">Stockage</h2>', '  <div id="wdg" hidden><h2 id="widget">Widget iPhone</h2>\n  <div class="card" id="wd"></div></div>\n\n  <h2 id="stockage">Stockage</h2>')
+                s = swap(s, "/* clé Gemini */", "{const W=window.REVFRAME&&parent.REVWID;if(W){$('#wdg').hidden=false;W.ui($('#wd'))}}\n/* clé Gemini */")
+                s = swap(s, '.fl{display:grid;', '.wdl{margin:12px 0;padding-left:22px;display:grid;gap:14px;line-height:1.45}\n.fl{display:grid;')
             d.write_text(s)
         elif r.name in ('desk.js', 'theme.js', 'manifest.json', 'sw.js') and len(r.parts) == 1:
             s = f.read_text()
@@ -59,7 +63,7 @@ def build(build_id):
                 s = s.replace('/* Bêta 3.8', '/* Alpha, sur la base de la bêta 3.8')
                 s = s.replace("'revb-", "'reva-")
                 s = re.sub(r"const C='[^']*'", f"const C='reva-{build_id}'", s, count=1)
-                s = swap(s, '"desk.js",', '"alpha.js", "son.js", "mois.js", "desk.js", "../beta/cours/map.js", "../beta/cours/data.js",')
+                s = swap(s, '"desk.js",', '"alpha.js", "son.js", "mois.js", "gadget.js", "desk.js", "../beta/cours/map.js", "../beta/cours/data.js",')
                 # musiques : cache à part (gardé d'une version à l'autre) ; un lecteur audio demande des morceaux de fichier, on les découpe
                 s = swap(s, "  e.respondWith((async()=>{", "  if(u.pathname.includes('/alpha/son/')){e.respondWith(son(e.request));return}\n  e.respondWith((async()=>{")
                 s += '''
@@ -72,11 +76,18 @@ async function son(q){const c=await caches.open('revson-1'),r=await c.match(q.ur
         else:
             shutil.copyfile(f, d)
     (A / 'son').mkdir(parents=True, exist_ok=True)
-    for n in ['alpha.js', 'son.js', 'mois.js'] + ['son/' + f.name for f in sorted((T / 'alpha' / 'son').glob('*.m4a'))]:
+    for n in ['alpha.js', 'son.js', 'mois.js', 'gadget.js', 'widget.js'] + ['son/' + f.name for f in sorted((T / 'alpha' / 'son').glob('*.m4a'))]:
         shutil.copyfile(T / 'alpha' / n, A / n); want.add(pathlib.Path(n))
     j = json.loads(keep) if keep else {'notes': []}
     (A / 'version.json').write_text(json.dumps({'v': VER(), 'build': build_id, 'notes': j['notes']}, ensure_ascii=False, indent=1) + '\n')
     want.add(pathlib.Path('version.json'))
+    # widget iPhone : le planning en version courte et les dates des partiels, déjà publics dans plan.js et data.js
+    js = '''const window=global;global.localStorage={getItem:()=>null,setItem(){}};for(const f of ['plan','data'])(0,eval)(require('fs').readFileSync(process.argv[1]+'/'+f+'.js','utf8'));
+const P=window.PLAN2,D=window.PARTIELS,n=s=>(D.S.find(x=>x.id===s)||{}).n||s,days={};for(const d of P.days)days[d.d]={r:d.rest?1:0,l:P.shown({},d.d).map(x=>[n(x.sid),x.t.slice(0,60),x.min,0])};
+const ex=D.S.flatMap(s=>((D.P[s.id]||{}).d||[]).filter(d=>d[4]).map(d=>[d[0],(d[1].split(', ')[1]||'').trim(),s.n])).sort((a,b)=>a[0].localeCompare(b[0])||parseInt(a[1])-parseInt(b[1]));console.log(JSON.stringify({days,ex}))'''
+    out = subprocess.run(['node', '-e', js, str(R / 'partiels')], capture_output=True, text=True, check=True).stdout
+    assert len(json.loads(out)['ex']) > 3
+    (A / 'widget.json').write_text(out); want.add(pathlib.Path('widget.json'))
     for f in list(A.rglob('*')):   # fichiers que la bêta n'a plus
         if f.is_file() and f.relative_to(A) not in want:
             f.unlink()

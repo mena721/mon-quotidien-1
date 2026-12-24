@@ -679,7 +679,8 @@ window.REV_VERSIONS={
     "Quoi de neuf : lisible avec les styles en verre",
     "Mon mois : une case par jour pour chaque chose faite, qui s'allument l'une après l'autre ; touche la carte pour la voir en grand",
     "Musique d'ambiance : Nuit, Aube, Pluie, Vagues, ou une musique de ton appareil",
-    "L'intro avec le logo est de retour à l'ouverture, puis l'accueil se construit"
+    "L'intro avec le logo est de retour à l'ouverture, puis l'accueil se construit",
+    "Widget iPhone : tes séances du jour, le compte à rebours ou les cases du mois sur ton écran d'accueil (Réglages, Widget iPhone)"
    ]
   }
  ]

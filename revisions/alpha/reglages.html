@@ -69,6 +69,7 @@ a{color:var(--hot);font-weight:700}
 .gauge{height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:flex;margin:12px 0 8px}
 .gauge i{display:block;height:100%;transition:width .9s cubic-bezier(.3,.8,.3,1)}
 .lg3{display:grid;gap:6px;font-size:15px;margin-top:8px}.lg3 div{display:flex;justify-content:space-between;gap:10px}.lg3 span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(--c)}
+.wdl{margin:12px 0;padding-left:22px;display:grid;gap:14px;line-height:1.45}
 .fl{display:grid;gap:0;margin-top:10px}
 .fi{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:.5px solid var(--line)}
 .fi .ic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:#8e8e93;text-transform:uppercase}
@@ -119,6 +120,9 @@ a{color:var(--hot);font-weight:700}
   <h2>Effet au clic</h2>
   <div class="cu" id="clic"></div></div>
 
+  <div id="wdg" hidden><h2 id="widget">Widget iPhone</h2>
+  <div class="card" id="wd"></div></div>
+
   <h2 id="stockage">Stockage</h2>
   <div class="card" id="stock"><p class="muted">Calcul en cours…</p></div>
 
@@ -166,6 +170,7 @@ addEventListener('revlook',render);addEventListener('load',render);
 $('#rz').onclick=()=>{U.set({preset:window.REVDK?'menthe':'ocean',mode:'auto',zoom:1,motion:'on',cur:'normal',clic:'non'});render()};
 $('#back').onclick=()=>{if(history.length>1&&document.referrer.startsWith(location.origin))history.back();else location.href='./'};
 
+{const W=window.REVFRAME&&parent.REVWID;if(W){$('#wdg').hidden=false;W.ui($('#wd'))}}
 /* clé Gemini */
 let status='';
 function rIA(){

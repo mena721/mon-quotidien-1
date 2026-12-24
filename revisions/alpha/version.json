@@ -1,7 +1,12 @@
 {
  "v": "0.1",
- "build": "20261224223859",
+ "build": "20261224224338",
  "notes": [
+  {
+   "b": "20261224224338",
+   "v": "0.1",
+   "t": "Widget iPhone : tes séances du jour, le compte à rebours ou les cases du mois sur ton écran d'accueil (Réglages, Widget iPhone)"
+  },
   {
    "b": "20261224223859",
    "v": "0.1",
