@@ -303,7 +303,7 @@ function pMob(v,o){
    +(pg?tile('sport/index.html',I.sport,BGS[3],'Sport',Math.round(pg.pts),pg.goalPts+' points',sd?'Séance du jour faite':pg.pts?'Continue, ça monte':'Ta première séance t\'attend',pg.pts/pg.goalPts):''));
   moTx(v);if(h.timer().run)v.classList.add('tm');
 }
-const moTx=v=>{const o=v.classList.contains('mo');$$('.mmore',v).forEach(b=>{html(b,(o?'Voir moins':v.id==='dk-home'?MOB()?'Calendrier, statistiques, échéances…':'Tout le tableau de bord':'Voir le détail')+I.r);b.setAttribute('aria-expanded',o)})};
+const moTx=v=>{const o=v.classList.contains('mo');$$('.mmore',v).forEach(b=>{html(b,(o?'Voir moins':v.id==='dk-home'?MOB()?'Calendrier, statistiques…':'Tout le tableau de bord':'Voir le détail')+I.r);b.setAttribute('aria-expanded',o)})};
 function pHome(v){
   const full=v.classList.contains('mo');
   const h=__hub,H=h.H(),A=h.acad(),n=h.acts()[h.day()]?.c||0,m=h.monthStats(h.ym()),SP=window.SPORT,O=window.OBJ,os=O?.score(O.today());
@@ -317,7 +317,7 @@ function pHome(v){
   $('#d-str').textContent=k?`${k} jour${k>1?'s':''} de suite`:'Commence ta série';
   const sn=SP?.next(),sd=SP?.logs().some(l=>l.d===h.day()),cn=h.subjects().reduce((a,x)=>a+x.p.due,0);
   /* accueil simple : la journée, et c'est tout ; le tableau de bord complet est derrière le bouton du bas */
-  pMob(v,{A,td,lf,sd,sn,SP,os,n,me});if(!full){pTimer(true);if(!MOB()){pCal();pNotes()}return}
+  pMob(v,{A,td,lf,sd,sn,SP,os,n,me});if(!full){pTimer(true);if(!MOB())pCal();return}
   html($('#d-mts'),[['co','#co','Cours',cn+' cartes à revoir',I.book,0],['','partiels/index.html','Partiels',A?.next?'J-'+A.next.n:A?'En cours':'Terminés',I.cal,A?A.k/A.n:0],['','objectifs/index.html','Objectifs',os?.n?os.k+' / '+os.n+' faits':'À fixer',I.target,os?.pct/100||0],
     ['','sport/index.html','Sport',sd?'Fait aujourd\'hui':SP?.KINDS[sn?.kind]?Math.round(SP.total(sn.kind)/60)+' min':'Repos',I.sport,sd?1:0],['ma','#ma','Calculatrice','et formulaire',I.ma,0],['bu','#bu','Budget',m.budget?h.eur0(m.budget-m.spent):m.spent?h.eur0(m.spent):'À définir',I.bu,m.budget?Math.max(0,1-m.spent/m.budget):0]]
     .map(([g,u,t,s,ic,p],i)=>`<a class="mt" href="${u}"${g?` data-go="${g}"`:''}><span class="av" style="--b:${BGS[i]}">${pring(p)}${ic}</span><span>${t}<small>${s}</small></span></a>`).join(''));

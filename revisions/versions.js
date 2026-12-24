@@ -338,6 +338,13 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.24",
+   "d": "2026-12-24",
+   "n": [
+    "Accueil sur ordi : « Échéances et dépenses » retiré, Partiels et Sport passent à droite, tout tient sur un écran"
+   ]
+  },
+  {
    "v": "3.23",
    "d": "2026-12-24",
    "n": [
