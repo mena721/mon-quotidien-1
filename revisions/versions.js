@@ -685,7 +685,8 @@ window.REV_VERSIONS={
     "Plus fluide quand tu changes de page, surtout avec les styles en verre",
     "L'intro attend que l'appareil soit prêt, et se joue à chaque chargement",
     "Nouvelle intro en verre : le logo déforme le fond, avec des reflets",
-    "Réglages et les matières s'ouvrent plus vite"
+    "Réglages et les matières s'ouvrent plus vite",
+    "Musique dans l'intro : choisis ta vidéo, l'appli s'ouvre quand la musique se calme"
    ]
   }
  ]

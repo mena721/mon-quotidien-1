@@ -1,7 +1,12 @@
 {
  "v": "0.1",
- "build": "20261224230810",
+ "build": "20261224233019",
  "notes": [
+  {
+   "b": "20261224233019",
+   "v": "0.1",
+   "t": "Musique dans l'intro : choisis ta vidéo, l'appli s'ouvre quand la musique se calme"
+  },
   {
    "b": "20261224230810",
    "v": "0.1",

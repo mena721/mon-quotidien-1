@@ -14,7 +14,7 @@ html.aboot body>*,html.desk #revside{visibility:hidden}html.fr.lg .dk{visibility
 html.mvt.mvt.mvt.mvt.mvt.mvt.mvt.mvt :is(.dc,.dbn,.bnt,.gd,.st3,.today,.late,.vs,.day,.hero,.seg,.card,.tg,.dash,.sw button){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .apl{position:absolute;pointer-events:none;border-radius:.9rem;z-index:-1}`;document.head.append(st);
 /* jusqu'au premier écran, rien ne se montre à moitié */
-if(!window.REVFRAME&&R.classList.contains('dk-boot')){R.classList.add('aboot');setTimeout(()=>R.classList.remove('aboot'),4500)}
+if(!window.REVFRAME&&R.classList.contains('dk-boot')){R.classList.add('aboot');const f=()=>document.querySelector('#dkspl.wait')&&performance.now()<20000?setTimeout(f,300):R.classList.remove('aboot');setTimeout(f,4500)}
 function an(el,k,o){if(!el)return null;let a;o={fill:'backwards',easing:SPR,...o};try{a=el.animate(k,o)}catch(e){a=el.animate(k,{...o,easing:OUT})}run.push(a);return a}
 /* entrée d'un morceau. « translate » et « scale » à part : on ne touche pas au « transform » que la page utilise déjà */
 const inn=(el,d,{x=0,y=0,s=1,t=560,e=SPR}={})=>{an(el,[{opacity:0},{opacity:1}],{duration:Math.min(t,260),delay:d,easing:'ease-out'});return an(el,[{translate:`${x}px ${y}px`,scale:String(s)},{translate:'0px 0px',scale:'1'}],{duration:t,delay:d,easing:e})};
@@ -99,11 +99,11 @@ function slide(w,a){const b=w.querySelector('[aria-pressed=true]');if(!b||RM())r
 if(!window.REVFRAME){
   /* intro : tout est préparé derrière, et le logo ne commence à se dessiner que quand l'appareil est disponible et la page visible.
      Sinon, sur un ordinateur occupé, elle défilait sans qu'on la voie. */
-  let pend=null;const intro=(start,pret=()=>true)=>{const t0=performance.now();let a=0,ok=0;const go=()=>{const f=pend;pend=null;f?.();requestAnimationFrame(()=>requestAnimationFrame(start))};
-    const f=x=>{const d=x-a;a=x;ok=pend&&pret()&&d<42?ok+1:0;if(document.hidden)ok=0;ok>=3||!document.hidden&&performance.now()-t0>2600?go():requestAnimationFrame(f)};requestAnimationFrame(f)};
+  let pend=null;const intro=(start,pret=()=>true)=>{let t0=performance.now(),a=0,ok=0;const go=()=>{const f=pend;pend=null;f?.();requestAnimationFrame(()=>requestAnimationFrame(start))};
+    const f=x=>{const d=x-a,w=pret();a=x;if(w===null)t0=performance.now();ok=pend&&w&&d<42?ok+1:0;if(document.hidden)ok=0;ok>=3||!document.hidden&&performance.now()-t0>2600?go():requestAnimationFrame(f)};requestAnimationFrame(f)};
   window.REVA={intro,build,quick,replay,pop,stop,get busy(){return busy},
     /* appelé par desk.js à la place de son entrée habituelle ; « faux » : garder l'habituelle */
-    enter(v,boot,fill,mv,framed){if(RM())return false;if(boot){const f=()=>build(v,fill,true,boot+(MOB()?150:90));if(document.getElementById('dkspl')?.classList.contains('wait')||!window.REVSPL)pend=f;else f();return true}if(mv==='pop'||mv==='push'||framed)return false;quick(v,fill);return true}};
+    enter(v,boot,fill,mv,framed){if(RM())return false;if(boot){const f=()=>build(v,fill,true,(window.REVINTRO?.lead||boot)+(MOB()?150:90));if(document.getElementById('dkspl')?.classList.contains('wait')||!window.REVSPL)pend=f;else f();return true}if(mv==='pop'||mv==='push'||framed)return false;quick(v,fill);return true}};
   document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ck]');if(b){const q=b.getBoundingClientRect(),id=b.dataset.ck;requestAnimationFrame(()=>{if(document.querySelector(`[data-ck="${id}"][aria-pressed=true]`))pop(q.left+q.width/2,q.top+q.height/2)})}
     const d=e.target.closest?.('#d-wks [data-d]');if(d){const w=d.parentElement,o=w.querySelector('[aria-pressed=true]')?.getBoundingClientRect();if(o)requestAnimationFrame(()=>slide(w,o))}},true);
   return}
