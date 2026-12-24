@@ -39,6 +39,7 @@ h2{font-size:19px;margin:28px 0 10px;font-weight:800}
 .sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .sw button{border:2.5px solid transparent;border-radius:18px;padding:0;overflow:hidden;background:var(--soft);text-align:left;transition:transform .15s}
 .sw button:active{transform:scale(.95)}
+#look{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:760px){#look{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sw button[aria-pressed=true]{border-color:var(--ink)}
 .sw i{display:block;height:58px;position:relative}
 .sw i:after{content:"";position:absolute;right:10px;bottom:-12px;width:26px;height:26px;border-radius:50%;background:var(--a);border:3px solid var(--soft)}
@@ -94,9 +95,10 @@ a{color:var(--hot);font-weight:700}
   <div class="card" id="acct"></div>
   <h2>Couleurs</h2>
   <div class="sw" id="sw"></div>
+  <p class="muted" id="swh" hidden>Avec Liquid Glass, la couleur vient du verre. Celle-ci reviendra avec les styles Nouveau et Ancien.</p>
 
   <h2 id="style">Style</h2>
-  <div class="seg" id="look" style="--n:2"></div>
+  <div class="sw" id="look"></div>
   <p class="muted">Tu peux changer quand tu veux, rien d’autre ne bouge.</p>
 
   <h2>Apparence</h2>
@@ -140,7 +142,8 @@ function render(){
   $('#sw').innerHTML=Object.entries(U.PRESETS).map(([k,p])=>`<button data-p="${k}" aria-pressed="${v.preset===k}"><i style="background:linear-gradient(135deg,${p.c1},${p.c2});--a:${p.hot}"></i><span>${p.n}</span></button>`).join('');
   $('#mode').innerHTML=Object.entries(U.MODES).map(([k,n])=>`<button data-m="${k}" aria-pressed="${v.mode===k}">${n}</button>`).join('');
   $('#mhelp').textContent=MH[v.mode];
-  $('#look').innerHTML=[['1','Nouveau'],['0','Ancien']].map(([k,n])=>`<button data-look="${k}" aria-pressed="${REVLOOK.on()===(k==='1')}">${n}</button>`).join('');
+  const lk=REVLOOK.get();$('#look').innerHTML=[['1','nouveau','Nouveau','linear-gradient(90deg,#16382d 28%,#d8e8e0 28%)'],['0','ancien','Ancien','linear-gradient(135deg,#8fd3bd,#eaf3ee 55%,#ecd5c3)'],...REVDK?[['metal','metal','Liquid Glass métal','url(img/verre-metal.webp) center/cover'],['vert','vert','Liquid Glass vert','url(img/verre-vert.webp) center/cover']]:[]].map(([k,v,n,b])=>`<button data-look="${k}" aria-pressed="${lk===v}"><i style="background:${b};--a:#ff9a62"></i><span>${n}</span></button>`).join('');
+  $('#swh').hidden=lk!=='metal'&&lk!=='vert';
   $('#zoom').innerHTML=Object.entries(U.SIZES).map(([k,n])=>`<button data-z="${k}" aria-pressed="${+v.zoom===+k}">${n}</button>`).join('');
   $('#mot').setAttribute('aria-checked',v.motion!=='off');
   if(window.REVCUR?.ok){const R=REVCUR,first=$('#souris').hidden;$('#souris').hidden=false;
@@ -150,7 +153,7 @@ function render(){
 }
 document.body.addEventListener('click',e=>{
   const c=e.target.closest('[data-cur],[data-clic]');if(c){U.set(c.dataset.cur?{cur:c.dataset.cur}:{clic:c.dataset.clic});render();return}
-  const l=e.target.closest('[data-look]');if(l){REVLOOK.set(l.dataset.look==='1');render()}
+  const l=e.target.closest('[data-look]');if(l){REVLOOK.set({1:'nouveau',0:'ancien'}[l.dataset.look]||l.dataset.look);render()}
   const p=e.target.closest('[data-p]');if(p){U.set({preset:p.dataset.p});render()}
   const m=e.target.closest('[data-m]');if(m){U.set({mode:m.dataset.m});render()}
   const z=e.target.closest('[data-z]');if(z){U.set({zoom:+z.dataset.z});render()}

@@ -62,7 +62,7 @@ apply();
 addEventListener('storage',e=>{if(e.key===KEY)apply()});
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…), version suivante entière (2.0) pour un gros changement */
-window.REV_VERSION='3.34';window.REV_BUILD='20261224192539';window.REV_BETA=true;
+window.REV_VERSION='3.35';window.REV_BUILD='20261224193622';window.REV_BETA=true;
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
 /* curseurs (cursor.js) : chargés sur ordinateur seulement */
@@ -73,18 +73,21 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){const s=document.crea
 const K='rev-look',r=document.documentElement,O=new WeakMap();
 /* jamais dans le contenu des cours et des exercices : une flèche y a un sens */
 const NO='.katex,pre,code,script,style,textarea,input,.jx,.q,.cr,.ex,.no,.svc .jx,#svgh,details div.co,.t,.exo .tl,[data-tex],.ms,#pxMs';
-const on=()=>{try{return localStorage.getItem(K)!=='ancien'}catch(e){return true}};
+/* 3.35 : deux styles « Liquid Glass » en plus, « metal » et « vert » (classes lg + lgm / lgv, dans desk.css) : ils partent du nouveau style */
+const V=['nouveau','ancien','metal','vert'],get=()=>{let v;try{v=localStorage.getItem(K)}catch(e){}return V.includes(v)?v:'nouveau'},on=()=>get()!=='ancien';
+const cls=()=>{const v=get(),g=window.REVDK&&(v==='metal'||v==='vert');r.classList.toggle('la',v!=='ancien');r.classList.toggle('lg',g);r.classList.toggle('lgm',g&&v==='metal');r.classList.toggle('lgv',g&&v==='vert')};
 const cut=t=>t.replace(/^\s*[↪✨◆📚📅]\uFE0F?\s*/u,'').replace(/\s*→\s*$/,'').replace(/\s*✨\s*$/,'').replace(/^(À rattraper) · (\d+)$/,'$1 : $2').replace(/ · /g,', ');
 function clean(e,v){const w=document.createTreeWalker(e,4);let n=e.nodeType===3?e:w.nextNode();for(;n;n=w.nextNode()){const o=O.get(n);
   if(!v){if(o&&n.data===o[1])n.data=o[0];O.delete(n);continue}
   if(!/[→↪✨◆·📚📅]/u.test(n.data)||o&&o[1]===n.data||!n.parentElement||n.parentElement.closest(NO))continue;const t=cut(n.data);if(t!==n.data){O.set(n,[n.data,t]);n.data=t}}}
 const PG=/\/(anglais|cours)\//.test(location.pathname);
 let ob=null;
-function apply(){const v=on();r.classList.toggle('la',v);if(PG||!document.body)return;clean(document.body,v);
+function apply(){const v=on();cls();if(PG||!document.body)return;clean(document.body,v);
   if(v&&!ob){ob=new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===3||n.nodeType===1)clean(n,true)});ob.observe(document.body,{childList:true,subtree:true})}else if(!v&&ob){ob.disconnect();ob=null}
   window.REVUI?.apply()}
-function set(v){try{localStorage.setItem(K,v?'nouveau':'ancien')}catch(e){}const f=()=>{apply();dispatchEvent(new Event('revlook'))};document.startViewTransition&&!REVUI.reduced()?document.startViewTransition(f):f()}
-window.REVLOOK={on,set,clean};r.classList.toggle('la',on());
+/* set(true) : le dernier style choisi autre que l'ancien */
+function set(v){try{const L=K+'-1';if(v===true)v=localStorage.getItem(L)||'nouveau';if(!V.includes(v))v='ancien';if(v!=='ancien')localStorage.setItem(L,v);localStorage.setItem(K,v)}catch(e){}const f=()=>{apply();dispatchEvent(new Event('revlook'))};document.startViewTransition&&!REVUI.reduced()?document.startViewTransition(f):f()}
+window.REVLOOK={on,get,set,clean};cls();
 document.addEventListener('DOMContentLoaded',apply);
 addEventListener('storage',e=>{if(e.key===K){apply();dispatchEvent(new Event('revlook'))}});
 })();

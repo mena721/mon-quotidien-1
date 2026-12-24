@@ -599,3 +599,59 @@ html.la #dkspl .ser{font:600 1.15rem Geist,system-ui,sans-serif}html.la #dkspl{b
 
 /* 3.34 : bouton jour / nuit en verre, dans la feuille « Plus » du téléphone */
 html.mob .njb{margin:2px 0 14px}
+
+/* ====== 3.35 : styles « Liquid Glass » (html.lg), métal (lgm) ou vert (lgv). Ils complètent html.la. Le fond est une image fixe et légère ;
+   le flou n'est posé que sur ce qui flotte (barre, feuilles) et sur les cartes de l'accueil sur ordi : le défilement reste fluide. ====== */
+html.lg.lgm{--c2:#8c7464!important;--c1:#6b5a4e!important;--c0:#4a3d35!important;--w-j:url(img/verre-metal-pc-jour.webp);--w-n:url(img/verre-metal-pc-nuit.webp);--tj:255 252 249;--tn:33 28 26;--oj:241 235 230;--on:27 23 21;--topc:light-dark(#ebe6e2,#060505)!important}
+html.lg.lgv{--c2:#0f7a5f!important;--c1:#0d2a24!important;--c0:#071614!important;--w-j:url(img/verre-vert-pc-jour.webp);--w-n:url(img/verre-vert-pc-nuit.webp);--tj:250 255 252;--tn:12 35 29;--oj:229 240 235;--on:12 31 26;--topc:light-dark(#e3ebdf,#050807)!important}
+html.lg.lgm.mob{--w-j:url(img/verre-metal-tel-jour.webp);--w-n:url(img/verre-metal-tel-nuit.webp)}
+html.lg.lgv.mob{--w-j:url(img/verre-vert-tel-jour.webp);--w-n:url(img/verre-vert-tel-nuit.webp)}
+html.lg{--wall:var(--w-j)}html.lg[data-theme=dark]{--wall:var(--w-n)}@media(prefers-color-scheme:dark){html.lg:not([data-theme]){--wall:var(--w-n)}}
+html.lg.desk{--dbg:var(--wall) center/cover no-repeat,var(--topc);--pg:light-dark(rgb(var(--oj)),rgb(var(--on)));
+ --gl:light-dark(rgb(var(--tj)/.60),rgb(var(--tn)/.62));--gl2:light-dark(rgb(255 255 255/.44),rgb(255 255 255/.085));--sol:light-dark(rgb(var(--oj)),rgb(var(--on)));
+ --r1:light-dark(#fff,rgb(255 255 255/.5));--r2:light-dark(rgb(255 255 255/.9),rgb(255 214 180/.40));
+ --rim:inset 0 0 0 1px light-dark(rgb(255 255 255/.55),rgb(255 255 255/.10)),inset 1.5px 1.5px 1px -.5px var(--r1),inset -1.5px -1.5px 1px -.5px var(--r2),inset 0 10px 18px -12px light-dark(rgb(70 60 50/.18),rgb(255 255 255/.15)),0 14px 34px -18px rgb(10 8 6/.38);
+ --rimp:inset 1px 1px 1px -.3px light-dark(#fff,rgb(255 255 255/.4)),inset -1px -1px 1px -.3px light-dark(#fff,rgb(255 255 255/.18));
+ --card:var(--gl);--tile:var(--gl2);--soft:var(--gl2);--deep:var(--gl);--sh:var(--rim);--hot:light-dark(#a8420f,#ffb48a)!important;
+ --ink:light-dark(oklch(from var(--c2) .20 calc(min(c,.11)*.23) h),oklch(from var(--c2) .97 calc(min(c,.11)*.07) h));--mute:light-dark(oklch(from var(--c2) .37 calc(min(c,.11)*.25) h),oklch(from var(--c2) .83 calc(min(c,.11)*.18) h));--line:light-dark(rgb(20 14 10/.13),rgb(255 255 255/.12));background:var(--topc)}
+html.lgv.desk{--r2:light-dark(rgb(255 255 255/.9),rgb(190 255 225/.38))}
+html.lg.desk body{--card:var(--gl);--hcard:var(--gl);--soft:var(--gl2);--bg:var(--pg);--ink:inherit}
+html.lg.desk body.halo{--ink:light-dark(oklch(from var(--c2) .20 calc(min(c,.11)*.23) h),oklch(from var(--c2) .97 calc(min(c,.11)*.07) h))}
+/* accueil et onglets de la coquille */
+html.lg .dk :is(.dc,.dbn,.gc,.th),html.lg .bnt{background:var(--gl)!important;color:var(--ink)!important;border-radius:26px;box-shadow:var(--rim)!important}
+html.lg:not(.mob) .dk :is(.dc,.dbn),html.lg:not(.mob) .bnt{-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
+html.lg .dk .tmr .pp{background:var(--gl2)!important;color:var(--ink)!important;box-shadow:var(--rim)!important}
+html.lg .dk :is(.dbn,.dc.dark) *:not(a,a *,button,button *,svg *){color:inherit}
+html.lg .dk .days span:not([class*=on]):not(.d){background:light-dark(rgb(0 0 0/.09),rgb(255 255 255/.13))!important;color:var(--ink)}
+html.lg #dkbar{background:var(--gl)!important;box-shadow:var(--rim)!important;color:var(--ink)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+html.lg.mob #dkbar{background:light-dark(rgb(var(--tj)/.70),rgb(var(--tn)/.72))!important}
+html.lg #dkbar .dkin{background:light-dark(rgb(255 255 255/.6),rgb(255 255 255/.14))!important;box-shadow:var(--rimp)!important}html.lg #dkbar :is(.dki,.lg,.dki[aria-current]){color:var(--ink)!important}
+/* boutons : le principal reste orange, comme une goutte ; les autres en verre */
+html.lg :is(.dk .dbtn.o,#d-cta),html.lg body.pg-part :is(.lb button,.obj){background:linear-gradient(170deg,#ffc79c,#ff9a62)!important;color:#241106!important;border-radius:99px!important;box-shadow:inset 1.5px 1.5px 1px -.5px rgb(255 255 255/.85),inset -1px -1px 1px rgb(255 255 255/.4),0 8px 18px -10px rgb(190 90 30/.7)!important}
+html.lg :is(.mlt,.dk .dbtn:not(.o),.bnt button,.dk .cz,.dk .elx,.mmore,.dk .arr .dic){background:var(--gl2)!important;color:var(--ink)!important;border-radius:99px!important;box-shadow:var(--rimp)!important}
+html.lg :is(#dkel,#pxFab,#cFab){background:light-dark(rgb(var(--tj)/.78),rgb(var(--tn)/.80))!important;color:var(--ink)!important;box-shadow:var(--rim)!important;border-radius:99px!important}
+/* pages : cartes en verre, sans boîte dans la boîte */
+html.lg.framed body.halo :is(.day,.today,.late,.card,.vs,.hero,.no,.ex,.seg){box-shadow:var(--rim)!important;border-color:transparent!important}
+html.lg body.halo :is(.today,.late,.vs,.day,.card,.hero){background:var(--gl)!important;border-radius:24px!important}
+html.lg body.pg-part .hero{padding:18px 20px!important}
+html.lg body.halo :is(.day,.today,.late,.vs,.card) :is(.no,.ex,.card,.seg,.it){box-shadow:none!important}html.lg body.pg-part :is(.it,.exo){background:none!important}
+html.lg body.halo .seg,html.lg body.halo .seg button,html.lg body.halo .tg,html.lg body.halo .tg button{border-radius:99px!important}html.lg body.halo .seg{background:var(--gl)!important}
+html.lg body.halo :is(.seg,.tg) button[aria-pressed=true],html.lg body.halo :is(.seg,.tg) [aria-selected=true]{background:light-dark(rgb(255 255 255/.75),rgb(255 255 255/.17))!important;color:var(--ink)!important;box-shadow:var(--rimp)!important}
+html.framed.stk.lg::after{inset:0;height:auto;background-size:cover,auto;background-position:center;-webkit-mask:linear-gradient(#000 calc(var(--stk) - 12px),transparent var(--stk));mask:linear-gradient(#000 calc(var(--stk) - 12px),transparent var(--stk))}
+/* ce qui passe par-dessus du texte est presque plein */
+html.lg .sheet{background:var(--sol)!important;box-shadow:var(--rim)!important}
+html.lg .more .av{background:light-dark(rgb(255 255 255/.6),rgb(255 255 255/.09))!important;color:var(--ink)!important;box-shadow:var(--rim)!important}
+html.lg .qa{background:var(--gl2)!important;border-radius:24px!important;box-shadow:var(--rim)!important}html.lg .qa .ic{background:light-dark(rgb(255 255 255/.65),rgb(255 255 255/.1))!important;color:var(--ink)!important}
+html.lg :is(#cote,#svgh .svin,.svc){--card:light-dark(rgb(255 255 255/.7),rgb(255 255 255/.07))}html.lg .nuit{box-shadow:var(--rim)}
+/* le fond est un peu calmé là où du texte est posé directement dessus */
+html.lg.desk{--sc:linear-gradient(light-dark(rgb(255 255 255/.10),rgb(0 0 0/.22)),light-dark(rgb(255 255 255/.10),rgb(0 0 0/.22)));--dbg:var(--sc),var(--wall) center/cover no-repeat,var(--topc)}
+html.lg.desk.sub-page{--sc:linear-gradient(light-dark(rgb(255 255 255/.24),rgb(0 0 0/.46)),light-dark(rgb(255 255 255/.24),rgb(0 0 0/.46)))}
+html.framed.stk.lg::after{background-size:auto,cover,auto}
+html.lg.desk.sub-page :is(#pxFab,#cFab){background:var(--sol)!important;color:var(--ink)!important;box-shadow:var(--rim)!important;border-radius:99px!important}html.lg.mob #dkel{background:var(--sol)!important}
+html.lg .dk .mpg .pgt.pgt{border-radius:26px;border-top:0;padding-left:1.3rem;padding-right:1.3rem}
+html.lg.mob .dk .gc{background:none!important;box-shadow:none!important;border-radius:0}
+html.lg.mob .dk .mag .st3{background:none!important;box-shadow:none!important;border-radius:0}
+html.lg .dk .bst{margin-top:.8rem;padding-top:1rem;border-radius:26px;z-index:auto}html.lg.mob .dk .bst{padding-top:.9rem}
+html.lg body.pg-obj .row,html.lg body.pg-obj .row>button{border-radius:20px}html.lg body.pg-obj .row>button{background:var(--sol)!important}
+html.lg.desk body.pg-obj .comp{background:none!important}html.lg body.pg-obj .comp>*{background:var(--sol)!important;border-radius:22px}
+html.lg #revelan{--card:var(--pg)}

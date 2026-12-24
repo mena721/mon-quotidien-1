@@ -345,6 +345,14 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.35",
+   "d": "2026-12-24",
+   "n": [
+    "Deux styles Liquid Glass au choix dans Réglages, Style : métal (comme la vidéo) ou vert. Les styles Nouveau et Ancien restent là",
+    "Le bouton jour / nuit prend maintenant la couleur de l'appli"
+   ]
+  },
+  {
    "v": "3.34",
    "d": "2026-12-24",
    "n": [

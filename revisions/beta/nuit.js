@@ -3,7 +3,11 @@
    REVNUIT.mount(boîte) pose le bouton (Réglages) ; REVNUIT.scene() l'affiche en plein écran, le temps du changement. */
 (function(){
 const V='#version 300 es\nin vec2 p;out vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
-const H='#version 300 es\nprecision highp float;in vec2 v;out vec4 o;\n';
+/* teinte : C.rgb = couleur de l'appli ramenée à une clarté de 1, C.a = 0 (métal, comme l'original) ou 1 */
+const H=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform vec4 C;
+vec3 tnt(vec3 c,float N){float L=dot(c,vec3(.3,.59,.11));vec3 d=L*mix(mix(vec3(1.),C.rgb,.11),vec3(1.02,1.01,.94),smoothstep(.72,1.,L)),n=mix(L*mix(vec3(1.),C.rgb,.42)+C.rgb*.036,L*mix(vec3(1.),C.rgb,.07),smoothstep(.25,.85,L));return mix(c,mix(d,n,N),C.a);}
+`;
 /* le fond, une fois pour le jour et une fois pour la nuit */
 const BG=H+`uniform vec2 S;uniform float N;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -39,7 +43,7 @@ void main(){vec2 q=v*S;
  float e=.0045;float mA=smoothstep(-e,e,A),mB=smoothstep(-e*2.,e*2.,B);
  vec3 up=mix(ri,to,mB);up+=warm*exp(-max(B,0.)/.035)*mB*fx*mix(.12,.22,N);up=mix(le,up,mA);up+=warm*exp(-max(A,0.)/.02)*mA*mix(.05,.16,N);
  vec3 c=mix(lo,up,smoothstep(-.32,.30,q.y+.12*q.x)*smoothstep(.03,-.05,d));
- c+=(h(gl_FragCoord.xy)-.5)*.012;o=vec4(clamp(c,0.,1.),1.);}`;
+ c+=(h(gl_FragCoord.xy)-.5)*.012;o=vec4(clamp(tnt(c,N),0.,1.),1.);}`;
 /* le bouton */
 const FG=H+`uniform sampler2D D,E;uniform vec2 S;uniform vec4 U;uniform float X,W,PX,G;
 /* U : nuit, éclipse, lune, éclat */
@@ -52,7 +56,7 @@ vec3 gla(vec2 q,float w){float N=U.x,K=1.-U.y*.62;
  float a=smoothstep(w,-w,q.y+.20+.34*(q.x+.55)-.22*pow(min(q.x+.55,0.),2.)),b=exp(-pow((q.y-.42+.10*(q.x-.1))/.17,2.))*smoothstep(-.75,.0,q.x)*smoothstep(1.2,.4,q.x),r=smoothstep(w,-w*.6,q.y+.50-.46*(q.x-.35))*smoothstep(-.05,.5,q.x);
  vec3 ni=vec3(.068,.062,.062)+(vec3(.46,.41,.385)*a+vec3(.215,.19,.18)*b+vec3(.43,.375,.34)*r)*K;
  vec3 da=vec3(.765,.735,.72)+vec3(.13,.115,.10)*exp(-dot(q-vec2(.20,.24),q-vec2(.20,.24))/.09)+vec3(.075,.06,.045)*r-vec3(.09,.09,.088)*smoothstep(.55,-.1,q.x)*smoothstep(.2,-.3,q.y)+vec3(.05,.035,.02)*a;
- return mix(da,ni,N);}
+ return tnt(mix(da,ni,N),N);}
 float aa(float d){return clamp(.5-d/PX*.8,0.,1.);}
 float seg(vec2 p,float a,float b,float w){p.x=abs(p.x);p.y-=clamp(p.y,a,b);return length(p)-w;}
 float rays(vec2 p,float a,float b,float w){float t=atan(p.x,p.y),k=PI/4.;t=mod(t+k*.5,k)-k*.5;float r=length(p);return seg(vec2(sin(t),cos(t))*r,a,b,w);}
@@ -119,14 +123,15 @@ function gl(cv){
   const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(o));return o};
   const pr=f=>{const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,V));g.attachShader(p,sh(g.FRAGMENT_SHADER,f));g.bindAttribLocation(p,0,'p');g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));const u={};return{p,u:n=>u[n]??=g.getUniformLocation(p,n)}};
   const A=pr(BG),B=pr(FG);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
-  const tx=[g.createTexture(),g.createTexture()],fb=g.createFramebuffer();let S=[1,1],px=.01,w=0,hh=0;
-  return{size(track){const D=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,Hh=cv.clientHeight;if(!W||!Hh)return false;w=cv.width=Math.round(W*D);hh=cv.height=Math.round(Hh*D);const un=track/2.332;S=[W/un/2,Hh/un/2];px=1/(un*D);
+  const tx=[g.createTexture(),g.createTexture()],fb=g.createFramebuffer();let S=[1,1],px=.01,w=0,hh=0,tint=[1,1,1,0];
+  return{tint(t){tint=t},size(track){const D=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,Hh=cv.clientHeight;if(!W||!Hh)return false;w=cv.width=Math.round(W*D);hh=cv.height=Math.round(Hh*D);const un=track/2.332;S=[W/un/2,Hh/un/2];px=1/(un*D);
       /* fond : même cadrage que le bouton, agrandi s'il le faut pour couvrir l'écran */
       const z=Math.max(1,S[0]/1.42);g.useProgram(A.p);g.uniform2f(A.u('S'),S[0]/z,S[1]/z);g.viewport(0,0,w,hh);
+      g.uniform4f(A.u('C'),...tint);
       tx.forEach((t,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,w,hh,0,g.RGBA,g.UNSIGNED_BYTE,null);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
         g.bindFramebuffer(g.FRAMEBUFFER,fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0);g.uniform1f(A.u('N'),i);g.drawArrays(g.TRIANGLES,0,3);g.bindFramebuffer(g.FRAMEBUFFER,null);g.bindTexture(g.TEXTURE_2D,t);g.generateMipmap(g.TEXTURE_2D)});return true},
     /* s : 0 = jour, 1 = nuit */
-    draw(s,sq=0){g.useProgram(B.p);g.viewport(0,0,w,hh);g.uniform1i(B.u('D'),0);g.uniform1i(B.u('E'),1);g.uniform2f(B.u('S'),S[0],S[1]);g.uniform1f(B.u('PX'),px);
+    draw(s,sq=0){g.useProgram(B.p);g.viewport(0,0,w,hh);g.uniform1i(B.u('D'),0);g.uniform1i(B.u('E'),1);g.uniform2f(B.u('S'),S[0],S[1]);g.uniform1f(B.u('PX'),px);g.uniform4f(B.u('C'),...tint);
       const n=ss(.16,.46,s),ec=ss(.38,.45,s)*(1-ss(.60,.74,s)),mo=ss(.56,.82,s),fl=ss(.45,.50,s)*(1-ss(.54,.60,s));
       g.uniform4f(B.u('U'),n,ec,mo,fl);g.uniform1f(B.u('G'),s);g.uniform1f(B.u('X'),-.545+1.09*s);g.uniform1f(B.u('W'),.553+sq*.03);g.drawArrays(g.TRIANGLES,0,3)},
     free(){g.getExtension('WEBGL_lose_context')?.loseContext()}}}
@@ -137,6 +142,8 @@ const st=document.createElement('style');st.textContent=`.nuit{position:relative
 @media(prefers-reduced-motion:reduce){#dknj{transition:none}}`;document.head.append(st);
 const R=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)'),dark=()=>R.dataset.theme?R.dataset.theme==='dark':mq.matches;
 let can=null;const ok=()=>can??=(()=>{try{const g=document.createElement('canvas').getContext('webgl2');g?.getExtension('WEBGL_lose_context')?.loseContext();return!!g}catch(e){return false}})();
+/* le bouton prend la couleur de l'appli, sauf avec le style métal */
+function teinte(){if(window.REVLOOK?.get?.()==='metal')return[1,1,1,0];const c=(window.REVLOOK?.get?.()==='vert'?'#0f7a5f':(REVUI.PRESETS[REVUI.get().preset]||REVUI.PRESETS.menthe).c2),v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),L=v[0]*.3+v[1]*.59+v[2]*.11;return[...v.map(x=>x/L),1]}
 /* pose le bouton dans une boîte ; rend null si l'appareil ne sait pas l'afficher */
 function mount(box,o={}){
   if(!ok())return null;const b=document.createElement('button');b.type='button';b.className='nuit';b.setAttribute('role','switch');b.setAttribute('aria-label','Mode sombre');if(o.h)b.style.height=o.h+'px';
@@ -144,7 +151,7 @@ function mount(box,o={}){
   let g=null,s=dark()?1:0,to=s,raf=0,last=0,drag=null,sq=0,off=false,mine=false;
   const track=()=>Math.min(b.clientWidth*.80,(b.clientHeight-44)*2.332,o.max||420);
   const lab=()=>{b.setAttribute('aria-checked',to===1);b.classList.toggle('n',s>.4)},draw=()=>{g?.draw(s,sq);lab()};
-  const init=()=>{if(off)return;try{g??=gl(cv)}catch(e){console.warn('jour/nuit',e.message)}if(g?.size(track()))draw()};
+  const init=()=>{if(off)return;try{g??=gl(cv)}catch(e){console.warn('jour/nuit',e.message)}g?.tint(teinte());if(g?.size(track()))draw()};
   /* l'appli change de mode pendant l'éclipse, quand l'image est presque arrêtée */
   const app=()=>{const n=to===1;if(mine&&(n?s>.47:s<.55)&&dark()!==n){mine=false;REVUI.set({mode:n?'sombre':'clair'});o.change?.(n)}};
   /* vitesse : départ et arrivée doux, ralenti sur l'éclipse */
@@ -162,8 +169,8 @@ function mount(box,o={}){
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();g=null});cv.addEventListener('webglcontextrestored',init);
   /* le mode a été changé ailleurs : le bouton suit */
   const syn=()=>{if(!drag&&!mine&&to!==(dark()?1:0))go(dark(),false)},mo=new MutationObserver(syn);mo.observe(R,{attributes:true,attributeFilter:['data-theme']});mq.addEventListener('change',syn);
-  const ro=new ResizeObserver(init);ro.observe(b);
-  return{el:b,go,get s(){return s},free(){off=true;cancelAnimationFrame(raf);ro.disconnect();mo.disconnect();mq.removeEventListener('change',syn);g?.free();b.remove()}}}
+  const ro=new ResizeObserver(init);ro.observe(b);addEventListener('revlook',init);
+  return{el:b,go,get s(){return s},free(){off=true;cancelAnimationFrame(raf);ro.disconnect();mo.disconnect();removeEventListener('revlook',init);mq.removeEventListener('change',syn);g?.free();b.remove()}}}
 /* ordi : le bouton soleil de la barre ouvre une petite carte qui bascule toute seule ; elle se referme ensuite */
 let pop=null;
 function open(btn){
@@ -174,5 +181,5 @@ function open(btn){
   const w=mount(e,{done:later});if(!w){e.remove();return false}pop={w,close};
   e.onpointerenter=()=>{hov=true;clearTimeout(tm)};e.onpointerleave=()=>{hov=false;later()};addEventListener('pointerdown',out,true);addEventListener('keydown',esc);
   void e.offsetWidth;e.classList.remove('of');setTimeout(()=>w.go(!dark()),260);return true}
-window.REVNUIT={gl,ss,ok,mount,open,close:()=>pop?.close()};
+window.REVNUIT={gl,BG,ss,ok,mount,open,close:()=>pop?.close()};
 })();
