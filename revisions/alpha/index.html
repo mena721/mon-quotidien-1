@@ -34,7 +34,7 @@
 <script src="cours/map.js"></script>
 <link rel="stylesheet" href="desk.css">
 <script>/* ordinateur : tableau de bord (desk.js) ; fond sombre dès le début pour ne pas voir clignoter la page */
-if(REVDK){document.documentElement.classList.add('desk');try{if(!sessionStorage.getItem('dk-spl-a')&&!REVUI.reduced())document.documentElement.classList.add('dk-boot')}catch(e){}}
+if(REVDK){document.documentElement.classList.add('desk');try{if(!sessionStorage.getItem('dk-auto')&&!REVUI.reduced())document.documentElement.classList.add('dk-boot')}catch(e){}}
 /* scènes 3D : tout de suite sur téléphone ; sur ordinateur seulement quand un écran en a besoin */
 window.load3d=()=>{if(window.load3d.on)return;window.load3d.on=1;const s=document.createElement('script');s.type='module';s.src='scene3d.js';document.head.append(s)};
 if(!document.documentElement.classList.contains('desk'))load3d();</script>
@@ -1100,7 +1100,7 @@ window.__hub={sheet,closeSheet,acad,acts,subjects,sTxt,sname:SNAME,H:()=>H,evalu
 /* à l'ouverture de l'appli : toujours l'accueil, d'où l'on choisit quoi faire */
 {const r=location.hash.slice(1),h=r.replace('cours','co').replace('anglais','en');tab(TABS[h]?h:'home',true);if(r.startsWith('p='))nav(r.slice(2))}
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('swb-r')){sessionStorage.setItem('swb-r',1);location.reload()}})}
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('swb-r')){sessionStorage.setItem('swb-r',1);if(window.REVSPL)sessionStorage.setItem('dk-auto','1');location.reload()}})}
 try{navigator.storage?.persist?.()}catch(e){}
 }
 </script>

@@ -680,7 +680,8 @@ window.REV_VERSIONS={
     "Mon mois : une case par jour pour chaque chose faite, qui s'allument l'une après l'autre ; touche la carte pour la voir en grand",
     "Musique d'ambiance : Nuit, Aube, Pluie, Vagues, ou une musique de ton appareil",
     "L'intro avec le logo est de retour à l'ouverture, puis l'accueil se construit",
-    "Widget iPhone : tes séances du jour, le compte à rebours ou les cases du mois sur ton écran d'accueil (Réglages, Widget iPhone)"
+    "Widget iPhone : tes séances du jour, le compte à rebours ou les cases du mois sur ton écran d'accueil (Réglages, Widget iPhone)",
+    "L'intro avec le logo se joue maintenant à chaque ouverture et à chaque rechargement"
    ]
   }
  ]

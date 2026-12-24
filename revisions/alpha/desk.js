@@ -544,7 +544,7 @@ window.REVDESK={fin,later,cover,typing,get on(){return on},get framed(){return !
 let first=false;
 if(MQ.matches)addEventListener('load',()=>setTimeout(warm,first?2300:MOB()?500:900));
 /* départ */
-try{first=MQ.matches&&!RM()&&!sessionStorage.getItem('dk-spl-a');if(first)sessionStorage.setItem('dk-spl-a','1')}catch(e){}
+try{first=MQ.matches&&!RM()&&!sessionStorage.getItem('dk-auto');sessionStorage.removeItem('dk-auto')}catch(e){}
 boot=first;set();if(first)splash();root.classList.remove('dk-boot');
 if(first)setTimeout(()=>boot=false,200);
 })();

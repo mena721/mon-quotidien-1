@@ -25,7 +25,8 @@ def build(build_id):
                 raise SystemExit(f'{r} : desk.js introuvable')
             s = s.replace('(bêta)', '(alpha)').replace('Révisions β', 'Révisions α').replace('</span> bêta</p>', '</span> alpha</p>')
             if r.as_posix() == 'index.html':
-                s = swap(s, "'dk-spl'", "'dk-spl-a'")
+                s = swap(s, "'dk-spl'", "'dk-auto'")
+                s = swap(s, "sessionStorage.setItem('swb-r',1);location.reload()", "sessionStorage.setItem('swb-r',1);if(window.REVSPL)sessionStorage.setItem('dk-auto','1');location.reload()")
                 s = swap(s, '<script src="alpha.js"></script>', '<script src="son.js"></script>\n<script src="mois.js"></script>\n<script src="gadget.js"></script>\n<script src="alpha.js"></script>')
             if r.as_posix() == 'reglages.html':
                 s = swap(s, '  <h2 id="stockage">Stockage</h2>', '  <div id="wdg" hidden><h2 id="widget">Widget iPhone</h2>\n  <div class="card" id="wd"></div></div>\n\n  <h2 id="stockage">Stockage</h2>')
@@ -38,7 +39,8 @@ def build(build_id):
                 s = swap(s, 'function enter(v,wait=0){', 'function enter(v,wait=0){if(window.REVA?.enter(v,wait,fill,mv,!!fcur)){seen.add(v.id);return}')
                 s = swap(s, 'function splash(){', 'function splash(){window.REVSPL=performance.now();')
                 s = swap(s, "else if(!fcur&&k===h.cur())scrollTo({top:0,behavior:RM()?'auto':'smooth'});", "else if(!fcur&&k===h.cur()){if(scrollY>90||RM())scrollTo({top:0,behavior:RM()?'auto':'smooth'});else{scrollTo(0,0);REVA.replay(view(k),fill)}}")
-                s = swap(s, 'dk-spl\'', "dk-spl-a'", 2)
+                # l'intro se joue à chaque chargement, sauf quand l'appli se recharge toute seule juste après l'avoir montrée
+                s = swap(s, "!sessionStorage.getItem('dk-spl');if(first)sessionStorage.setItem('dk-spl','1')", "!sessionStorage.getItem('dk-auto');sessionStorage.removeItem('dk-auto')")
                 s = swap(s, "'dk-pause'", "'dk-alpha'", 2)
                 s = swap(s, "'Bêta '+window.REV_VERSION", "'Alpha '+window.REV_VERSION")
                 # « Mon mois » sur l'accueil, et la musique (menu « Plus » du téléphone, barre de l'ordinateur)
@@ -56,6 +58,7 @@ def build(build_id):
                 s = re.sub(r"REV_VERSION='[^']*'", f"REV_VERSION='{VER()}'", s, count=1)
                 s = re.sub(r"REV_BUILD='[^']*'", f"REV_BUILD='{build_id}'", s, count=1)
                 s = swap(s, 'window.REV_BETA=true;', 'window.REV_BETA=true;window.REV_ALPHA=true;')
+                s = swap(s, 'location.reload()}', "if(window.REVSPL)try{sessionStorage.setItem('dk-auto','1')}catch(e){}location.reload()}")
                 s = swap(s, "SEEN='rev-seen',POS='rev-pos'", "SEEN='rev-seen-a',POS='rev-pos-a'")
             elif r.name == 'manifest.json':
                 s = s.replace('(bêta)', '(alpha)').replace('Révisions β', 'Révisions α')

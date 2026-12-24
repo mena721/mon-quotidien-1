@@ -1,7 +1,12 @@
 {
  "v": "0.1",
- "build": "20261224224338",
+ "build": "20261224224833",
  "notes": [
+  {
+   "b": "20261224224833",
+   "v": "0.1",
+   "t": "L'intro avec le logo se joue maintenant à chaque ouverture et à chaque rechargement"
+  },
   {
    "b": "20261224224338",
    "v": "0.1",
