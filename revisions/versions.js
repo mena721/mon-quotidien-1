@@ -345,6 +345,14 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.31",
+   "d": "2026-12-24",
+   "n": [
+    "Ordinateur : fais glisser un « À savoir » à gauche, en entier ou une partie, pour l'avoir à côté de l'exercice",
+    "Tu le remets à sa place en le faisant glisser à droite, ou avec « Remettre »"
+   ]
+  },
+  {
    "v": "3.30",
    "d": "2026-12-24",
    "n": [
