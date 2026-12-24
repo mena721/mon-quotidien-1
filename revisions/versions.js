@@ -345,6 +345,14 @@ window.REV_VERSIONS={
  ],
  "beta": [
   {
+   "v": "3.26",
+   "d": "2026-12-24",
+   "n": [
+    "Bêta en pause : un message prévient que les bugs ne sont pas corrigés pour le moment",
+    "Accueil : plus de trou quand la journée est longue, et le nombre de séances à rattraper n'est plus affiché s'il dépasse 9"
+   ]
+  },
+  {
    "v": "3.25",
    "d": "2026-12-24",
    "n": [
