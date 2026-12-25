@@ -32,7 +32,7 @@ def build(build_id):
                 s = swap(s, "/* clé Gemini */", "{const W=window.REVFRAME&&parent.REVWID;if(W){$('#wdg').hidden=false;W.ui($('#wd'))}}\n/* clé Gemini */")
                 s = swap(s, '.fl{display:grid;', '.wdl{margin:12px 0;padding-left:22px;display:grid;gap:14px;line-height:1.45}\n.fl{display:grid;')
             d.write_text(s)
-        elif r.name in ('desk.js', 'desk.css', 'cursor.js', 'nuit.js', 'sync.js', 'theme.js', 'manifest.json', 'sw.js') and len(r.parts) == 1:
+        elif r.name in ('desk.js', 'desk.css', 'cursor.js', 'verre.js', 'nuit.js', 'sync.js', 'theme.js', 'manifest.json', 'sw.js') and len(r.parts) == 1:
             s = f.read_text()
             if r.name == 'desk.js':
                 s = swap(s, 'function enter(v,wait=0){', 'function enter(v,wait=0){if(window.REVA?.enter(v,wait,fill,mv,!!fcur)){seen.add(v.id);return}')
@@ -42,6 +42,9 @@ def build(build_id):
                 # tant qu'aucune musique d'intro n'est choisie, la carte de l'accueil la propose
                 s = swap(s, "const bn=$('#m-bn');bn.classList.toggle('ok',!!lu);", "const bn=$('#m-bn'),im=window.REVINTRO?.carte()||'';bn.classList.toggle('ok',!!lu&&!im);")
                 s = swap(s, "html(bn,lu?", "html(bn,im?im:lu?")
+                # une seule animation à l'ouverture d'une page (celle de alpha.js), pas deux l'une sur l'autre
+                s = swap(s, "W=w.document;anim(W.body,[{opacity:.25},{opacity:1}],{duration:240,easing:'ease-out'});", "W=w.document;if(!w.REVA)anim(W.body,[{opacity:.25},{opacity:1}],{duration:240,easing:'ease-out'});")
+                s = swap(s, "        W.querySelectorAll('header,main>*,.hero,", "        if(!w.REVA)W.querySelectorAll('header,main>*,.hero,")
                 # l'intro se joue à chaque chargement, et commence quand l'appareil est disponible (REVA.intro)
                 s = swap(s, "&&!sessionStorage.getItem('dk-spl');if(first)sessionStorage.setItem('dk-spl','1')", "")
                 s = swap(s, "document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';", "s.className='wait';document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';REVA.intro(()=>{if(!s.isConnected)return;s.classList.remove('wait');window.REVSPL=performance.now();")
@@ -72,6 +75,9 @@ def build(build_id):
                 s = swap(s, "if(f)remote[k]=J(f,null)}}", "if(f)remote[k]=J(f,null)}drop=!!d.fields?.zik_v1}")
                 s = swap(s, "let remote={};", "let remote={},drop=false;")
                 s = swap(s, "if(mask.length){fields.updatedAt", "if(drop)mask.push('zik_v1');\n      if(mask.length){fields.updatedAt")
+            elif r.name == 'verre.js':
+                # la déformation recalculée à chaque image derrière chaque carte coûtait trop cher sur ordinateur
+                s = swap(s, 'if(v&&!mob())refr();else off()', 'off()')
             elif r.name == 'nuit.js':
                 # page encore cachée : le bouton jour / nuit est dessiné tout de suite, pas au moment où la page s'ouvre
                 s = swap(s, "g.uniform1f(B.u('W'),.553+sq*.03);g.drawArrays(g.TRIANGLES,0,3)}", "g.uniform1f(B.u('W'),.553+sq*.03);g.drawArrays(g.TRIANGLES,0,3);if(window.REVHID?.())g.flush()}")

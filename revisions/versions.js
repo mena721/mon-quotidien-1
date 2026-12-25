@@ -691,7 +691,8 @@ window.REV_VERSIONS={
     "Bouton Coller dans Musique, pour changer le son de l'intro",
     "La musique de l'intro continue derrière l'appli et baisse petit à petit",
     "Nouvelle intro : une tuile de verre, le logo dessiné net, deux fois plus rapide",
-    "L'intro part toute seule, sans « Touche pour commencer »"
+    "L'intro part toute seule, sans « Touche pour commencer »",
+    "Beaucoup plus fluide : le verre ne recalcule plus le fond à chaque image, l'intro est préparée d'avance"
    ]
   }
  ]

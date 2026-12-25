@@ -10,8 +10,9 @@ let run=[],bits=[],timers=[],busy=false;
 const st=document.createElement('style');st.textContent=`.agh{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}.agh i{position:absolute;background:currentColor;opacity:.09;display:block}
 .agh u{position:absolute;top:0;bottom:0;left:0;width:52%;background:linear-gradient(90deg,transparent 4%,light-dark(rgb(255 255 255/.7),rgb(255 255 255/.12)) 50%,transparent 96%);will-change:transform}.agh.dk2 u{background:linear-gradient(90deg,transparent 4%,rgb(255 255 255/.15) 50%,transparent 96%)}html.lg .agh u{background:linear-gradient(90deg,transparent 4%,light-dark(rgb(255 255 255/.38),rgb(255 255 255/.1)) 50%,transparent 96%)}
 .acf{position:fixed;left:0;top:0;z-index:9400;width:8px;height:11px;border-radius:2px;pointer-events:none;will-change:transform}
-html.aboot body>*,html.desk #revside{visibility:hidden}html.fr.lg .dk{visibility:hidden}#dkspl.wait *{animation-play-state:paused!important}
-html.mvt.mvt.mvt.mvt.mvt.mvt.mvt.mvt :is(.dc,.dbn,.bnt,.gd,.st3,.today,.late,.vs,.day,.hero,.seg,.card,.tg,.dash,.sw button){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.aboot body>*,html.desk #revside{visibility:hidden}#dkspl.wait *{animation-play-state:paused!important}
+html.lg.lg.lg.lg.lg body :is(.dc,.dbn,.bnt,.gd,.st3,.today,.late,.vs,.day,.hero,.seg,.card,.tg,.dash,.it,.f,.search,.hx-card,.stats div,.cd div,.chips button,.sw button,#back,#gear,#menu),html.lg.lg.lg.lg.lg:not(.mob) #dkbar#dkbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lg.lg.lg .sheet{background:light-dark(rgb(var(--oj)/.86),rgb(var(--on)/.86))!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
 .apl{position:absolute;pointer-events:none;border-radius:.9rem;z-index:-1}`;document.head.append(st);
 /* jusqu'au premier écran, rien ne se montre à moitié */
 if(!window.REVFRAME&&R.classList.contains('dk-boot')){R.classList.add('aboot');const f=()=>document.querySelector('#dkspl.wait')&&performance.now()<20000?setTimeout(f,300):R.classList.remove('aboot');setTimeout(f,4500)}
@@ -20,8 +21,7 @@ function an(el,k,o){if(!el)return null;let a;o={fill:'backwards',easing:SPR,...o
 const inn=(el,d,{x=0,y=0,s=1,t=560,e=SPR}={})=>{an(el,[{opacity:0},{opacity:1}],{duration:Math.min(t,260),delay:d,easing:'ease-out'});return an(el,[{translate:`${x}px ${y}px`,scale:String(s)},{translate:'0px 0px',scale:'1'}],{duration:t,delay:d,easing:e})};
 const later=(f,t)=>timers.push(setTimeout(f,t));
 let onEnd=null;
-/* verre : recalculer le flou de chaque carte à chaque image coûte très cher. Il est en pause pendant que ça bouge, et revient une fois posé */
-let mvT;const mvt=ms=>{if(!R.classList.contains('lg'))return;clearTimeout(mvT);R.classList.add('mvt');mvT=setTimeout(()=>R.classList.remove('mvt'),ms)};
+/* verre : le fond de l'appli ne bouge pas, donc les cartes ne le recalculent plus à chaque image (c'est ce qui ramait) ; reflets et bords restent */
 function stop(){const r=run,f=onEnd;run=[];onEnd=null;busy=false;timers.forEach(clearTimeout);timers=[];r.forEach(a=>{try{a.finish()}catch(e){}});bits.forEach(b=>b.remove());bits=[];f?.()}
 let cut=false;
 addEventListener('pointerdown',()=>{if(busy){cut=true;stop();cut=false}},true);
@@ -71,19 +71,19 @@ function build(v,fill,withBar,W=0){
     if(g){RW[i].forEach((e,j)=>{const q=d+hold+Math.min(j,8)*72;inn(e,q,{x:e.matches('.se,.nr,a')?36:0,y:e.matches('.se,.nr,a')?0:14,t:580});const s=e.querySelector?.('.sy,.ckb');$$('.ckb,.sy',e).forEach(x=>an(x,[{scale:'.2'},{scale:'1'}],{duration:480,delay:q+110}))});$$('.nb b',c).forEach(e=>count(e,d+hold+60));end=Math.max(end,d+hold+650+RW[i].length*72)}
     else end=Math.max(end,d+640);
   });
-  mvt(end+120);later(()=>fill(v),Math.min(end,W+1500)-420);later(stop,end+60);
+ later(()=>fill(v),Math.min(end,W+1500)-420);later(stop,end+60);
 }
 /* même idée, en très court, quand on change d'onglet */
 function quick(v,fill){
   stop();const C=cards(v),lg=R.classList.contains('lg'),RW=lg?null:C.map(rows);busy=true;let end=0;   /* verre : les cartes seulement, le flou coûte déjà */
   C.forEach((c,i)=>{const d=Math.min(i,8)*30;inn(c,d,{y:26,s:lg?1:.975,t:460});end=Math.max(end,d+470);
     const h=$$('h1 .lt2',c);if(h.length)h.forEach((w,j)=>inn(w,d+50+j*38,{y:20,t:440}));else if(RW&&!c.matches('.mt,.gc,.mmore,.bnt'))RW[i].slice(0,8).forEach((e,j)=>{if(e.matches('.se,.nr'))inn(e,d+50+j*34,{x:24,t:440})})});
-  mvt(end+60);zero(v);later(()=>fill(v),120);onEnd=()=>fill(v);later(stop,end+260);
+ zero(v);later(()=>fill(v),120);onEnd=()=>fill(v);later(stop,end+260);
 }
 /* tout se démonte, du haut à gauche vers le bas à droite, puis se reconstruit */
 function replay(v,fill){
   if(RM()||busy)return;const C=cards(v);stop();busy=true;const L=C.map((c,i)=>{const d=i*38;const a=c.animate([{opacity:1,translate:'0px 0px',scale:'1'},{opacity:0,translate:'0px -22px',scale:'.96'}],{duration:230,delay:d,easing:IN,fill:'both'});run.push(a);return a});
-  mvt(3000);const last=L[L.length-1];if(!last){busy=false;return}
+ const last=L[L.length-1];if(!last){busy=false;return}
   onEnd=()=>L.forEach(a=>a.cancel());later(()=>{busy=false;const f=onEnd;onEnd=null;timers=[];build(v,fill,false);f?.()},230+C.length*38+70);
 }
 /* petits confettis depuis un bouton */
@@ -110,7 +110,7 @@ if(!window.REVFRAME){
 
 /* pages ouvertes dans un cadre : leurs blocs arrivent l'un après l'autre */
 function blocks(){const o=[],go=(e,n)=>{for(const c of e.children){if(/^(SCRIPT|STYLE|TEMPLATE|DIALOG)$/.test(c.tagName))continue;const s=getComputedStyle(c);if(s.position==='fixed'||s.position==='sticky'||s.visibility==='hidden')continue;const r=vis(c);if(!r)continue;if(r.height>innerHeight*.5&&n<5&&c.children.length&&!c.matches('ul,table,svg,canvas'))go(c,n+1);else o.push(c);if(o.length>13)return}};go(document.body,0);return o}
-function show(){if(RM())return;stop();mvt(1050);const b=blocks();if(!b.length)return;busy=true;b.forEach((e,i)=>inn(e,40+Math.min(i,10)*42,{y:30,s:.98,t:500}));later(stop,1050)}
+function show(){if(RM())return;stop();const b=blocks();if(!b.length)return;busy=true;b.forEach((e,i)=>inn(e,20+Math.min(i,8)*34,{y:26,t:460}));later(stop,1050)}
 const hook=()=>{const o=window.REVVIS;if(!o)return;window.REVVIS=v=>{o(v);if(v)requestAnimationFrame(show)}};
 document.addEventListener('DOMContentLoaded',hook,{once:true});
 })();

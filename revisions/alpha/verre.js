@@ -57,7 +57,7 @@ function refr(){if(svg||!CH||mob())return;svg=document.createElementNS('http://w
   /* appareil trop lent : on garde le verre simple */
   let k=0,sum=0,pt=0,go=false;addEventListener('scroll',()=>{if(go||k>=40||!svg)return;go=true;const f=t=>{if(pt){const d=t-pt;if(d<200){sum+=d;k++}}pt=t;if(k<40&&svg){if(performance.now()-ls<160)requestAnimationFrame(f);else{go=false;pt=0}}else if(sum/k>26)off()};requestAnimationFrame(f)},{passive:true});let ls=0;addEventListener('scroll',()=>ls=performance.now(),{passive:true})}
 function off(){if(!svg)return;ro.disconnect();mo.disconnect();S.forEach((o,e)=>e.style.removeProperty('--rf'));S.clear();svg.remove();svg=null;R.classList.remove('rfr')}
-function upd(){const v=on();if(v&&mob())lens();else L?.free();if(v&&!mob())refr();else off()}
+function upd(){const v=on();if(v&&mob())lens();else L?.free();off()}
 const go=()=>{upd();addEventListener('revlook',upd);matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)').addEventListener('change',()=>setTimeout(upd,60))};
 document.readyState==='complete'?go():addEventListener('load',go);
 window.REVVERRE={upd,get lens(){return !!L},get n(){return S.size}};

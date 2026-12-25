@@ -1,7 +1,12 @@
 {
  "v": "0.1",
- "build": "20261225000335",
+ "build": "20261225001301",
  "notes": [
+  {
+   "b": "20261225001301",
+   "v": "0.1",
+   "t": "Beaucoup plus fluide : le verre ne recalcule plus le fond à chaque image, l'intro est préparée d'avance"
+  },
   {
    "b": "20261225000335",
    "v": "0.1",

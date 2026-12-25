@@ -148,8 +148,8 @@ async function open(url,o={}){
       if(m==='push')anim(f.e,[{transform:'translateX(100%)'},{transform:'none'}],{duration:T,easing:EZ});
       else if(m==='pop'&&old){out=anim(old.e,[{transform:'none'},{transform:'translateX(100%)'}],{duration:T,easing:EZ,fill:'forwards'});anim(f.e,[{transform:'translateX(-22%)'},{transform:'none'}],{duration:T,easing:EZ})}
       else{   /* d'un onglet à l'autre : même fond, seul le contenu glisse, donc jamais deux pages l'une sur l'autre */
-        T=0;const d=(m==='pop'?-1:m)*26,W=w.document;anim(W.body,[{opacity:.25},{opacity:1}],{duration:240,easing:'ease-out'});
-        W.querySelectorAll('header,main>*,.hero,.wrap .seg,#vPlan,#vForm,.title,.days,.side,.lists').forEach(e=>anim(e,[{transform:`translateX(${d}px)`},{transform:'none'}],{duration:280,easing:EZ}))}}
+        T=0;const d=(m==='pop'?-1:m)*26,W=w.document;if(!w.REVA)anim(W.body,[{opacity:.25},{opacity:1}],{duration:240,easing:'ease-out'});
+        if(!w.REVA)W.querySelectorAll('header,main>*,.hero,.wrap .seg,#vPlan,#vForm,.title,.days,.side,.lists').forEach(e=>anim(e,[{transform:`translateX(${d}px)`},{transform:'none'}],{duration:280,easing:EZ}))}}
     const end=()=>{if(old&&fcur!==old){hide(old);out?.cancel()}if(fcur)root.classList.add('fr')};T?setTimeout(end,T+10):end()}
   B?.show(w);
   try{document.title=w.document.title}catch(e){}
