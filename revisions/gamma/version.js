@@ -1,4 +1,4 @@
-window.GV={v:'0.9',b:'20261225024553',h:[
+window.GV={v:'0.9',b:'20261225024757',h:[
 {v:'0.9',n:['Labo d’éco-conception : garder ou changer un appareil, et l’effet de la durée de vie','Après un exercice de Python, tu peux dérouler son code pas à pas']},
 {v:'0.8',n:['Python : le bouton « Pas à pas » montre ton code avancer ligne par ligne, avec la valeur de chaque variable','Tuiles plus lisibles sur téléphone, texte plus grand sur grand écran']},
 {v:'0.7',n:['Démonstrations et méthodes à remettre dans l’ordre (Fourier, méthodes numériques, structures, optimisation)','L’assistant voit ton code Python et ce qu’il affiche']},
