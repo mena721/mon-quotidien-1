@@ -68,7 +68,7 @@ addEventListener('storage',e=>{if(e.key!==KEY||did===e.newValue)return;if(window
 if(window.REVSHOW){const o=REVSHOW;window.REVSHOW=v=>{if(v)due();o(v)}}
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…), version suivante entière (2.0) pour un gros changement */
-window.REV_VERSION='0.1';window.REV_BUILD='20261224235741';window.REV_BETA=true;window.REV_ALPHA=true;
+window.REV_VERSION='0.1';window.REV_BUILD='20261225000335';window.REV_BETA=true;window.REV_ALPHA=true;
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
 /* curseurs (cursor.js) : chargés sur ordinateur seulement */

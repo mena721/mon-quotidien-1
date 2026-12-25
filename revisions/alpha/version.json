@@ -1,7 +1,12 @@
 {
  "v": "0.1",
- "build": "20261224235741",
+ "build": "20261225000335",
  "notes": [
+  {
+   "b": "20261225000335",
+   "v": "0.1",
+   "t": "L'intro part toute seule, sans « Touche pour commencer »"
+  },
   {
    "b": "20261224235741",
    "v": "0.1",
