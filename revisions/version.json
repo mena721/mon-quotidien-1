@@ -1,7 +1,12 @@
 {
  "v": "6.19",
- "build": "20261225011107",
+ "build": "20261225012425",
  "notes": [
+  {
+   "b": "20261225012425",
+   "v": "6.19",
+   "t": "Python sur téléphone : le bouton Exécuter répond dès le premier appui"
+  },
   {
    "b": "20261225011107",
    "v": "6.19",
@@ -196,11 +201,6 @@
    "b": "20261221184634",
    "v": "5.1",
    "t": "Partiels et Cours sont reliés : chaque séance de Partiels a un lien « Ouvrir le cours » vers les fiches, cartes et quiz de la matière"
-  },
-  {
-   "b": "20261221184634",
-   "v": "5.1",
-   "t": "Dans chaque matière, une carte Partiels montre les séances du jour, à rattraper ou à venir, et on peut les cocher directement"
   }
  ]
 }

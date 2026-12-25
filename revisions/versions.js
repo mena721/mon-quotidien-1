@@ -7,7 +7,8 @@ window.REV_VERSIONS={
    "n": [
     "Partiels : deux plannings au choix, Express (avec Python dès lundi) ou Planning d'avant",
     "Python : écris et lance ton code sous chaque exercice, avec vérification automatique",
-    "Python : exercices corrigés du TD2, dictionnaires, fichiers et classes"
+    "Python : exercices corrigés du TD2, dictionnaires, fichiers et classes",
+    "Python sur téléphone : le bouton Exécuter répond dès le premier appui"
    ]
   },
   {

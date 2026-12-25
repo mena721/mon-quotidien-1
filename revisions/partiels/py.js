@@ -167,7 +167,7 @@ const st=document.createElement('style');st.textContent=`.pyb{margin:14px 0 6px;
 .pyb .pyn{white-space:pre;text-align:right;padding-inline:10px 8px;color:light-dark(#707782,#8b93a1);user-select:none;-webkit-user-select:none}
 .pyb textarea{display:block;width:100%;min-width:0;border:0;border-radius:0;background:none;color:inherit;resize:none;overflow-x:auto;overflow-y:hidden;white-space:pre;padding-right:10px;outline:0}.pyb .pyc:focus-within{box-shadow:inset 3px 0 0 var(--c,#2f7d32)}
 .pyb button{min-height:38px;padding:0 14px;border:0;border-radius:10px;background:light-dark(#eceef1,#232833);color:inherit;font:650 14px/1 inherit;font-family:inherit;cursor:pointer}.pyb button.p{background:light-dark(#2f7d32,#7ccb80);color:light-dark(#fff,#0b1a0c)}.pyb button:focus-visible,.pyb input:focus-visible{outline:3px solid light-dark(#2f7d32,#7ccb80);outline-offset:2px}
-.pyb .pyk{display:none;gap:6px;overflow-x:auto;padding:8px 10px 0;scrollbar-width:none}.pyb .pyk button{flex:none;min-width:42px;padding:0 10px;font:600 16px/1 ui-monospace,Menlo,monospace}@media(pointer:coarse){.pyb:focus-within .pyk{display:flex}}
+.pyb .pyk{display:none;gap:6px;overflow-x:auto;padding:8px 10px 0;scrollbar-width:none}.pyb .pyk button{flex:none;min-width:42px;padding:0 10px;font:600 16px/1 ui-monospace,Menlo,monospace}@media(pointer:coarse){.pyb:has(textarea:focus) .pyk{display:flex}}
 .pyb .pyi{display:flex;align-items:center;gap:10px;padding:10px 12px 0;font-size:13.5px}.pyb .pyi[hidden]{display:none}.pyb .pyi input{flex:1;min-width:0;min-height:38px;padding:0 10px;border:1px solid var(--line,#8885);border-radius:10px;background:none;color:inherit;font:16px ui-monospace,Menlo,monospace}
 .pyb .pya{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px}.pyb .st{display:none}.pyb.go .st{display:block}
 .pyb .pyo:not(:empty){padding:2px 12px 12px}.pyb .pyo pre.pys{margin:0 0 8px;padding:10px 12px;border-radius:10px;background:light-dark(#15181e,#05070a);color:#e8eaee;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto}
@@ -192,6 +192,7 @@ function pose(b){const id=b.dataset.py,x=X[id];b.dataset.on=1;if(!x){b.remove();
     else if(e.key==='Backspace'&&t.selectionStart===t.selectionEnd&&l.length&&/^ +$/.test(l)&&l.length%4===0){e.preventDefault();t.setSelectionRange(t.selectionStart-4,t.selectionStart);met('')||0;if(t.selectionStart!==t.selectionEnd){t.setRangeText('');t.dispatchEvent(new Event('input'))}}
     else if(e.key==='Escape')t.blur()});
   b.querySelector('.pyk').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-t]');if(k){e.preventDefault();met(k.dataset.t==='⇥'?'    ':k.dataset.t)}});
+  b.querySelector('.pya').addEventListener('mousedown',e=>e.preventDefault());   /* garde le curseur : sinon la barre de touches bouge et l'appui se perd */
   b.addEventListener('click',e=>{const y=e.target.closest('[data-y]')?.dataset.y;if(!y)return;e.stopPropagation();e.preventDefault();
     if(y==='go'||y==='ve')lance(id,y==='ve',b);else if(y==='st')stop();else if(t.value!==x.d&&confirm('Effacer ton code et repartir du début ?')){t.value=x.d;t.dispatchEvent(new Event('input'));OUT.delete(id);montre(id)}});
   montre(id)}

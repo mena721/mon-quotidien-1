@@ -33,7 +33,7 @@ apply();
 addEventListener('storage',e=>{if(e.key===KEY)apply()});
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…). Passer au chiffre entier suivant (5.0…) seulement après l'accord de l'utilisateur */
-window.REV_VERSION='6.19';window.REV_BUILD='20261225011107';
+window.REV_VERSION='6.19';window.REV_BUILD='20261225012425';
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
 /* Mise à jour en direct : dès qu'une nouvelle version est en ligne, la page se recharge toute seule
