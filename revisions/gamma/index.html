@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Révisions γ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Révisions γ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preload" href="f/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<script src="version.js"></script>
+<script>
+/* réglages de la gamma, à elle seule (rev-ui-g) */
+{let u={};try{u=JSON.parse(localStorage.getItem('rev-ui-g'))||{}}catch(e){}window.UI=u;const h=document.documentElement;if(u.th)h.dataset.th=u.th;if(u.tx)h.dataset.tx=u.tx;
+if(u.calm||matchMedia('(prefers-reduced-motion:reduce)').matches)h.classList.add('calm');let vu=0;try{vu=sessionStorage.getItem('g-intro')}catch(e){}if(!vu&&!u.nointro&&!h.classList.contains('calm'))h.classList.add('intro')}
+</script>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="../lib/katex/katex.min.css">
+</head>
+<body>
+<header id="bar">
+  <a id="logo" href="#jour" aria-label="Accueil"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="13" y="3" width="22" height="26" rx="5" fill="#ffcf33" transform="rotate(12 24 16)"/><rect x="9" y="6" width="22" height="26" rx="5" fill="#ff5a36" transform="rotate(4 20 19)"/><rect x="5" y="9" width="22" height="26" rx="5" fill="#2f5bff"/><path d="M10.5 28c4-1 5-10 11-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><b>Révisions</b></a>
+  <nav id="tabs" aria-label="Pages"></nav>
+  <button id="loupe" data-a="cherche"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Chercher</span></button>
+</header>
+<main id="page" tabindex="-1"></main>
+<div id="plein" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="dire" role="status" aria-live="polite"></div>
+<div id="ouv" aria-hidden="true"><i style="--c:#c9b8ff;--n:5"></i><i style="--c:#00a38d;--n:4"></i><i style="--c:#ffcf33;--n:3"></i><i style="--c:#ff5a36;--n:2"></i><i style="--c:#2f5bff;--n:1"><svg viewBox="0 0 100 120"><path d="M20 92C40 88 42 34 80 26" pathLength="1"/></svg></i><b>Un peu chaque jour, ça paie.</b></div>
+<script src="d/data.js"></script>
+<script src="d/plan.js"></script>
+<script src="d/exos.js"></script>
+<script src="d/jours.js"></script>
+<script src="d/vacances.js"></script>
+<script src="d/map.js"></script>
+<script src="d/cours.js"></script>
+<script src="d/fiches.js"></script>
+<script src="d/mat.js"></script>
+<script src="d/anglais.js"></script>
+<script src="d/obj.js"></script>
+<script src="d/sport.js"></script>
+<script src="d/sync-config.js"></script>
+<script src="d/sync.js"></script>
+<script src="../lib/katex/katex.min.js"></script>
+<script src="dessins.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
