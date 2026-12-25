@@ -1,4 +1,5 @@
-window.GV={v:'0.8',b:'20261225023630',h:[
+window.GV={v:'0.9',b:'20261225023952',h:[
+{v:'0.9',n:['Labo d’éco-conception : garder ou changer un appareil, et l’effet de la durée de vie']},
 {v:'0.8',n:['Python : le bouton « Pas à pas » montre ton code avancer ligne par ligne, avec la valeur de chaque variable','Tuiles plus lisibles sur téléphone, texte plus grand sur grand écran']},
 {v:'0.7',n:['Démonstrations et méthodes à remettre dans l’ordre (Fourier, méthodes numériques, structures, optimisation)','L’assistant voit ton code Python et ce qu’il affiche']},
 {v:'0.6',n:['QCM blancs en bases de données, éco-conception et marchés : 101 questions tirées de tes cours','Les questions ratées reviennent en premier']},
