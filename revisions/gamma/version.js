@@ -1,1 +1,3 @@
-window.GV={v:'0.1',b:'20261225012422'};
+window.GV={v:'0.2',b:'20261225014551',h:[
+{v:'0.2',n:['Assistant : il voit l’exercice que tu regardes et vérifie tes photos de copie','Labo : 7 expériences à manipuler, une par matière technique','Anglais complet : 15 étapes, cartes, quiz, test blanc, mots difficiles','Outils : calculatrice, NumWorks, minuteur, budget, fichiers','Carnet « À refaire » sous chaque exercice','Examen blanc et fiche veille dans chaque matière','Sport : salle, suivi, mesures et coach','Planning : tes propres contrôles','Objectifs pour demain, sauvegarde de ta progression']},
+{v:'0.1',n:['Première version, écrite de zéro']}]};

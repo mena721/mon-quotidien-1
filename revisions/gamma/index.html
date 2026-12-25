@@ -26,11 +26,12 @@ if(u.calm||matchMedia('(prefers-reduced-motion:reduce)').matches)h.classList.add
 <header id="bar">
   <a id="logo" href="#jour" aria-label="Accueil"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="13" y="3" width="22" height="26" rx="5" fill="#ffcf33" transform="rotate(12 24 16)"/><rect x="9" y="6" width="22" height="26" rx="5" fill="#ff5a36" transform="rotate(4 20 19)"/><rect x="5" y="9" width="22" height="26" rx="5" fill="#2f5bff"/><path d="M10.5 28c4-1 5-10 11-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><b>Révisions</b></a>
   <nav id="tabs" aria-label="Pages"></nav>
-  <button id="loupe" data-a="cherche"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Chercher</span></button>
+  <div id="dr"><button id="loupe" class="ib" data-a="cherche"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Chercher</span></button><button id="ba" class="ib" data-a="aide"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-11 6.7L4.5 19.5l1.2-4.2A7.5 7.5 0 1 1 20 11.5z"/></svg><span>Assistant</span></button><a id="bmoi" class="ib" data-k="moi" href="#moi"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5"/></svg><span>Moi</span></a></div>
 </header>
 <main id="page" tabindex="-1"></main>
 <div id="plein" hidden></div>
 <dialog id="dlg"></dialog>
+<aside id="aide" aria-label="Assistant" hidden></aside>
 <div id="dire" role="status" aria-live="polite"></div>
 <div id="ouv" aria-hidden="true"><i style="--c:#c9b8ff;--n:5"></i><i style="--c:#00a38d;--n:4"></i><i style="--c:#ffcf33;--n:3"></i><i style="--c:#ff5a36;--n:2"></i><i style="--c:#2f5bff;--n:1"><svg viewBox="0 0 100 120"><path d="M20 92C40 88 42 34 80 26" pathLength="1"/></svg></i><b>Un peu chaque jour, ça paie.</b></div>
 <script src="d/data.js"></script>
@@ -43,6 +44,10 @@ if(u.calm||matchMedia('(prefers-reduced-motion:reduce)').matches)h.classList.add
 <script src="d/fiches.js"></script>
 <script src="d/mat.js"></script>
 <script src="d/anglais.js"></script>
+<script src="d/anglais-cours.js"></script>
+<script src="d/calcul.js"></script>
+<script src="d/ia.js"></script>
+<script src="d/store.js"></script>
 <script src="d/obj.js"></script>
 <script src="d/sport.js"></script>
 <script src="d/sync-config.js"></script>
@@ -50,5 +55,9 @@ if(u.calm||matchMedia('(prefers-reduced-motion:reduce)').matches)h.classList.add
 <script src="../lib/katex/katex.min.js"></script>
 <script src="dessins.js"></script>
 <script src="app.js"></script>
+<script src="anglais.js"></script>
+<script src="plus.js"></script>
+<script src="labo.js"></script>
+<script>GX.depart()</script>
 </body>
 </html>

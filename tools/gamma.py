@@ -9,7 +9,7 @@ G, D = R / 'gamma', R / 'gamma' / 'd'
 SRC = {'data.js': 'partiels/data.js', 'plan.js': 'partiels/plan.js', 'exos.js': 'partiels/exos.js', 'jours.js': 'partiels/jours.js',
        'vacances.js': 'partiels/vacances.js', 'py.js': 'partiels/py.js', 'map.js': 'beta/cours/map.js', 'cours.js': 'beta/cours/data.js',
        'fiches.js': 'matieres/fiches.js', 'mat.js': 'matieres/mat.js', 'anglais.js': 'beta/anglais/data.js', 'obj.js': 'objectifs/obj.js',
-       'sport.js': 'sport/sport.js', 'sync.js': 'beta/sync.js', 'sync-config.js': 'beta/sync-config.js'}
+       'sport.js': 'sport/sport.js', 'sync.js': 'beta/sync.js', 'ia.js': 'beta/ia.js', 'store.js': 'beta/store.js', 'sync-config.js': 'beta/sync-config.js'}
 def donnees():
     D.mkdir(exist_ok=True)
     for a, b in SRC.items():
@@ -18,11 +18,12 @@ def donnees():
             assert t.count("new URL('../py/'") == 1
             t = t.replace("new URL('../py/'", "new URL('../../py/'")
         (D / a).write_text(t)
+    # d/anglais-cours.js et d/calcul.js ont été extraits une fois de la bêta : ils appartiennent à la gamma
     shutil.copytree(R / 'sport/img', D / 'sport', dirs_exist_ok=True)
 def prepare():
     b = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S')
     p = G / 'version.js'
-    t = re.sub(r"b:'[^']*'", f"b:'{b}'", p.read_text()); p.write_text(t)
+    t = re.sub(r"b:'[^']*'", f"b:'{b}'", p.read_text(), count=1); p.write_text(t)
     v = re.search(r"v:'([^']+)'", t).group(1)
     (G / 'version.json').write_text(json.dumps({'v': v, 'b': b}) + '\n')
     f = ['./'] + sorted(str(x.relative_to(G)) for x in G.rglob('*') if x.is_file() and x.name not in ('sw.js', 'version.json', 'LICENCES.txt'))
