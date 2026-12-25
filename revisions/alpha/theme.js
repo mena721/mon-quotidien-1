@@ -68,7 +68,7 @@ addEventListener('storage',e=>{if(e.key!==KEY||did===e.newValue)return;if(window
 if(window.REVSHOW){const o=REVSHOW;window.REVSHOW=v=>{if(v)due();o(v)}}
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…), version suivante entière (2.0) pour un gros changement */
-window.REV_VERSION='0.2';window.REV_BUILD='20261225004848';window.REV_BETA=true;window.REV_ALPHA=true;
+window.REV_VERSION='0.2';window.REV_BUILD='20261225005104';window.REV_BETA=true;window.REV_ALPHA=true;
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
 /* curseurs (cursor.js) : chargés sur ordinateur seulement */
@@ -80,6 +80,8 @@ const SV=new URL('verre.js',document.currentScript.src).href,K='rev-look-a',r=do
 /* jamais dans le contenu des cours et des exercices : une flèche y a un sens */
 const NO='.katex,pre,code,script,style,textarea,input,.jx,.q,.cr,.ex,.no,.svc .jx,#svgh,details div.co,.t,.exo .tl,[data-tex],.ms,#pxMs';
 /* 3.35 : deux styles « Liquid Glass » en plus, « metal » et « vert » (classes lg + lgm / lgv, dans desk.css) : ils partent du nouveau style */
+/* une seule fois : l'alpha partageait ce réglage et avait changé le style de la bêta ; on remet celui d'origine */
+try{if(!localStorage.getItem('rev-look-remis')){localStorage.setItem('rev-look-remis','1');localStorage.setItem('rev-look','nouveau')}}catch(e){}
 const V=['nouveau','ancien','metal','vert'],get=()=>{let v;try{v=localStorage.getItem(K)}catch(e){}return V.includes(v)?v:'nouveau'},on=()=>get()!=='ancien';
 const cls=()=>{const v=get(),g=window.REVDK&&(v==='metal'||v==='vert');r.classList.toggle('la',v!=='ancien');r.classList.toggle('lg',g);r.classList.toggle('lgm',g&&v==='metal');r.classList.toggle('lgv',g&&v==='vert');if(g&&!window.REVVJS){window.REVVJS=1;const s=document.createElement('script');s.src=SV;s.async=false;document.head.append(s)}};
 const cut=t=>t.replace(/^\s*[↪✨◆📚📅]\uFE0F?\s*/u,'').replace(/\s*→\s*$/,'').replace(/\s*✨\s*$/,'').replace(/^(À rattraper) · (\d+)$/,'$1 : $2').replace(/ · /g,', ');
