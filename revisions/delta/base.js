@@ -20,7 +20,7 @@ const esp=x=>String(x).replace(/ ([?:;!»])/g,'\u00a0$1').replace(/« /g,'«\u00
 
 /* ---------- formules ---------- */
 const TC=new Map();let paresse=0,nt=0;
-const tex=(t,d)=>{const k=(d?'D':'i')+t;let h=TC.get(k);if(paresse&&++nt>(h?paresse*2:paresse))return`<span class="att${d?' d':''}" data-t="${E(t)}">…</span>`;if(h)return h;try{h=katex.renderToString(t,{displayMode:!!d,throwOnError:false})}catch(e){return E(t)}if(TC.size>900)TC.clear();TC.set(k,h);return h};
+const tex=(t,d)=>{const k=(d?'D':'i')+t;let h=TC.get(k);if(paresse&&++nt>(h?paresse*2:paresse))return`<span class="att${d?' d':''}" data-t="${E(t)}">…</span>`;if(h)return h;try{h=katex.renderToString(/begin\{array\}/.test(t)&&!/arraystretch/.test(t)?'\\def\\arraystretch{1.4}'+t:t,{displayMode:!!d,throwOnError:false})}catch(e){return E(t)}if(TC.size>900)TC.clear();TC.set(k,h);return h};
 /* une longue page écrit ses premières formules tout de suite, les autres par petits paquets entre deux images */
 const enDouceur=(f,n=7)=>{paresse=n;nt=0;try{return f()}finally{paresse=0}};
 /* quand il ne se passe rien, on prépare les formules de la page d'après : elle s'ouvre d'un coup */
@@ -138,7 +138,7 @@ function cree(h,i){const x=ecran(h);if(!x)return null;const el=document.createEl
 /* redessine l'écran visible sans bouger */
 function rafraichit(f){const e=haut();if(!e)return;perime();if(FIXE.test(e.h)&&f!==1)return;if(e.el.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!document.activeElement.dataset.ok)return;const x=ecran(e.h);if(x)peint(e,x)}
 const tabDe=h=>{const v=h.split('/')[0];return{jour:'jour',plan:'plan',sport:'sport',seancesport:'sport',outils:'outils',o:'outils',labo:'outils',reglages:'moi'}[v]||'mat'};
-function barres(h){const t=tabDe(h),sid=/^(m|c|f|fo|se|ex|df|en|en_|la)\//.test(h)?matiereDe(h):'';$$('#onglets a,#cote a').forEach(a=>{const k=a.dataset.k;if(k===t&&!(sid&&large()&&k==='mat')||sid&&k==='m:'+sid)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const i=Math.max(0,ONG.findIndex(o=>o[0]===t));$('#onglets').style.setProperty('--k',i);$('#onglets').classList.toggle('sans',t==='moi')}
+function barres(h){const t=tabDe(h),sid=h==='df'||/^(m|c|f|fo|se|ex|xo|df|en|en_|la)\//.test(h)?matiereDe(h):'';$$('#onglets a,#cote a').forEach(a=>{const k=a.dataset.k;if(k===t&&!(sid&&large()&&k==='mat')||sid&&k==='m:'+sid)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const i=Math.max(0,ONG.findIndex(o=>o[0]===t));$('#onglets').style.setProperty('--k',i);$('#onglets').classList.toggle('sans',t==='moi')}
 const matiereDe=h=>{const [v,a]=h.split('/');return v==='c'?COURS.get(a)?.sid:v==='f'?P.sidOf(MAT.F.days.find(x=>x.id===a)?.subject):v==='df'?'python':v==='en'||v==='en_'?'anglais':a};
 const COU='cubic-bezier(.32,.72,0,1)';
 function glisse(e,av,sens){/* sens 1 : on avance, -1 : on recule */
