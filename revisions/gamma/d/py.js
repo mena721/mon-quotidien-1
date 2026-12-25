@@ -147,7 +147,7 @@ function worker(){if(W)return;ready=false;const u=URL.createObjectURL(new Blob([
     else if(m.k==='fin'){const j=job;job=null;fini(j,m.r)}}}
 const els=id=>[...document.querySelectorAll(`.pyb[data-on][data-py="${id}"]`)];
 function etat(id,t){const o=OUT.get(id);if(o){o.w=t;montre(id)}}
-function fini(j,r){const o=OUT.get(j.id);r.t.forEach((t,i)=>t[5]=X[j.id].t[i][2]);o.w='';o.r=r;o.v=j.v;montre(j.id)}
+function fini(j,r){const o=OUT.get(j.id);r.t.forEach((t,i)=>t[5]=X[j.id].t[i][2]);o.w='';o.r=r;o.v=j.v;montre(j.id);if(j.v&&!r.e&&r.t.length&&r.t.every(t=>t[1]))document.dispatchEvent(new CustomEvent('pyok',{detail:j.id}))}
 function lance(id,v,b=els(id)[0]){const x=X[id];if(!b)return;const code=b.querySelector('textarea').value.replace(/[“”„]/g,'"').replace(/\u00a0/g,' ');
   if(job)stop(true);worker();job={id,v,s:'',r:0};OUT.set(id,{s:'',w:ready?'Python tourne…':'Python se prépare. La première fois, compte quelques secondes…',r:null,v});montre(id);
   W.postMessage({code,i:b.querySelector('.pyi input')?.value.replace(/\s*;\s*/g,'\n')||'',t:JSON.stringify(v?x.t||[]:[]),f:JSON.stringify(x.f||{})})}
