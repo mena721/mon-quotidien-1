@@ -28,7 +28,7 @@ let chf=[],chg=0;function chauffe(l){chf=l.slice(0,140);if(chg||!chf.length)retu
 const formulesDe=h=>[...String(h||'').matchAll(/\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g)].map(m=>m[1]?[m[1],1]:[m[2]]);
 function reveille(r){const l=$$('.att',r);if(!l.length)return;let i=0;const pas=()=>{const t=performance.now(),n=[];while(i<l.length&&performance.now()-t<6){const z=l[i++];if(!z.isConnected)continue;const b=document.createElement('span');b.innerHTML=tex(z.dataset.t,z.classList.contains('d'));const x=b.firstElementChild;z.replaceWith(x);n.push(x)}ajuste(r,n);if(i<l.length)requestAnimationFrame(pas);else ajuste(r,[])};requestAnimationFrame(pas)}
 /* la ponctuation qui suit une formule reste collée à elle */
-const colles=l=>{for(let i=1;i<l.length-1;i+=2)if(/^\$[^$]/.test(l[i])){const m=/^[.,)]+(?!\d)/.exec(l[i+1]);if(m){l[i]=l[i].slice(0,-1)+[...m[0]].map(c=>`\\text{${c}}`).join('')+'$';l[i+1]=l[i+1].slice(m[0].length)}}return l};
+const colles=l=>{for(let i=1;i<l.length-1;i+=2)if(/^\$[^$]/.test(l[i])){const m=/^(?:[.,)]+(?!\d)|[ \u00a0][:;?!](?=\s|<|$))/.exec(l[i+1]);if(m){l[i]=l[i].slice(0,-1)+[...m[0]].map(c=>/\s/.test(c)?'~':`\\text{${c}}`).join('')+'$';l[i+1]=l[i+1].slice(m[0].length)}}return l};
 const T=h=>colles(String(h||'').split(/(<pre[\s\S]+?<\/pre>|<svg[\s\S]+?<\/svg>|<code>.+?<\/code>|\$\$[\s\S]+?\$\$|\$[^$]+?\$)/)).map((x,i)=>i%2?(x[0]==='<'?x:x.startsWith('$$')?tex(x.slice(2,-2),1):tex(x.slice(1,-1))):esp(x)).join('');
 const TX=t=>String(t||'').split(/(~~~[\s\S]*?~~~|\$\$[\s\S]+?\$\$)/).map((b,i)=>i%2?(b[0]==='~'?`<pre>${E(b.slice(3,-3).trim())}</pre>`:tex(b.slice(2,-2),1)):b.trim()?b.trim().split('\n').map(l=>'<p>'+colles(l.split(/(\$[^$]+\$)/)).map((x,j)=>j%2?tex(x.slice(1,-1)):esp(E(x))).join('').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+'</p>').join(''):'').join('');
 const TF=h=>String(h||'').replace(/<span class="tex( d)?" data-tex="([^"]*)"><\/span>/g,(m,d,t)=>tex(t.replace(/&#x27;|&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'),d));
@@ -46,8 +46,7 @@ function ajuste(r,seul){if(!r)return;if(!seul)colle(r);const M=(seul||$$('.katex
   for(const [m,w,k] of M.map(m=>[m,m.clientWidth,m.scrollWidth]).filter(([,w,k])=>k>w+1)){if(w/k>.74){m.style.fontSize=w/k*.98+'em';continue}const x=m.dataset.x||=$('annotation',m)?.textContent||'';if(!x)m.style.fontSize=Math.max(.5,w/k*.98)+'em';else{m.classList.add('pl');enLignes(m,x)}}
   if(seul?.length)return;
   for(const z of $$('.fz[data-x]',r)){const w=z.clientWidth;if(!w)continue;z.style.fontSize='';const k=largeur(z);if(k<=w+1)continue;if(w/k>.7)z.style.fontSize=w/k*.95+'em';else enLignes(z,z.dataset.x)}
-  if(innerWidth>760)return;
-  for(const t of $$('table:not(.katex table)',r)){const w=t.parentElement?.clientWidth;if(!w||t.classList.contains('tz'))continue;if(t.scrollWidth>w+1||t.offsetWidth>w+1){t.classList.add('tz');if(t.scrollWidth>w+1)t.style.fontSize=Math.max(.66,.86*w/t.scrollWidth*.98)+'em'}}
+  if(innerWidth<=760)for(const t of $$('table:not(.katex table)',r)){const w=t.parentElement?.clientWidth;if(!w||t.classList.contains('tz'))continue;if(t.scrollWidth>w+1||t.offsetWidth>w+1){t.classList.add('tz');if(t.scrollWidth>w+1)t.style.fontSize=Math.max(.66,.86*w/t.scrollWidth*.98)+'em'}}
   for(const p of $$('pre:not([data-l])',r)){if(p.closest('.pyb')||!p.clientWidth||p.scrollWidth<=p.clientWidth+1)continue;p.dataset.l=1;const c=$('code',p)||p;c.innerHTML=c.innerHTML.replace(/ {2,}#/g,'  #').split('\n').map(l=>{const n=l.match(/^ */)[0].length;return`<span class="lg" style="--n:${n}">${l.slice(n)||'\u200b'}</span>`}).join('')}}
 document.addEventListener('toggle',e=>{if(e.target.open)ajuste(e.target)},true);
 let fz,rz;document.fonts?.addEventListener('loadingdone',()=>{clearTimeout(fz);fz=setTimeout(()=>ajuste(document),60)});addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>ajuste(document),150)});
@@ -165,11 +164,11 @@ function route(){let h=decodeURIComponent(location.hash.slice(1))||'jour';const 
   if(av){if(e.x.racine){av.el.hidden=true;if(!calme())$('.cont',e.el).animate([{opacity:.25},{opacity:1}],{duration:150,easing:'ease-out'})}else glisse(e,av,1)}
   barres(h);nom(e)}
 const nom=e=>{document.title=(e.x.t||'').replace(/<[^>]+>/g,'')+' · Révisions δ';if(!('ontouchstart' in window))e.el.focus({preventScroll:true})};
-addEventListener('popstate',route);
+addEventListener('popstate',e=>{if(e.hasUAVisualTransition)sansAnim=1;route();sansAnim=0});
 const va=h=>{location.hash=h},remplace=h=>{const i=history.state?.i;history.replaceState({i},'','#'+h);route()};
 function retour(){if(cur>0&&history.state?.i>0)history.back();else{const h=haut()?.h||'';const p={m:'mat',c:'m/'+matiereDe(h),f:'m/'+matiereDe(h),fo:'m/'+matiereDe(h),se:'m/'+matiereDe(h),ex:'m/'+matiereDe(h),la:'m/'+matiereDe(h),df:h==='df'?'m/python':'df',en:'m/anglais',o:'outils',labo:'outils'}[h.split('/')[0]]||'jour';sansAnim=0;cur=0;history.replaceState({i:0},'','#'+p);const av=haut();pile=[];const e=cree(p,0);pile.push(e);if(av)glisse(e,av,-1);barres(p);nom(e)}}
 /* balayage depuis le bord gauche */
-{let g=null;scene.addEventListener('touchstart',e=>{if(large()||e.touches.length>1||pile.length<2||haut().x.racine)return;const t=e.touches[0];if(t.clientX>26)return;e.preventDefault();const a=haut(),b=pile.at(-2);g={x:t.clientX,t:e.timeStamp,a,b,d:0};montre(b);a.el.classList.add('mv');b.el.classList.add('mv');b.el.style.transform=`translate3d(${-scene.clientWidth*.28}px,0,0)`;a.el.style.zIndex=3},{passive:false});
+{let g=null;scene.addEventListener('touchstart',e=>{if(large()||e.touches.length>1||pile.length<2||haut().x.racine)return;const t=e.touches[0];if(t.clientX>26||e.target.closest('.nav')||t.clientX>14&&e.target.closest('a,button,input,label,summary'))return;e.preventDefault();const a=haut(),b=pile.at(-2);g={x:t.clientX,t:e.timeStamp,a,b,d:0};montre(b);a.el.classList.add('mv');b.el.classList.add('mv');b.el.style.transform=`translate3d(${-scene.clientWidth*.28}px,0,0)`;a.el.style.zIndex=3},{passive:false});
 scene.addEventListener('touchmove',e=>{if(!g)return;g.d=Math.max(0,e.touches[0].clientX-g.x);g.a.el.style.transform=`translate3d(${g.d}px,0,0)`;g.b.el.style.transform=`translate3d(${(g.d-scene.clientWidth)*.28}px,0,0)`},{passive:true});
 const f=e=>{if(!g)return;const {a,b,d,t}=g,W=scene.clientWidth,ok=e.type==='touchend'&&(d>W*.38||d/(e.timeStamp-t||1)>.45);g=null;const o={duration:calme()?1:Math.max(120,240*(ok?1-d/W:d/W)),easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'};
   const q=a.el.animate([{transform:`translate3d(${d}px,0,0)`},{transform:`translate3d(${ok?W:0}px,0,0)`}],o),r=b.el.animate([{transform:`translate3d(${(d-W)*.28}px,0,0)`},{transform:`translate3d(${ok?0:-W*.28}px,0,0)`}],o);
@@ -198,7 +197,8 @@ document.addEventListener('keydown',e=>{const champ=e.target.closest?.('input,te
   if(modal.hidden&&e.key==='/'){e.preventDefault();A.cherche()}else if(modal.hidden&&/^[1-5]$/.test(e.key)&&!$('.ks'))va(ONG[e.key-1][0])});
 Object.assign(A,{retour,ferme,fferme});
 let son;const bip=f=>{try{son??=new (window.AudioContext||webkitAudioContext)();const o=son.createOscillator(),g=son.createGain();o.frequency.value=f;g.gain.setValueAtTime(.1,son.currentTime);g.gain.exponentialRampToValueAtTime(.001,son.currentTime+.22);o.connect(g).connect(son.destination);o.start();o.stop(son.currentTime+.22)}catch(e){}};
-const vibre=x=>{try{navigator.vibrate?.(x)}catch(e){}};
+/* Android vibre ; sur iPhone, un interrupteur caché donne le même petit « toc » */
+let toc;const vibre=x=>{try{if(navigator.vibrate)return navigator.vibrate(x);if(!('ontouchstart' in window))return;if(!toc){toc=document.createElement('label');toc.className='toc';toc.setAttribute('aria-hidden','true');toc.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.append(toc)}toc.click()}catch(e){}};
 /* une valeur gardée au chaud pour les cadres hub-v1 (budget, contrôles, concentration) */
 const hub=()=>{const h=lit('hub-v1',{})||{};for(const k of ['tx','goals','exams','focus','del'])h[k]??={};return h},hsave=h=>{h.at=Date.now();ecrit('hub-v1',h);window.REVSYNC?.dirty?.()};
 const pose=(c,o)=>{const h=hub();o.u=Date.now();h[c][o.id]=o;delete h.del[o.id];hsave(h)},ote=(c,id)=>{const h=hub(),o=h[c][id];delete h[c][id];h.del[id]=Date.now();hsave(h);return o};

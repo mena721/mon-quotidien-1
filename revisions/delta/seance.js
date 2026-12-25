@@ -4,7 +4,7 @@
 const {P,D,SP,$,$$,E,lit,ecrit,regle,calme,large,auj,hm,s,maj,mmss,mele,esp,tex,enDouceur,reveille,T,TX,TF,ajuste,nomM,teinte,ic,tuile,anneau,st,val,fait,tache,seances,retard,coche,dire,V,MO,A,FIN,TOUCHE,modal,ouvreModal,tete,segs,perime,remplace,vibre}=RV;
 
 /* fin commune : un grand anneau, un mot, la suite */
-RV.bilan=(id,p,gros,t,x,b,plusH='')=>`<div class="finr" style="${teinte(id)}"><div class="fa">${anneau(p,'var(--c)',54,8)}<b>${gros}</b></div><h1>${t}</h1>${x?`<p class="mu">${x}</p>`:''}<div class="bb c">${b}</div>${plusH}</div>`;
+RV.bilan=(id,p,gros,t,x,b,plusH='')=>`<div class="finr" style="${teinte(id)}"><div class="fa">${anneau(p,'var(--c)',54,8)}<b>${gros}</b></div><h1>${t}</h1>${x?`<p class="mu">${x}</p>`:''}<div class="bb c">${b}</div></div>${plusH}`;
 const COCHE=`<svg class="gok" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" pathLength="1"/><path d="m38 62 15 15 30-33" pathLength="1"/></svg>`;
 
 /* ================= SÉANCE ================= */
@@ -36,7 +36,7 @@ function aller(i){const z=$('#pag');i=Math.max(0,Math.min(S.R.length-1,i));rempl
 function chrono(){const c=$('#chr');if(c&&S)c.textContent=S.p?'Pause':mmss(S.cinq?Math.max(0,S.cinq-S.s):S.s)}
 function top1(){if(!S||S.p||document.hidden)return;S.s++;if(S.cinq&&S.s===S.cinq){S.cinq=0;dire('5 minutes, c’est fait. Tu peux t’arrêter là, ou continuer sur ta lancée')}if(S.s%30===0)temps();chrono()}
 const temps=()=>{if(S&&S.s>=30)P.set('tm:'+S.x.id,{s:S.av+S.s,d:auj()})};
-FIN.push(()=>{if(S){temps();clearInterval(tic);clearTimeout(S.tm);S=null;perime()}});
+FIN.push(()=>{if(S){const f=S.R[S.i].fin||fait(S.x);if(S.i||f)ecrit('rev-d-cur',f?null:{id:S.x.id,i:S.i,n:S.R.length,d:auj()});temps();clearInterval(tic);clearTimeout(S.tm);clearTimeout(S.av1);S=null;perime();RV.mini()}});
 Object.assign(A,{prec(){aller(S.i-1)},suiv(){aller(S.i+1)},et(b){aller(+b.dataset.i)},pause(b){S.p=!S.p;b.classList.toggle('p',!!S.p);chrono()},
 cote(b){regle({cote:!UI.cote});b.setAttribute('aria-pressed',!!UI.cote);const i=S.i,p=$('#pag');if(UI.cote)$('.mco').insertAdjacentHTML('afterbegin',aside());else $('#cote_')?.remove();p.scrollLeft=i*p.clientWidth;ajuste($('.mco'))},
 fini(){coche(S.x,true);vibre([10,40,16]);const z=$$('#pag>section').at(-1);z.innerHTML=finH();$('#chr').style.visibility='hidden'}});
