@@ -1,4 +1,5 @@
-window.GV={v:'0.5',b:'20261225022132',h:[
+window.GV={v:'0.6',b:'20261225022721',h:[
+{v:'0.6',n:['QCM blancs en bases de données, éco-conception et marchés : 101 questions tirées de tes cours','Les questions ratées reviennent en premier']},
 {v:'0.5',n:['30 défis Python : tu écris une fonction, l’appli la teste','Examen blanc d’exercices, noté sur 20, avec corrigé','Le cours en bref juste après une erreur','Sur PC, glisse une séance sur le calendrier pour la déplacer']},
 {v:'0.4',n:['Déplacer une séance à un autre jour, depuis le planning','20 nouveaux types d’exercices, dont 7 en éco-conception','Téléphone : plus aucune formule ni aucun code coupé','Le jour d’un examen, l’accueil te montre ta fiche','La recherche comprend les fautes de frappe','La fiche de la veille s’imprime','Pages de formules plus rapides, mode nuit plus lisible']},
 {v:'0.3',n:['Exercices sans fin dans chaque matière, avec corrigé détaillé','Éclair : une minute de vrai ou faux pour s’échauffer','Brouillon pendant les séances : tu écris, l’assistant vérifie','Notes par matière','Où j’en suis : tes points faibles et par quoi commencer','Labo : 6 nouvelles expériences']},

@@ -199,3 +199,5 @@ pre[data-l]{white-space:normal;overflow-x:hidden}.lg{display:block;white-space:p
 .cbr summary,.cbr summary:hover{background:none;border-radius:0}.cbr summary::before{content:none!important;display:none}
 .df{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr;gap:16px 36px;align-items:start}#dfe{grid-area:1/2/3/3}.da .ac2{margin:0 0 14px}.df h1{margin:6px 0 14px}.dq{font-size:1.12rem;line-height:1.6}.df .pyb{margin:0}.df pre{overflow-x:auto}@media(max-width:1000px){.df{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:18px}#dfe{grid-area:auto}}
 .tr3:has(>section:nth-child(3)){grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.cbr summary em{margin-left:auto}.cbr summary{text-align:left}
+.cbr summary{width:100%;box-sizing:border-box;margin:0}.cbr summary em{flex:none}.cbr{min-width:0}
