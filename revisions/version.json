@@ -1,7 +1,12 @@
 {
- "v": "6.17",
- "build": "20261224004625",
+ "v": "6.18",
+ "build": "20261225005948",
  "notes": [
+  {
+   "b": "20261225005948",
+   "v": "6.18",
+   "t": "Partiels : semaine express du 28 décembre au 3 janvier, 3h par jour, rien n'est supprimé"
+  },
   {
    "b": "20261224004625",
    "v": "6.17",
@@ -196,11 +201,6 @@
    "b": "20261221183128",
    "v": "5.0",
    "t": "Chaque onglet garde sa couleur : Sport orange, Objectifs ambre, Partiels prune et or, Anglais rouge, Cours bleu"
-  },
-  {
-   "b": "20261221183128",
-   "v": "5.0",
-   "t": "Boutons retour en pastille et boutons d'action en dégradé, partout pareil"
   }
  ]
 }

@@ -2,6 +2,13 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "6.18",
+   "d": "2026-12-25",
+   "n": [
+    "Partiels : semaine express du 28 décembre au 3 janvier, 3h par jour, rien n'est supprimé"
+   ]
+  },
+  {
    "v": "6.17",
    "d": "2026-12-24",
    "n": [

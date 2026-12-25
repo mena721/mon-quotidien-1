@@ -341,7 +341,7 @@ function vac(){
   const V=P2.phases[0],ts=TASKS.filter(x=>x.date>=V.from&&x.date<=V.to),k=ts.filter(done).length;
   const n=ts.reduce((a,x)=>a+x.min,0),sh=ts.filter(x=>x.short).reduce((a,x)=>a+x.min,0);
   const by={};for(const x of ts){(by[x.sid]??={n:0,k:0}).n++;if(done(x))by[x.sid].k++}
-  E.innerHTML=`<h2>Vacances · 23 déc. → 3 janv.</h2><div class="nums"><div><b>${k}/${ts.length}</b><small>séances faites</small></div><div><b>${Math.round(n/60)}h</b><small>en normale</small></div><div><b>${Math.round(sh/60)}h</b><small>en courte</small></div></div>
+  E.innerHTML=`<h2>Semaine express · 28 déc. → 3 janv.</h2><div class="nums"><div><b>${k}/${ts.length}</b><small>séances faites</small></div><div><b>${Math.round(n/60)}h</b><small>en normale</small></div><div><b>${Math.round(sh/60)}h</b><small>en courte</small></div></div>
   <div class="sb">${Object.entries(by).map(([id,v])=>`<div style="--c:${COL[id]}"><span>${esc(SN(id))}</span><i><u style="width:${v.k/v.n*100}%"></u></i><span>${v.k}/${v.n}</span></div>`).join('')}</div>`}
 
 function plan(){

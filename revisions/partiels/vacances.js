@@ -1022,7 +1022,7 @@ ${py(`y =  [[ 1.   0. ]
 ]},
 
 '2027-01-03':{t:'Fourier : le TD4 avec toutes les justifications',s:[
-{id:'f8',src:'Exercices 3, 4 et 5 de ton TD4 (les exercices 1, 2 et 7 sont au 28 décembre). Corrigé de moi, avec le nom des théorèmes ; formules vérifiées par calcul numérique.',
+{id:'f8',src:'Exercices 3, 4 et 5 de ton TD4 (les exercices 1, 2 et 7 sont dans la séance « Transformée de Fourier »). Corrigé de moi, avec le nom des théorèmes ; formules vérifiées par calcul numérique.',
 no:R`<p><b>Méthode</b> : à chaque ligne, écrire le <b>nom du théorème</b> et ses <b>hypothèses vérifiées</b>.</p>
 <h4>Exercice 3 : noyau de Poisson</h4>
 <ul>
