@@ -2,6 +2,15 @@
 window.REV_VERSIONS={
  "normal": [
   {
+   "v": "6.19",
+   "d": "2026-12-25",
+   "n": [
+    "Partiels : deux plannings au choix, Express (avec Python dès lundi) ou Planning d'avant",
+    "Python : écris et lance ton code sous chaque exercice, avec vérification automatique",
+    "Python : exercices corrigés du TD2, dictionnaires, fichiers et classes"
+   ]
+  },
+  {
    "v": "6.18",
    "d": "2026-12-25",
    "n": [

@@ -87,7 +87,7 @@ const fit=()=>document.querySelectorAll('.katex-display').forEach(e=>{e.style.fo
 const fd=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const pad=n=>String(n).padStart(2,'0'),n0=new Date(),TODAY=`${n0.getFullYear()}-${pad(n0.getMonth()+1)}-${pad(n0.getDate())}`;
-const days=Object.keys(J).sort();
+let days=[];
 
 /* bêta : corrigés fabriqués à l'ouverture */
 const lcF=[];const later=f=>`<i data-lc="${lcF.push(f)-1}"></i>`;
@@ -97,6 +97,7 @@ const qcm=l=>l.map(([q,o,w],i)=>`<div class="q"><p><b>${i+1}.</b> ${M(q)}</p>${o
   ${corr(`<p>À cocher :</p><ul>${o.filter(x=>x[1]).map(x=>`<li class="v">${x[0]}</li>`).join('')}</ul><p>${M(w)}</p>`)}</div>`).join('');
 
 function draw(){
+  P.load();days=Object.keys(J).sort();
   let d=location.hash.slice(1);
   if(!J[d])d=J[TODAY]?TODAY:days.find(x=>x>TODAY)||days[days.length-1];
   const day=J[d],S=day.s.map(s=>({...s,k:P.tasks.find(t=>t.id===s.id)})),st=P.load().k;
@@ -117,6 +118,7 @@ document.addEventListener('change',e=>{const id=e.target.dataset.id;if(id)P.set(
 const ticks=()=>{const st=P.load().k;document.querySelectorAll('[data-id]').forEach(i=>i.checked=P.done(st,i.dataset.id,D))};
 addEventListener('revsync:updated',ticks);addEventListener('pageshow',ticks);
 document.addEventListener('toggle',fit,true);addEventListener('resize',fit);addEventListener('load',fit);document.fonts?.ready.then(fit);
+addEventListener('planmode',()=>{draw();fit()});
 addEventListener('hashchange',()=>{draw();fit();scrollTo(0,0)});
 draw();fit();
 }

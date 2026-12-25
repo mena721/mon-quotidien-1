@@ -106,7 +106,7 @@ def build():
     # jours du planning qui ont au moins une séance préparée (jours.js, vacances.js ou exos.js)
     P = {n: (R / f'partiels/{n}.js').read_text() for n in ('plan', 'jours', 'vacances', 'exos')}
     ready = set(re.findall(r"\bid:'(\w+)'", P['jours'] + P['vacances'])) | set(re.findall(r"^(\w+):\{t:'", P['exos'], re.M))
-    days = [m[1] for m in re.finditer(r"\{d:'([\d-]+)'(.*?)(?=\n\{d:'|\n\]\};)", P['plan'], re.S) if set(re.findall(r"\['(\w+)',", m[2])) & ready]
+    days = sorted({m[1] for m in re.finditer(r"\{d:'([\d-]+)'(.*?)(?=\n\{d:'|\n\]\};)", P['plan'], re.S) if set(re.findall(r"\['(\w+)',", m[2])) & ready})   # les deux plannings (express et d'avant)
     (B / 'jdays.js').write_text('/* jours qui ont une page « exercices corrigés » (généré par tools/beta_pages.py) */\nwindow.JDAYS=' + json.dumps(days) + ';\n')
     return days
 def files():

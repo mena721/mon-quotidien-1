@@ -1,0 +1,4 @@
+Python dans le navigateur : Pyodide 314.0.8 (https://pyodide.org), fichiers d'origine non modifiés du paquet npm « pyodide ».
+Licence : Mozilla Public License 2.0 (https://www.mozilla.org/MPL/2.0/). Code source : https://github.com/pyodide/pyodide
+Contient CPython (licence PSF, https://docs.python.org/3/license.html).
+Utilisé par revisions/partiels/py.js, chargé seulement quand on touche un éditeur Python.

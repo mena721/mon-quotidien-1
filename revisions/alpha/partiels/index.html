@@ -141,6 +141,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .mode .tg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .late .mode{margin:8px 0 10px}.late .skip{margin-top:10px}.cdn{display:block;margin-top:5px;font-size:13.5px;line-height:1.4;color:var(--mute)}
 .mode .nt{font-size:13px;color:var(--mute);line-height:1.35}
+.pm{margin:2px 0 14px}.pm span{flex:1 1 220px;font-size:13.5px;line-height:1.4;color:var(--mute)}
 .skip{font-size:13.5px;color:var(--mute);padding:2px 4px;line-height:1.4}
 .restd{padding:12px 14px;border-radius:16px;border:1px dashed var(--line);color:var(--mute);font-size:15px}
 .xo{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:750;letter-spacing:.04em;color:var(--plum);background:color-mix(in srgb,var(--plum) 12%,transparent);vertical-align:1px}
@@ -210,6 +211,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
     </section>
     <div class="seg" role="tablist"><button role="tab" id="t1" aria-selected="true">Complet</button><button role="tab" id="t3" aria-selected="false">Vacances</button><button role="tab" id="t2" aria-selected="false">Formulaire</button></div>
     <section id="vPlan">
+      <div class="pm mode" id="pm"></div>
       <div class="vs" id="vs" hidden></div>
       <div id="veille"></div>
       <div class="late" id="late" hidden></div>
@@ -241,7 +243,7 @@ let ST=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{k:{},at:0}}catch
 const isDone=k=>!!ST.k[k]?.v;
 function setDone(k,v){ST.k[k]={v:v?1:0,u:Date.now()};ST.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}window.REVSYNC?.dirty?.()}
 addEventListener('pageshow',e=>{if(e.persisted){try{ST=JSON.parse(localStorage.getItem(KEY))||ST}catch(x){}draw()}});
-addEventListener('revsync:updated',e=>{if(e.detail?.keys?.includes(KEY)){try{ST=JSON.parse(localStorage.getItem(KEY))}catch(x){}draw()}});
+addEventListener('revsync:updated',e=>{if(e.detail?.keys?.includes(KEY))draw()});
 
 /* planning v2 (plan.js) : séances + examens du formulaire */
 const P2=window.PLAN2;
@@ -333,19 +335,22 @@ function cdn(x){if(!x.cond||x.min>=x.min0)return'';const s=jS[x.id];if(!s)return
   const l=s.ex.filter(e=>!/^Bonus/.test(e.n)),k=[];let m=10;for(const e of l)if(!k.length||m+e.min<=x.min){k.push(e);m+=e.min}
   return `<span class="cdn">En condensé : lis « À savoir », puis fais ${k.map(e=>'«\u00a0'+esc(e.n)+'\u00a0»').join(' et ')}.${l.length>k.length?' Le reste est facultatif.':''}</span>`}
 function mvBar(){const n=P2.unspread(ST.k,TODAY).length;return n?`<div class="mvbar"><span>↪ ${n} séance${n>1?'s':''} de rattrapage réparties dans les prochains jours.</span><button data-px="unspread">Annuler</button></div>`:''}
-function spread(){const r=P2.spread(ST.k,TODAY,D);if(!r.length){toast('Aucun jour disponible avant les examens');return}for(const [x,d] of r){P2.set('mv:'+x.id,d);P2.set('cd:'+x.id,!!x.cond)}ST=P2.load();const last=r.map(x=>x[1]).sort().pop();draw();toast(r.length+' séance'+(r.length>1?'s':'')+' réparties jusqu’au '+fd(last,{weekday:'short',day:'numeric',month:'short'}))}
-function unspread(){const l=P2.unspread(ST.k,TODAY);for(const x of l){P2.set('mv:'+x.id,'');P2.set('cd:'+x.id,false)}ST=P2.load();draw();toast('Répartition annulée')}
+function spread(){const r=P2.spread(ST.k,TODAY,D);if(!r.length){toast('Aucun jour disponible avant les examens');return}for(const [x,d] of r){P2.set(P2.MV+x.id,d);P2.set('cd:'+x.id,!!x.cond)}ST=P2.load();const last=r.map(x=>x[1]).sort().pop();draw();toast(r.length+' séance'+(r.length>1?'s':'')+' réparties jusqu’au '+fd(last,{weekday:'short',day:'numeric',month:'short'}))}
+function unspread(){const l=P2.unspread(ST.k,TODAY);for(const x of l){P2.set(P2.MV+x.id,'');P2.set('cd:'+x.id,false)}ST=P2.load();draw();toast('Répartition annulée')}
 
 function vac(){
   const E=$('#vs');if(VIEW!=='vac'){E.hidden=true;return}E.hidden=false;
   const V=P2.phases[0],ts=TASKS.filter(x=>x.date>=V.from&&x.date<=V.to),k=ts.filter(done).length;
   const n=ts.reduce((a,x)=>a+x.min,0),sh=ts.filter(x=>x.short).reduce((a,x)=>a+x.min,0);
   const by={};for(const x of ts){(by[x.sid]??={n:0,k:0}).n++;if(done(x))by[x.sid].k++}
-  E.innerHTML=`<h2>Semaine express · 28 déc. → 3 janv.</h2><div class="nums"><div><b>${k}/${ts.length}</b><small>séances faites</small></div><div><b>${Math.round(n/60)}h</b><small>en normale</small></div><div><b>${Math.round(sh/60)}h</b><small>en courte</small></div></div>
+  E.innerHTML=`<h2>${V.h}</h2><div class="nums"><div><b>${k}/${ts.length}</b><small>séances faites</small></div><div><b>${Math.round(n/60)}h</b><small>en normale</small></div><div><b>${Math.round(sh/60)}h</b><small>en courte</small></div></div>
   <div class="sb">${Object.entries(by).map(([id,v])=>`<div style="--c:${COL[id]}"><span>${esc(SN(id))}</span><i><u style="width:${v.k/v.n*100}%"></u></i><span>${v.k}/${v.n}</span></div>`).join('')}</div>`}
 
+/* choix du planning : semaine express, ou celui d'avant */
+function pm(){const x=P2.mode==='express';$('#pm').innerHTML=`<div class="tg" role="group" aria-label="Choix du planning"><button data-pm="express" aria-pressed="${x}">Express</button><button data-pm="avant" aria-pressed="${!x}">Planning d’avant</button></div><span>${x?'28 déc. au 3 janv., 3h par jour. Rien avant lundi.':'Du 23 déc. au 3 janv., comme avant.'} Tes cases cochées restent dans les deux.</span>`}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pm]');if(!b||b.dataset.pm===P2.mode)return;P2.set('plan:mode',b.dataset.pm);draw();toast(P2.mode==='express'?'Semaine express':'Planning d’avant')});
 function plan(){
-  P2.mv(ST.k);late();
+  pm();P2.mv(ST.k);late();
   const vs=PX.soon();$('#veille').innerHTML=mvBar()+vs.map(id=>`<div class="vl">${PX.veilleHTML(id,true)}</div>`).join('');
   const T=$('#today'),dy=P2.day(TODAY),ex=EX.filter(x=>x.date===TODAY),vis=P2.shown(ST.k,TODAY);
   if(dy&&dy.rest){T.innerHTML=`<h2>Aujourd’hui</h2><p class="rest">${esc(dy.rest)}</p>`}

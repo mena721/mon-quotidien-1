@@ -1072,6 +1072,253 @@ c:R`<p><b>1.</b> $0<f_\lambda\le1$, et $\int f_\lambda^p=\int e^{-p\lambda x^2}d
 ]}
 ]}
 });
+/* Python, TD2 : énoncés de ton dossier, code écrit et exécuté pour l'appli */
+Object.assign(window.JOURS,{'python-td2':{t:'',s:[
+{id:'y3',src:'Exercices 1.1, 1.2, 2.1, 2.2, 2.4, 3.1 et 3.2 de ton TD2. Pas de corrigé dans ton dossier : le code est de moi, et je l’ai exécuté.',
+no:`<h4>Dictionnaires</h4>
+<ul>
+<li><code>d = {"a": 1}</code> ; <code>d["b"] = 2</code> ajoute ou remplace. <code>{}</code> est un dictionnaire vide.</li>
+<li><code>for k, v in d.items()</code> parcourt les couples ; <code>d.keys()</code> les clés, <code>d.values()</code> les valeurs.</li>
+<li><code>d.get(k, 0)</code> : 0 si la clé manque. <code>d[k]</code> lèverait <code>KeyError</code>.</li>
+<li><code>d1.update(d2)</code> modifie d1 et renvoie <code>None</code>. <code>d1 | d2</code> crée un <b>nouveau</b> dictionnaire. Clé commune : d2 gagne.</li>
+</ul>
+<h4>Ensembles</h4>
+<ul>
+<li>Pas de doublon, pas d’ordre garanti. Vide : <code>set()</code>, pas <code>{}</code>.</li>
+<li><code>|</code> union, <code>&amp;</code> intersection, <code>-</code> différence, <code>^</code> dans un seul des deux, <code>&lt;=</code> inclusion.</li>
+<li><code>remove(x)</code> plante si x est absent, <code>discard(x)</code> non.</li>
+<li>Éléments et clés doivent être <b>hashables</b> : un tuple oui, une liste non.</li>
+</ul>
+<h4>Fichiers</h4>
+<ul>
+<li><code>with open(nom, encoding="utf-8") as f</code> : le fichier se ferme tout seul. <code>"w"</code> pour écrire (efface l’ancien contenu).</li>
+<li><code>for ligne in f</code> lit ligne par ligne ; <code>ligne.strip()</code> enlève le retour à la ligne.</li>
+<li><code>f.write()</code> veut une chaîne et n’ajoute pas <code>\\n</code>.</li>
+<li><code>try: … except ValueError:</code> attrape une conversion ratée. <code>continue</code> passe à la ligne suivante.</li>
+</ul>`,
+ex:[
+{n:'Dictionnaires : le calendrier (exos 1.1 et 1.2)',min:20,
+e:`<ol><li>Créer <code>mois</code>, qui associe à chaque mois son nombre de jours, et afficher « janvier : 31 jours », etc. avec <code>items()</code>.</li>
+<li>Écrire <code>est_bissextile(annee)</code> : divisible par 4 mais pas par 100, ou divisible par 400. Tester 1900, 2000 et 2024.</li>
+<li>Calculer le nombre de jours de l’année avec <code>sum()</code>.</li>
+<li>Construire <code>Semestre1</code> (septembre à janvier) et <code>Semestre2</code> (janvier à juin) à partir de <code>mois</code>, puis les fusionner de deux façons. Quelle différence ? Et la clé commune ?</li></ol>`,
+c:`<p><b>1 à 3.</b></p>${py(`mois = {"janvier": 31, "février": 28, "mars": 31, "avril": 30,
+        "mai": 31, "juin": 30, "juillet": 31, "août": 31,
+        "septembre": 30, "octobre": 31, "novembre": 30, "décembre": 31}
+
+for m, n in mois.items():
+    print(f"{m} : {n} jours")
+
+def est_bissextile(annee):
+    return (annee % 4 == 0 and annee % 100 != 0) or annee % 400 == 0
+
+annee = 2024
+if est_bissextile(annee):
+    mois["février"] = 29
+total = sum(mois.values())`)}<p>1900 : non. 2000 : oui. 2024 : oui, donc 366 jours.</p><p><b>4.</b></p>${py(`Semestre1 = {}
+for m in ["septembre", "octobre", "novembre", "décembre", "janvier"]:
+    Semestre1[m] = mois[m]
+Semestre2 = {m: mois[m] for m in ["janvier", "février", "mars",
+                                  "avril", "mai", "juin"]}
+
+Annee = Semestre1 | Semestre2      # nouveau dictionnaire
+Semestre1.update(Semestre2)        # modifie Semestre1, renvoie None`)}<p>« janvier » est dans les deux : il n’apparaît qu’une fois, avec la valeur du second. Ici c’est 31 dans les deux cas, et l’année scolaire a 10 mois.</p>
+<p class="pi">Le piège : <code>x = d1.update(d2)</code> met <code>None</code> dans x.</p>`},
+{n:'Ensembles : options et pangramme (exos 2.1, 2.2 et 2.4)',min:15,
+e:`<p><code>python = {"Alice", "Bob", "Chloé", "David", "Emma"}</code><br><code>web = {"Bob", "Emma", "Farid", "Gaëlle"}</code><br><code>data = {"Alice", "Emma", "Gaëlle", "Hugo"}</code></p>
+<ol><li>Trouver : ceux qui ont au moins une option ; les trois ; Python mais pas Web ; exactement une des deux entre Python et Web. Vérifier que <code>{"Bob", "Emma"}</code> est inclus dans web.</li>
+<li>Pourquoi <code>{[1, 2], [3]}</code> plante, et pas <code>{(1, 2), (3,)}</code> ?</li>
+<li>Écrire <code>est_pangramme(phrase)</code> : vrai si toutes les lettres de l’alphabet y sont.</li></ol>`,
+c:`<p><b>1.</b></p>${py(`python | web | data          # au moins une option
+python & web & data          # les trois : {"Emma"}
+python - web                 # Python mais pas Web
+python ^ web                 # exactement une des deux
+{"Bob", "Emma"} <= web       # True : inclus`)}<p>Python mais pas Web : Alice, Chloé, David. Exactement une des deux : Alice, Chloé, David, Farid, Gaëlle.</p>
+<p><b>2.</b> Une liste peut changer, donc elle n’est pas hashable (<code>TypeError</code>). Un tuple ne change pas. C’est la même règle pour les clés d’un dictionnaire.</p><p><b>3.</b></p>${py(`def est_pangramme(phrase):
+    return set("abcdefghijklmnopqrstuvwxyz") <= set(phrase.lower())`)}<p>La phrase « Le vif zéphyr jubile sur les kumquats du clown gracieux » donne <code>True</code>.</p>`},
+{n:'Fichiers : tri et arrondis (exos 3.1 et 3.2)',min:25,
+e:`<ol><li>Charger <code>tableau.dat</code> dans une liste d’entiers, la trier, afficher le minimum, le maximum, la moyenne et le nombre de valeurs distinctes. Écrire les valeurs triées dans <code>tableau_trie.dat</code>, une par ligne.</li>
+<li><code>reels.txt</code> contient un réel par ligne, avec une ligne vide et une ligne <code>abc</code>. Écrire les valeurs arrondies dans <code>entiers.txt</code> : ignorer les lignes vides, signaler les invalides.</li>
+<li>Que valent <code>round(2.5)</code> et <code>round(3.5)</code> ?</li></ol>`,
+c:`<p><b>1.</b></p>${py(`with open("tableau.dat", encoding="utf-8") as f:
+    l = [int(x) for x in f.read().split()]
+
+l.sort()
+print(l[0], l[-1], sum(l) / len(l))   # min, max, moyenne
+print(len(set(l)))                    # valeurs distinctes
+
+with open("tableau_trie.dat", "w", encoding="utf-8") as f:
+    for x in l:
+        f.write(f"{x}\\n")`)}<p><b>2.</b></p>${py(`with open("reels.txt", encoding="utf-8") as f, \\
+     open("entiers.txt", "w", encoding="utf-8") as g:
+    for ligne in f:
+        ligne = ligne.strip()
+        if not ligne:
+            continue
+        try:
+            v = float(ligne)
+        except ValueError:
+            print("Ligne invalide :", ligne)
+            continue
+        g.write(f"{round(v)}\\n")`)}<p><b>3.</b> 2 et 4. Pile au milieu, Python arrondit vers l’entier <b>pair</b> (arrondi bancaire).</p>
+<p class="pi">Le piège : tester la ligne vide <b>avant</b> <code>float()</code>, sinon elle est signalée comme invalide.</p>`}
+]},
+{id:'y4',src:'Exercices 4.1, 4.2 et 4.3 de ton TD2, et la classe des 8 reines de ton TD3. Pas de corrigé dans ton dossier : le code est de moi, et je l’ai exécuté.',
+no:`<h4>Une classe</h4>
+<ul>
+<li><code>__init__(self, …)</code> est le <b>constructeur</b>. <code>self.x = x</code> crée une variable d’<b>instance</b>, propre à chaque objet.</li>
+<li>Une variable écrite directement dans la classe est une variable de <b>classe</b>, partagée. On la modifie avec <code>NomClasse.var</code>.</li>
+<li><code>c1.var = 10</code> ne la modifie pas : ça crée une variable d’instance dans c1, qui la cache.</li>
+<li><code>raise ValueError("message")</code> signale une valeur interdite.</li>
+</ul>
+<h4>Méthodes spéciales</h4>
+<ul>
+<li><code>print(u)</code> : <code>__str__</code>, ou <code>__repr__</code> à défaut. Elles <b>renvoient</b> une chaîne.</li>
+<li><code>u + v</code> : <code>__add__</code> ; <code>u - v</code> : <code>__sub__</code> ; <code>u == v</code> : <code>__eq__</code> ; <code>abs(u)</code> : <code>__abs__</code>.</li>
+<li><code>u * 2</code> : <code>__mul__</code> ; <code>2 * u</code> : <code>__rmul__</code> ; <code>u @ v</code> : <code>__matmul__</code> ; <code>u ^ v</code> : <code>__xor__</code>.</li>
+<li><code>u[0]</code> : <code>__getitem__</code> ; <code>u[2] = 5</code> : <code>__setitem__</code>.</li>
+<li>Type inattendu dans <code>__eq__</code> : <code>if not isinstance(o, Classe): return NotImplemented</code>.</li>
+<li>Comparer des floats : <code>math.isclose(a, b)</code>.</li>
+</ul>
+<h4>Héritage</h4>
+<ul>
+<li><code>class B(A)</code> : B a toutes les méthodes de A. <code>super().__init__(…)</code> appelle le constructeur de A.</li>
+<li>Réécrire une méthode dans B remplace celle de A.</li>
+</ul>`,
+ex:[
+{n:'CompteBancaire : lire et compléter une classe (exo 4.1)',min:15,
+e:`${py(`class CompteBancaire:
+    cb_count = 0
+
+    def __init__(self, nomClient, iban, solde=0):
+        self.nomClient = nomClient
+        self.solde = solde
+        self.iban = iban
+        CompteBancaire.cb_count += 1
+
+    def __eq__(self, autrecompte):
+        return self.iban == autrecompte.iban
+
+    def __str__(self):
+        return f"Compte appartenant à {self.nomClient} IBAN : {self.iban} solde : {self.solde}"
+
+c1 = CompteBancaire("Dupont", "FR20029999", 1000)
+c2 = CompteBancaire("Martin", "FR20020123", 100)
+c3 = CompteBancaire("Martin", "FR20020123")`)}<ol><li>Quel est le constructeur ? Les variables d’instance ? De classe ?</li>
+<li>Que valent <code>c1 == c2</code>, <code>c2 == c3</code> et <code>c1.cb_count</code> ?</li>
+<li>On exécute <code>c1.cb_count = 10</code>. Que valent <code>c1.cb_count</code>, <code>c2.cb_count</code> et <code>CompteBancaire.cb_count</code> ?</li>
+<li>Que fait <code>c1 == 42</code> ? Corriger <code>__eq__</code>.</li>
+<li>Ajouter <code>deposer(montant)</code> et <code>retirer(montant)</code>, qui lève une <code>ValueError</code> si le solde est insuffisant.</li></ol>`,
+c:`<p><b>1.</b> <code>__init__</code>. Instance : nomClient, solde, iban. Classe : cb_count.</p><p><b>2.</b> <code>False</code>, <code>True</code> (même IBAN, le solde ne compte pas) et 3 comptes créés.</p>
+<p><b>3.</b> 10, 3 et 3 : on a créé une variable d’instance dans c1, la variable de classe n’a pas bougé.</p><p><b>4.</b> <code>AttributeError</code> : 42 n’a pas d’iban. <b>4 et 5 :</b></p>${py(`    def __eq__(self, autrecompte):
+        if not isinstance(autrecompte, CompteBancaire):
+            return NotImplemented
+        return self.iban == autrecompte.iban
+
+    def deposer(self, montant):
+        self.solde += montant
+
+    def retirer(self, montant):
+        if montant > self.solde:
+            raise ValueError("solde insuffisant")
+        self.solde -= montant`)}
+<p class="pi">Bonus : <code>{c1}</code> donne <code>TypeError: unhashable</code>. Dès qu’on définit <code>__eq__</code> sans <code>__hash__</code>, l’objet ne peut plus aller dans un ensemble.</p>`},
+{n:'La classe Point3D (exo 4.2)',min:30,
+e:`<p>Écrire <code>Point3D(x, y, z)</code> pour que ce code marche :</p>${py(`u, v = Point3D(1, 2, 3), Point3D(4, 5, 6)
+print(u + v)                  # Point3D(5, 7, 9)
+print(v - u)                  # Point3D(3, 3, 3)
+print(u * 2, 2 * u)           # Point3D(2, 4, 6) Point3D(2, 4, 6)
+print(u @ v)                  # 32
+print(u ^ v)                  # Point3D(-3, 6, -3)
+print(abs(Point3D(3, 4, 0)))  # 5.0
+print(u == Point3D(1, 2, 3))  # True
+u[0] = 10
+print(u[0])                   # 10`)}<ol><li>Écrire la classe (<code>IndexError</code> si l’indice n’est pas 0, 1 ou 2).</li><li>Pourquoi <code>2 * u</code> a-t-il besoin de <code>__rmul__</code> ?</li><li>Que donne <code>u ^ v + u</code> ?</li></ol>`,
+c:`<p><b>1.</b> Commence par <code>__init__</code>, <code>__repr__</code> et <code>__add__</code> : les autres se ressemblent.</p>${py(`import math
+
+class Point3D:
+    def __init__(self, x, y, z):
+        self.x, self.y, self.z = x, y, z
+
+    def __repr__(self):
+        return f"Point3D({self.x}, {self.y}, {self.z})"
+
+    def __add__(self, o):
+        return Point3D(self.x + o.x, self.y + o.y, self.z + o.z)
+
+    def __sub__(self, o):
+        return Point3D(self.x - o.x, self.y - o.y, self.z - o.z)
+
+    def __mul__(self, k):              # u * 2
+        return Point3D(k * self.x, k * self.y, k * self.z)
+    __rmul__ = __mul__                 # 2 * u
+
+    def __matmul__(self, o):           # u @ v : un nombre
+        return self.x * o.x + self.y * o.y + self.z * o.z
+
+    def __xor__(self, o):              # u ^ v : un Point3D
+        return Point3D(self.y * o.z - self.z * o.y,
+                       self.z * o.x - self.x * o.z,
+                       self.x * o.y - self.y * o.x)
+
+    def __abs__(self):
+        return math.sqrt(self @ self)
+
+    def __eq__(self, o):
+        if not isinstance(o, Point3D):
+            return NotImplemented
+        return (math.isclose(self.x, o.x) and math.isclose(self.y, o.y)
+                and math.isclose(self.z, o.z))`)}<p>Et l’accès par indice, dans la même classe :</p>${py(`    def __getitem__(self, i):
+        if not 0 <= i <= 2:
+            raise IndexError("indice entre 0 et 2")
+        return (self.x, self.y, self.z)[i]
+
+    def __setitem__(self, i, val):
+        if not 0 <= i <= 2:
+            raise IndexError("indice entre 0 et 2")
+        setattr(self, "xyz"[i], val)`)}
+<p><b>2.</b> Python essaie d’abord <code>2.__mul__(u)</code>. Un entier ne sait pas faire, alors il essaie <code>u.__rmul__(2)</code>.</p>
+<p><b>3.</b> <code>+</code> passe avant <code>^</code> : c’est <code>u ^ (v + u)</code>, soit <code>Point3D(-3, 6, -3)</code>. Avec les parenthèses, <code>(u ^ v) + u</code> donne <code>Point3D(-2, 8, 0)</code>.</p>`},
+{n:'Mass3D : hériter de Point3D (exo 4.3)',min:15,
+e:`<ol><li>Créer <code>Mass3D(x, y, z, m)</code>, qui hérite de <code>Point3D</code> et lève une <code>ValueError</code> si m ≤ 0. L’affichage montre aussi la masse.</li>
+<li>Ajouter <code>force(autre)</code> : F = G·m₁·m₂ / d², avec G = 6.674e-11.</li>
+<li>Écrire <code>centre_de_masse(masses)</code>. Avec <code>Mass3D(0, 0, 0, 2)</code> et <code>Mass3D(4, 0, 0, 6)</code>, on doit obtenir <code>Point3D(3.0, 0.0, 0.0)</code>.</li></ol>`,
+c:`${py(`class Mass3D(Point3D):
+    def __init__(self, x, y, z, m):
+        super().__init__(x, y, z)
+        if m <= 0:
+            raise ValueError("la masse doit être > 0")
+        self.m = m
+
+    def __repr__(self):
+        return f"Mass3D({self.x}, {self.y}, {self.z}, m={self.m})"
+
+    def force(self, autre):
+        G = 6.674e-11
+        d = abs(self - autre)
+        return G * self.m * autre.m / d ** 2
+
+def centre_de_masse(masses):
+    total = sum(a.m for a in masses)
+    s = Point3D(0, 0, 0)
+    for a in masses:
+        s = s + a * a.m
+    return s * (1 / total)`)}<p><code>a * a.m</code> marche parce que Mass3D hérite de <code>__mul__</code>, et <code>abs(self - autre)</code> est la distance entre les deux masses.</p>`},
+{n:'Bonus facultatif : les 8 reines, conflits d’un échiquier (TD3)',min:15,
+e:`<p>Un échiquier est une liste : à la position i, la ligne de la reine de la colonne i. Exemple : <code>[0, 4, 7, 5, 2, 6, 1, 3]</code>.</p><ol><li>Écrire <code>conflict(p1, p2)</code> : vrai si deux reines, données par [colonne, ligne], s’attaquent (ligne, colonne ou diagonale). <code>conflict([0, 1], [1, 2])</code> → True.</li><li>Écrire <code>fitness(val)</code>, le nombre de conflits de l’échiquier.</li></ol>`,
+c:`${py(`def conflict(p1, p2):
+    return (p1[0] == p2[0] or p1[1] == p2[1]
+            or abs(p1[0] - p2[0]) == abs(p1[1] - p2[1]))
+
+def fitness(val):                      # val[colonne] = ligne
+    n = 0
+    for i in range(len(val)):
+        for j in range(i + 1, len(val)):   # chaque paire une seule fois
+            if conflict([i, val[i]], [j, val[j]]):
+                n += 1
+    return n`)}<p>L’exemple donne 0 : c’est une solution. Avec <code>[0] * 8</code>, toutes les reines sont sur la même ligne : 28 conflits. Dans ton TD3, ces deux fonctions sont des méthodes de la classe individu.</p>`}
+]}
+]}});
 }
 /* Les séances suivent plan.js : si le planning bouge, chaque page « exercices du jour » se refait toute seule.
    Un exercice de exos.js (question par question, avec indice) est mis au même format. */
@@ -1080,5 +1327,9 @@ if(window.PLAN2){
   const e=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
   const H=t=>t.split(/(~~~[\s\S]+?~~~|\$\$[\s\S]+?\$\$)/).map(b=>b.startsWith('~~~')?`<pre tabindex="0">${e(b.slice(3,-3).trim())}</pre>`:b.startsWith('$$')?b:b.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.split(/(\$[^$]+\$)/).map(p=>p[0]==='$'?p:e(p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')).join('')+'</p>').join('')).join('');
   for(const [id,x] of Object.entries(window.EXOS||{})){const k=PLAN2.tasks.find(t=>t.id===id);if(k&&!S[id])S[id]={id,src:x.t+' ('+x.m+')',no:x.no||'',ex:x.q.map(([q,i,c,g],n)=>({n:'Question '+(n+1),min:Math.max(1,Math.round(k.min/x.q.length)),e:(n?'':H(x.intro))+H(q)+(g||'')+`<details><summary>Indice</summary>${H(i)}</details>`,c:H(c)}))}}
-  const J={};for(const d of PLAN2.days){const s=d.t.map(t=>S[t[0]]).filter(Boolean);if(s.length)J[d.d]={t:d.ti||'Exercices du jour',s}}
-  window.JOURS=J}
+  /* Python : un éditeur sous chaque énoncé (py.js) */
+  for(const id in S)if(/^y\d/.test(id))S[id].ex.forEach((x,n)=>{if(!x.qcm)x.e+=`<div class="pyb" data-py="${id}.${n}"></div>`});
+  if(window.document?.currentScript){const p=document.createElement('script');p.src=new URL('py.js',document.currentScript.src).href;document.head.append(p)}
+  /* toutes les séances restent connues par leur identifiant (JOURS_S), et JOURS suit le planning choisi */
+  window.JOURS_S=S;const J=window.JOURS;
+  PLAN2.group=()=>{for(const k in J)delete J[k];for(const d of PLAN2.days){const s=d.t.map(t=>S[t[0]]).filter(Boolean);if(s.length)J[d.d]={t:d.ti||'Exercices du jour',s}}};PLAN2.group()}
