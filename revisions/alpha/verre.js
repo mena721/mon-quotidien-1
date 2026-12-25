@@ -44,7 +44,7 @@ function map(w,h,r,b){const k=.5,W=Math.max(2,Math.round(w*k)),H=Math.max(2,Math
     if(-sd<b){if(l>0){nx=mx/l;ny=my/l}else if(qx>qy)nx=1;else ny=1;const t=1-Math.max(0,-sd)/b,f=1-Math.sqrt(Math.max(0,1-t*t));nx*=-Math.sign(px)*f;ny*=-Math.sign(py)*f}
     a[i]=128+127*nx;a[i+1]=128+127*ny;a[i+2]=128;a[i+3]=255}
   x.putImageData(d,0,0);return c.toDataURL()}
-function lensOn(e){const w=e.offsetWidth,h=e.offsetHeight;let o=S.get(e);if(w<40||h<30||w*h>1.3e6){if(o){e.style.removeProperty('--rf')}return}if(o&&o.w===w&&o.h===h)return;
+function lensOn(e){if(!svg)return;const w=e.offsetWidth,h=e.offsetHeight;let o=S.get(e);if(w<40||h<30||w*h>1.3e6){if(o){e.style.removeProperty('--rf')}return}if(o&&o.w===w&&o.h===h)return;
   if(!o){o={id:'rvv'+ ++n};S.set(e,o);const f=document.createElementNS('http://www.w3.org/2000/svg','filter');f.id=o.id;o.f=f;svg.append(f)}
   o.w=w;o.h=h;const r=parseFloat(getComputedStyle(e).borderTopLeftRadius)||20;
   o.f.setAttribute('filterUnits','userSpaceOnUse');o.f.setAttribute('primitiveUnits','userSpaceOnUse');for(const[k,v]of Object.entries({x:0,y:0,width:w,height:h,'color-interpolation-filters':'sRGB'}))o.f.setAttribute(k,v);

@@ -26,7 +26,13 @@ let onEnd=null;
    les défilements), il garde un verre léger, tout le temps le même : il ne change jamais d'aspect sous les yeux. */
 const LK='rev-verre-lent',lent=()=>{R.classList.add('lent');window.REVVERRE?.upd()};try{const v=JSON.parse(localStorage.getItem(LK)||'0');if(Date.now()-v<7*864e5)lent()}catch(e){}
 addEventListener('storage',e=>{if(e.key===LK&&e.newValue)lent()});
-let gd=[],gr=0,gl=0;const juge=()=>{gl=performance.now();if(gr||R.classList.contains('lent')||!R.classList.contains('lg'))return;gr=1;let a=0;const f=t=>{if(a&&t-a<250)gd.push(t-a);a=t;if(gd.length>=45){const m=gd.reduce((x,y)=>x+y)/gd.length;gd=[];if(m>18.8){lent();try{localStorage.setItem(LK,String(Date.now()))}catch(e){}gr=0;return}}if(performance.now()-gl<140)requestAnimationFrame(f);else gr=0};requestAnimationFrame(f)};
+const allege=()=>{if(R.classList.contains('lent'))return;lent();try{localStorage.setItem(LK,String(Date.now()))}catch(e){}};
+/* deux passages lents de suite (défilement ou changement de page), et c'est décidé. Médiane : un accroc isolé ne compte pas */
+let gr=0,gl=0,gk=0,mal=0;const mesure=(ms=170)=>{gl=Math.max(gl,performance.now()+ms);if(gr||R.classList.contains('lent')||!R.classList.contains('lg'))return;gr=1;let a=0,d=[],z=0;
+  const f=t=>{if(document.hidden){gr=0;return}if(a){d.push(t-a);z+=t-a}a=t;if(z>380&&d.length>=8){const m=d.sort((x,y)=>x-y)[d.length>>1];mal=m>20?mal+1:0;d=[];z=0;if(mal>1){allege();gr=0;return}}if(performance.now()<gl)requestAnimationFrame(f);else gr=0};requestAnimationFrame(f)};
+const juge=ms=>{try{(window.REVFRAME?parent.REVA?.juge:mesure)?.(ms)}catch(e){}};
+/* le navigateur dessine sans carte graphique (réglage coupé, pilote absent) : verre léger d'office */
+if(!window.REVFRAME)addEventListener('load',()=>setTimeout(()=>{if(R.classList.contains('lent')||!R.classList.contains('lg'))return;try{const g=document.createElement('canvas').getContext('webgl'),x=g?.getExtension('WEBGL_debug_renderer_info'),n=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'';if(!g||/swiftshader|llvmpipe|basic render|software/i.test(n))allege();g?.getExtension('WEBGL_lose_context')?.loseContext()}catch(e){}},50));
 let mvT=0,mvE=0;const mvt=ms=>{if(!R.classList.contains('lg'))return;const n=performance.now()+ms;if(n<=mvE)return;mvE=n;R.classList.add('mvt');if(!mvT){const f=()=>{const d=mvE-performance.now();if(d>8)mvT=setTimeout(f,d);else{mvT=0;R.classList.remove('mvt')}};mvT=setTimeout(f,ms)}};
 addEventListener('scroll',()=>{mvt(170);juge()},{passive:true,capture:true});
 function stop(){const r=run,f=onEnd;run=[];onEnd=null;busy=false;timers.forEach(clearTimeout);timers=[];r.forEach(a=>{try{a.finish()}catch(e){}});bits.forEach(b=>b.remove());bits=[];f?.()}
@@ -108,16 +114,16 @@ if(!window.REVFRAME){
      Sinon, sur un ordinateur occupé, elle défilait sans qu'on la voie. */
   let pend=null;const intro=(start,pret=()=>true)=>{let t0=performance.now(),a=0,ok=0;const go=()=>{const f=pend;pend=null;f?.();requestAnimationFrame(()=>requestAnimationFrame(start))};
     const f=x=>{const d=x-a,w=pret();a=x;if(w===null)t0=performance.now();ok=pend&&w&&d<42?ok+1:0;if(document.hidden)ok=0;ok>=3||!document.hidden&&performance.now()-t0>2600?go():requestAnimationFrame(f)};requestAnimationFrame(f)};
-  window.REVA={intro,build,quick,replay,pop,stop,get busy(){return busy},
+  window.REVA={juge:mesure,intro,build,quick,replay,pop,stop,get busy(){return busy},
     /* appelé par desk.js à la place de son entrée habituelle ; « faux » : garder l'habituelle */
-    enter(v,boot,fill,mv,framed){if(RM())return false;if(!boot)mvt(650);if(boot){const f=()=>build(v,fill,true,(window.REVINTRO?.lead||boot)+(MOB()?150:90));if(document.getElementById('dkspl')?.classList.contains('wait')||!window.REVSPL)pend=f;else f();return true}if(mv==='pop'||mv==='push'||framed)return false;quick(v,fill);return true}};
+    enter(v,boot,fill,mv,framed){if(RM())return false;if(!boot){mvt(650);juge(650)}if(boot){const f=()=>build(v,fill,true,(window.REVINTRO?.lead||boot)+(MOB()?150:90));if(document.getElementById('dkspl')?.classList.contains('wait')||!window.REVSPL)pend=f;else f();return true}if(mv==='pop'||mv==='push'||framed)return false;quick(v,fill);return true}};
   document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ck]');if(b){const q=b.getBoundingClientRect(),id=b.dataset.ck;requestAnimationFrame(()=>{if(document.querySelector(`[data-ck="${id}"][aria-pressed=true]`))pop(q.left+q.width/2,q.top+q.height/2)})}
     const d=e.target.closest?.('#d-wks [data-d]');if(d){const w=d.parentElement,o=w.querySelector('[aria-pressed=true]')?.getBoundingClientRect();if(o)requestAnimationFrame(()=>slide(w,o))}},true);
   return}
 
 /* pages ouvertes dans un cadre : leurs blocs arrivent l'un après l'autre */
 function blocks(){const o=[],go=(e,n)=>{for(const c of e.children){if(/^(SCRIPT|STYLE|TEMPLATE|DIALOG)$/.test(c.tagName))continue;const s=getComputedStyle(c);if(s.position==='fixed'||s.position==='sticky'||s.visibility==='hidden')continue;const r=vis(c);if(!r)continue;if(r.height>innerHeight*.5&&n<5&&c.children.length&&!c.matches('ul,table,svg,canvas'))go(c,n+1);else o.push(c);if(o.length>13)return}};go(document.body,0);return o}
-function show(){if(RM())return;stop();mvt(900);const b=blocks();if(!b.length)return;busy=true;b.forEach((e,i)=>inn(e,20+Math.min(i,8)*34,{y:26,t:460}));later(stop,1050)}
+function show(){if(RM())return;stop();mvt(900);juge(700);const b=blocks();if(!b.length)return;busy=true;b.forEach((e,i)=>inn(e,20+Math.min(i,8)*34,{y:26,t:460}));later(stop,1050)}
 const hook=()=>{const o=window.REVVIS;if(!o)return;window.REVVIS=v=>{o(v);if(v)requestAnimationFrame(show)}};
 document.addEventListener('DOMContentLoaded',hook,{once:true});
 })();

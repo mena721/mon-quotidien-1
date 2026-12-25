@@ -44,9 +44,10 @@ if hf.exists():
         if n not in e['n']:
             e['n'].append(n)
     hf.write_text(head + 'window.REV_VERSIONS=' + json.dumps(H, ensure_ascii=False, indent=1) + ';\n')
-import beta_pages
-beta_pages.build()
-beta_pages.worker(build)
+if not alpha:   # publier l'alpha ne touche aucun fichier de la bêta
+    import beta_pages
+    beta_pages.build()
+    beta_pages.worker(build)
 alpha_pages.build(build)   # l'alpha suit toujours la dernière bêta
 # la bêta lit aussi les cours de la version actuelle : son cache est refait à chaque publication
 msg = ("Révisions " if normal else "Alpha " if alpha else "Bêta ") + f"{v} : " + ' ; '.join(notes) + "\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_019Qgs71R53UaqvGEUKDDZWB"

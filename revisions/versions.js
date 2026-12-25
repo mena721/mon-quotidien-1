@@ -677,7 +677,9 @@ window.REV_VERSIONS={
     "Beaucoup plus fluide partout, intro comprise",
     "Retour de l'intro du début, le logo qui se dessine, avec ta musique",
     "Plongée retirée, transitions d'avant remises",
-    "Vrai verre remis ; l'appli s'allège toute seule si l'appareil a du mal à suivre"
+    "Vrai verre remis ; l'appli s'allège toute seule si l'appareil a du mal à suivre",
+    "Le style et les réglages de l'alpha sont séparés de ceux de la bêta",
+    "Changements de page plus fluides sur ordinateur quand l'appareil a du mal"
    ]
   },
   {

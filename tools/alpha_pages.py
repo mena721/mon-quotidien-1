@@ -75,6 +75,7 @@ def build(build_id):
                 s = swap(s, "let remote={};", "let remote={},drop=false;")
                 s = swap(s, "if(mask.length){fields.updatedAt", "if(drop)mask.push('zik_v1');\n      if(mask.length){fields.updatedAt")
             elif r.name == 'verre.js':
+                s = swap(s, 'function lensOn(e){', 'function lensOn(e){if(!svg)return;')
                 # appareil mesuré trop lent (alpha.js) : pas de déformation
                 s = swap(s, 'if(v&&!mob())refr();else off()', "if(v&&!mob()&&!R.classList.contains('lent'))refr();else off()")
             elif r.name == 'nuit.js':
@@ -89,6 +90,9 @@ def build(build_id):
                 s = re.sub(r"REV_BUILD='[^']*'", f"REV_BUILD='{build_id}'", s, count=1)
                 s = swap(s, 'window.REV_BETA=true;', 'window.REV_BETA=true;window.REV_ALPHA=true;')
                 s = swap(s, "SEEN='rev-seen',POS='rev-pos'", "SEEN='rev-seen-a',POS='rev-pos-a'")
+                # style et préférences de l'alpha rangés à part : les choisir ici ne change plus la bêta (repris une seule fois au départ)
+                s = swap(s, "const KEY='rev-ui';", "const KEY='rev-ui-a';try{for(const k of ['rev-ui','rev-look','rev-look-1']){const n=k==='rev-look-1'?'rev-look-a-1':k+'-a',v=localStorage.getItem(k);if(localStorage.getItem(n)===null&&v!==null)localStorage.setItem(n,v)}}catch(e){}")
+                s = swap(s, "K='rev-look',r=", "K='rev-look-a',r=")
             elif r.name == 'manifest.json':
                 s = s.replace('(bêta)', '(alpha)').replace('Révisions β', 'Révisions α')
             else:

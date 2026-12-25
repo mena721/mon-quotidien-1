@@ -35,7 +35,7 @@ const PRESETS={
 const MODES={auto:'Auto',clair:'Clair',sombre:'Sombre',nuit:'Nuit'};
 const SIZES={1:'Normal',1.1:'Grand',1.2:'Très grand'};
 const DEF={preset:'ocean',mode:'auto',zoom:1,motion:'on',cur:'normal',clic:'non'};
-const KEY='rev-ui';
+const KEY='rev-ui-a';try{for(const k of ['rev-ui','rev-look','rev-look-1']){const n=k==='rev-look-1'?'rev-look-a-1':k+'-a',v=localStorage.getItem(k);if(localStorage.getItem(n)===null&&v!==null)localStorage.setItem(n,v)}}catch(e){}
 let did='';
 const NIGHT={'--bg':'#000000','--ink':'#ece4d6','--soft':'#15120e','--line':'#2c2721','--mute':'#a69d8b'};
 /* avec la nouvelle interface la couleur de la bêta est rangée à part (desk) : vert menthe au départ, et la version actuelle garde la sienne */
@@ -68,7 +68,7 @@ addEventListener('storage',e=>{if(e.key!==KEY||did===e.newValue)return;if(window
 if(window.REVSHOW){const o=REVSHOW;window.REVSHOW=v=>{if(v)due();o(v)}}
 addEventListener('pageshow',()=>apply());
 /* Version : +0.1 à chaque demande de changement (1.1, 1.2…), version suivante entière (2.0) pour un gros changement */
-window.REV_VERSION='0.2';window.REV_BUILD='20261225004332';window.REV_BETA=true;window.REV_ALPHA=true;
+window.REV_VERSION='0.2';window.REV_BUILD='20261225004848';window.REV_BETA=true;window.REV_ALPHA=true;
 window.REVUI={PRESETS,MODES,SIZES,get,set,apply,reduced:()=>get().motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches};
 })();
 /* curseurs (cursor.js) : chargés sur ordinateur seulement */
@@ -76,7 +76,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){const s=document.crea
 /* 3.32 : deux styles au choix, « nouveau » (classe « la », sans fioritures) et « ancien » (tout comme avant). On change à tout moment, sans rien perdre.
    Les couleurs et les formes sont dans desk.css (html.la …) ; ici : le choix, et les petits signes dans les textes (flèches, étincelles, « · »), remis tels quels avec l'ancien style. */
 (function(){
-const SV=new URL('verre.js',document.currentScript.src).href,K='rev-look',r=document.documentElement,O=new WeakMap();
+const SV=new URL('verre.js',document.currentScript.src).href,K='rev-look-a',r=document.documentElement,O=new WeakMap();
 /* jamais dans le contenu des cours et des exercices : une flèche y a un sens */
 const NO='.katex,pre,code,script,style,textarea,input,.jx,.q,.cr,.ex,.no,.svc .jx,#svgh,details div.co,.t,.exo .tl,[data-tex],.ms,#pxMs';
 /* 3.35 : deux styles « Liquid Glass » en plus, « metal » et « vert » (classes lg + lgm / lgv, dans desk.css) : ils partent du nouveau style */

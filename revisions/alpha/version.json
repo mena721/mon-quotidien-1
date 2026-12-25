@@ -1,7 +1,17 @@
 {
  "v": "0.2",
- "build": "20261225004332",
+ "build": "20261225004848",
  "notes": [
+  {
+   "b": "20261225004848",
+   "v": "0.2",
+   "t": "Le style et les réglages de l'alpha sont séparés de ceux de la bêta"
+  },
+  {
+   "b": "20261225004848",
+   "v": "0.2",
+   "t": "Changements de page plus fluides sur ordinateur quand l'appareil a du mal"
+  },
   {
    "b": "20261225004332",
    "v": "0.2",
