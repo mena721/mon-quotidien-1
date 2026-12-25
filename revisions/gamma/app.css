@@ -201,3 +201,5 @@ pre[data-l]{white-space:normal;overflow-x:hidden}.lg{display:block;white-space:p
 .tr3:has(>section:nth-child(3)){grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
 .cbr summary em{margin-left:auto}.cbr summary{text-align:left}
 .cbr summary{width:100%;box-sizing:border-box;margin:0}.cbr summary em{flex:none}.cbr{min-width:0}
+.xo.od button{display:flex;align-items:center;gap:14px;text-align:left;line-height:1.5}.xo.od button::before{content:attr(data-n);flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font:700 1rem/1 var(--t);background:var(--bg);color:var(--ink)}
+.xo.od span{min-width:0}
