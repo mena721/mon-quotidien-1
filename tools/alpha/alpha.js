@@ -11,7 +11,8 @@ const st=document.createElement('style');st.textContent=`.agh{position:absolute;
 .agh u{position:absolute;top:0;bottom:0;left:0;width:52%;background:linear-gradient(90deg,transparent 4%,light-dark(rgb(255 255 255/.7),rgb(255 255 255/.12)) 50%,transparent 96%);will-change:transform}.agh.dk2 u{background:linear-gradient(90deg,transparent 4%,rgb(255 255 255/.15) 50%,transparent 96%)}html.lg .agh u{background:linear-gradient(90deg,transparent 4%,light-dark(rgb(255 255 255/.38),rgb(255 255 255/.1)) 50%,transparent 96%)}
 .acf{position:fixed;left:0;top:0;z-index:9400;width:8px;height:11px;border-radius:2px;pointer-events:none;will-change:transform}
 html.aboot body>*,html.desk #revside{visibility:hidden}#dkspl.wait *{animation-play-state:paused!important}
-html.lg.lg.lg.lg.lg body :is(.dc,.dbn,.bnt,.gd,.st3,.today,.late,.vs,.day,.hero,.seg,.card,.tg,.dash,.it,.f,.search,.hx-card,.stats div,.cd div,.chips button,.sw button,#back,#gear,#menu),html.lg.lg.lg.lg.lg:not(.mob) #dkbar#dkbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lg.lent.lent.lent.lent.lent.lent.lent.lent body :is(.dc,.dbn,.bnt,.gd,.st3,.today,.late,.vs,.day,.hero,.seg,.card,.tg,.dash,.it,.f,.search,.hx-card,.stats div,.cd div,.chips button,.sw button,#back,#gear,#menu){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lg.mvt.rfr.rfr.rfr.rfr:not(.lent) :is(#dkbar#dkbar,.dk .dc,.dk .dbn,.bnt,.pg-part .hero){-webkit-backdrop-filter:blur(7px) saturate(1.25)!important;backdrop-filter:blur(7px) saturate(1.25)!important}
 html.lg.lg.lg .sheet{background:light-dark(rgb(var(--oj)/.86),rgb(var(--on)/.86))!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
 .apl{position:absolute;pointer-events:none;border-radius:.9rem;z-index:-1}`;document.head.append(st);
 /* jusqu'au premier écran, rien ne se montre à moitié */
@@ -21,7 +22,13 @@ function an(el,k,o){if(!el)return null;let a;o={fill:'backwards',easing:SPR,...o
 const inn=(el,d,{x=0,y=0,s=1,t=560,e=SPR}={})=>{an(el,[{opacity:0},{opacity:1}],{duration:Math.min(t,260),delay:d,easing:'ease-out'});return an(el,[{translate:`${x}px ${y}px`,scale:String(s)},{translate:'0px 0px',scale:'1'}],{duration:t,delay:d,easing:e})};
 const later=(f,t)=>timers.push(setTimeout(f,t));
 let onEnd=null;
-/* verre : le fond de l'appli ne bouge pas, donc les cartes ne le recalculent plus à chaque image (c'est ce qui ramait) ; reflets et bords restent */
+/* verre : la déformation des bords se met en pause pendant que ça bouge, le flou reste. Si l'appareil n'arrive pas à suivre (mesuré pendant
+   les défilements), il garde un verre léger, tout le temps le même : il ne change jamais d'aspect sous les yeux. */
+const LK='rev-verre-lent',lent=()=>{R.classList.add('lent');window.REVVERRE?.upd()};try{const v=JSON.parse(localStorage.getItem(LK)||'0');if(Date.now()-v<7*864e5)lent()}catch(e){}
+addEventListener('storage',e=>{if(e.key===LK&&e.newValue)lent()});
+let gd=[],gr=0,gl=0;const juge=()=>{gl=performance.now();if(gr||R.classList.contains('lent')||!R.classList.contains('lg'))return;gr=1;let a=0;const f=t=>{if(a&&t-a<250)gd.push(t-a);a=t;if(gd.length>=45){const m=gd.reduce((x,y)=>x+y)/gd.length;gd=[];if(m>18.8){lent();try{localStorage.setItem(LK,String(Date.now()))}catch(e){}gr=0;return}}if(performance.now()-gl<140)requestAnimationFrame(f);else gr=0};requestAnimationFrame(f)};
+let mvT=0,mvE=0;const mvt=ms=>{if(!R.classList.contains('lg'))return;const n=performance.now()+ms;if(n<=mvE)return;mvE=n;R.classList.add('mvt');if(!mvT){const f=()=>{const d=mvE-performance.now();if(d>8)mvT=setTimeout(f,d);else{mvT=0;R.classList.remove('mvt')}};mvT=setTimeout(f,ms)}};
+addEventListener('scroll',()=>{mvt(170);juge()},{passive:true,capture:true});
 function stop(){const r=run,f=onEnd;run=[];onEnd=null;busy=false;timers.forEach(clearTimeout);timers=[];r.forEach(a=>{try{a.finish()}catch(e){}});bits.forEach(b=>b.remove());bits=[];f?.()}
 let cut=false;
 addEventListener('pointerdown',()=>{if(busy){cut=true;stop();cut=false}},true);
@@ -71,19 +78,19 @@ function build(v,fill,withBar,W=0){
     if(g){RW[i].forEach((e,j)=>{const q=d+hold+Math.min(j,8)*72;inn(e,q,{x:e.matches('.se,.nr,a')?36:0,y:e.matches('.se,.nr,a')?0:14,t:580});const s=e.querySelector?.('.sy,.ckb');$$('.ckb,.sy',e).forEach(x=>an(x,[{scale:'.2'},{scale:'1'}],{duration:480,delay:q+110}))});$$('.nb b',c).forEach(e=>count(e,d+hold+60));end=Math.max(end,d+hold+650+RW[i].length*72)}
     else end=Math.max(end,d+640);
   });
- later(()=>fill(v),Math.min(end,W+1500)-420);later(stop,end+60);
+  mvt(end+60);later(()=>fill(v),Math.min(end,W+1500)-420);later(stop,end+60);
 }
 /* même idée, en très court, quand on change d'onglet */
 function quick(v,fill){
   stop();const C=cards(v),lg=R.classList.contains('lg'),RW=lg?null:C.map(rows);busy=true;let end=0;   /* verre : les cartes seulement, le flou coûte déjà */
   C.forEach((c,i)=>{const d=Math.min(i,8)*30;inn(c,d,{y:26,s:lg?1:.975,t:460});end=Math.max(end,d+470);
     const h=$$('h1 .lt2',c);if(h.length)h.forEach((w,j)=>inn(w,d+50+j*38,{y:20,t:440}));else if(RW&&!c.matches('.mt,.gc,.mmore,.bnt'))RW[i].slice(0,8).forEach((e,j)=>{if(e.matches('.se,.nr'))inn(e,d+50+j*34,{x:24,t:440})})});
- zero(v);later(()=>fill(v),120);onEnd=()=>fill(v);later(stop,end+260);
+  mvt(end+40);zero(v);later(()=>fill(v),120);onEnd=()=>fill(v);later(stop,end+260);
 }
 /* tout se démonte, du haut à gauche vers le bas à droite, puis se reconstruit */
 function replay(v,fill){
   if(RM()||busy)return;const C=cards(v);stop();busy=true;const L=C.map((c,i)=>{const d=i*38;const a=c.animate([{opacity:1,translate:'0px 0px',scale:'1'},{opacity:0,translate:'0px -22px',scale:'.96'}],{duration:230,delay:d,easing:IN,fill:'both'});run.push(a);return a});
- const last=L[L.length-1];if(!last){busy=false;return}
+  mvt(1200);const last=L[L.length-1];if(!last){busy=false;return}
   onEnd=()=>L.forEach(a=>a.cancel());later(()=>{busy=false;const f=onEnd;onEnd=null;timers=[];build(v,fill,false);f?.()},230+C.length*38+70);
 }
 /* petits confettis depuis un bouton */
@@ -103,15 +110,14 @@ if(!window.REVFRAME){
     const f=x=>{const d=x-a,w=pret();a=x;if(w===null)t0=performance.now();ok=pend&&w&&d<42?ok+1:0;if(document.hidden)ok=0;ok>=3||!document.hidden&&performance.now()-t0>2600?go():requestAnimationFrame(f)};requestAnimationFrame(f)};
   window.REVA={intro,build,quick,replay,pop,stop,get busy(){return busy},
     /* appelé par desk.js à la place de son entrée habituelle ; « faux » : garder l'habituelle */
-    enter(v,boot,fill,mv,framed){if(RM())return false;if(boot){const f=()=>build(v,fill,true,(window.REVINTRO?.lead||boot)+(MOB()?150:90));if(document.getElementById('dkspl')?.classList.contains('wait')||!window.REVSPL)pend=f;else f();return true}if(framed&&window.REVZO){stop();busy=true;zero(v);later(()=>fill(v),260);onEnd=()=>fill(v);later(stop,900);return true}if(mv==='pop'||mv==='push'||framed)return false;quick(v,fill);return true}};
+    enter(v,boot,fill,mv,framed){if(RM())return false;if(!boot)mvt(650);if(boot){const f=()=>build(v,fill,true,(window.REVINTRO?.lead||boot)+(MOB()?150:90));if(document.getElementById('dkspl')?.classList.contains('wait')||!window.REVSPL)pend=f;else f();return true}if(mv==='pop'||mv==='push'||framed)return false;quick(v,fill);return true}};
   document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ck]');if(b){const q=b.getBoundingClientRect(),id=b.dataset.ck;requestAnimationFrame(()=>{if(document.querySelector(`[data-ck="${id}"][aria-pressed=true]`))pop(q.left+q.width/2,q.top+q.height/2)})}
     const d=e.target.closest?.('#d-wks [data-d]');if(d){const w=d.parentElement,o=w.querySelector('[aria-pressed=true]')?.getBoundingClientRect();if(o)requestAnimationFrame(()=>slide(w,o))}},true);
   return}
 
 /* pages ouvertes dans un cadre : leurs blocs arrivent l'un après l'autre */
 function blocks(){const o=[],go=(e,n)=>{for(const c of e.children){if(/^(SCRIPT|STYLE|TEMPLATE|DIALOG)$/.test(c.tagName))continue;const s=getComputedStyle(c);if(s.position==='fixed'||s.position==='sticky'||s.visibility==='hidden')continue;const r=vis(c);if(!r)continue;if(r.height>innerHeight*.5&&n<5&&c.children.length&&!c.matches('ul,table,svg,canvas'))go(c,n+1);else o.push(c);if(o.length>13)return}};go(document.body,0);return o}
-function show(){try{if(parent.REVZO)return}catch(e){}if(RM())return;   /* la caméra (plonge.js) s'occupe de l'arrivée */
-  stop();const b=blocks();if(!b.length)return;busy=true;b.forEach((e,i)=>inn(e,20+Math.min(i,8)*34,{y:26,t:460}));later(stop,1050)}
+function show(){if(RM())return;stop();mvt(900);const b=blocks();if(!b.length)return;busy=true;b.forEach((e,i)=>inn(e,20+Math.min(i,8)*34,{y:26,t:460}));later(stop,1050)}
 const hook=()=>{const o=window.REVVIS;if(!o)return;window.REVVIS=v=>{o(v);if(v)requestAnimationFrame(show)}};
 document.addEventListener('DOMContentLoaded',hook,{once:true});
 })();

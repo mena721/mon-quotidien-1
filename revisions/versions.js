@@ -674,7 +674,10 @@ window.REV_VERSIONS={
    "d": "2026-12-25",
    "n": [
     "Nouvelles transitions : la page s'ouvre depuis la carte touchée, comme une caméra qui plonge dedans, et ressort au retour",
-    "Beaucoup plus fluide partout, intro comprise"
+    "Beaucoup plus fluide partout, intro comprise",
+    "Retour de l'intro du début, le logo qui se dessine, avec ta musique",
+    "Plongée retirée, transitions d'avant remises",
+    "Vrai verre remis ; l'appli s'allège toute seule si l'appareil a du mal à suivre"
    ]
   },
   {

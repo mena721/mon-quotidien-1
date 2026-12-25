@@ -1,43 +1,7 @@
-/* Intro en verre (alpha) : une goutte de verre s'ouvre en tuile sur le fond du style choisi, qu'elle déforme vraiment sur ses bords
-   (réfraction calculée pour chaque pixel, reflets), sans flou. Le logo s'y dessine d'un trait net, puis la tuile grandit et se dissout sur
-   l'accueil ; sur ordinateur, le logo va se poser dans la barre. Sans WebGL 2, l'intro de la bêta prend le relais. */
+/* Intro de l'alpha : celle de la bêta (logo qui se dessine et rejoint la barre), avec la musique choisie par la personne. */
 (function(){
 if(window.REVFRAME)return;
-const BASE=new URL('./',document.currentScript.src).href,R=document.documentElement;
-const VS='#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-const FS=`#version 300 es
-precision highp float;
-uniform sampler2D T;uniform vec3 B;uniform vec2 C,O,V,I;uniform float K,Z,N,Q,X;out vec4 o;
-/* B demi-largeur, demi-hauteur et arrondi de la tuile ; C taille du dessin (px), O coin à l'écran, V écran, I image, K px par unité, Z échelle, N nuit, Q reflet, X force */
-float sd(vec2 p){vec2 q=abs(p)-(B.xy-B.z),m=max(q,0.);return pow(pow(m.x,2.5)+pow(m.y,2.5),.4)+min(max(q.x,q.y),0.)-B.z;}
-vec3 bg(vec2 s){float r=max(V.x/I.x,V.y/I.y);vec2 u=(s-V*.5)/(I*r)+.5;vec3 c=texture(T,clamp(u,.002,.998)).rgb;return mix(c,vec3(1.-N),mix(.10,.22,N));}
-void main(){vec2 f=vec2(gl_FragCoord.x,C.y-gl_FragCoord.y),p=(f-C*.5)/K,s=O+f*Z;float d=sd(p),aa=.75/K;
- float w1=max(0.,sd(p-vec2(0.,1.6))),w2=max(0.,sd(p-vec2(0.,.4)));float sh=(exp(-w1*w1*.045)*mix(.11,.34,N)+exp(-w2*w2*1.2)*mix(.07,.16,N))*X;
- if(d>aa){o=vec4(0.,0.,0.,sh);return;}
- vec2 e=vec2(.05,0.),g=vec2(sd(p+e.xy)-sd(p-e.xy),sd(p+e.yx)-sd(p-e.yx));g/=max(length(g),1e-4);
- /* le bord est une lentille : il replie le fond vers l'intérieur ; le centre reste clair et grossit à peine */
- float W=min(4.6,B.x*.62),t=clamp(-d/W,0.,1.),c1=1.-t,h=c1*c1*c1;vec2 k=(-g*h*9.5-p*.09)*K*Z*X;
- vec3 c=vec3(bg(s+k*.93).r,bg(s+k).g,bg(s+k*1.07).b);
- c=mix(c,vec3(1.),mix(.20,.07,N))+(1.-smoothstep(-B.y,B.y,p.y))*mix(.07,.05,N);
- vec2 l=normalize(vec2(-.62,-.78)+vec2(cos(Q*1.6),sin(Q*1.6))*.22);float a1=max(0.,dot(g,l)),a2=max(0.,-dot(g,l));
- float ri=exp(-pow((d+.16)*7.,2.)),gl=exp(-pow((d+.2)*.95,2.));
- c+=ri*(.07+pow(a1,1.6)*.95+pow(a2,2.2)*.62);c+=gl*(pow(a1,3.)*.24+pow(a2,3.)*.15);
- c-=exp(-pow((d+1.15)*1.5,2.))*mix(.09,.05,N)*(1.-a1);
- float b=p.x*.86+p.y*.5-(Q-.5)*46.;c+=exp(-b*b*.055)*mix(.22,.16,N);
- float m=smoothstep(aa,-aa,d);o=vec4(clamp(c,0.,1.)*m,mix(sh,1.,m));}`;
-const cl=x=>x<0?0:x>1?1:x,eo=x=>1-(1-cl(x))**3,ei=x=>{x=cl(x);return x*x*(3-2*x)};
-let G=null,ready=false,failed=false;
-const dark=()=>R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-function prep(){
-  const mob=R.classList.contains('mob'),n=dark(),look=window.REVLOOK?.get(),url=`${BASE}img/verre-${look==='metal'?'metal':'vert'}-${mob?'tel':'pc'}-${n?'nuit':'jour'}.webp`,cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');
-  const g=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'high-performance'});if(!g){failed=true;return}
-  const P=g.createProgram(),sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);g.attachShader(P,x);return x},a=sh(g.VERTEX_SHADER,VS),b=sh(g.FRAGMENT_SHADER,FS);g.linkProgram(P);
-  const im=new Image();im.src=url;G={cv,g,P,url,n,mob,im};
-  const X=g.getExtension('KHR_parallel_shader_compile'),fin=()=>{if(X&&!g.getProgramParameter(P,X.COMPLETION_STATUS_KHR)){setTimeout(fin,16);return}
-    if(!g.getProgramParameter(P,g.LINK_STATUS)){console.warn('intro',g.getShaderInfoLog(b)||g.getProgramInfoLog(P));failed=true;return}
-    im.decode().then(()=>{g.useProgram(P);const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,im);for(const [k,v] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v);
-      const q=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,q);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const i=g.getAttribLocation(P,'a');g.enableVertexAttribArray(i);g.vertexAttribPointer(i,2,g.FLOAT,false,0,0);
-      G.u={};for(const k of ['B','C','O','V','I','K','Z','N','Q','X'])G.u[k]=g.getUniformLocation(P,k);g.uniform2f(G.u.I,im.naturalWidth,im.naturalHeight);g.uniform1f(G.u.N,n?1:0);ready=true;frame({w:1,h:1,r:1,q:-1,x:1});g.finish()},()=>{failed=true})};fin()}
+const R=document.documentElement;
 /* ---- intro en musique : un extrait de la vidéo ou du son choisi par la personne. Il reste sur l'appareil (IndexedDB), rien n'est envoyé.
    L'appli s'ouvre au moment où la musique se calme ; l'intro joue la mesure juste avant (2,4 s), puis continue derrière l'appli en baissant petit à petit. ---- */
 const PRE=4.8,VU=2.4,TAIL=8,HOP=.02,KM='rev-intro';
@@ -117,52 +81,33 @@ function ui(B){let msg='',busy=false;const hm=t=>String(Math.floor(t/60))+':'+(t
 /* au démarrage : prête l'extrait, et regarde si le navigateur accepte le son tout de suite */
 const Zk={done:true,mute:false,r:null,c:null};
 if(R.classList.contains('dk-boot')&&(meta()?.on||neuf())){Zk.done=false;(async()=>{try{await prends().catch(e=>console.warn('son',e));if(!meta()?.on)throw 0;const r=await ztx('readonly',s=>s.get('extrait'));if(!r)throw 0;r.off=Math.max(0,r.lead-VU);r.lead-=r.off;const c=Zk.c=AC();c.resume().catch(()=>{});for(let i=0;i<6&&c.state!=='running';i++)await new Promise(k=>setTimeout(k,50));r.buf=toBuf(c,r);Zk.r=r;Zk.mute=c.state!=='running';Zk.done=true}catch(e){Zk.r=null;Zk.done=true}})();setTimeout(()=>{if(!Zk.r)Zk.done=true},4000)}
-/* une image : tuile de demi-côtés w et h, arrondi r, reflet q, force du verre x */
-let BR=null;function frame(m){const {g,cv,u}=G,r=BR||{left:0,top:0,width:1};
-  g.viewport(0,0,cv.width,cv.height);g.uniform3f(u.B,Math.max(.4,m.w),Math.max(.4,m.h),Math.max(.4,Math.min(m.r,m.w,m.h)));g.uniform2f(u.C,cv.width,cv.height);g.uniform2f(u.O,r.left,r.top);g.uniform2f(u.V,innerWidth,innerHeight);g.uniform1f(u.Z,r.width/cv.width);g.uniform1f(u.K,cv.width/G.cu);g.uniform1f(u.Q,m.q);g.uniform1f(u.X,m.x);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLES,0,3)}
-/* ressort : de 0 à 1, un seul petit dépassement */
-const rs=(t,w=11,z=.62)=>{if(t<=0)return 0;const d=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*t)*(Math.cos(d*t)+z*w/d*Math.sin(d*t))};
-const LG='<svg class="gy" viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M7 24V9"/><path pathLength="1" d="M7 24c3-3 6.5-3 9 0V9c-2.5-3-6-3-9 0"/><path pathLength="1" d="M16 24c2.5-3 6-3 9 0V12"/><circle cx="25" cy="6.5" r="2.3"/></svg>';
-const st=document.createElement('style');st.textContent=`#dkspl.vr{background:none!important;color:light-dark(#1d1815,#fff);-webkit-mask:none;mask:none;border-radius:0;inset:0;overflow:hidden}html[data-theme=dark] #dkspl.vr{color:#fff}html[data-theme=light] #dkspl.vr{color:#1d1815}#dkspl.vr .vf{position:absolute;inset:0;background:var(--vf) center/cover no-repeat}
-#dkspl.vr .m{position:relative;gap:0}#dkspl.vr .lo,#dkspl.vr.tel .lo{width:var(--lo);height:var(--lo);position:relative}#dkspl.vr canvas{position:absolute;left:50%;top:50%;width:var(--cw);height:var(--cw);margin:calc(var(--cw)/-2) 0 0 calc(var(--cw)/-2)}
-#dkspl.vr .ser{font:600 clamp(1.15rem,2.2vw,1.5rem)/1.2 Geist,system-ui,sans-serif!important;letter-spacing:-.02em;color:inherit!important;margin-top:.2rem;opacity:0;animation:none!important}#dkspl.vr .gy{position:absolute;inset:0;margin:auto;width:47%;height:47%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.3!important;stroke-linecap:round;stroke-linejoin:round}#dkspl.vr .gy path{stroke-dasharray:1 2;stroke-dashoffset:1;opacity:0;animation:none!important}#dkspl.vr .gy circle{fill:#ff8a4c;stroke:none;transform-box:fill-box;transform-origin:center;transform:scale(0);animation:none!important}#dkspl.vr canvas{will-change:transform,opacity;transform:scale(0)}#dkspl.vr .lu{position:absolute;inset:0;margin:auto;width:calc(var(--cw)*.476);height:calc(var(--cw)*.476);border-radius:29%;overflow:hidden}#dkspl.vr .lu i{position:absolute;inset:-10% auto -10% 0;width:62%;background:linear-gradient(90deg,transparent,rgb(255 255 255/.34),transparent);transform:translateX(-130%);will-change:transform}#dkspl.vr .lo{will-change:transform}#dkspl.vr .vf{will-change:opacity}`;document.head.append(st);
-/* remplace l'intro de la bêta ; « faux » si l'appareil ne sait pas faire */
-function run({INTRO,anim,later}){
-  if(failed||!G)return false;const {cv,mob,n}=G,lg=R.classList.contains('lg'),s=document.createElement('div');s.id='dkspl';s.className='wait vr'+(mob?' tel':'');
-  const lo=mob?Math.min(196,innerWidth*.48):Math.min(216,innerHeight*.3),cw=lo*1.7,dp=Math.min(2,devicePixelRatio||1);G.cu=1.7*27;cv.width=cv.height=Math.round(cw*dp);
-  s.style.cssText=`visibility:visible;--lo:${lo}px;--cw:${cw}px;--vf:linear-gradient(${n?'rgb(0 0 0/.22),rgb(0 0 0/.22)':'rgb(255 255 255/.1),rgb(255 255 255/.1)'}) center/cover no-repeat,url("${G.url}")`;
-  s.innerHTML='<div class="vf"></div><div class="m"><div class="lo"></div><span class="ser">Mes révisions</span></div>';const q=k=>s.querySelector(k);q('.lo').append(cv);q('.lo').insertAdjacentHTML('beforeend','<span class="lu"><i></i></span>'+LG);document.body.append(s);const mes=()=>{const b=q('.lo').getBoundingClientRect();BR={left:b.left+(b.width-cw)/2,top:b.top+(b.height-cw)/2,width:cw}};mes();
-  let end=false;const fin=()=>{if(end)return;end=true;s.remove();G.g.getExtension('WEBGL_lose_context')?.loseContext()};
+/* l'intro de la bêta : le logo se dessine, rejoint la barre, puis l'accueil s'ouvre (le rideau se lève sur téléphone). La musique en plus.
+   Sur ordinateur, l'écran sombre est un grand disque qui se referme dans le logo : un seul calque réduit par la carte graphique, rien n'est redessiné. */
+const LG='<svg class="dklogo" viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M7 24V9"/><path pathLength="1" d="M7 24c3-3 6.5-3 9 0V9c-2.5-3-6-3-9 0"/><path pathLength="1" d="M16 24c2.5-3 6-3 9 0V12"/><circle cx="25" cy="6.5" r="2.3"/></svg>';
+const st=document.createElement('style');st.textContent=`#dkspl.vr{-webkit-mask:none;mask:none}#dkspl.vr:not(.tel){background:none!important;overflow:hidden}#dkspl.vr .dq{position:absolute;border-radius:50%;background:oklch(from var(--c2) .25 calc(min(c,.11)*.38) h);will-change:transform}#dkspl.vr .m{position:relative}#dkspl.vr .lo{width:4.8rem;height:4.8rem}#dkspl.vr :is(.lo,.ser){will-change:transform,opacity}#dkspl.vr path{stroke-dasharray:1 2;animation:none!important}#dkspl.vr circle,#dkspl.vr .ser{animation:none!important}#dkspl.vr circle{transform:scale(0)}#dkspl.vr .ser{opacity:0}`;document.head.append(st);
+function run({INTRO}){
+  const mob=R.classList.contains('mob'),s=document.createElement('div');s.id='dkspl';s.className='wait vr'+(mob?' tel':'');s.style.visibility='visible';
+  s.innerHTML=(mob?'':'<div class="dq"></div>')+'<div class="m"><div class="lo">'+LG+'</div><span class="ser">Mes révisions</span></div>';document.body.append(s);const q=k=>s.querySelector(k),ctr=e=>{const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2,b.width]};
+  let C=null;const mes=()=>{const b=document.querySelector('#dkbar .lg svg');if(mob||!b)return;C=ctr(b);const r=Math.ceil(Math.hypot(Math.max(C[0],innerWidth-C[0]),Math.max(C[1],innerHeight-C[1])))+20;q('.dq').style.cssText=`width:${2*r}px;height:${2*r}px;left:${C[0]-r}px;top:${C[1]-r}px`;C[3]=r};mes();
+  if(!mob&&!C){s.remove();return false}
+  let end=false,son=null;const fin=()=>{if(end)return;end=true;s.remove()};
   /* toucher l'écran passe l'intro */
-  let son=null;s.addEventListener('pointerdown',()=>{if(Zk.mute)return;son?.stop(.9);const l=!!son;fin();if(l)REVA.stop()});
-  /* la tuile est dessinée une seule fois, avant le départ : pendant l'intro, plus rien n'est recalculé, tout est déplacé par la carte graphique */
-  let fait=false;const pret=()=>{if(!(ready||failed))return false;if(!fait&&!failed){fait=true;mes();frame({w:11,h:11,r:6.4,q:-2,x:1});G.g.flush();return false}if(!Zk.done)return null;if(Zk.r&&!Zk.mute&&!failed)REVINTRO.lead=Math.round(Zk.r.lead*1000);return true};
+  s.addEventListener('pointerdown',()=>{if(Zk.mute)return;son?.stop(.9);const l=!!son;fin();if(l)REVA.stop()});
+  const pret=()=>{if(!Zk.done)return null;if(Zk.r&&!Zk.mute)REVINTRO.lead=Math.round(Zk.r.lead*1000);return true};
   /* son bloqué par le navigateur : l'intro part quand même, et la musique la rejoint au premier geste, là où elle en serait */
   const rejoint=()=>{const c=Zk.c,z=Zk.r,I=INTRO/1000,el=()=>(performance.now()-REVSPL)/1000,E=['click','touchend','keydown'];let ok=false;const off=()=>E.forEach(n=>removeEventListener(n,go,true));
     const go=()=>{c.resume().then(()=>{if(ok)return;ok=true;off();Zk.mute=false;const t=el(),P=z.off+z.lead,q=Math.max(0,P-I+t);if(t>I+6){c.close();return}son=play(c,{...z,off:q,lead:Math.max(0,P-q),p0:Math.max(0,(t-I)/TAIL)})}).catch(()=>{})};
     E.forEach(n=>addEventListener(n,go,true));setTimeout(()=>{if(!ok){ok=true;off();Zk.mute=false;c.close().catch(()=>{})}},INTRO+6000)};
-  REVA.intro(()=>{if(end)return;
-    if(failed){fin();return}s.classList.remove('wait');window.REVSPL=performance.now();const Z=Zk.mute?null:Zk.r;if(Zk.mute)rejoint();if(Z){INTRO=REVINTRO.lead;son=play(Zk.c,Z);}
-    const I=INTRO/1000,S=(k,f,o)=>q('.gy').querySelectorAll('path')[k].animate(f,{fill:'forwards',...o}),D0=Z?260:150,DU=Z?900:430,mv=(e,f,o)=>e.animate(f,{fill:'forwards',...o});
-    /* la goutte s'étire et devient une tuile de verre (ressort calculé d'avance) ; une lumière la traverse une fois le logo dessiné */
-    const n=54,KF=[...Array(n+1)].map((_,i)=>{const t=i*.9/n;return{transform:i===n?'none':`scale(${Math.max(.02,rs(t,12.5,.66)).toFixed(4)},${Math.max(.02,rs(t-.035,12.5,.6)).toFixed(4)})`}});mv(cv,KF,{duration:900});
-    mv(q('.lu i'),[{transform:'translateX(-130%) skewX(-24deg)'},{transform:'translateX(230%) skewX(-24deg)'}],{duration:620,delay:INTRO-700,easing:'cubic-bezier(.4,0,.4,1)'});
-    /* avec la musique, la tuile bat avec les graves */
-    if(Z){let me=0;const B=[],N=Math.floor((INTRO-200)/40);for(let i=0;i<=N;i++){const e=Z.env[Math.floor((i*.04+Z.off)/.02)]||0;me+=(e-me)*(e>me?.6:.22);B.push({transform:`scale(${(1+.024*me*(1-ei((i-N+5)/5))).toFixed(4)})`})}mv(q('.lo'),B,{duration:N*40})}
-    /* le logo : un trait fin et net, dessiné d'un geste, puis le point */
-    [0,1,2].forEach(k=>{const d=D0+k*DU*.16;S(k,[{opacity:0},{opacity:1}],{duration:60,delay:d});S(k,[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:DU,delay:d,easing:'cubic-bezier(.5,.05,.15,1)'})});
-    mv(q('.gy circle'),[{transform:'scale(0)'},{transform:'scale(1.28)',offset:.5},{transform:'scale(1)'}],{duration:380,delay:Z?INTRO-600:D0+DU*.95,easing:'cubic-bezier(.3,.6,.3,1)'});
-    mv(q('.ser'),[{opacity:0,transform:'translateY(8px)'},{opacity:.92,transform:'none'}],{duration:380,delay:Z?700:300,easing:'cubic-bezier(.2,.8,.2,1)'});
-    /* l'ouverture : la tuile grandit et se dissout sur l'accueil. Que des calques déplacés, rien à redessiner */
-    setTimeout(()=>{if(end)return;s.style.pointerEvents='none';const E='cubic-bezier(.5,0,.15,1)';
-      mv(q('.ser'),[{opacity:.92},{opacity:0}],{duration:140,easing:'ease-in'});
-      mv(cv,[{transform:'none',opacity:1},{opacity:.9,offset:.35},{transform:`scale(${mob?3.6:4.4})`,opacity:0}],{duration:560,easing:E});
-      q('.lu').style.display='none';mv(q('.vf'),[{opacity:1},{opacity:0}],{duration:400,delay:90,easing:'ease-in-out'});
-      const y=q('.gy'),b=mob?null:document.querySelector('#dkbar .lg svg');
-      if(!b){mv(y,[{transform:'none',opacity:1},{transform:'scale(1.5)',opacity:0}],{duration:340,easing:E});setTimeout(fin,600);return}
-      const a=y.getBoundingClientRect(),z=b.getBoundingClientRect();b.style.opacity=0;setTimeout(()=>b.style.opacity='',1200);
-      mv(y,[{transform:'none'},{transform:`translate(${z.left+z.width/2-a.left-a.width/2}px,${z.top+z.height/2-a.top-a.height/2}px) scale(${z.width/a.width})`}],{duration:520,easing:'cubic-bezier(.55,0,.12,1)'}).onfinish=()=>{b.style.opacity='';b.animate([{opacity:0},{opacity:1}],{duration:120});mv(y,[{opacity:1},{opacity:0}],{duration:140}).onfinish=fin}},INTRO-200)},pret);
+  REVA.intro(()=>{if(end)return;mes();s.classList.remove('wait');window.REVSPL=performance.now();const Z=Zk.mute?null:Zk.r;if(Zk.mute)rejoint();if(Z){INTRO=REVINTRO.lead;son=play(Zk.c,Z)}
+    const mv=(e,f,o)=>e.animate(f,{fill:'forwards',...o}),k=Z?1.7:1,P=s.querySelectorAll('path'),lo=q('.lo'),OUT='cubic-bezier(.2,.8,.2,1)';
+    P.forEach((p,i)=>mv(p,[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:520*k,delay:(20+i*70)*k,easing:'cubic-bezier(.3,.7,.2,1)'}));
+    mv(q('circle'),[{transform:'scale(0)'},{transform:'scale(1.25)',offset:.55},{transform:'scale(1)'}],{duration:360,delay:400*k,easing:'ease-out'});
+    mv(q('.ser'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,delay:240*k,easing:OUT});
+    if(mob){setTimeout(()=>{if(end)return;s.style.pointerEvents='none';mv(q('.m'),[{opacity:1},{opacity:0}],{duration:240,easing:'ease-in'});mv(s,[{transform:'none'},{transform:'translateY(-102%)'}],{duration:520,easing:'cubic-bezier(.6,.02,.2,1)'}).onfinish=fin},INTRO);return}
+    const a=ctr(lo),b=document.querySelector('#dkbar .lg svg');
+    mv(q('.ser'),[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(8px)'}],{duration:220,delay:INTRO-440,easing:'ease-in'});
+    mv(lo,[{transform:'none'},{transform:`translate(${C[0]-a[0]}px,${C[1]-a[1]}px) scale(${C[2]/a[2]})`}],{duration:460,delay:INTRO-420,easing:'cubic-bezier(.6,0,.2,1)'});
+    setTimeout(()=>{if(end)return;s.style.pointerEvents='none';lo.style.visibility='hidden';mv(q('.dq'),[{transform:'none'},{transform:`scale(${Math.max(.001,18/C[3])})`,opacity:1,offset:.94},{transform:'scale(0)',opacity:0}],{duration:760,easing:'cubic-bezier(.6,.02,.2,1)'}).onfinish=fin},INTRO+60)},pret);
   return true}
-if(R.classList.contains('dk-boot'))prep();
 window.REVINTRO={run,ui,carte,aac,lead:0,choose};
 })();

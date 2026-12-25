@@ -131,7 +131,7 @@ async function open(url,o={}){
   const r=rel(x);
   if(/^(index\.html)?(#|$)/.test(r)){const t=x.hash.slice(1).replace('cours','co').replace('anglais','en');if(t.startsWith('p='))return open(x.hash.slice(3));__hub.go(['co','en','ma','bu'].includes(t)?t:'home');return}
   if(!on){location.href=x.href;return}
-  const tok=++ftok;mark(nOf(x));bubOff();const f=want=frame(x.href),first=!f.ready,B=window.REVZO||!o.xy?null:bubble(x,o);
+  const tok=++ftok;mark(nOf(x));bubOff();const f=want=frame(x.href),first=!f.ready,B=o.xy?bubble(x,o):null;
   /* pas encore prête : on reste sur l'écran actuel jusqu'à ce qu'elle le soit, donc jamais d'écran vide */
   if(first){bar.classList.add('wait');await Promise.race([f.ok,new Promise(r=>setTimeout(r,5000))]);bar.classList.remove('wait')}
   if(tok===ftok&&B)await B.full;
@@ -142,8 +142,7 @@ async function open(url,o={}){
   const old=fcur;fcur=f;w.REVVIS?.(true);bars();
   const m=B?(trip(atU(x)),'bub'):trip(atU(x));
   if(old!==f){f.e.getAnimations().forEach(a=>a.cancel());f.e.classList.add('on');f.e.tabIndex=0;let T=110,out=null;
-    if(window.REVZO&&!RM()&&!ua){T=REVZO.in(f.e,old?.e,o)}
-    else if(m==='bub'){T=0;f.e.style.zIndex=22;if(old)old.e.style.zIndex=21}
+    if(m==='bub'){T=0;f.e.style.zIndex=22;if(old)old.e.style.zIndex=21}
     else if(!m)anim(f.e,[{opacity:0},{opacity:1}],{duration:110,easing:'ease-out'});
     else{T=m==='push'||m==='pop'?320:260;f.e.style.zIndex=m==='pop'?21:22;if(old)old.e.style.zIndex=m==='pop'?22:21;
       if(m==='push')anim(f.e,[{transform:'translateX(100%)'},{transform:'none'}],{duration:T,easing:EZ});
@@ -159,7 +158,7 @@ async function open(url,o={}){
 const sab=()=>{const i=document.createElement('i');i.style.cssText='position:fixed;height:env(safe-area-inset-bottom,0px)';document.body.append(i);const h=i.offsetHeight;i.remove();return h};
 function hide(f){f.e.classList.remove('on');f.e.tabIndex=-1;try{f.e.contentWindow?.REVVIS?.(false)}catch(e){}}
 function closeFrame(m){ftok++;bubOff();bar?.classList.remove('wait');if(!fcur)return;const f=fcur;fcur=null;bars();root.classList.remove('fr');document.title='Mes révisions';
-  const a=window.REVZO&&!RM()&&!ua?REVZO.out(f.e):m==='pop'?anim(f.e,[{transform:'none'},{transform:'translateX(100%)'}],{duration:300,easing:EZ,fill:'forwards'}):m?null:anim(f.e,[{opacity:1},{opacity:0}],{duration:90,easing:'ease-out',fill:'forwards'});const end=()=>{a?.cancel();if(fcur!==f)hide(f)};a?a.onfinish=end:end()}
+  const a=m==='pop'?anim(f.e,[{transform:'none'},{transform:'translateX(100%)'}],{duration:300,easing:EZ,fill:'forwards'}):m?null:anim(f.e,[{opacity:1},{opacity:0}],{duration:90,easing:'ease-out',fill:'forwards'});const end=()=>{a?.cancel();if(fcur!==f)hide(f)};a?a.onfinish=end:end()}
 addEventListener('popstate',e=>{if(!on)return;ua=!!e.hasUAVisualTransition;setTimeout(()=>ua=false,60);const h=location.hash;if(h.startsWith('#p='))open(h.slice(3),{push:false});else if(fcur)__hub.go(h.slice(1)||'home')});
 /* prépare les pages une par une, seulement quand on ne touche à rien */
 for(const n of ['pointermove','pointerdown','wheel','keydown'])addEventListener(n,()=>lastIn=performance.now(),{passive:true});
@@ -495,7 +494,7 @@ let wasM=MOB();
 addEventListener('resize',()=>{if(on){scale();if(wasM!==MOB()){wasM=!wasM;for(const k of ['home','co','bu'])$('#dk-'+k)?.classList.remove('mo','tm');if(!fcur&&window.__hub)__hub.render()}if(mark.k)mark(mark.k,true)}});
 
 /* écran d'ouverture : le logo se dessine, rejoint la barre, puis le tableau de bord s'ouvre en cercle */
-const INTRO=window.REVINTRO?MOB()?1150:1250:MOB()?760:1080;
+const INTRO=MOB()?760:1080;
 function splash(){if(window.REVINTRO?.run({INTRO,anim})){root.classList.remove('dk-boot');return}
   const s=document.createElement('div');s.id='dkspl';s.innerHTML=`<div class="m"><div class="lo">${LOGO}</div><span class="ser">Mes révisions</span></div>`;s.className='wait';document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';REVA.intro(()=>{if(!s.isConnected)return;s.classList.remove('wait');window.REVSPL=performance.now();
   /* téléphone : le logo se dessine, puis le rideau se lève (un seul déplacement, donc fluide) */
@@ -542,7 +541,7 @@ const cover=(w,v)=>{if(v===cov.has(w))return;v?cov.add(w):cov.delete(w);bars()};
 const cov=new Set();
 function bars(){root.classList.toggle('nobar',typ||!!fcur&&cov.has(fcur.e.contentWindow))}
 addEventListener('focusin',e=>typing(e.target));addEventListener('focusout',()=>typing(null));
-window.REVDESK={frameOf:u=>{const f=FR.get(keyOf(new URL(u,BASE)));return f?.ready?f.e:null},fin,later,cover,typing,get on(){return on},get framed(){return !!fcur},alive:()=>lastIn=performance.now(),open,go,render,timer:()=>{if(on&&shown==='home')pTimer()}};
+window.REVDESK={fin,later,cover,typing,get on(){return on},get framed(){return !!fcur},alive:()=>lastIn=performance.now(),open,go,render,timer:()=>{if(on&&shown==='home')pTimer()}};
 let first=false;
 if(MQ.matches)addEventListener('load',()=>{const w=()=>window.REVA?.busy||$('#dkspl')?setTimeout(w,250):setTimeout(warm,300);setTimeout(w,first?1500:MOB()?500:900)});
 let hvT;document.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||!on)return;clearTimeout(hvT);const a=e.target.closest?.('.dk a[href]');if(a&&!a.dataset.go&&/(matieres|cours|partiels|anglais)\//.test(a.href)&&a.href.startsWith(BASE))hvT=setTimeout(()=>frame(a.href),110)});
