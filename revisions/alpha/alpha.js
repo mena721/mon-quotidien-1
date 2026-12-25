@@ -103,14 +103,15 @@ if(!window.REVFRAME){
     const f=x=>{const d=x-a,w=pret();a=x;if(w===null)t0=performance.now();ok=pend&&w&&d<42?ok+1:0;if(document.hidden)ok=0;ok>=3||!document.hidden&&performance.now()-t0>2600?go():requestAnimationFrame(f)};requestAnimationFrame(f)};
   window.REVA={intro,build,quick,replay,pop,stop,get busy(){return busy},
     /* appelé par desk.js à la place de son entrée habituelle ; « faux » : garder l'habituelle */
-    enter(v,boot,fill,mv,framed){if(RM())return false;if(boot){const f=()=>build(v,fill,true,(window.REVINTRO?.lead||boot)+(MOB()?150:90));if(document.getElementById('dkspl')?.classList.contains('wait')||!window.REVSPL)pend=f;else f();return true}if(mv==='pop'||mv==='push'||framed)return false;quick(v,fill);return true}};
+    enter(v,boot,fill,mv,framed){if(RM())return false;if(boot){const f=()=>build(v,fill,true,(window.REVINTRO?.lead||boot)+(MOB()?150:90));if(document.getElementById('dkspl')?.classList.contains('wait')||!window.REVSPL)pend=f;else f();return true}if(framed&&window.REVZO){stop();busy=true;zero(v);later(()=>fill(v),260);onEnd=()=>fill(v);later(stop,900);return true}if(mv==='pop'||mv==='push'||framed)return false;quick(v,fill);return true}};
   document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ck]');if(b){const q=b.getBoundingClientRect(),id=b.dataset.ck;requestAnimationFrame(()=>{if(document.querySelector(`[data-ck="${id}"][aria-pressed=true]`))pop(q.left+q.width/2,q.top+q.height/2)})}
     const d=e.target.closest?.('#d-wks [data-d]');if(d){const w=d.parentElement,o=w.querySelector('[aria-pressed=true]')?.getBoundingClientRect();if(o)requestAnimationFrame(()=>slide(w,o))}},true);
   return}
 
 /* pages ouvertes dans un cadre : leurs blocs arrivent l'un après l'autre */
 function blocks(){const o=[],go=(e,n)=>{for(const c of e.children){if(/^(SCRIPT|STYLE|TEMPLATE|DIALOG)$/.test(c.tagName))continue;const s=getComputedStyle(c);if(s.position==='fixed'||s.position==='sticky'||s.visibility==='hidden')continue;const r=vis(c);if(!r)continue;if(r.height>innerHeight*.5&&n<5&&c.children.length&&!c.matches('ul,table,svg,canvas'))go(c,n+1);else o.push(c);if(o.length>13)return}};go(document.body,0);return o}
-function show(){if(RM())return;stop();const b=blocks();if(!b.length)return;busy=true;b.forEach((e,i)=>inn(e,20+Math.min(i,8)*34,{y:26,t:460}));later(stop,1050)}
+function show(){try{if(parent.REVZO)return}catch(e){}if(RM())return;   /* la caméra (plonge.js) s'occupe de l'arrivée */
+  stop();const b=blocks();if(!b.length)return;busy=true;b.forEach((e,i)=>inn(e,20+Math.min(i,8)*34,{y:26,t:460}));later(stop,1050)}
 const hook=()=>{const o=window.REVVIS;if(!o)return;window.REVVIS=v=>{o(v);if(v)requestAnimationFrame(show)}};
 document.addEventListener('DOMContentLoaded',hook,{once:true});
 })();

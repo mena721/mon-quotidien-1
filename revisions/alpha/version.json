@@ -1,7 +1,17 @@
 {
- "v": "0.1",
- "build": "20261225001301",
+ "v": "0.2",
+ "build": "20261225002523",
  "notes": [
+  {
+   "b": "20261225002523",
+   "v": "0.2",
+   "t": "Nouvelles transitions : la page s'ouvre depuis la carte touchée, comme une caméra qui plonge dedans, et ressort au retour"
+  },
+  {
+   "b": "20261225002523",
+   "v": "0.2",
+   "t": "Beaucoup plus fluide partout, intro comprise"
+  },
   {
    "b": "20261225001301",
    "v": "0.1",

@@ -26,7 +26,7 @@ def build(build_id):
             s = s.replace('(bêta)', '(alpha)').replace('Révisions β', 'Révisions α').replace('</span> bêta</p>', '</span> alpha</p>')
             if r.as_posix() == 'index.html':
                 s = swap(s, "!sessionStorage.getItem('dk-spl')&&", "")
-                s = swap(s, '<script src="alpha.js"></script>', '<script src="son.js"></script>\n<script src="mois.js"></script>\n<script src="gadget.js"></script>\n<script src="intro.js"></script>\n<script src="alpha.js"></script>')
+                s = swap(s, '<script src="alpha.js"></script>', '<script src="son.js"></script>\n<script src="mois.js"></script>\n<script src="gadget.js"></script>\n<script src="intro.js"></script>\n<script src="plonge.js"></script>\n<script src="alpha.js"></script>')
             if r.as_posix() == 'reglages.html':
                 s = swap(s, '  <h2 id="stockage">Stockage</h2>', '  <div id="wdg" hidden><h2 id="widget">Widget iPhone</h2>\n  <div class="card" id="wd"></div></div>\n\n  <h2 id="stockage">Stockage</h2>')
                 s = swap(s, "/* clé Gemini */", "{const W=window.REVFRAME&&parent.REVWID;if(W){$('#wdg').hidden=false;W.ui($('#wd'))}}\n/* clé Gemini */")
@@ -45,6 +45,11 @@ def build(build_id):
                 # une seule animation à l'ouverture d'une page (celle de alpha.js), pas deux l'une sur l'autre
                 s = swap(s, "W=w.document;anim(W.body,[{opacity:.25},{opacity:1}],{duration:240,easing:'ease-out'});", "W=w.document;if(!w.REVA)anim(W.body,[{opacity:.25},{opacity:1}],{duration:240,easing:'ease-out'});")
                 s = swap(s, "        W.querySelectorAll('header,main>*,.hero,", "        if(!w.REVA)W.querySelectorAll('header,main>*,.hero,")
+                # 0.2 : la page suivante s'ouvre depuis la carte touchée, comme une caméra qui plonge dedans
+                s = swap(s, "B=o.xy?bubble(x,o):null;", "B=window.REVZO||!o.xy?null:bubble(x,o);")
+                s = swap(s, "    if(m==='bub'){T=0;", "    if(window.REVZO&&!RM()&&!ua){T=REVZO.in(f.e,old?.e,o)}\n    else if(m==='bub'){T=0;")
+                s = swap(s, "const a=m==='pop'?anim(f.e,", "const a=window.REVZO&&!RM()&&!ua?REVZO.out(f.e):m==='pop'?anim(f.e,")
+                s = swap(s, "window.REVDESK={fin,", "window.REVDESK={frameOf:u=>{const f=FR.get(keyOf(new URL(u,BASE)));return f?.ready?f.e:null},fin,")
                 # l'intro se joue à chaque chargement, et commence quand l'appareil est disponible (REVA.intro)
                 s = swap(s, "&&!sessionStorage.getItem('dk-spl');if(first)sessionStorage.setItem('dk-spl','1')", "")
                 s = swap(s, "document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';", "s.className='wait';document.body.append(s);root.classList.remove('dk-boot');s.style.visibility='visible';REVA.intro(()=>{if(!s.isConnected)return;s.classList.remove('wait');window.REVSPL=performance.now();")
@@ -96,7 +101,7 @@ def build(build_id):
                 s = s.replace('/* Bêta 3.8', '/* Alpha, sur la base de la bêta 3.8')
                 s = s.replace("'revb-", "'reva-")
                 s = re.sub(r"const C='[^']*'", f"const C='reva-{build_id}'", s, count=1)
-                s = swap(s, '"desk.js",', '"alpha.js", "son.js", "mois.js", "gadget.js", "intro.js", "desk.js", "../beta/cours/map.js", "../beta/cours/data.js",')
+                s = swap(s, '"desk.js",', '"alpha.js", "son.js", "mois.js", "gadget.js", "intro.js", "plonge.js", "desk.js", "../beta/cours/map.js", "../beta/cours/data.js",')
                 # musiques : cache à part (gardé d'une version à l'autre) ; un lecteur audio demande des morceaux de fichier, on les découpe
                 s = swap(s, "  e.respondWith((async()=>{", "  if(u.pathname.includes('/alpha/son/')){e.respondWith(son(e.request));return}\n  e.respondWith((async()=>{")
                 s += '''
@@ -109,7 +114,7 @@ async function son(q){const c=await caches.open('revson-1'),r=await c.match(q.ur
         else:
             shutil.copyfile(f, d)
     (A / 'son').mkdir(parents=True, exist_ok=True)
-    for n in ['alpha.js', 'son.js', 'mois.js', 'gadget.js', 'widget.js', 'intro.js'] + ['son/' + f.name for f in sorted((T / 'alpha' / 'son').glob('*.m4a'))]:
+    for n in ['alpha.js', 'son.js', 'mois.js', 'gadget.js', 'widget.js', 'intro.js', 'plonge.js'] + ['son/' + f.name for f in sorted((T / 'alpha' / 'son').glob('*.m4a'))]:
         shutil.copyfile(T / 'alpha' / n, A / n); want.add(pathlib.Path(n))
     j = json.loads(keep) if keep else {'notes': []}
     (A / 'version.json').write_text(json.dumps({'v': VER(), 'build': build_id, 'notes': j['notes']}, ensure_ascii=False, indent=1) + '\n')
