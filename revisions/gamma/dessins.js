@@ -18,6 +18,9 @@ budget:{n:'Budget',c:'#00a38d',i:'#00211c',d:'#00836f',l:'#8ff0df'},
 fichiers:{n:'Mes fichiers',c:'#8fd3ff',i:'#04273c',d:'#57b7f2',l:'#e3f4ff'},
 erreurs:{n:'À refaire',c:'#ff5a36',i:'#2b0800',d:'#e03d1a',l:'#ffb9a3'},
 labo:{n:'Labo',c:'#c9b8ff',i:'#1e1245',d:'#a58cf5',l:'#efe9ff'},
+exos:{n:'S’entraîner',c:'#2f5bff',i:'#ffffff',d:'#1d41cf',l:'#a9bcff'},
+bilan:{n:'Où j’en suis',c:'#ffb07a',i:'#3a1500',d:'#ff8a1f',l:'#ffe0c7'},
+notes:{n:'Notes',c:'#b9e08a',i:'#142b00',d:'#8fc74f',l:'#ecf9d8'},
 fini:{n:'Fini',c:'#22b469',i:'#00210f',d:'#149352',l:'#8fe6b6'}};
 const onde=(y,a,s,f)=>{let p='';for(let x=-20;x<=420;x+=5){const u=(x-250)/s;p+=(p?'L':'M')+x+' '+(y-a*Math.exp(-u*u)*Math.cos((x-250)/f)).toFixed(1)}return p};
 const fl=(x,h,t=330)=>`<path d="M${x} ${t-h}V${t-14}m-9-12 9 14 9-14" stroke="var(--l)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -40,6 +43,9 @@ budget:'<g fill="var(--d)"><path d="M90 300v50c0 20 40 36 90 36s90-16 90-36v-50z
 fichiers:'<path d="M70 120c0-16 10-26 26-26h84l34 38h146c16 0 26 10 26 26v200H70z" fill="var(--d)"/><path d="M126 70h170l54 54v190H126z" fill="#fff"/><path d="M296 70v54h54z" fill="var(--l)"/><path d="M160 150h120M160 186h150" stroke="var(--d)" stroke-width="12" stroke-linecap="round"/><path d="M50 206h360l-26 196H76z" fill="var(--l)"/>',
 erreurs:'<path d="M130 60h230c14 0 24 10 24 24v320H130c-20 0-34-14-34-34V94c0-20 14-34 34-34z" fill="var(--d)"/><path d="M146 88h206v260H146c-10 0-18 4-24 10V112c0-14 10-24 24-24z" fill="#fff"/><path d="M302 176a62 62 0 1 0 8 64m2-88-8 28-28-6" stroke="var(--c)" stroke-width="19" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
 labo:'<path d="M190 60v110L96 344c-14 28 4 56 34 56h226c30 0 48-28 34-56L296 170V60z" fill="var(--d)"/><path d="M160 262h166l46 86c8 18-2 34-20 34H134c-18 0-28-16-20-34z" fill="var(--l)"/><path d="M170 58h146" stroke="var(--i)" stroke-width="20" stroke-linecap="round"/><g fill="#ff5a36"><circle cx="210" cy="318" r="17"/><circle cx="272" cy="344" r="11"/></g><circle cx="264" cy="214" r="13" fill="#ffcf33"/>',
+exos:'<path d="M238 30 96 232h98l-38 146 168-216h-106z" fill="var(--l)" stroke="var(--d)" stroke-width="16" stroke-linejoin="round"/><g fill="none" stroke="var(--d)" stroke-width="16" stroke-linecap="round"><path d="M70 120h50M40 176h60M306 262h62M282 318h54"/></g>',
+bilan:'<g fill="var(--d)"><rect x="70" y="256" width="66" height="146" rx="14"/><rect x="156" y="190" width="66" height="212" rx="14"/><rect x="242" y="120" width="66" height="282" rx="14"/></g><rect x="328" y="50" width="66" height="352" rx="14" fill="var(--l)"/><path d="M96 208 188 140l84-62 74-52" fill="none" stroke="var(--i)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 30"/>',
+notes:'<rect x="96" y="60" width="240" height="330" rx="22" fill="#fff"/><path d="M96 82c0-12 10-22 22-22h196c12 0 22 10 22 22v42H96z" fill="var(--d)"/><path d="M130 172h170M130 218h170M130 264h110" stroke="var(--l)" stroke-width="14" stroke-linecap="round"/><path d="m236 356 14-54L362 190l40 40-112 112z" fill="var(--i)"/><path d="m362 190 22-22c6-6 14-6 20 0l20 20c6 6 6 14 0 20l-22 22z" fill="#ff5a36"/>',
 fini:'<circle cx="270" cy="230" r="170" fill="var(--d)"/><path d="m180 236 66 66 132-150" fill="none" stroke="var(--l)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>'};
 window.MATS=M;
 window.DESSIN=id=>`<svg class="ds${id==='repos'?' tt':''}" viewBox="0 0 400 400" preserveAspectRatio="xMaxYMax ${id==='repos'?'slice':'meet'}" aria-hidden="true">${D[id]||''}</svg>`;

@@ -1,3 +1,4 @@
-window.GV={v:'0.2',b:'20261225014551',h:[
+window.GV={v:'0.3',b:'20261225015936',h:[
+{v:'0.3',n:['Exercices sans fin dans chaque matière, avec corrigé détaillé','Éclair : une minute de vrai ou faux pour s’échauffer','Brouillon pendant les séances : tu écris, l’assistant vérifie','Notes par matière','Où j’en suis : tes points faibles et par quoi commencer','Labo : 6 nouvelles expériences']},
 {v:'0.2',n:['Assistant : il voit l’exercice que tu regardes et vérifie tes photos de copie','Labo : 7 expériences à manipuler, une par matière technique','Anglais complet : 15 étapes, cartes, quiz, test blanc, mots difficiles','Outils : calculatrice, NumWorks, minuteur, budget, fichiers','Carnet « À refaire » sous chaque exercice','Examen blanc et fiche veille dans chaque matière','Sport : salle, suivi, mesures et coach','Planning : tes propres contrôles','Objectifs pour demain, sauvegarde de ta progression']},
 {v:'0.1',n:['Première version, écrite de zéro']}]};
