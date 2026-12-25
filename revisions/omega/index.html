@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Révisions Ω">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#dfece6">
+<meta name="theme-color" content="#e2ebdf">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -19,6 +19,9 @@
 if(u.calme||matchMedia('(prefers-reduced-motion:reduce)').matches)h.classList.add('calme');let vu=0;try{vu=sessionStorage.getItem('o-intro');sessionStorage.removeItem('o-intro')}catch(e){}u.intro??='logo';if(!vu&&u.intro!=='non'&&!h.classList.contains('calme'))h.classList.add('intro')}
 </script>
 <link rel="stylesheet" href="../lib/katex/katex.min.css">
+<link rel="preload" href="f/basteleur.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="f/familjen.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="formes.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="peau.css">
 </head>
@@ -30,7 +33,7 @@ if(u.calme||matchMedia('(prefers-reduced-motion:reduce)').matches)h.classList.ad
 <aside id="aide" aria-label="Assistant" hidden></aside>
 <div id="ile" role="status" aria-live="polite"></div>
 <div id="bonjour" aria-hidden="true"><svg class="bj" viewBox="0 0 640 260"><defs><linearGradient id="bj" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="620" y2="0"><stop stop-color="#0a84ff"/><stop offset=".35" stop-color="#7d5cff"/><stop offset=".65" stop-color="#ff3d8b"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient></defs><g stroke="url(#bj)">
-<path pathLength="1" d="M22 158C52 138 92 84 92 46C92 24 74 22 66 46C56 78 54 118 56 144C58 170 88 176 104 156C118 138 116 112 98 110C96 128 124 134 148 118C166 102 190 104 196 124C202 148 184 168 166 166C146 164 140 138 154 120C164 106 184 106 198 118C212 128 226 120 236 108C240 126 236 150 234 166C240 134 256 108 274 108C296 108 284 146 288 158C294 176 322 158 338 108C336 146 334 186 324 212C314 238 288 234 294 212C302 188 344 170 366 142C374 118 396 102 414 110C434 120 432 154 412 164C390 172 370 150 382 126C392 108 414 106 430 114C442 120 454 116 462 108C456 130 452 164 474 166C494 166 510 134 514 108C510 134 508 166 526 166C546 164 556 128 562 100C566 114 584 114 598 110C590 128 586 166 604 166C612 166 620 160 626 152"/><path class="pj_" pathLength="1" d="M342 70L342.500 70"/></g></svg><div class="lgi"><svg viewBox="0 0 32 32"><path pathLength="1" d="M7 24V9"/><path pathLength="1" d="M7 24c3-3 6.5-3 9 0V9c-2.500-3-6-3-9 0"/><path pathLength="1" d="M16 24c2.500-3 6-3 9 0V12"/><circle cx="25" cy="6.500" r="2.300"/></svg><b>Mes révisions</b></div></div>
+<path pathLength="1" d="M22 158C52 138 92 84 92 46C92 24 74 22 66 46C56 78 54 118 56 144C58 170 88 176 104 156C118 138 116 112 98 110C96 128 124 134 148 118C166 102 190 104 196 124C202 148 184 168 166 166C146 164 140 138 154 120C164 106 184 106 198 118C212 128 226 120 236 108C240 126 236 150 234 166C240 134 256 108 274 108C296 108 284 146 288 158C294 176 322 158 338 108C336 146 334 186 324 212C314 238 288 234 294 212C302 188 344 170 366 142C374 118 396 102 414 110C434 120 432 154 412 164C390 172 370 150 382 126C392 108 414 106 430 114C442 120 454 116 462 108C456 130 452 164 474 166C494 166 510 134 514 108C510 134 508 166 526 166C546 164 556 128 562 100C566 114 584 114 598 110C590 128 586 166 604 166C612 166 620 160 626 152"/><path class="pj_" pathLength="1" d="M342 70L342.500 70"/></g></svg><div class="lgi"><svg viewBox="0 0 200 150" aria-hidden="true"><g class="lso"><circle cx="118" cy="62" r="34"/><path d="M118 14v-12M152 28l9-9M168 62h13M84 28l-9-9M68 62H55"/></g><path class="lfo" d="M8 142 40 100 52 104 78 52 96 78 104 72 122 98 138 74 156 102 164 100 192 142z"/><path class="ltr" pathLength="1" d="M8 142 40 100 52 104 78 52 96 78 104 72 122 98 138 74 156 102 164 100 192 142"/><path class="lha" d="M84 76l8 18M96 90l9 20M84 98l8 20M108 104l8 18M100 118l6 14M144 92l7 16M156 112l7 16M140 112l6 14M124 114l6 14M168 118l6 12"/></svg><b>Révisions</b></div></div>
 <script src="d/data.js"></script>
 <script src="d/plan.js"></script>
 <script src="d/exos.js"></script>
@@ -54,12 +57,14 @@ if(u.calme||matchMedia('(prefers-reduced-motion:reduce)').matches)h.classList.ad
 <script src="d/defis.js"></script>
 <script src="d/qcm.js"></script>
 <script src="d/labo.js"></script>
+<script src="gravures.js"></script>
 <script src="dessins.js"></script>
 <script src="base.js"></script>
 <script src="vues.js"></script>
 <script src="seance.js"></script>
 <script src="exos.js"></script>
 <script src="anglais.js"></script>
+<script src="relief.js"></script>
 <script src="traversee.js"></script>
 <script src="atouts.js"></script>
 <script src="plus.js"></script>

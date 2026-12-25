@@ -5,7 +5,7 @@ const {P,D,SP,$,$$,E,lit,ecrit,regle,calme,large,auj,hm,s,maj,mmss,mele,esp,tex,
 
 /* fin commune : un grand anneau, un mot, la suite */
 RV.bilan=(id,p,gros,t,x,b,plusH='')=>`<div class="finr" style="${teinte(id)}"><div class="fa">${anneau(p,'var(--c)',54,8)}<b>${gros}</b></div><h1>${t}</h1>${x?`<p class="mu">${x}</p>`:''}<div class="bb c">${b}</div></div>${plusH}`;
-const COCHE=`<svg class="gok" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" pathLength="1"/><path d="m38 62 15 15 30-33" pathLength="1"/></svg>`;
+const COCHE='<img class="gok" src="g/marmotte.svg" alt="">';
 
 /* ================= SÉANCE ================= */
 let S=null,tic;
@@ -16,12 +16,12 @@ function etapes(x){const j=window.JOURS_S?.[x.id],X=window.EXOS?.[x.id],R=[],c=C
     j.ex.forEach((e,i)=>R.push({n:'Exercice '+(i+1),er:e.n,raw:()=>e.qcm?JSON.stringify(e.qcm):'ÉNONCÉ\n'+e.e+'\nCORRIGÉ\n'+e.c,h:()=>`<p class="su">Exercice ${i+1} sur ${j.ex.length}, ${e.min} min${i&&x.cond?', en plus si tu as le temps':''}</p><h1>${T(e.n)}</h1>${e.qcm?qcm(e.qcm):T(e.e)+cor(T(e.c))}`}))}
   else if(X){R.push({n:'À savoir',no:1,h:()=>`<h1>À savoir</h1><p class="mu">${E(X.t)}</p>${T(X.no)}`});
     X.q.forEach(([q,i,r,g],n)=>R.push({n:'Question '+(n+1),er:X.t+', question '+(n+1),raw:()=>'ÉNONCÉ\n'+X.intro+'\n'+q+'\nCORRIGÉ\n'+r,h:()=>`<p class="su">Question ${n+1} sur ${X.q.length}</p>${n?'':TX(X.intro)}<h1>Question ${n+1}</h1>${TX(q)}${g||''}${cor(TX(i),'Un indice')}${cor(TX(r))}`}))}
-  else{const seul=/Sans aide|À la main|chronométr/i.test(x.t),li=/[Ll]ire|Relire|Cours/.test(x.t);R.push({n:'La séance',h:()=>`<h1>${E(esp(x.t))}</h1><p class="intro">${seul?'Prends une feuille, ferme le cours et essaie d’abord sans aide. Les étapes suivantes servent à vérifier.':li?'Lis tranquillement, étape par étape. Essaie de redire l’essentiel avec tes mots avant de passer à la suite.':'Prends ton sujet et son corrigé dans ton dossier. Le cours et les formules sont dans les étapes suivantes.'}</p>${c.length?`<ul>${c.map(k=>`<li>${E(k.n)}, ${k.min} min</li>`).join('')}</ul>`:''}`});
+  else{const seul=/Sans aide|À la main|chronométr/i.test(x.t),li=/[Ll]ire|Relire|Cours/.test(x.t);R.push({n:'La séance',h:()=>`<h1>${E(esp(x.t))}</h1><p class="intro">${seul?'Feuille, stylo, cours fermé. Cherche d’abord : le corrigé est à l’étape suivante, il ne bougera pas.':li?'Lis une étape, lève les yeux, redis-la avec tes mots. Si ça coince, relis.':'Prends ton sujet et son corrigé dans ton dossier. Le cours et les formules sont dans les étapes suivantes.'}</p>${c.length?`<ul>${c.map(k=>`<li>${E(k.n)}, ${k.min} min</li>`).join('')}</ul>`:''}`});
     c.forEach(k=>R.push({n:k.n,h:()=>`<h1>${E(k.n)}</h1>${RV.coursH(k)}`}));R.push({n:'Formules',h:()=>`<h1>Formules</h1>${RV.formules(x.sid)}`})}
   R.push({n:'Fin',fin:1,h:finH});return R}
 function finH(){const x=S.x,ok=fait(x),n=seances(auj()).find(y=>y.id!==x.id&&!fait(y)),m=Math.round(S.s/60);
-  return ok?`<div class="finr" style="${teinte(x.sid)}">${RV.arbre(x.sid)}<h1>Un arbre de plus</h1><p class="mu">${m?m+' min de travail. ':''}${n?`Ensuite : ${E(nomM(n.sid))}, ${hm(n.min)}.`:'C’était la dernière du jour.'}</p><div class="bb c">${n?`<a class="bt" href="#s/${n.id}">Enchaîner</a>`:`<button class="bt" data-a="ferme">Terminer</button>`}${x.sid==='python'?'<a class="bt s" href="#df">Un défi Python</a>':GEN.types(x.sid).length?`<a class="bt s" href="#n/${x.sid}">5 petits exercices</a>`:''}${n?'<button class="bt s" data-a="ferme">Terminer</button>':''}</div></div>`
-  :`<div class="finr" style="${teinte(x.sid)}">${tuile(x.sid,'xl')}<h1>Tu as fini ?</h1><p class="mu">Coche la séance, même si tout n’est pas parfait. Tu pourras y revenir.</p><div class="bb c"><button class="bt" data-a="fini">J’ai fini</button></div></div>`}
+  return ok?`<div class="finr" style="${teinte(x.sid)}">${RV.arbre(x.sid)}<h1>Un arbre de plus</h1><p class="mu">${m?m+' min de travail. ':''}${n?`Ensuite : ${E(nomM(n.sid))}, ${hm(n.min)}.`:'C’était la dernière du jour.'}</p><div class="bb c">${n?`<a class="bt" href="#s/${n.id}">Enchaîner</a>`:`<button class="bt" data-a="ferme">Terminer</button>`}${x.sid==='python'?'<a class="bt s" href="#df">Un défi Python</a>':GEN.types(x.sid).length?`<a class="bt s" href="#n/${x.sid}">5 petits exercices</a>`:''}${n?'<button class="bt s" data-a="ferme">Terminer</button>':''}</div>${coinH(x)}</div>`
+  :`<div class="finr" style="${teinte(x.sid)}">${tuile(x.sid,'xl')}<h1>Tu as fini ?</h1><p class="mu">Coche la séance même s’il reste des trous. Tu pourras la rouvrir.</p><div class="bb c"><button class="bt" data-a="fini">J’ai fini</button></div></div>`}
 MO.s=id=>{const x0=tache(id);if(!x0)return remplace('jour');const x=retard().find(y=>y.id===id)||x0,R=etapes(x),i=Math.min(lit('rev-o-et',{})[id]||0,R.length-1);
   S={x,R,i,s:0,av:val('tm:'+id)?.s||0,cinq:RV.cinq===id?300:0};RV.cinq=null;const cote=!!R[0].no;
   ouvreModal(tete(E(nomM(x.sid)),'',`${cote?`<button class="bx tx_ dsk" data-a="cote" aria-pressed="${!!UI.cote}">Cours à côté</button>`:''}<button class="bx" data-a="aide" aria-label="Demander à l’assistant">${ic('aide')}</button><button class="chr" id="chr" data-a="pause" aria-label="Chronomètre, toucher pour mettre en pause"></button>`)+
@@ -30,7 +30,7 @@ MO.s=id=>{const x0=tache(id);if(!x0)return remplace('jour');const x=retard().fin
   remplit(i);const pg=$('#pag');pg.scrollLeft=i*pg.clientWidth;etat();let q=0;pg.addEventListener('scroll',()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;if(!S)return;const k=Math.round(pg.scrollLeft/pg.clientWidth);if(k!==S.i&&k>=0&&k<R.length){S.i=k;etat();clearTimeout(S.tm);S.tm=setTimeout(()=>S&&remplit(S.i),90)}})},{passive:true});
   clearInterval(tic);tic=setInterval(top1,1000);chrono()};
 const aside=()=>`<aside id="cote_" class="tx">${S.R[0].h()}</aside>`;
-function remplit(i,v){const z=$$('#pag>section');if(!v){clearTimeout(S.av1);S.av1=setTimeout(()=>{if(!S)return;remplit(S.i,1);S.av1=setTimeout(()=>S&&remplit(S.i,-1),260)},500)}for(const k of v?[i+v]:[i]){const e=z[k];if(e&&!e.dataset.p){e.dataset.p=1;const r=S.R[k];e.innerHTML=r.fin?r.h():enDouceur(()=>`<div class="tx">${r.h()}${r.er?refaire(S.x.id,k,r.er):''}</div>`);ajuste(e);reveille(e)}}}
+function remplit(i,v){const z=$$('#pag>section');if(!v){clearTimeout(S.av1);S.av1=setTimeout(()=>{if(!S)return;remplit(S.i,1);S.av1=setTimeout(()=>S&&remplit(S.i,-1),260)},500)}for(const k of v?[i+v]:[i]){const e=z[k];if(e&&!e.dataset.p){e.dataset.p=1;const r=S.R[k];e.innerHTML=r.fin?r.h():enDouceur(()=>`<div class="tx">${k?'':rappel(S.x)}${r.h()}${r.er?refaire(S.x.id,k,r.er):''}</div>`);ajuste(e);reveille(e)}}}
 function etat(){const {R,i,x}=S;$('#mt2').textContent=R[i].n;$$('.sgs button').forEach((b,k)=>{b.className=k<i?'v':k===i?'c':''});$('[data-a=prec]').disabled=!i;const n=$('[data-a=suiv]');n.style.visibility=R[i].fin?'hidden':'';n.textContent=R[i+1]?.fin?'Terminer':'Suivant';const m=lit('rev-o-et',{});m[x.id]=R[i].fin?0:i;ecrit('rev-o-et',m)}
 function aller(i){const z=$('#pag');i=Math.max(0,Math.min(S.R.length-1,i));remplit(i);z.scrollTo({left:i*z.clientWidth,behavior:calme()||Math.abs(i-S.i)>1?'auto':'smooth'})}
 function chrono(){const c=$('#chr');if(c&&S)c.textContent=S.p?'Pause':mmss(S.cinq?Math.max(0,S.cinq-S.s):S.s)}
@@ -42,6 +42,12 @@ cote(b){regle({cote:!UI.cote});b.setAttribute('aria-pressed',!!UI.cote);const i=
 fini(b){RV.fete(b,1);coche(S.x,true);vibre([10,40,16]);const z=$$('#pag>section').at(-1);z.innerHTML=finH();$('#chr').style.visibility='hidden'}});
 TOUCHE.push((k,e)=>{if(!S||modal.hidden||e.target.closest?.('input,textarea,.pyb'))return false;if(k==='ArrowRight'){A.suiv();return true}if(k==='ArrowLeft'){A.prec();return true}return false});
 RV.seance=()=>S;
+/* une ligne après la séance : ce qui coince. Elle revient en tête de la séance suivante de la matière */
+const coinH=x=>{const v=val('cx:'+x.id)?.t||'';return`<form class="coin" data-form="coin"><label for="ci">Qu’est-ce qui coince encore ?</label><div><input id="ci" maxlength="160" autocomplete="off" placeholder="Une ligne, ou rien" value="${E(v)}"><button class="bt s">Noter</button></div></form>`};
+RV.coince=sid=>Object.entries(st()).filter(([k,v])=>k.startsWith('cx:')&&v?.v?.t).map(([k,v])=>({k,x:tache(k.slice(3)),t:v.v.t,d:v.v.d})).filter(c=>c.x&&(!sid||c.x.sid===sid)).sort((a,b)=>b.d.localeCompare(a.d));
+A.f_coin=()=>{const t=$('#ci').value.trim();P.set('cx:'+S.x.id,t?{t,d:auj()}:{});$('#ci').blur();perime();dire(t?'Noté. Je te le rappelle à la prochaine séance':'Effacé')};
+A.cxok=b=>{const k=b.dataset.k,v=val(k);P.set(k,{});perime();RV.rafraichit();dire('Débloqué','Annuler',()=>{P.set(k,v);perime();RV.rafraichit()})};
+const rappel=x=>{const c=RV.coince(x.sid).find(c=>c.x.id!==x.id);return c?`<p class="rap"><b>La dernière fois, tu avais noté</b>${E(c.t)}</p>`:''};
 /* carnet « à refaire » */
 const refaire=(id,i,n)=>{const k='er:'+id+'.'+i,on=!!val(k)?.n;return`<button class="ref" data-a="rf" data-k="${k}" data-n="${E(n)}" role="checkbox" aria-checked="${on}">${RV.rond(on)}<span class="lt"><b>À refaire plus tard</b><small>L’exercice ira dans ton carnet</small></span></button>`};
 A.rf=b=>{const on=!val(b.dataset.k)?.n;P.set(b.dataset.k,on?{n:b.dataset.n,d:auj()}:{});b.setAttribute('aria-checked',on);$('.ro',b).classList.toggle('on',on);dire(on?'Ajouté à ton carnet':'Retiré du carnet')};

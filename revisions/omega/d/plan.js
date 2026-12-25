@@ -10,7 +10,7 @@ window.PLAN2={phases:[
  {from:'2027-01-04',to:'2027-01-15',n:'Semaines de cours : 30 min par jour',d:'Un exercice sans aide chaque jour. Seul le week-end du 9 et 10 janvier est plus long : environ 2h30 par jour, surtout du Python.'},
  {from:'2027-01-16',to:'2027-01-20',n:'Dernière ligne droite',d:'Le dernier week-end, puis les relectures la veille de chaque examen.'}],
 days:[
-{d:'2026-12-25',rest:'Noël : repos complet. Le repos fait partie de la réussite.',t:[]},
+{d:'2026-12-25',rest:'Noël : repos complet. Mange, dors, appelle quelqu’un.',t:[]},
 {d:'2026-12-26',rest:'Repos. Tu commences lundi 28, tout est déjà prêt.',t:[]},
 {d:'2026-12-27',rest:'Repos. Demain, 3h : commence par la première séance, le reste suit.',t:[]},
 {d:'2026-12-28',ti:'Python : les bases. Méthodes numériques : les schémas. BDD : transactions',note:'Jour 1 de ta semaine express : 3h. Commence par Python, 30 min, pour te lancer.',t:[
@@ -135,7 +135,7 @@ days:[
  ['f3b','fourier','TD2 : le reste du corrigé',30,0,1],
  ['f2','fourier','Chapitre 3 : la convolution (définition, Young, approximation de l’identité)',90,0,0],
  ['e1b','eco','Cours 3 et 4',60,0,0]]},
-{d:'2026-12-25',rest:'Noël : repos complet. Le repos fait partie de la réussite.',t:[]},
+{d:'2026-12-25',rest:'Noël : repos complet. Mange, dors, appelle quelqu’un.',t:[]},
 {d:'2026-12-26',ti:'BDD : transactions et concurrence',t:[
  ['b1','bdd','Transactions et concurrence : conflits, graphe de précédence, verrous, estampilles',90,1,0],
  ['b2a','bdd','Examen blanc : questions 1 à 5',30,1,1],

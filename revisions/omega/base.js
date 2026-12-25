@@ -26,7 +26,12 @@ const enDouceur=(f,n=7)=>{paresse=n;nt=0;try{return f()}finally{paresse=0}};
 /* quand il ne se passe rien, on prépare les formules de la page d'après : elle s'ouvre d'un coup */
 let chf=[],chg=0;function chauffe(l){chf=l.slice(0,140);if(chg||!chf.length)return;const f=window.requestIdleCallback||(g=>setTimeout(()=>g({timeRemaining:()=>6}),60)),pas=d=>{while(chf.length&&d.timeRemaining()>5){const [t,x]=chf.shift();tex(t,x)}if(chf.length)f(pas);else chg=0};chg=1;setTimeout(()=>f(pas),700)}
 const formulesDe=h=>[...String(h||'').matchAll(/\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g)].map(m=>m[1]?[m[1],1]:[m[2]]);
-function reveille(r){const l=$$('.att',r);if(!l.length)return;let i=0;const pas=()=>{const t=performance.now(),n=[];while(i<l.length&&performance.now()-t<6){const z=l[i++];if(!z.isConnected)continue;const b=document.createElement('span');b.innerHTML=tex(z.dataset.t,z.classList.contains('d'));const x=b.firstElementChild;z.replaceWith(x);n.push(x)}ajuste(r,n);if(i<l.length)requestAnimationFrame(pas);else ajuste(r,[])};requestAnimationFrame(pas)}
+const ecrisF=z=>{const b=document.createElement('span');b.innerHTML=tex(z.dataset.t,z.classList.contains('d'));const x=b.firstElementChild;z.replaceWith(x);return x};
+/* seules les formules proches de l'écran sont écrites ; les autres au moment où elles approchent */
+function reveille(r){const l=$$('.att',r);if(!l.length)return;const f=[];let q=0;const pas=()=>{q=0;const t=performance.now(),n=[];while(f.length&&performance.now()-t<5){const z=f.shift();if(z.isConnected)n.push(ecrisF(z))}if(n.length)ajuste(r,n);if(f.length)q=requestAnimationFrame(pas)};
+  const o=new IntersectionObserver(v=>{for(const e of v)if(e.isIntersecting){o.unobserve(e.target);f.push(e.target)}if(f.length&&!q)q=requestAnimationFrame(pas)},{rootMargin:'900px 40px'});l.forEach(z=>o.observe(z))}
+/* avant d'imprimer, tout est écrit */
+addEventListener('beforeprint',()=>$$('.att').forEach(ecrisF));
 /* la ponctuation qui suit une formule reste collée à elle */
 const colles=l=>{for(let i=1;i<l.length-1;i+=2)if(/^\$[^$]/.test(l[i])){const m=/^(?:[.,)]+(?!\d)|[ \u00a0][:;?!](?=\s|<|$))/.exec(l[i+1]);if(m){l[i]=l[i].slice(0,-1)+[...m[0]].map(c=>/\s/.test(c)?'~':`\\text{${c}}`).join('')+'$';l[i+1]=l[i+1].slice(m[0].length)}}return l};
 const T=h=>colles(String(h||'').split(/(<pre[\s\S]+?<\/pre>|<svg[\s\S]+?<\/svg>|<code>.+?<\/code>|\$\$[\s\S]+?\$\$|\$[^$]+?\$)/)).map((x,i)=>i%2?(x[0]==='<'?x:x.startsWith('$$')?tex(x.slice(2,-2),1):tex(x.slice(1,-1))):esp(x)).join('');
@@ -51,43 +56,37 @@ function ajuste(r,seul){if(!r)return;if(!seul)colle(r);const M=(seul||$$('.katex
 document.addEventListener('toggle',e=>{if(e.target.open)ajuste(e.target)},true);
 let fz,rz;document.fonts?.addEventListener('loadingdone',()=>{clearTimeout(fz);fz=setTimeout(()=>ajuste(document),60)});addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>ajuste(document),150)});
 
-/* ---------- matières : couleurs et icônes ---------- */
+/* ---------- matières : couleurs (les icônes gravées sont dans gravures.js) ---------- */
 const M={
-methodes:{n:'Méthodes numériques',a:'#2f7bf5',b:'#0a45c4',i:'#fff',t:'#0a55d6',u:'#6ea8ff',g:'<path d="M4 19h16M5 16c4-1 6-9 14-11"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="8" r="1.3"/>'},
-fourier:{n:'Analyse de Fourier',a:'#e8452f',b:'#a81a0b',i:'#fff',t:'#c22f1b',u:'#ff8b78',g:'<path d="M3 12c1.500-6 3-6 4.500 0s3 9 4.500 0 3-9 4.500 0 2.500 4 4.500 0"/>'},
-bdd:{n:'Bases de données',a:'#0f8f87',b:'#04524d',i:'#fff',t:'#08756e',u:'#4fd3c9',g:'<ellipse cx="12" cy="6" rx="7" ry="2.700"/><path d="M5 6v12c0 1.500 3 2.700 7 2.700s7-1.200 7-2.700V6M5 12c0 1.500 3 2.700 7 2.700s7-1.200 7-2.700"/>'},
-python:{n:'Python',a:'#ffdc5c',b:'#ffb300',i:'#2a2000',t:'#8a5b00',u:'#ffd23f',g:'<path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/>'},
-structures:{n:'Calcul des structures',a:'#8257f7',b:'#4a1fc0',i:'#fff',t:'#6335d9',u:'#b59bff',g:'<path d="M3 9h18M6 9l-2.500 5h5zM18 9l-2.500 5h5zM12 2.500V9M9.500 6.500 12 9l2.500-2.500M4 19h16"/>'},
-optimisation:{n:'Optimisation',a:'#e0337a',b:'#990d4a',i:'#fff',t:'#c01c60',u:'#ff86b3',g:'<path d="M3 19c4 0 5-12 9-12s5 12 9 12"/><circle cx="12" cy="4" r="1.500"/>'},
-marches:{n:'Marchés et quantique',a:'#5452dd',b:'#25238f',i:'#fff',t:'#4341c9',u:'#9d9bff',g:'<path d="M6 4v3M6 14v5M12 3v4M12 16v5M18 6v3M18 14v4"/><rect x="4.200" y="7" width="3.600" height="7" rx="1"/><rect x="10.200" y="7" width="3.600" height="9" rx="1"/><rect x="16.200" y="9" width="3.600" height="5" rx="1"/>'},
-eco:{n:'Éco-conception',a:'#249a45',b:'#0b5520',i:'#fff',t:'#1a7a34',u:'#62d67e',g:'<path d="M5 19C4 9 10 4 20 4c0 10-5 16-15 15zM5 19c3-5 6-7.500 10-10"/>'},
-anglais:{n:'Anglais',a:'#0f8ac4',b:'#06476b',i:'#fff',t:'#0a6f9f',u:'#62c6f5',g:'<path d="M4 5h16v11H11l-4.500 4v-4H4z"/><path d="M8.500 9h7M8.500 12h4"/>'},
-sport:{n:'Sport',a:'#ffb340',b:'#ff8000',i:'#2b1200',t:'#a34e00',u:'#ffa63d',g:'<path d="M7 7v10M4 9.500v5M17 7v10M20 9.500v5M7 12h10"/>'},
-exos:{n:'S’entraîner',a:'#2f7bf5',b:'#0a45c4',i:'#fff',t:'#0a55d6',u:'#6ea8ff',g:'<path d="M13 3 5 13.500h6L10 21l8-10.500h-6z"/>'},
-bilan:{n:'Où j’en suis',a:'#249a45',b:'#0b5520',i:'#fff',t:'#1a7a34',u:'#62d67e',g:'<path d="M5 20v-6M10 20V9M15 20v-8M20 20V4"/>'},
-labo:{n:'Labo',a:'#8257f7',b:'#4a1fc0',i:'#fff',t:'#6335d9',u:'#b59bff',g:'<path d="M9 3h6M10 3v6L5 18a2 2 0 0 0 1.800 3h10.400A2 2 0 0 0 19 18L14 9V3M7.500 15h9"/>'},
-notes:{n:'Notes',a:'#ffdc5c',b:'#ffb300',i:'#2a2000',t:'#8a5b00',u:'#ffd23f',g:'<rect x="5" y="4" width="14" height="16" rx="2.500"/><path d="M8.500 9h7M8.500 12.500h7M8.500 16h4"/>'},
-calcul:{n:'Calculatrice',a:'#ffb340',b:'#ff8000',i:'#2b1200',t:'#a34e00',u:'#ffa63d',g:'<rect x="5" y="3.500" width="14" height="17" rx="3"/><path d="M8.500 7.500h7M8.700 12h.01M12 12h.01M15.300 12h.01M8.700 16h.01M12 16h.01M15.300 16h.01"/>'},
-minuteur:{n:'Minuteur',a:'#e8452f',b:'#a81a0b',i:'#fff',t:'#c22f1b',u:'#ff8b78',g:'<circle cx="12" cy="13" r="7.500"/><path d="M12 13V9M10 2.500h4"/>'},
-erreurs:{n:'À refaire',a:'#e0337a',b:'#990d4a',i:'#fff',t:'#c01c60',u:'#ff86b3',g:'<path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/>'},
-budget:{n:'Budget',a:'#0f8f87',b:'#04524d',i:'#fff',t:'#08756e',u:'#4fd3c9',g:'<path d="M17.500 6.500a6.500 6.500 0 1 0 0 11M4 10.500h9M4 13.500h8"/>'},
-fichiers:{n:'Mes fichiers',a:'#0f8ac4',b:'#06476b',i:'#fff',t:'#0a6f9f',u:'#62c6f5',g:'<path d="M3.500 7a2 2 0 0 1 2-2H9l2 2.500h7.500a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'},
-gris:{n:'',a:'#8e8e93',b:'#5b5b60',i:'#fff',t:'#5b5b60',u:'#aeaeb2',g:'<circle cx="12" cy="12" r="3"/>'}};
+methodes:{n:'Méthodes numériques',a:'#2f7bf5',b:'#0a45c4',i:'#fff',t:'#0a55d6',u:'#6ea8ff'},
+fourier:{n:'Analyse de Fourier',a:'#e8452f',b:'#a81a0b',i:'#fff',t:'#c22f1b',u:'#ff8b78'},
+bdd:{n:'Bases de données',a:'#0f8f87',b:'#04524d',i:'#fff',t:'#08756e',u:'#4fd3c9'},
+python:{n:'Python',a:'#ffdc5c',b:'#ffb300',i:'#2a2000',t:'#8a5b00',u:'#ffd23f'},
+structures:{n:'Calcul des structures',a:'#8257f7',b:'#4a1fc0',i:'#fff',t:'#6335d9',u:'#b59bff'},
+optimisation:{n:'Optimisation',a:'#e0337a',b:'#990d4a',i:'#fff',t:'#c01c60',u:'#ff86b3'},
+marches:{n:'Marchés et quantique',a:'#5452dd',b:'#25238f',i:'#fff',t:'#4341c9',u:'#9d9bff'},
+eco:{n:'Éco-conception',a:'#249a45',b:'#0b5520',i:'#fff',t:'#1a7a34',u:'#62d67e'},
+anglais:{n:'Anglais',a:'#0f8ac4',b:'#06476b',i:'#fff',t:'#0a6f9f',u:'#62c6f5'},
+sport:{n:'Sport',a:'#ffb340',b:'#ff8000',i:'#2b1200',t:'#a34e00',u:'#ffa63d'},
+exos:{n:'S’entraîner',a:'#2f7bf5',b:'#0a45c4',i:'#fff',t:'#0a55d6',u:'#6ea8ff'},
+bilan:{n:'Où j’en suis',a:'#249a45',b:'#0b5520',i:'#fff',t:'#1a7a34',u:'#62d67e'},
+labo:{n:'Labo',a:'#8257f7',b:'#4a1fc0',i:'#fff',t:'#6335d9',u:'#b59bff'},
+notes:{n:'Notes',a:'#ffdc5c',b:'#ffb300',i:'#2a2000',t:'#8a5b00',u:'#ffd23f'},
+calcul:{n:'Calculatrice',a:'#ffb340',b:'#ff8000',i:'#2b1200',t:'#a34e00',u:'#ffa63d'},
+minuteur:{n:'Minuteur',a:'#e8452f',b:'#a81a0b',i:'#fff',t:'#c22f1b',u:'#ff8b78'},
+erreurs:{n:'À refaire',a:'#e0337a',b:'#990d4a',i:'#fff',t:'#c01c60',u:'#ff86b3'},
+budget:{n:'Budget',a:'#0f8f87',b:'#04524d',i:'#fff',t:'#08756e',u:'#4fd3c9'},
+fichiers:{n:'Mes fichiers',a:'#0f8ac4',b:'#06476b',i:'#fff',t:'#0a6f9f',u:'#62c6f5'},
+gris:{n:'',a:'#8e8e93',b:'#5b5b60',i:'#fff',t:'#5b5b60',u:'#aeaeb2'}};
 /* couleurs et dessins de la gamma */
 Object.assign(M,{repos:{n:'Repos',t:'#21376e',u:'#a9c0ff',g:''},fini:{n:'Fini',t:'#0f7a3f',u:'#5fe39a',g:''},jourj:{n:'Jour J',t:'#8a5b00',u:'#ffd23f',g:''},
-mois:{n:'Mon mois',t:'#0a6448',u:'#7fe0b8',g:'<rect x="4" y="4" width="4.500" height="4.500" rx="1.200"/><rect x="10" y="4" width="4.500" height="4.500" rx="1.200"/><rect x="4" y="10" width="4.500" height="4.500" rx="1.200"/><rect x="16" y="10" width="4.500" height="4.500" rx="1.200"/><rect x="10" y="16" width="4.500" height="4.500" rx="1.200"/><rect x="16" y="16" width="4.500" height="4.500" rx="1.200"/>'},
-musique:{n:'Musique',t:'#6335d9',u:'#b59bff',g:'<path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>'}});
+mois:{n:'Mon mois',t:'#0a6448',u:'#7fe0b8'},
+musique:{n:'Musique',t:'#6335d9',u:'#b59bff'}});
 for(const k in M){const x=MATS[k];if(x)Object.assign(M[k],{a:x.c,b:x.d,i:x.i,l:x.l})}
-for(const k in M)M[k].g=M[k].g.replace(/(\.\d)00\b/g,'$1');
 const nomM=id=>M[id]?.n||id,teinte=id=>{const m=M[id]||M.gris;return`--a:${m.a};--b:${m.b};--i:${m.i};--tl:${m.t};--td:${m.u};--d:${m.b};--l:${m.l||m.a}`};
-const IC={ok:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',x:'<path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/>',g:'<path d="m15 5-7 7 7 7"/>',d:'<path d="m9 5 7 7-7 7"/>',b:'<path d="m5 9 7 7 7-7"/>',plus:'<path d="M12 5v14M5 12h14"/>',points:'<path d="M6 12h.01M12 12h.01M18 12h.01"/>',
- jour:'<rect x="4" y="5" width="16" height="15" rx="3.500"/><path d="M4 10h16M9 14.500l2 2 4-4"/>',plan:'<rect x="4" y="5" width="16" height="15" rx="3.500"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>',mat:'<path d="M5 4.500h3.500v15H5zM10.500 4.500H14v15h-3.500zM16 6l3.200-.8 1.300 13.500-3.200.8z"/>',sport:M.sport.g,outils:'<rect x="4" y="4" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2"/>',
- loupe:'<circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/>',moi:'<circle cx="12" cy="8" r="4"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/>',aide:'<path d="M12 3.500c.8 4.700 3.800 7.700 8.500 8.500-4.700.8-7.700 3.800-8.500 8.500-.8-4.700-3.800-7.700-8.500-8.500 4.700-.8 7.700-3.800 8.500-8.500z"/>',
- crayon:'<path d="m4 20 1-4.500L16 4.500l3.500 3.500L8.500 19z"/>',cartes:'<rect x="4" y="8" width="13" height="11" rx="2.500"/><path d="M8 5h10a2.500 2.500 0 0 1 2.500 2.500V15"/>',eclair:M.exos.g,livre:'<path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/>',labo:M.labo.g,exam:'<path d="M7 3.500h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.500a1 1 0 0 1 1-1zM9 13l2 2 4-4"/>',formule:'<path d="M17 5H8l5 7-5 7h9"/>',horloge:'<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>',lecture:'<path d="M8 5.500v13l10.500-6.500z"/>',son:'<path d="M4 9.500v5h3.500L12 18V6L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',etoile:'<path d="m12 4 2.500 5.200 5.700.8-4.100 4 1 5.600-5.100-2.700-5.100 2.700 1-5.600-4.100-4 5.700-.8z"/>',photo:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>',haut:'<path d="M12 19V6M6 11.500 12 5.500l6 6"/>',gomme:'<path d="m4 15 9-9 7 7-6.500 6.500H8zM9 10l7 7"/>',retour:'<path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/>',poubelle:'<path d="M5 7h14M10 4h4M7 7l1 13h8l1-13"/>',nuage:'<path d="M7 18.500a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.600-1A4.500 4.500 0 0 1 17 18.500z"/>',soleil:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',texte:'<path d="M4 18 8.500 6h1L14 18M5.500 14h7M16 18l2.500-7h.5l2.500 7"/>',cle:'<circle cx="8" cy="15" r="4"/><path d="m11 12 8.500-8.500M16 7l2.500 2.500"/>',disque:'<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 19.500h14"/>',liens:'<path d="M14 5h5v5M19 5l-8 8M17 13.500V19H5V7h5.500"/>'};
-for(const k in IC)IC[k]=IC[k].replace(/(\.\d)00\b/g,'$1');
-const ic=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||M[k]?.g||''}</svg>`;
-const tuile=(id,c='')=>`<span class="tu ${c}" style="${teinte(id)}"><svg viewBox="0 0 24 24" aria-hidden="true">${(M[id]||M.gris).g}</svg></span>`;
-const tuileI=(k,a,b=a)=>`<span class="tu" style="--a:${a};--b:${b};--i:#fff"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></span>`;
+const ic=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 240 240" aria-hidden="true">${GRAV.i[k]||GRAV.i['m_'+k]||''}</svg>`;
+const tuile=(id,c='')=>`<span class="tu ${c}" style="${teinte(id)}"><svg viewBox="0 0 240 240" aria-hidden="true">${GRAV.i['m_'+id]||GRAV.i.m_gris}</svg></span>`;
+const tuileI=(k,a,b=a)=>`<span class="tu" style="--a:${a};--b:${b};--i:#fff"><svg viewBox="0 0 240 240" aria-hidden="true">${GRAV.i[k]}</svg></span>`;
 
 /* ---------- petites pièces ---------- */
 /* une ligne de liste : h lien ou a action, ic icône toute prête, t titre, s sous-titre, v valeur à droite */
@@ -181,10 +180,11 @@ const f=e=>{if(!g)return;const {a,b,d,t}=g,W=scene.clientWidth,ok=e.type==='touc
 scene.addEventListener('touchend',f);scene.addEventListener('touchcancel',f)}
 
 /* ---------- plein écran : séance, exercices, cartes, sport ---------- */
-let mferme=null,mdy=0;
-function ouvreModal(h,o={}){const n=modal.hidden;modal.className=o.c||'';modal.style.cssText=o.st||'';modal.innerHTML=h;modal.hidden=false;app.inert=true;if(n){modal.tabIndex=-1;modal.focus({preventScroll:true});app.classList.add('dessous');if(!calme()){const l=large();modal.animate(l?[{opacity:0,transform:'scale(.965)'},{opacity:1,transform:'none'}]:[{transform:'translate3d(0,100%,0)'},{transform:'none'}],{duration:l?230:430,easing:COU});$('#ombre').animate([{opacity:0},{opacity:1}],{duration:300})}$('#ombre').hidden=false}ajuste(modal)}
+let mferme=null,mdy=0,mfa=null;
+/* rouvrir pendant la fermeture : on arrête la fermeture, sinon elle viderait la nouvelle page */
+function ouvreModal(h,o={}){if(mfa){for(const a of mfa){a.onfinish=null;a.cancel()}mfa=null;modal.hidden=true;mdy=0}const n=modal.hidden;modal.className=o.c||'';modal.style.cssText=o.st||'';modal.innerHTML=h;modal.hidden=false;app.inert=true;if(n){modal.tabIndex=-1;modal.focus({preventScroll:true});app.classList.add('dessous');if(!calme()){const l=large();modal.animate(l?[{opacity:0,transform:'scale(.965)'},{opacity:1,transform:'none'}]:[{transform:'translate3d(0,100%,0)'},{transform:'none'}],{duration:l?230:430,easing:COU});$('#ombre').animate([{opacity:0},{opacity:1}],{duration:300})}$('#ombre').hidden=false}ajuste(modal)}
 function arrete(){for(const f of FIN)f();clearTimeout(mferme)}
-function fermeModal(){arrete();app.inert=false;app.classList.remove('dessous');const z=modal,o=$('#ombre');const f=()=>{z.hidden=true;z.innerHTML='';z.style.transform='';mdy=0;o.hidden=true};if(calme())return f();const l=large();z.animate(l?[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.965)'}]:[{transform:`translate3d(0,${mdy}px,0)`},{transform:'translate3d(0,100%,0)'}],{duration:l?160:300,easing:l?'ease-in':COU,fill:'both'}).onfinish=e=>{f();e.target.cancel()};o.animate([{opacity:1},{opacity:0}],{duration:240,fill:'both'}).onfinish=e=>e.target.cancel();const e=haut();if(e?.vieux)setTimeout(()=>{if(e===haut()&&e.vieux)montre(e)},l?170:310)}
+function fermeModal(){arrete();app.inert=false;app.classList.remove('dessous');const z=modal,o=$('#ombre');const f=()=>{z.hidden=true;z.innerHTML='';z.style.transform='';mdy=0;o.hidden=true};if(calme())return f();const l=large(),a1=z.animate(l?[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.965)'}]:[{transform:`translate3d(0,${mdy}px,0)`},{transform:'translate3d(0,100%,0)'}],{duration:l?160:300,easing:l?'ease-in':COU,fill:'both'}),a2=o.animate([{opacity:1},{opacity:0}],{duration:240,fill:'both'});mfa=[a1,a2];a1.onfinish=()=>{mfa=null;f();a1.cancel();a2.cancel()};const e=haut();if(e?.vieux)setTimeout(()=>{if(e===haut()&&e.vieux)montre(e)},l?170:310)}
 function ferme(){if(cur>0)history.back();else{const h=haut()?.h||'jour';history.replaceState({i:0},'','#'+h);cur=0;route()}}
 /* du doigt, tirer le haut d'un plein écran (ou de l'assistant) vers le bas le referme */
 {let g=null;document.addEventListener('touchstart',e=>{if(large()||e.touches.length>1)return;const h=e.target.closest?.('#modal .mt,#aide .fh');if(!h||e.target.closest('button,input'))return;g={z:h.closest('#modal,#aide'),y:e.touches[0].clientY,d:0,t:e.timeStamp}},{passive:true});
