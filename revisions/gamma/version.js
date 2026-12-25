@@ -1,4 +1,5 @@
-window.GV={v:'0.7',b:'20261225023051',h:[
+window.GV={v:'0.8',b:'20261225023630',h:[
+{v:'0.8',n:['Python : le bouton « Pas à pas » montre ton code avancer ligne par ligne, avec la valeur de chaque variable','Tuiles plus lisibles sur téléphone, texte plus grand sur grand écran']},
 {v:'0.7',n:['Démonstrations et méthodes à remettre dans l’ordre (Fourier, méthodes numériques, structures, optimisation)','L’assistant voit ton code Python et ce qu’il affiche']},
 {v:'0.6',n:['QCM blancs en bases de données, éco-conception et marchés : 101 questions tirées de tes cours','Les questions ratées reviennent en premier']},
 {v:'0.5',n:['30 défis Python : tu écris une fonction, l’appli la teste','Examen blanc d’exercices, noté sur 20, avec corrigé','Le cours en bref juste après une erreur','Sur PC, glisse une séance sur le calendrier pour la déplacer']},

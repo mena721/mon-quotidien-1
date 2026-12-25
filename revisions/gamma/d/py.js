@@ -132,11 +132,65 @@ def _lance(code, entrees, tests, fichiers):
                 except Exception as e: r["t"].append([x, False, attendu, "", type(e).__name__ + " : " + str(e)[:160]])
     finally: sys.stdout, sys.stderr, sys.stdin = old
     return json.dumps(r)
+
+class _Fin(BaseException): pass
+def _voir(v):
+    try:
+        if type(v).__module__ == "__main__" and type(v).__repr__ is object.__repr__:
+            t = type(v).__name__ + "(" + ", ".join(f"{k}={x!r}" for k, x in vars(v).items()) + ")"
+        elif isinstance(v, (list, tuple, set, dict)) and len(v) > 200: t = f"{type(v).__name__} de {len(v)} éléments"
+        else: t = repr(v)
+    except Exception: t = "…"
+    t = " ".join(t.split())
+    return t if len(t) < 120 else t[:117] + "…"
+def _pas(code, entrees, fichiers, maxi=500):
+    import types
+    for n, t in json.loads(fichiers).items():
+        with open(n, "w", encoding="utf-8") as f: f.write(t)
+    out, old, P = io.StringIO(), (sys.stdout, sys.stderr), []
+    lignes = iter(entrees.split("\\n") if entrees else [])
+    def _input(p=""):
+        try: v = next(lignes)
+        except StopIteration: raise EOFError("plus de valeur") from None
+        print(f"{p}{v}")
+        return v
+    ns = {"__name__": "__main__", "input": _input}
+    def cadre(f):
+        L = [[k, _voir(v)] for k, v in list(f.f_locals.items()) if not k.startswith("_") and k != "input" and not isinstance(v, (types.ModuleType, types.FunctionType, types.BuiltinFunctionType, type))]
+        return ["" if f.f_code.co_name == "<module>" else f.f_code.co_name, L[:24]]
+    def trace(f, ev, arg):
+        c = f.f_code
+        if c.co_filename != "exercice.py" or (c.co_name[0] == "<" and c.co_name != "<module>"): return None
+        if ev == "line" or ev == "return":
+            F, g = [], f
+            while g is not None and len(F) < 12:
+                if g.f_code.co_filename == "exercice.py" and (g.f_code.co_name[0] != "<" or g.f_code.co_name == "<module>"): F.append(cadre(g))
+                g = g.f_back
+            P.append({"l": f.f_lineno, "k": "r" if ev == "return" else "l", "r": _voir(arg) if ev == "return" else "", "f": F, "o": len(out.getvalue())})
+            if len(P) >= maxi: raise _Fin
+        return trace
+    r = {"e": None, "t": [], "im": [], "p": P, "c": False}
+    sys.stdout = sys.stderr = out
+    try:
+        c = compile(code, "exercice.py", "exec")
+        sys.settrace(trace)
+        exec(c, ns)
+    except _Fin: r["c"] = True
+    except SystemExit: pass
+    except BaseException as e:
+        sys.settrace(None)
+        r["e"] = _erreur(e)
+        while P and P[-1]["k"] == "r": P.pop()
+    finally:
+        sys.settrace(None)
+        sys.stdout, sys.stderr = old
+    r["s"] = out.getvalue()[:20000]
+    return json.dumps(r)
 `;
 const WK=`import {loadPyodide} from ${JSON.stringify(DIR+'pyodide.mjs')};
 let p=null;const pret=(async()=>{p=await loadPyodide({indexURL:${JSON.stringify(DIR)},env:{MPLBACKEND:'AGG',HOME:'/home/pyodide'}});p.globals.set('js_sortie',s=>postMessage({k:'o',s}));p.runPython(${JSON.stringify(PY)});postMessage({k:'pret'})})().catch(e=>postMessage({k:'ko',m:String(e&&e.message||e)}));
 onmessage=async e=>{await pret;if(!p)return;const d=e.data;try{if(/\\b(numpy|pandas|matplotlib)\\b/.test(d.code)){postMessage({k:'lib'});await p.loadPackagesFromImports(d.code,{messageCallback(){}});for(const m of ['numpy','pandas','matplotlib'])if(new RegExp('^\\\\s*(import|from)[^\\\\n]*\\\\b'+m,'m').test(d.code)&&!p.loadedPackages[m]){postMessage({k:'fin',r:{e:{n:'Internet',m:m+' doit être téléchargé une première fois',l:null,a:'Vérifie ta connexion, puis relance.'},t:[],im:[]}});return}}
-postMessage({k:'go'});const f=p.globals.get('_lance');const r=f(d.code,d.i,d.t,d.f);f.destroy?.();postMessage({k:'fin',r:JSON.parse(r)})}catch(x){postMessage({k:'fin',r:{e:{n:'Erreur',m:String(x&&x.message||x).slice(-300),l:null,a:''},t:[],im:[]}})}};`;
+postMessage({k:'go'});const f=p.globals.get(d.p?'_pas':'_lance');const r=d.p?f(d.code,d.i,d.f):f(d.code,d.i,d.t,d.f);f.destroy?.();postMessage({k:'fin',r:JSON.parse(r)})}catch(x){postMessage({k:'fin',r:{e:{n:'Erreur',m:String(x&&x.message||x).slice(-300),l:null,a:''},t:[],im:[]}})}};`;
 let W=null,ready=false,job=null;const OUT=new Map();
 function worker(){if(W)return;ready=false;const u=URL.createObjectURL(new Blob([WK],{type:'text/javascript'}));W=new Worker(u,{type:'module'});
   W.onerror=e=>{e.preventDefault?.();const j=job;W=null;job=null;if(j)fini(j,{e:{n:'Python ne démarre pas',m:'',l:null,a:'Il faut internet la première fois. Vérifie ta connexion, puis relance.'},t:[],im:[]})};
@@ -148,16 +202,29 @@ function worker(){if(W)return;ready=false;const u=URL.createObjectURL(new Blob([
 const els=id=>[...document.querySelectorAll(`.pyb[data-on][data-py="${id}"]`)];
 function etat(id,t){const o=OUT.get(id);if(o){o.w=t;montre(id)}}
 function fini(j,r){const o=OUT.get(j.id);r.t.forEach((t,i)=>t[5]=X[j.id].t[i][2]);o.w='';o.r=r;o.v=j.v;montre(j.id);if(j.v&&!r.e&&r.t.length&&r.t.every(t=>t[1]))document.dispatchEvent(new CustomEvent('pyok',{detail:j.id}))}
-function lance(id,v,b=els(id)[0]){const x=X[id];if(!b)return;const code=b.querySelector('textarea').value.replace(/[“”„]/g,'"').replace(/\u00a0/g,' ');
+function lance(id,v,b=els(id)[0],p){const x=X[id];if(!b)return;for(const o of els(id))finPas(o);const code=b.querySelector('textarea').value.replace(/[“”„]/g,'"').replace(/\u00a0/g,' ');
   if(job)stop(true);worker();job={id,v,s:'',r:0};OUT.set(id,{s:'',w:ready?'Python tourne…':'Python se prépare. La première fois, compte quelques secondes…',r:null,v});montre(id);
-  W.postMessage({code,i:b.querySelector('.pyi input')?.value.replace(/\s*;\s*/g,'\n')||'',t:JSON.stringify(v?x.t||[]:[]),f:JSON.stringify(x.f||{})})}
+  W.postMessage({code,i:b.querySelector('.pyi input')?.value.replace(/\s*;\s*/g,'\n')||'',t:JSON.stringify(v?x.t||[]:[]),f:JSON.stringify(x.f||{}),p:!!p})}
 function stop(mute){if(!job)return;const j=job;job=null;W?.terminate();W=null;fini(j,{e:mute?null:{n:'Arrêté',m:'',l:null,a:'Tu as arrêté le programme. Si c’était une boucle sans fin, vérifie sa condition.'},t:[],im:[]})}
 function montre(id){const o=OUT.get(id);for(const b of els(id)){const z=b.querySelector('.pyo'),go=!!(o&&o.w);b.classList.toggle('go',go);if(!o){z.innerHTML='';continue}
-  const r=o.r,ok=r&&r.t.length&&r.t.every(t=>t[1]);
+  const r=o.r;if(r?.p?.length){pas(b,r,z);continue}z.onclick=null;const ok=r&&r.t.length&&r.t.every(t=>t[1]);
   z.innerHTML=(go?`<p class="pyw"><i></i>${E(o.w)}</p>`:'')+(o.s?`<pre class="pys">${E(o.s)}</pre>`:'')+(r?(r.im||[]).map(i=>`<img alt="Graphique" src="data:image/png;base64,${i}">`).join('')
     +(r.e?`<div class="pye"><b>${E(r.e.n)}${r.e.l?`, ligne ${r.e.l}`:''}</b>${r.e.m?`<code>${E(r.e.m)}</code>`:''}${r.e.a?`<p>${E(r.e.a)}</p>`:''}</div>`:'')
     +(!r.e&&!o.s&&!r.im.length&&!r.t.length?'<p class="pyw">Exécuté, sans rien afficher. Utilise print() pour voir un résultat.</p>':'')
     +(r.t.length?`<div class="pyt"><b>${ok?'Tout est juste, bravo.':r.t.filter(t=>t[1]).length+' sur '+r.t.length+' : continue.'}</b><ul>${r.t.map(t=>`<li class="${t[1]?'ok':'ko'}"><span aria-label="${t[1]?'juste':'faux'}">${t[1]?'✓':'✕'}</span><div><code>${E(t[5]||nom(t[0]))}</code>${t[1]?'':`<small>attendu : ${E(t[2])}${t[4]?`<br>${E(t[4])}`:t[3]?`<br>obtenu : ${E(t[3])}`:''}</small>`}</div></li>`).join('')}</ul></div>`:''):'')}}
+/* le pas à pas : r.p = une photo du programme avant chaque ligne, {l ligne, k l|r, r valeur renvoyée, f [[fonction, [[nom, valeur]]]], o longueur affichée} */
+function pas(b,r,z){const P=r.p,n=P.length,c=b.querySelector('.pyc');
+  z.innerHTML=`<div class="pp"><div class="ppb"><button type="button" data-p="-1" aria-label="Étape précédente">←</button><input type="range" min="0" max="${n-1}" value="0" aria-label="Étape du programme"><button type="button" class="p" data-p="1">Suivant</button></div><p class="ppt"></p><div class="ppv"></div><pre class="pys" hidden></pre><button type="button" data-y="fp">Fermer le pas à pas</button></div>`;
+  const R=z.querySelector('input'),t=z.querySelector('.ppt'),V=z.querySelector('.ppv'),s=z.querySelector('.pys');let h=c.querySelector('.ppl');if(!h){h=document.createElement('i');h.className='ppl';c.append(h)}
+  const va=i=>{i=Math.max(0,Math.min(n-1,i));R.value=i;const p=P[i],a=P[i-1],der=i===n-1;b.pasI=i;
+    const f=p.f[0][0],av={};for(const [nf,L] of a?.f||[])for(const [k,v] of L)av[nf+'.'+k]=v;
+    t.innerHTML=`<b>${i+1} sur ${n}</b> ${der&&r.e?`Ligne ${p.l} : le programme s’arrête sur une erreur.`:der&&r.c?`Je m’arrête là, après ${n} étapes.`:p.k==='r'?f?`<code>${E(f)}</code> renvoie <code>${E(p.r)}</code>.`:'Le programme est fini.':`Ligne ${p.l}, elle va s’exécuter.`}`;
+    V.innerHTML=p.f.map(([nf,L])=>L.length||nf?`<div><small>${nf?'Dans '+E(nf):'Dans le programme'}</small>${L.map(([k,v])=>`<p${a&&av[nf+'.'+k]!==v?' class="ch"':''}><code>${E(k)}</code><span>${E(v)}</span></p>`).join('')||'<p><span>rien pour l’instant</span></p>'}</div>`:'').join('')+(der&&r.e?`<div class="pye"><b>${E(r.e.n)}</b><code>${E(r.e.m)}</code>${r.e.a?`<p>${E(r.e.a)}</p>`:''}</div>`:'');
+    s.textContent=r.s.slice(0,der?undefined:p.o);s.hidden=!s.textContent;
+    const y=10+(p.l-1)*24;h.style.transform=`translateY(${y}px)`;h.hidden=!f&&p.k==='r'&&!r.e;if(y<c.scrollTop+24||y>c.scrollTop+c.clientHeight-60)c.scrollTop=Math.max(0,y-c.clientHeight/2);
+    z.querySelector('[data-p="-1"]').disabled=!i;z.querySelector('[data-p="1"]').disabled=der};
+  R.oninput=()=>va(+R.value);z.onclick=e=>{const q=e.target.closest('[data-p]');if(q)va(+R.value+ +q.dataset.p)};if(b.contains(document.activeElement))document.activeElement.blur();b.classList.add('pas');va(Math.min(b.pasI||0,n-1));const q=b.getBoundingClientRect();if(q.top<60||q.bottom>innerHeight-80)b.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function finPas(b){if(!b.classList.contains('pas'))return;b.classList.remove('pas');b.querySelector('.ppl')?.remove();b.pasI=0;OUT.delete(b.dataset.py);montre(b.dataset.py)}
 /* les vérifications, dites simplement */
 function nom(x){let m;if((m=/^"(.*)" in _sortie$/.exec(x)))return 'affiche « '+m[1]+' »';if((m=/^_leve\(lambda: (.*)\)$/.exec(x)))return m[1]+' lève une erreur';return x.replace(/^bool\((.*)\)$/,'$1')}
 const st=document.createElement('style');st.textContent=`.pyb{margin:14px 0 6px;border:1px solid var(--line,#8883);border-radius:14px;overflow:hidden;background:light-dark(#fff,#12151c);color:light-dark(#1b1f24,#e8eaee);white-space:normal}
@@ -173,17 +240,20 @@ const st=document.createElement('style');st.textContent=`.pyb{margin:14px 0 6px;
 .pyb .pyo:not(:empty){padding:2px 12px 12px}.pyb .pyo pre.pys{margin:0 0 8px;padding:10px 12px;border-radius:10px;background:light-dark(#15181e,#05070a);color:#e8eaee;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto}
 .pyb .pyo img{display:block;max-width:100%;border-radius:10px;margin:0 0 8px;background:#fff}.pyb .pyw{display:flex;align-items:center;gap:9px;margin:4px 0 8px;font-size:13.5px}.pyb .pyw i{width:14px;height:14px;flex:none;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:pyr .8s linear infinite}@keyframes pyr{to{transform:rotate(1turn)}}
 .pyb .pye{padding:10px 12px;border-radius:10px;background:light-dark(#fdecea,#3a1a18);color:light-dark(#8c1d18,#ffb4ab);font-size:14px}.pyb .pye code{display:block;margin-top:4px;background:none;padding:0;color:inherit;overflow-wrap:anywhere}.pyb .pye p{margin:6px 0 0;color:light-dark(#1b1f24,#e8eaee)}
+.pyb .pyc{position:relative;isolation:isolate}.pyb .ppl{z-index:-1;position:absolute;left:0;right:0;top:0;height:24px;background:light-dark(#ffcf3366,#ffcf3340);border-left:4px solid #e0a800;pointer-events:none;transition:transform .16s cubic-bezier(.2,.8,.2,1)}.pyb .ppl[hidden]{display:none}.pyb.pas .pya,.pyb.pas .pyh,.pyb.pas .pyi{display:none}.pyb.pas .pyo{padding-top:12px}.pyb{scroll-margin:76px 0 90px}@media(max-width:760px){.pyb.pas .pyc{max-height:34vh}}
+.pyb .ppb{display:flex;align-items:center;gap:10px}.pyb .ppb input{flex:1;min-width:0;height:38px;accent-color:light-dark(#2f7d32,#7ccb80)}.pyb .ppb button:disabled{opacity:.4}.pyb .ppt{margin:8px 0;font-size:14.5px}.pyb .ppt b{margin-right:6px}.pyb .ppt code{background:none;padding:0;font-weight:650}
+.pyb .ppv{display:grid;gap:10px;margin:0 0 10px}.pyb .ppv small{display:block;font-size:13px;font-weight:650;margin:0 0 3px}.pyb .ppv p{display:flex;gap:12px;margin:0;padding:5px 8px;border-radius:8px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace}.pyb .ppv p code{flex:none;min-width:3.5em;background:none;padding:0;font:inherit;font-weight:700}.pyb .ppv p span{min-width:0;overflow-wrap:anywhere}.pyb .ppv .ch{background:light-dark(#fff0bd,#4a3d10)}
 .pyb .pyt{font-size:14px}.pyb .pyt ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.pyb .pyt li{display:flex;gap:9px;margin:0}.pyb .pyt li>span{flex:none;width:20px;font-weight:800}.pyb .pyt .ok>span{color:light-dark(#1c7a2c,#7ccb80)}.pyb .pyt .ko>span{color:light-dark(#b3261e,#ffb4ab)}.pyb .pyt code{background:none;padding:0;overflow-wrap:anywhere}.pyb .pyt small{display:block;font-size:13px;opacity:.85;overflow-wrap:anywhere}`;document.head.append(st);
 function garde(id,v){try{v===X[id].d?localStorage.removeItem(K+id):localStorage.setItem(K+id,v)}catch(e){}}
 function pose(b){const id=b.dataset.py,x=X[id];b.dataset.on=1;if(!x){b.remove();return}let c=null;try{c=localStorage.getItem(K+id)}catch(e){}
   b.innerHTML=`<div class="pyh"><span>À toi de coder</span><button type="button" data-y="re">Recommencer</button></div><div class="pyc"><div class="pyn" aria-hidden="true"></div><textarea aria-label="Ton code Python" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" rows="4"></textarea></div>
   <div class="pyk">${['⇥',':','(',')','[',']','"','=','_','{','}','#'].map(k=>`<button type="button" tabindex="-1" data-t="${E(k)}">${E(k)}</button>`).join('')}</div>
   <label class="pyi" hidden>Pour input() <input value="${E(x.i||'')}" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-  <div class="pya"><button type="button" class="p" data-y="go">Exécuter</button>${x.t?'<button type="button" data-y="ve">Vérifier</button>':''}<button type="button" class="st" data-y="st">Arrêter</button></div><div class="pyo" aria-live="polite"></div>`;
+  <div class="pya"><button type="button" class="p" data-y="go">Exécuter</button>${x.t?'<button type="button" data-y="ve">Vérifier</button>':''}<button type="button" data-y="pa">Pas à pas</button><button type="button" class="st" data-y="st">Arrêter</button></div><div class="pyo" aria-live="polite"></div>`;
   const t=b.querySelector('textarea'),n=b.querySelector('.pyn'),I=b.querySelector('.pyi');t.value=c??x.d;
   const maj=()=>{const l=t.value.split('\n').length;t.rows=Math.max(5,l);n.textContent=Array.from({length:Math.max(5,l)},(_,i)=>i+1).join('\n');I.hidden=!/\binput\s*\(/.test(t.value)};maj();
   const met=s=>{t.focus();if(!document.execCommand?.('insertText',false,s)){t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}))}};
-  t.addEventListener('input',e=>{e.stopPropagation();maj();garde(id,t.value);for(const o of els(id))if(o!==b){o.querySelector('textarea').value=t.value;o.maj()}});b.maj=maj;t.addEventListener('focus',worker,{once:true});
+  b.addEventListener('keydown',e=>{if(e.target.type==='range')e.stopPropagation()});t.addEventListener('input',e=>{e.stopPropagation();finPas(b);maj();garde(id,t.value);for(const o of els(id))if(o!==b){o.querySelector('textarea').value=t.value;o.maj()}});b.maj=maj;t.addEventListener('focus',worker,{once:true});
   t.addEventListener('keydown',e=>{e.stopPropagation();const p=t.value.slice(0,t.selectionStart),l=p.slice(p.lastIndexOf('\n')+1);
     if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();lance(id,false,b)}
     else if(e.key==='Enter'&&!e.isComposing){e.preventDefault();met('\n'+/^ */.exec(l)[0]+(/:\s*(#.*)?$/.test(l)?'    ':''))}
@@ -194,7 +264,7 @@ function pose(b){const id=b.dataset.py,x=X[id];b.dataset.on=1;if(!x){b.remove();
   b.querySelector('.pyk').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-t]');if(k){e.preventDefault();met(k.dataset.t==='⇥'?'    ':k.dataset.t)}});
   b.querySelector('.pya').addEventListener('mousedown',e=>e.preventDefault());   /* garde le curseur : sinon la barre de touches bouge et l'appui se perd */
   b.addEventListener('click',e=>{const y=e.target.closest('[data-y]')?.dataset.y;if(!y)return;e.stopPropagation();e.preventDefault();
-    if(y==='go'||y==='ve')lance(id,y==='ve',b);else if(y==='st')stop();else if(t.value!==x.d&&confirm('Effacer ton code et repartir du début ?')){t.value=x.d;t.dispatchEvent(new Event('input'));OUT.delete(id);montre(id)}});
+    if(y==='go'||y==='ve')lance(id,y==='ve',b);else if(y==='pa')lance(id,false,b,1);else if(y==='fp')finPas(b);else if(y==='st')stop();else if(t.value!==x.d&&confirm('Effacer ton code et repartir du début ?')){t.value=x.d;t.dispatchEvent(new Event('input'));OUT.delete(id);montre(id)}});
   montre(id)}
 const scan=()=>document.querySelectorAll('.pyb:not([data-on])').forEach(pose);
 let q=0;const go=()=>{scan();new MutationObserver(()=>{if(!q){q=1;queueMicrotask(()=>{q=0;scan()})}}).observe(document.body,{childList:true,subtree:true})};
