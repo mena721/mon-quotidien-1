@@ -143,7 +143,7 @@ function peint(e,x){const el=e.el,y=e.top||0;if(e.x?.maj&&x.maj&&e.x.c===x.c&&el
 const pilules=el=>$$('[data-pil]',el).forEach(z=>pilule(z,{doux:0}));
 const titre=el=>{const g=$('.gt h1',el),v=!g||el.scrollTop>g.offsetTop+g.offsetHeight-52;el.classList.toggle('tv',v);el.classList.toggle('df',el.scrollTop>4);ciel_()};
 /* devant une grande photo, la date et le titre passent en blanc */
-let cz=null;const ciel_=()=>{const e=haut(),z=e&&$('.hero,.ph_',e.el),v=!!z&&e.el.scrollTop<z.offsetHeight-120;const k=(v?1:0)+(e&&$('.hero',e.el)?2:0)+(e&&!e.x.racine?4:0);if(k===cz)return;cz=k;app.classList.toggle('ciel',v);app.classList.toggle('chez',!!(k&2));app.classList.toggle('sous_',!!(k&4))};
+let cz=null;const ciel_=()=>{const e=haut(),z=e&&$('.hero,.ph_',e.el),ti=z&&$('#ti,.tph h1,.gt h1',e.el),nb_=ti?($('.nav',e.el)||e.el).getBoundingClientRect().bottom+4:0,v=!!z&&(ti?ti.getBoundingClientRect().top>nb_:e.el.scrollTop<z.offsetHeight-120),pa=!!ti&&ti.getBoundingClientRect().bottom<nb_;const k=(v?1:0)+(e&&$('.hero',e.el)?2:0)+(e&&!e.x.racine?4:0)+(pa?8:0);if(k===cz)return;cz=k;app.classList.toggle('ciel',v);app.classList.toggle('chez',!!(k&2));app.classList.toggle('sous_',!!(k&4));app.classList.toggle('passe',pa)};
 /* les cinq pages principales restent prêtes, on ne les reconstruit jamais */
 const RAC={},jette=e=>{if(Object.values(RAC).includes(e))e.el.hidden=true;else e.el.remove()};
 function cree(h,i){const r=RAC[h];if(r){const k=pile.indexOf(r);if(k>=0)pile.splice(k,1);if(r.h!==h){r.h=h;r.vieux=1}r.i=i;montre(r);return r}
@@ -247,6 +247,9 @@ Object.assign(A,{retour,ferme,fferme});
 document.addEventListener('click',e=>{const a=e.target.closest?.('#onglets a[aria-current],#cote .bl a[aria-current]');if(a&&haut()?.h===a.dataset.k)haut().el.scrollTo({top:0,behavior:calme()?'auto':'smooth'})});
 /* un petit anneau sous le doigt, sur les boutons qui comptent */
 document.addEventListener('pointerdown',e=>{if(e.target.closest?.('.pn,.gro,.aid'))MV.onde(e.clientX,e.clientY)},{passive:true});
+/* appli installée sur iPhone : la page fait-elle bien tout l'écran ? */
+const court=()=>{const m=screen.height-innerHeight;document.documentElement.classList.toggle('court',navigator.standalone===true&&innerHeight>innerWidth&&innerWidth===screen.width&&m>19&&m<100)};
+if(navigator.standalone){setTimeout(court,1800);addEventListener('resize',()=>setTimeout(court,300))}
 addEventListener('resize',()=>{const e=haut();if(e)pilules(e.el);const z=$(large()?'#cote .bl':'#onglets .bl');if(z?._pil){z._pil.remove();z._pil=null}if(z)pilule(z,{doux:0,nu:!large()})});
 let son;const bip=f=>{try{son??=new (window.AudioContext||webkitAudioContext)();const o=son.createOscillator(),g=son.createGain();o.frequency.value=f;g.gain.setValueAtTime(.1,son.currentTime);g.gain.exponentialRampToValueAtTime(.001,son.currentTime+.22);o.connect(g).connect(son.destination);o.start();o.stop(son.currentTime+.22)}catch(e){}};
 /* Android vibre ; sur iPhone, un interrupteur caché donne le même petit « toc » */

@@ -45,7 +45,7 @@ function quoi(d){const t=auj(),a=seances(d),r=a.filter(x=>!fait(x)),X=EXAMS.filt
   if(a.length)return{tt:'Journée bouclée',tx:'Tout est coché. Va faire autre chose.',bt:suite};
   if(d>='2027-01-20')return{tt:'C’est fini',tx:'Huit matières de faites. Range tes feuilles ou brûle-les, au choix.',bt:''};
   if(X.length)return{tt:'C’est derrière toi',tx:'Ne refais pas le sujet dans ta tête. Mange, et au lit.',bt:suite};
-  return{tt:d==='2026-12-25'?'Joyeux Noël':'Repos',tx:E(esp(P.day(d)?.rest||'Rien de prévu.')),bt:suite}}
+  return{tt:d==='2026-12-25'?'Joyeux Noël':'Repos',tx:E(esp((P.day(d)?.rest||'Rien de prévu.').replace(/^Repos\. (?=.)/,''))),bt:suite}}
 /* le compte à rebours, en grand */
 const rebours=()=>{const e=prochain(),j=e?ecart(auj(),e.d):0;return e?`<div class="nb"><b data-n="${j}">${j||''}</b><span>${j?`jour${s(j)} avant<br>`:'<strong>Aujourd’hui</strong><br>'}${RV.CR[e.sid]}</span></div>`:''};
 const titreJ=(d,q)=>`${d===auj()?'':`<button class="rv_ t" data-a="pasj" data-d="${auj()}">${ic('retour')}Aujourd’hui</button>`}<h1><span class="rl"><span id="mot_">${q.tt}</span></span></h1><div class="ssl"><p id="ss_">${q.tx}</p>${q.x?`<button class="r t" data-a="plusS" data-id="${q.x.id}" aria-label="Options de cette séance">${ic('points')}</button>`:''}</div><div class="ac">${q.bt}</div>`;
