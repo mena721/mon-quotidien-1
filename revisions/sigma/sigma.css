@@ -132,3 +132,15 @@ input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90de
 @media print{.hero,.ph_,.fi{display:none!important}}
 .une.ph .bt{background:#fff;color:#15161b}
 #modal:not(.noir),#aide{--ca2:light-dark(#e4e7ec,#263550)}#aide .ca{background:var(--cr)}.tx details:not(.cor)>summary::after{border-color:currentColor}
+
+/* ---------- le verre du haut (téléphone) : ce qui passe dessous se floute peu à peu ---------- */
+@media screen and (max-width:899px){
+.nav::before,.nav::after{content:"";position:absolute;z-index:-1;pointer-events:none!important;opacity:0;transition:opacity .28s}
+.nav::before{inset:0 0 -14px;background:color-mix(in srgb,var(--sol) 64%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
+.nav::after{inset:0 0 -34px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+.df>.nav::before,.df>.nav::after,.ciel .vue.df:not([hidden])>.nav::before{opacity:1}
+.ciel .df>.nav::before{background:#0a183036}
+.vol>.nav::before,.vol>.nav::after{opacity:0!important}
+/* les boutons ronds : des gouttes de verre, avec un bord qui accroche la lumière */
+.nav .nr:has(.ic),.nav .r.t,.nav .cpt{background:light-dark(#ffffff9e,#33456880);-webkit-backdrop-filter:blur(12px) saturate(1.8);backdrop-filter:blur(12px) saturate(1.8);box-shadow:inset 0 1px 1px light-dark(#fff,#ffffff5c),inset 0 -1px 1px light-dark(#ffffff80,#ffffff1f),inset 0 0 0 .5px light-dark(#ffffffb3,#ffffff2e),0 4px 16px #0a183024}
+}
