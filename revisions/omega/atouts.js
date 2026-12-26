@@ -4,17 +4,17 @@
 const {P,D,O,SP,H,$,$$,E,lit,regle,calme,large,p2,iso,auj,dt,plus,hm,s,maj,esp,T,M,nomM,teinte,ic,tuile,tuileI,ligne,groupe,choix,rond,st,fait,seances,retard,dire,feuille,V,MO,A,FIN,TOUCHE,rafraichit,va,modal,ouvreModal,tete,segs,bip,vibre,hub}=RV;
 const charge=u=>new Promise((ok,ko)=>{const z=document.createElement('script');z.src=u;z.onload=ok;z.onerror=ko;document.head.append(z)});
 /* le bouton jour / nuit et les curseurs viennent de la bêta : ils lisent leurs réglages ici */
-window.REVUI={PRESETS:{menthe:{c2:'#0f7a5f'}},get:()=>({preset:'menthe',cur:UI.cur,clic:UI.clic}),reduced:calme,set(o){regle({th:o.mode==='sombre'?'n':'j'})},apply(){H.dataset.th=UI.th||'';RV.fond()}};
+window.REVUI={PRESETS:{menthe:{c2:'#2f6fb5'}},get:()=>({preset:'menthe',cur:UI.cur,clic:UI.clic}),reduced:calme,set(o){regle({th:o.mode==='sombre'?'n':'j'})},apply(){H.dataset.th=UI.th||'';RV.fond()}};
 
 /* ================= INTRO ================= */
 /* le logo se dessine, puis le rideau se lève. Ou « bonjour » qui s'écrit. Rien à toucher ; un appui le passe */
 RV.demarre=()=>{const B=$('#bonjour');if(!H.classList.contains('intro')){B.remove();return}const mot=UI.intro==='mot';B.className=mot?'mot':'logo';let fini=0;
-  const f=()=>{if(fini++)return;H.classList.remove('intro');const o={duration:mot?380:620,easing:mot?'ease-out':'cubic-bezier(.7,0,.2,1)',fill:'forwards'};B.animate(mot?[{opacity:1},{opacity:0}]:[{transform:'none'},{transform:'translate3d(0,-105%,0)'}],o).onfinish=()=>B.remove();
+  const f=()=>{if(fini++)return;H.classList.remove('intro');const o={duration:mot?380:620,easing:mot?'ease-out':'cubic-bezier(.7,0,.2,1)',fill:'forwards'};B.animate(mot?[{opacity:1},{opacity:0}]:[{transform:'none'},{transform:'translate3d(0,-100%,0)'}],o).onfinish=()=>B.remove();
     $('#app').animate(mot?[{transform:'scale(.97)',opacity:0},{transform:'none',opacity:1}]:[{transform:'translate3d(0,70px,0)'},{transform:'none'}],{duration:mot?520:760,easing:'cubic-bezier(.2,.8,.2,1)'})};
   B.onpointerdown=f;setTimeout(f,mot?2500:1650)};
 
 /* ================= CONFETTIS ================= */
-RV.fete=(b,grand)=>{if(calme()||!b)return;const r=b.getBoundingClientRect(),x=r.left+Math.min(r.width/2,grand?r.width/2:24),y=r.top+r.height/2,n=grand?34:12,C=['#ff9a62','#0f8a63','#8b6cff','#ffcf33','#ff5a7d'],z=document.createElement('div');z.className='cft';z.setAttribute('aria-hidden','true');document.body.append(z);
+RV.fete=(b,grand)=>{if(calme()||!b)return;const r=b.getBoundingClientRect(),x=r.left+Math.min(r.width/2,grand?r.width/2:24),y=r.top+r.height/2,n=grand?34:12,C=['#ff8a3d','#ffffff','#7fb2e6','#ffc48f','#3f6da6'],z=document.createElement('div');z.className='cft';z.setAttribute('aria-hidden','true');document.body.append(z);
   for(let i=0;i<n;i++){const e=document.createElement('i'),a=-Math.PI/2+(Math.random()-.5)*(grand?2.7:2.2),v=(grand?150:60)+Math.random()*(grand?190:55),dx=Math.cos(a)*v,dy=Math.sin(a)*v,t=(Math.random()-.5)*900;e.style.cssText=`left:${x}px;top:${y}px;background:${C[i%5]}`;z.append(e);
     e.animate([{transform:'translate3d(0,0,0) scale(.4)',opacity:1},{transform:`translate3d(${dx}px,${dy}px,0) rotate(${t/2}deg)`,opacity:1,offset:.45,easing:'cubic-bezier(.4,0,.9,.6)'},{transform:`translate3d(${dx*1.25}px,${dy+(grand?330:130)}px,0) rotate(${t}deg)`,opacity:0}],{duration:grand?1250:850,easing:'cubic-bezier(.1,.7,.4,1)',fill:'forwards'})}
   setTimeout(()=>z.remove(),1400)};
@@ -60,20 +60,20 @@ const suiv_=()=>{const t=auj();return seances(t).find(x=>!fait(x))||retard()[0]|
 A.elan=()=>va('elan');MO.elan=()=>{L={};ouvreModal('<div id="lz"></div>',{st:teinte('eco')});eAc()};
 FIN.push(()=>{if(L){clearInterval(L.h);L.an?.cancel();L=null}});
 const eT=(t,h,b='',x='')=>{clearInterval(L.h);L.an?.cancel();const z=$('#lz');z.innerHTML=tete(t,x)+`<div class="nz"><div class="el_">${h}</div></div>${b?`<footer class="mb c">${b}</footer>`:''}`;RV.ajuste(z);if(!calme())$('.el_',z).animate([{opacity:0,transform:'translate3d(0,14px,0)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})};
-function eAc(){const x=suiv_(),c=(a,k,n,t)=>`<button class="mc" data-a="${a}" style="${teinte(k)}">${DESSIN(k)}<b>${n}</b><small>${t}</small></button>`;eT('Pas motivé ?',`<h1>Pas envie ? Normal.</h1><p class="intro">Prends-en une. Si tu t’arrêtes juste après, ça compte quand même.</p><div class="elg">${x?c('eTr','exos','Travailler','5 min, '+E(nomM(x.sid))):''}${c('eLi','notes','Juste lire','3 petites pages')}${c('eBo','sport','Bouger','2 min')}${c('eSo','repos','Souffler','1 min')}</div>`)}
+function eAc(){const x=suiv_(),c=(a,k,n,t)=>`<button class="oc" data-a="${a}">${tuile(k)}<span><b>${n}</b><small>${t}</small></span></button>`;eT('Pas motivé ?',`<h1>Pas envie ? Normal.</h1><p class="intro">Prends-en une. Si tu t’arrêtes juste après, ça compte quand même.</p><div class="elg">${x?c('eTr','exos','Travailler','5 min, '+E(nomM(x.sid))):''}${c('eLi','notes','Juste lire','3 petites pages')}${c('eBo','sport','Bouger','2 min')}${c('eSo','repos','Souffler','1 min')}</div>`)}
 /* lire : l'essentiel d'un chapitre, en trois pages */
 function eLit(i){if(!L.c){const x=suiv_(),l=(x&&COURS.of(x.id).filter(Boolean)[0])||COURS.C.find(c=>c.sid===x?.sid)||COURS.C[0];L.c=l;const k=l.key,n=k.length/3;L.p=[0,1,2].map(j=>k.slice(Math.round(j*n),Math.round(j*n+n))).filter(q=>q.length)}
   const p=L.p[i];if(!p)return eFin('Trois pages de lues.',L.c.sid);eT(E(nomM(L.c.sid)),`<p class="su">${E(esp(L.c.n))}</p><div class="tx">${p.map(k=>`<p class="grp">${T(k)}</p>`).join('')}</div>`,`<button class="bt" data-a="eLi" data-i="${i+1}">${L.p[i+1]?'Page suivante':'C’est lu'}</button>`,`Page ${i+1} sur ${L.p.length}`)}
 /* bouger : trois mouvements de 40 secondes */
 function eMv(i){const m=MV[i];if(!m)return eFin('Deux minutes de faites.');let r=40;eT('Bouger',`<div class="cad"><img class="gi" src="d/sport/${m[0]}.webp" alt=""><h1>${m[1]}</h1><p class="mu">${m[2]}</p><p class="grn" id="en">40</p></div>`,`<button class="bt s" data-a="eBo" data-i="${i+1}">Passer</button>`,`Mouvement ${i+1} sur 3`);bip(620);L.h=setInterval(()=>{if(!L||document.hidden)return;r--;const e=$('#en');if(e)e.textContent=r;if(r<=0){vibre(40);eMv(i+1)}},1000)}
 /* souffler : quatre secondes pour inspirer, quatre pour expirer */
-function eRe(){let t=0;eT('Souffler',`<div class="cad"><div class="spr"><i id="sp1"></i><b id="sp2">Inspire</b></div><p class="mu">Respire avec le soleil.</p></div>`,'<button class="bt s" data-a="eFi">J’ai soufflé</button>','1 minute');
+function eRe(){let t=0;eT('Souffler',`<div class="cad"><div class="spr"><i id="sp1"></i><b id="sp2">Inspire</b></div><p class="mu">Suis le cercle.</p></div>`,'<button class="bt s" data-a="eFi">J’ai soufflé</button>','1 minute');
   if(!calme())L.an=$('#sp1').animate([{transform:'scale(.55)'},{transform:'scale(1)'}],{duration:4000,direction:'alternate',iterations:Infinity,easing:'ease-in-out'});L.h=setInterval(()=>{t++;const e=$('#sp2');if(!e)return;e.textContent=Math.floor(t/4)%2?'Expire':'Inspire';if(t>=60)eFin('Voilà, une minute.')},1000)}
 function eFin(t,sid){const x=suiv_();eT('Pas motivé ?',`<div class="finr">${RV.COCHE}<h1>${t}</h1><p class="mu">Tu voulais ne rien faire du tout, je te rappelle.</p><div class="bb c">${sid&&GEN.types(sid).length?`<a class="bt" href="#n/${sid}">Un petit exercice</a>`:x?'<button class="bt" data-a="eTr">Travailler 5 minutes</button>':''}<button class="bt s" data-a="ferme">J’arrête là</button></div></div>`);RV.fete($('.gok'),1)}
 Object.assign(A,{eTr(){const x=suiv_();if(!x)return;RV.cinq=x.id;RV.remplace('s/'+x.id)},eLi(b){eLit(+b.dataset.i||0)},eBo(b){eMv(+b.dataset.i||0)},eSo:eRe,eFi(){eFin('Bien.')}});
 
 /* ================= RÉGLAGES EN PLUS ================= */
-const rg=(i,a,b,t,h)=>`<div class="li ré">${tuileI(i,a,b)}<span class="lt"><b class="no">${t}</b></span>${h}</div>`;
+const rg=(i,a,b,t,h)=>`<div class="li ré">${tuileI(i)}<span class="lt"><b class="no">${t}</b></span>${h}</div>`;
 /* le bouton jour / nuit en verre ; trois choix simples si l'appareil ne sait pas l'afficher */
 RV.fondR=()=>`<div id="fdr">${rg('soleil','#ffb340','#ff8000','Fond',choix('reg',UI.th||'',[['','Auto'],['j','Clair'],['n','Sombre']],'data-n="th" aria-label="Fond"'))}</div>`;
 let nj=null,njp=null;const autoR=()=>`<button class="li" data-a="fauto" role="checkbox" aria-checked="${!UI.th}">${rond(!UI.th)}<span class="lt"><b class="no">Suivre le mode de l’appareil</b></span></button>`;
@@ -82,13 +82,13 @@ A.fauto=()=>{const n=matchMedia('(prefers-color-scheme:dark)').matches;regle({th
 /* curseurs, sur ordinateur */
 const FINE=matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)');let cup=null;const curs=()=>cup??=charge('curseur.js');
 const NC={normal:'Normal',anneau:'Anneau',point:'Point',goutte:'Goutte',comete:'Comète',encre:'Encre',pixels:'Pixels',aimant:'Aimant'};
-RV.sourisR=()=>FINE.matches?ligne({a:'souris',ic:tuileI('liens','#7a5cff','#5a3bdc'),t:'Souris',v:NC[UI.cur]||'Normal'}):'';
+RV.sourisR=()=>FINE.matches?ligne({a:'souris',ic:tuileI('souris'),t:'Souris',v:NC[UI.cur]||'Normal'}):'';
 A.souris=async()=>{await curs();feuille('Souris',`<div class="cug">${Object.entries(REVCUR.LIST).map(([k,[n]])=>`<button data-a="cur1" data-k="${k}" aria-pressed="${(UI.cur||'normal')===k}"><canvas data-c="${k}"></canvas><b>${n}</b></button>`).join('')}</div><div class="gh" style="margin-top:22px"><h2>Au clic</h2></div>${choix('clic1',UI.clic||'non',Object.entries(REVCUR.CLIC),'aria-label="Effet au clic"')}`,{apres(z){requestAnimationFrame(()=>$$('canvas',z).forEach(c=>REVCUR.demo(c,c.dataset.c)))},fin(){rafraichit()}})};
 Object.assign(A,{cur1(b){regle({cur:b.dataset.k});$$('button',b.parentNode).forEach(x=>x.setAttribute('aria-pressed',x===b));REVCUR.apply()},clic1(b){regle({clic:b.dataset.v});$$('button',b.parentNode).forEach(x=>x.setAttribute('aria-pressed',x===b));REVCUR.apply()}});
 if(UI.cur&&UI.cur!=='normal'||UI.clic&&UI.clic!=='non')setTimeout(curs,900);
 /* widget iPhone : affiché par Scriptable, une appli gratuite */
 const IOS=/iPhone|iPad/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,NOM='Revisions';
-RV.widgetR=()=>IOS?ligne({a:'widget',ic:tuileI('outils','#0f8a63','#0b5c43'),t:'Widget iPhone'}):'';
+RV.widgetR=()=>IOS?ligne({a:'widget',ic:tuileI('widget'),t:'Widget iPhone'}):'';
 const BASE=new URL('./',document.currentScript.src).href;
 RV.wcode=()=>`// Mes révisions : widget
 const BASE="${BASE}";

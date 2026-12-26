@@ -5,7 +5,7 @@ const {P,D,SP,$,$$,E,lit,ecrit,regle,calme,large,auj,hm,s,maj,mmss,mele,esp,tex,
 
 /* fin commune : un grand anneau, un mot, la suite */
 RV.bilan=(id,p,gros,t,x,b,plusH='')=>`<div class="finr" style="${teinte(id)}"><div class="fa">${anneau(p,'var(--c)',54,8)}<b>${gros}</b></div><h1>${t}</h1>${x?`<p class="mu">${x}</p>`:''}<div class="bb c">${b}</div></div>${plusH}`;
-const COCHE='<img class="gok" src="g/marmotte.svg" alt="">';
+const COCHE='<svg class="gok" viewBox="0 0 120 120" aria-hidden="true"><circle pathLength="1" cx="60" cy="60" r="52"/><path pathLength="1" d="m38 62 15 15 30-33"/></svg>';
 
 /* ================= SÉANCE ================= */
 let S=null,tic;
@@ -20,7 +20,7 @@ function etapes(x){const j=window.JOURS_S?.[x.id],X=window.EXOS?.[x.id],R=[],c=C
     c.forEach(k=>R.push({n:k.n,h:()=>`<h1>${E(k.n)}</h1>${RV.coursH(k)}`}));R.push({n:'Formules',h:()=>`<h1>Formules</h1>${RV.formules(x.sid)}`})}
   R.push({n:'Fin',fin:1,h:finH});return R}
 function finH(){const x=S.x,ok=fait(x),n=seances(auj()).find(y=>y.id!==x.id&&!fait(y)),m=Math.round(S.s/60);
-  return ok?`<div class="finr" style="${teinte(x.sid)}">${RV.arbre(x.sid)}<h1>Un arbre de plus</h1><p class="mu">${m?m+' min de travail. ':''}${n?`Ensuite : ${E(nomM(n.sid))}, ${hm(n.min)}.`:'C’était la dernière du jour.'}</p><div class="bb c">${n?`<a class="bt" href="#s/${n.id}">Enchaîner</a>`:`<button class="bt" data-a="ferme">Terminer</button>`}${x.sid==='python'?'<a class="bt s" href="#df">Un défi Python</a>':GEN.types(x.sid).length?`<a class="bt s" href="#n/${x.sid}">5 petits exercices</a>`:''}${n?'<button class="bt s" data-a="ferme">Terminer</button>':''}</div>${coinH(x)}</div>`
+  return ok?`<div class="finr" style="${teinte(x.sid)}">${COCHE}<h1>C’est fait</h1><p class="mu">Tu es à ${RV.altitude().toLocaleString('fr-FR')} m, en route pour le Mont Blanc.</p><p class="mu">${m?m+' min de travail. ':''}${n?`Ensuite : ${E(nomM(n.sid))}, ${hm(n.min)}.`:'C’était la dernière du jour.'}</p><div class="bb c">${n?`<a class="bt" href="#s/${n.id}">Enchaîner</a>`:`<button class="bt" data-a="ferme">Terminer</button>`}${x.sid==='python'?'<a class="bt s" href="#df">Un défi Python</a>':GEN.types(x.sid).length?`<a class="bt s" href="#n/${x.sid}">5 petits exercices</a>`:''}${n?'<button class="bt s" data-a="ferme">Terminer</button>':''}</div>${coinH(x)}</div>`
   :`<div class="finr" style="${teinte(x.sid)}">${tuile(x.sid,'xl')}<h1>Tu as fini ?</h1><p class="mu">Coche la séance même s’il reste des trous. Tu pourras la rouvrir.</p><div class="bb c"><button class="bt" data-a="fini">J’ai fini</button></div></div>`}
 MO.s=id=>{const x0=tache(id);if(!x0)return remplace('jour');const x=retard().find(y=>y.id===id)||x0,R=etapes(x),i=Math.min(lit('rev-o-et',{})[id]||0,R.length-1);
   S={x,R,i,s:0,av:val('tm:'+id)?.s||0,cinq:RV.cinq===id?300:0};RV.cinq=null;const cote=!!R[0].no;
