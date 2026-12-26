@@ -11,11 +11,12 @@ def srgb(s): s=np.clip(s,0,1);return np.where(s<=.0031308,12.92*s,1.055*np.power
 def ton(x,sat,con):
     y,I=agx(x);y=np.power(np.clip(y@I.T,0,1),2.2);s=srgb(y);lu=(s@np.array([.2126,.7152,.0722],'f4'))[...,None];s=np.clip(lu+(s-lu)*sat,0,1);return s*(1-con*.55)+(s*s*(3-2*s))*con*.55
 # exposition, saturation, force de la brume, gain du ciel
-WB.update(veille=(1.25,1.02,.80),midi=(1.02,1,.97),matin=(1.06,1,.93),gouter=(1.08,1,.90))
+WB.update(veille=(1.25,1.02,.80),midi=(.99,1,1.01),matin=(1.06,1,.93),gouter=(1.08,1,.90))
 R=dict(soir=(1.3,1.2,1.,1.),nuit=(.50,.78,1.,.10),aube=(1.25,1.2,1.,.9),midi=(2.7,1.22,1.,1.25),matin=(2.1,1.2,1.,1.05),gouter=(2.1,1.2,1.,1.),veille=(.50,.62,1.,.8))
 GN=dict(soir=2.1,aube=1.7,veille=1.2,nuit=.9,midi=2.4,matin=1.6,gouter=1.7)
+F_='fin2/F_'
 def fait(mo,A0=78,A1=182,E0=-22,E1=26,D='mo'):
-    ex,sat,fb,gc=R[mo];os.makedirs(f'{D}/{mo}',exist_ok=True);c,z,_=lit('fin/f_'+mo);H,W=z.shape;ciel=z>50000
+    ex,sat,fb,gc=R[mo];os.makedirs(f'{D}/{mo}',exist_ok=True);c,z,_=lit(F_+mo);H,W=z.shape;ciel=z>50000
     az=np.radians(A0+(np.arange(W)+.5)/W*(A1-A0))[None];el=np.radians(E1-(np.arange(H)+.5)/H*(E1-E0))[:,None];A,h=SOL[mo];A=math.radians(A);h=math.radians(h);mu=np.cos(el)*np.cos(h)*np.cos(az-A)+np.sin(el)*np.sin(h)
     cs=canaux('fin/c_'+mo);S=np.stack([cs['ViewLayer.Combined.'+a] for a in 'RGB'],-1).astype('f4');hs,ws,_=S.shape
     ref=gf(S[int((50-13.5)/50*hs)],(ws/40,0));ref=np.stack([np.interp(np.linspace(0,ws-1,W),np.arange(ws),ref[:,k]) for k in range(3)],-1).astype('f4');air=ref[None]*np.array([.92,1.,1.10],'f4')
@@ -33,7 +34,9 @@ def fait(mo,A0=78,A1=182,E0=-22,E1=26,D='mo'):
     i=edt(gf(ciel.astype('f4'),.8)>.02,return_distances=False,return_indices=True);o2=out[i[0],i[1]];s=ton(o2*k,sat,1.);s=np.clip(s+(s-gf(s,(1.1,1.1,0)))*.35,0,1)
     al=np.clip((1-gf(ciel.astype('f4'),.7)),0,1)
     if mo=='nuit': s=s*np.array([.86,.95,1.10],'f4')
-    im=np.dstack([np.clip(s,0,1),al]);Image.fromarray((im*255+.5).astype('u1'),'RGBA').save(f'{D}/{mo}/mont.webp',quality=80,alpha_quality=90,method=6)
+    im=np.dstack([np.clip(s,0,1),al]);im=Image.fromarray((im*255+.5).astype('u1'),'RGBA')
+    if W>4000: im.save(f'{D}/{mo}/mont2.webp',quality=74,alpha_quality=90,method=6)
+    (im.resize((3984,1839),1) if W>4000 else im).save(f'{D}/{mo}/mont.webp',quality=82,alpha_quality=90,method=6)
     # ciel
     x=S*wb*k*gc;y=ton(x,sat*.95,.7)
     if mo=='nuit': y=etoiles(y)

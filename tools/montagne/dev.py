@@ -4,6 +4,8 @@ from scipy.ndimage import gaussian_filter as gf
 # brume : densité, couleur ombre, couleur vers le soleil ; exposition
 SOL=dict(aube=(66,4.5),matin=(84,24),midi=(262,40),gouter=(272,20),soir=(292,6.5),veille=(300,-4.5),nuit=(250,34))
 def lit(n):
+    import os
+    if os.path.exists(n+'.npz'): d=np.load(n+'.npz');return d['c'].astype('f4'),d['z'],0
     C={};[C.update({k:v.pixels for k,v in q.channels.items()}) for q in OpenEXR.File(n+'.exr',separate_channels=True).parts]
     return np.stack([C['ViewLayer.Combined.'+a] for a in 'RGB'],-1).astype('f4'),C['ViewLayer.Depth.Z'].astype('f4'),0
 def agx(x):   # courbe douce : rien ne brûle, les ombres gardent leur teinte

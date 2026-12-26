@@ -3,9 +3,9 @@ import sys,math,os,numpy as np
 from couches import *
 L_="optimisation,aube,160,174,4.6,13 methodes,matin,139,152,4.6,12.4 fourier,soir,106,124,1.2,12 bdd,midi,165,178,-1.5,6.3 python,gouter,113,126,-11.5,-3.7 structures,soir,82.5,94,2.6,9.5 marches,soir,114.6,124,2.2,7.84 eco,matin,92,107,-15,-6 anglais,gouter,148,160,4.8,12 sport,aube,84,93,1.6,8.6"
 Q={q.split(',')[0]:q.split(',')[1:] for q in L_.split()}
-GA=dict(eco=.6,python=.9,sport=.6);WA=dict(eco=(1.32,1.05,.74),sport=(1.14,1.,.88));SA=dict(eco=.72)
+GA=dict(eco=.62,python=.5,sport=.7);WA=dict(eco=(1.5,1.06,.66),sport=(1.16,1.,.87));SA=dict(eco=.7,sport=.85);FA=dict(eco=.3,sport=.7)
 def photo(n):
-    mo,*g=Q[n];A0,A1,E0,E1=map(float,g);ex,sat,fb,gc=R[mo];sat*=SA.get(n,1);c,z,_=lit('fin/s_'+n);H,W=z.shape;ciel=z>50000
+    mo,*g=Q[n];A0,A1,E0,E1=map(float,g);ex,sat,fb,gc=R[mo];sat*=SA.get(n,1);fb*=FA.get(n,1);c,z,_=lit('fin2/s/'+n+'_'+mo);H,W=z.shape;ciel=z>50000
     az=np.radians(A0+(np.arange(W)+.5)/W*(A1-A0))[None];el=np.radians(E1-(np.arange(H)+.5)/H*(E1-E0))[:,None];A,h=SOL[mo];A=math.radians(A);h=math.radians(h);mu=np.cos(el)*np.cos(h)*np.cos(az-A)+np.sin(el)*np.sin(h)
     cs=canaux('fin/c_'+mo);S=np.stack([cs['ViewLayer.Combined.'+a] for a in 'RGB'],-1).astype('f4');hs,ws,_=S.shape
     X=(np.degrees(az[0])-78)/104*ws-.5;Y=(50-np.degrees(el[:,0]).clip(.3))/50*hs-.5
