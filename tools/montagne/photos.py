@@ -5,7 +5,7 @@ L_="optimisation,aube,160,174,4.6,13 methodes,matin,139,152,4.6,12.4 fourier,soi
 Q={q.split(',')[0]:q.split(',')[1:] for q in L_.split()}
 GA=dict(eco=.62,python=.5,sport=.7);WA=dict(eco=(1.5,1.06,.66),sport=(1.16,1.,.87));SA=dict(eco=.7,sport=.85);FA=dict(eco=.3,sport=.7)
 def photo(n):
-    mo,*g=Q[n];A0,A1,E0,E1=map(float,g);ex,sat,fb,gc=R[mo];sat*=SA.get(n,1);fb*=FA.get(n,1);c,z,_=lit('fin2/s/'+n+'_'+mo);H,W=z.shape;ciel=z>50000
+    mo,*g=Q[n];A0,A1,E0,E1=map(float,g);ex,sat,fb,gc=R[mo];sat*=SA.get(n,1);fb*=FA.get(n,1);c,z,_=lit('fin5/s/'+n+'_'+mo);H,W=z.shape;ciel=z>50000
     az=np.radians(A0+(np.arange(W)+.5)/W*(A1-A0))[None];el=np.radians(E1-(np.arange(H)+.5)/H*(E1-E0))[:,None];A,h=SOL[mo];A=math.radians(A);h=math.radians(h);mu=np.cos(el)*np.cos(h)*np.cos(az-A)+np.sin(el)*np.sin(h)
     cs=canaux('fin/c_'+mo);S=np.stack([cs['ViewLayer.Combined.'+a] for a in 'RGB'],-1).astype('f4');hs,ws,_=S.shape
     X=(np.degrees(az[0])-78)/104*ws-.5;Y=(50-np.degrees(el[:,0]).clip(.3))/50*hs-.5
@@ -17,6 +17,6 @@ def photo(n):
     i=edt(gf(ciel.astype('f4'),.8)>.02,return_distances=False,return_indices=True) if ciel.any() else None
     o2=out if i is None else out[i[0],i[1]]
     s=ton(o2*wb*k,sat,1.);s=np.clip(s+(s-gf(s,(1.1,1.1,0)))*.35,0,1);y=ton(sk.astype('f4')*wb*k*gc,sat*.95,.7)
-    im=np.clip(s*al+y*(1-al)+np.random.default_rng(2).normal(0,.6/255,s.shape),0,1);os.makedirs('mo/s',exist_ok=True);Image.fromarray((im*255+.5).astype('u1')).save(f'mo/s/{n}.webp',quality=82,method=6);print(n,W,H,os.path.getsize(f'mo/s/{n}.webp')//1024,flush=True)
+    im=np.clip(s*al+y*(1-al)+np.random.default_rng(2).normal(0,.6/255,s.shape),0,1);os.makedirs('mo/s',exist_ok=True);w_=2000;im=np.asarray(Image.fromarray((im*255+.5).astype('u1')).resize((w_,round(H*w_/W)),3),'f4')/255;im=pique(im,None,.22,.45);Image.fromarray((im*255+.5).astype('u1')).save(f'mo/s/{n}.webp',quality=80,method=6);print(n,W,H,os.path.getsize(f'mo/s/{n}.webp')//1024,flush=True)
 if __name__=='__main__':
     for n in av: photo(n)

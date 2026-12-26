@@ -7,6 +7,8 @@ Images calculées d'avance avec Blender (Cycles), à partir du vrai relief.
 - `prend.py`, `geo.py`, `scene1.py` : téléchargement, assemblage et scène.
 - `fin1.py` : relief et photo aérienne à 1 m, seulement dans les zones visibles.
 - `sect.sh`, `scene2.py`, `rendu2.py`, `file3.sh`, `colle.py` : maillage à 1 m par secteurs, matière de la roche et de la neige, rendu du panorama puis assemblage.
+- **Depuis la 0.5** : `fin50.py` (relief et photo aérienne à 50 cm), `mail5.sh` et `scene3.py` (maillage à 50 cm sur les parois et les forêts, 1 m ailleurs), `pano5.sh` (panorama de 7 800 points en 16 tranches et sept lumières, reprend où il s'est arrêté), `colle3.py fin5 7800 <moment>` (assemblage), `suite5.sh` (sapins, puis gros plans des matières ; `deux.sh` fait en deux moitiés ceux qui dépassent la mémoire). Les scripts `fin1`, `sect`, `scene2`, `file3`, `colle` et `gros` sont ceux de la 0.4.
+- `nu2.py` : nuages en volume. `piq.py` : netteté rendue à la taille finale, après réduction.
 - `soleil.py` : position du soleil aux sept moments. `cieux.py` : ciels seuls.
 - `rendu.py`, `scene1.py` : première version, à 2,5 m (sert encore aux ombres lointaines).
 - `arbre.py`, `sapins2.py` : sapins enneigés et premier plan.

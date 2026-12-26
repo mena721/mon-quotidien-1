@@ -4,7 +4,10 @@ ma,W,ec=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);a0,a1,e0,e1=map(float,sys.
 SOL=dict(aube=(66,4.5),matin=(84,24),midi=(262,40),gouter=(272,20),soir=(292,6.5),veille=(300,-4.5),nuit=(250,34))
 t0=time.time();bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;sc.render.engine='CYCLES';cy=sc.cycles;cy.device='CPU';cy.samples=ec;cy.use_adaptive_sampling=True;cy.adaptive_threshold=.015;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.denoising_input_passes='RGB_ALBEDO_NORMAL';cy.denoising_prefilter='ACCURATE';cy.max_bounces=4;cy.diffuse_bounces=3;cy.glossy_bounces=1;cy.transmission_bounces=0;cy.caustics_reflective=False;cy.sample_clamp_indirect=6;sc.render.threads_mode='FIXED';sc.render.threads=4;sc.render.use_persistent_data=True
 def mesh(n,coul=True):
-    d=np.load(n);v,f=d['v'],d['f'];m=bpy.data.meshes.new(n);m.vertices.add(len(v));m.vertices.foreach_set('co',v.ravel());m.loops.add(f.size);m.loops.foreach_set('vertex_index',f.ravel());m.polygons.add(len(f));m.polygons.foreach_set('loop_start',np.arange(0,f.size,4,dtype='i4'))
+    d=np.load(n);d={k:d[k] for k in d.files};v,f=d['v'],d['f']
+    if coul and 'AZ' in os.environ:   # ne garde que la tranche demandée (azimuts, en degrés)
+        u0,u1=map(float,os.environ['AZ'].split(','));az=np.degrees(np.arctan2(v[:,0],v[:,1]))%360;g=(az>u0)&(az<u1);fk=g[f].all(1);f=f[fk];g[:]=False;g[f.ravel()]=True;ix=np.cumsum(g,dtype='i4')-1;f=ix[f];v=v[g];d['c']=d['c'][g];d['N']=d['N'][g];del az,fk,ix,g
+    d.pop('v');d.pop('f');m=bpy.data.meshes.new(n);m.vertices.add(len(v));m.vertices.foreach_set('co',v.ravel());m.loops.add(f.size);m.loops.foreach_set('vertex_index',f.ravel());m.polygons.add(len(f));m.polygons.foreach_set('loop_start',np.arange(0,f.size,4,dtype='i4'))
     if coul:
         c=m.attributes.new('coul','FLOAT_COLOR','POINT');c.data.foreach_set('color',d['c'].ravel());g=m.attributes.new('nor','FLOAT_VECTOR','POINT');g.data.foreach_set('vector',d['N'].ravel())
     m.update(calc_edges=False);m.polygons.foreach_set('use_smooth',np.ones(len(f),bool));o=bpy.data.objects.new(n,m);sc.collection.objects.link(o);return o
