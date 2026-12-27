@@ -200,3 +200,6 @@ input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90de
 /* Sur l'écran d'accueil de l'iPhone, iOS 26 pose lui-même un flou en haut, par-dessus la page, jusqu'à 30 points environ sous l'heure ; une page ne peut pas l'éteindre.
    On le garde pour le paysage (c'est le verre du haut) et on descend juste assez les textes et les boutons pour qu'ils restent nets */
 :root.ios{--st:calc(env(safe-area-inset-top,0px) + min(23px,env(safe-area-inset-top,0px)))}.ios #modal .mt{padding-top:10px}.ios .som_{--l:14px}
+
+/* l'intro : le contour de l'Ossau se dessine, la montagne en 3D apparaît derrière le trait, le soleil se lève */
+.osd{position:relative;width:min(74vw,360px)}.osd>*{position:absolute;inset:0;width:100%!important;height:100%!important}.osd>img{position:relative;height:auto!important;display:block;animation:osm .95s .34s cubic-bezier(.45,.05,.2,1) backwards}.osd>svg:first-child{overflow:visible}#bonjour .osd .ltr{stroke-width:2.2;animation:ecrit .95s .08s cubic-bezier(.45,.05,.2,1) forwards,osl .4s 1.15s ease-out forwards}@keyframes osm{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}@keyframes osl{to{opacity:0}}#bonjour .osd .lso{animation:lso .8s .5s cubic-bezier(.2,.9,.3,1) backwards}
