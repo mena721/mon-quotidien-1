@@ -7,7 +7,7 @@ const {P,$,$$,E,H,calme,large,auj,dt,plus,ecart,s,maj,seances,fait,EXAMS}=RV,{an
 const CIEL={nuit:['#060d1f','#16233f'],aube:['#27406e','#c9a094'],matin:['#2c66a8','#a9cbe4'],midi:['#235fa6','#9cc4e2'],gouter:['#2d63a2','#c4cfd6'],soir:['#1d3862','#6f9cb4'],veille:['#0c1a3a','#40507c']};
 const quand=()=>{const h=new Date().getHours()+new Date().getMinutes()/60;return h<6.7||h>=21?'nuit':h<8.9?'aube':h<11.5?'matin':h<14.7?'midi':h<16.3?'gouter':h<17.9?'soir':'veille'};
 /* l'heure du paysage suit aussi le fond choisi : clair la nuit, on garde le soir ; sombre le jour, aussi */
-const lumiere=()=>{const k=quand(),n=H.dataset.th==='n',nu=k==='nuit'||k==='veille';return n===nu?k:'soir'};RV.lumiere=lumiere;RV.moment=lumiere;RV.nuit=()=>{const k=quand();return k==='nuit'||k==='veille'};
+const lumiere=()=>{const k=quand(),n=H.dataset.th==='n',nu=k==='nuit'||k==='veille';return n===nu?k:n?'nuit':'soir'};RV.lumiere=lumiere;RV.moment=lumiere;RV.nuit=()=>{const k=quand();return k==='nuit'||k==='veille'};
 /* sommets, vus du Brévent : azimut et hauteur, en degrés. Les images vont de 78 à 182 degrés */
 const SOM={midi:[145,10.5],tacul:[152.8,10.5],mb:[166.5,11.4]},A0=78,A1=182,NS=['midi','tacul','mb'];
 const exd=()=>[...new Set(EXAMS.map(e=>e.d))],nom=d=>NS.slice(-exd().length)[exd().indexOf(d)]||'mb';

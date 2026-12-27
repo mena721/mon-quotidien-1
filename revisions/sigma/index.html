@@ -15,7 +15,7 @@
 <script src="version.js"></script>
 <script>
 /* réglages de sigma, à elle seule (rev-ui-s) */
-{let u={};try{u=JSON.parse(localStorage.getItem('rev-ui-s')||localStorage.getItem('rev-ui-o'))||{}}catch(e){}window.UI=u;const h=document.documentElement;{const d=new Date,t=d.getHours()+d.getMinutes()/60;h.dataset.th=u.th||(matchMedia('(prefers-color-scheme:dark)').matches||t<6.7||t>=17.9?'n':'j')}h.dataset.tx=u.tx||'';
+{let u={};try{u=JSON.parse(localStorage.getItem('rev-ui-s')||localStorage.getItem('rev-ui-o'))||{}}catch(e){}/* 0.6 : tout le monde repart sur « comme l'appareil », une seule fois */if(!u.ap){u.ap=1;u.th='';try{localStorage.setItem('rev-ui-s',JSON.stringify(u))}catch(e){}}window.UI=u;const h=document.documentElement;h.dataset.th=u.th||(matchMedia('(prefers-color-scheme:dark)').matches?'n':'j');h.dataset.tx=u.tx||'';
 if(u.calme||matchMedia('(prefers-reduced-motion:reduce)').matches)h.classList.add('calme');let vu=0;try{vu=sessionStorage.getItem('s-intro');sessionStorage.removeItem('s-intro')}catch(e){}u.intro??='logo';if(!vu&&u.intro!=='non'&&!h.classList.contains('calme'))h.classList.add('intro')}
 </script>
 <link rel="stylesheet" href="../lib/katex/katex.min.css">

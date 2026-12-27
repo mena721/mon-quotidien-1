@@ -3,7 +3,8 @@
 (function(){
 'use strict';
 const P=PLAN2,D=PARTIELS,H=document.documentElement;
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* une page rouverte garde ses anciennes copies cachées : un #id cherché partout doit tomber sur la copie à l'écran */
+const $=(s,r=document)=>{const e=r.querySelector(s);return e&&r===document&&s[0]==='#'&&e.closest('.vue[hidden]')?[...document.querySelectorAll(s)].reverse().find(x=>!x.closest('.vue[hidden]'))||e:e},$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const E=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lit=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},ecrit=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const regle=o=>{Object.assign(UI,o);ecrit('rev-ui-s',UI)};
