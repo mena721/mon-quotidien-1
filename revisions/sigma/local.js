@@ -1,8 +1,8 @@
-/* Révisions Σ : l'IA qui marche sans internet. Une photo de plat est reconnue sur l'appareil (ia/oeil2.js), une question courante a sa réponse ici.
+/* Révisions Σ : l'IA qui marche sans internet. Une photo de plat est reconnue sur l'appareil (ia/oeil3.js), une question courante a sa réponse ici.
    Rien ne sort du téléphone. Le modèle (environ 100 Mo) se télécharge une seule fois, à la demande, et reste dans sa propre réserve. */
 (function(){
 'use strict';
-const NOM='revs-ia',CLE='rev-s-ial',LOURD=['clip-0.bin','clip-1.bin','clip-2.bin','clip-3.bin'].map(f=>'ia/'+f),LEGER=['oeil2.js','ort.wasm.min.mjs','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm','mots.bin','mots.json'].map(f=>'ia/'+f),TOTAL=88857939+14848852+240000;
+const NOM='revs-ia',CLE='rev-s-ial',LOURD=['clip-0.bin','clip-1.bin','clip-2.bin','clip-3.bin'].map(f=>'ia/'+f),LEGER=['oeil3.js','tete1.bin','ort.wasm.min.mjs','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm','mots.bin','mots.json'].map(f=>'ia/'+f),TOTAL=88857939+14848852+240000;
 let av=0,pose=0,cours=null,w=null,pr=null,rep=null,n=0,fin=0,dit=()=>{};
 const mis=()=>{try{return localStorage.getItem(CLE)==='1'}catch(e){return false}},note=v=>{try{v?localStorage.setItem(CLE,'1'):localStorage.removeItem(CLE)}catch(e){}};
 const possible=()=>typeof caches!=='undefined'&&typeof Worker!=='undefined'&&typeof WebAssembly!=='undefined';
@@ -15,7 +15,7 @@ async function retire(){dort();try{localStorage.removeItem(APP)}catch(e){}mem=nu
 const dort=()=>{clearTimeout(fin);w?.terminate();w=null;pr=null;if(rep){rep.ko(new Error('Arrêté'));rep=null}};
 /* le modèle prend de la mémoire : on le réveille à la première photo, on le rendort après deux minutes */
 function reveille(){return pr||=(async()=>{const c=await caches.open(NOM),B=[];for(const u of LOURD){const r=await c.match(u);if(!r){note(0);dit();throw new Error('L’IA hors ligne n’est plus là. Installe-la à nouveau')}B.push(await r.blob())}
-    const a=await new Blob(B).arrayBuffer();w=new Worker('ia/oeil2.js',{type:'module'});await new Promise((ok,ko)=>{w.onerror=()=>ko(new Error('L’IA hors ligne ne démarre pas'));w.onmessage=({data:m})=>m.pret?ok():ko(new Error(m.err));w.postMessage({poids:a},[a])});
+    const a=await new Blob(B).arrayBuffer();w=new Worker('ia/oeil3.js',{type:'module'});await new Promise((ok,ko)=>{w.onerror=()=>ko(new Error('L’IA hors ligne ne démarre pas'));w.onmessage=({data:m})=>m.pret?ok():ko(new Error(m.err));w.postMessage({poids:a},[a])});
     w.onmessage=({data:m})=>{const r=rep;if(!r||m.n!==r.n)return;rep=null;m.err?r.ko(new Error(m.err)):r.ok(m)};w.onerror=()=>{const r=rep;dort();r?.ko(new Error('L’IA hors ligne s’est arrêtée'))}})().catch(e=>{dort();throw e})}
 /* deux regards : le centre de la photo, puis la photo entière */
 const vues=u=>new Promise((ok,ko)=>{const i=new Image();i.onerror=()=>ko(new Error('Cette image ne s’ouvre pas'));i.onload=()=>{const f=(x,y,l,h)=>{let c=document.createElement('canvas');const g=c.getContext('2d',{willReadFrequently:true});let p=Math.max(224,Math.min(448,l)),q=Math.max(224,Math.min(448,h));c.width=p;c.height=q;g.imageSmoothingQuality='high';g.drawImage(i,x,y,l,h,0,0,p,q);const d=document.createElement('canvas'),k=d.getContext('2d',{willReadFrequently:true});d.width=d.height=224;k.imageSmoothingQuality='high';k.drawImage(c,0,0,224,224);return k.getImageData(0,0,224,224).data};const W=i.naturalWidth,H=i.naturalHeight,m=Math.min(W,H);ok(Math.max(W,H)/m<1.08?[f(0,0,W,H)]:[f((W-m)/2,(H-m)/2,m,m),f(0,0,W,H)])};i.src=u});
