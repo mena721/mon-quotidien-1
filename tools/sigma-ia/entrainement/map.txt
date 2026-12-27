@@ -1,0 +1,130 @@
+Cola|Cola,Coca-cola
+Soda|Carbonated soft drinks,Soft drink,Orange drink,Cream soda,Lemonade,Orange soft drink
+Thé glacé|Iced tea
+Boisson énergisante|Energy drink
+Jus de fruits|Juice,Orange juice,Apple juice,Grape juice,Cranberry juice,Grapefruit juice,Tomato juice,Smoothie,Vegetable juice,Guava juice
+Café glacé sucré|Iced coffee,Frappé coffee
+Milkshake|Milkshake
+Chocolat chaud|Hot chocolate
+Cocktail sucré|Cocktail,Mojito,Mai tai,Daiquiri,Piña colada,Margarita
+Boisson de sport|Sports drink
+Pâte à tartiner|Chocolate spread
+Confiture|Fruit preserve,Jam,Marmalade,Strawberry jam
+Miel|Honey
+Sirop d’érable ou d’agave|Maple syrup
+Sucre|Sugar,Sugar cube,Brown sugar
+Barre chocolatée|Chocolate bar,Snickers
+Bonbons au chocolat|Chocolate truffle,Praline,Bonbon,Chocolate balls,Chocolate-coated peanut
+Bonbons|Candy,Gummy candy,Hard candy,Gummi candy,Gummy bear,Jelly bean,Candy corn,Liquorice
+Chocolat noir 70 %|Dark chocolate
+Chocolat au lait|Milk chocolate,White chocolate
+Biscuits|Biscuit,Cookies and crackers,Shortbread,Graham cracker,Custard cream
+Oreo|Oreo,Sandwich cookies
+Spéculoos|Speculaas,Gingerbread,Lebkuchen
+Cookie|Cookie,Chocolate chip cookie,Peanut butter cookie,Oatmeal-raisin cookies
+Croissant|Croissant
+Pain au chocolat|Pain au chocolat
+Pains aux raisins|Danish pastry,Cinnamon roll
+Brioche|Brioche,Challah,Panettone,Bun (Food)
+Beignet|Doughnut,Beignet,Berliner,Fritter
+Gaufre au sucre|Waffle,Belgian waffle
+Crêpe au sucre|Crêpe
+Gâteau|Cake,Chocolate cake,Birthday cake,Torte,Sponge cake,Black forest cake,Layer cake,Wedding cake
+Tarte aux fruits|Fruit pie,Apple pie,Tart,Cherry pie,Blueberry pie,Tarte tatin,Strawberry pie
+Éclair|Éclair,Profiterole,Choux pastry
+Tiramisu|Tiramisu
+Flan|Flan,Custard tart,Egg tart,Crème caramel
+Mousse au chocolat|Mousse
+Crème dessert|Chocolate pudding,Pudding,Custard
+Glace en bâtonnet|Ice pop,Ice cream bar
+Glace|Ice cream,Ice cream cone,Gelato,Sundae,Soft Serve Ice Creams,Chocolate ice cream
+Yaourt nature|Yogurt,Strained yogurt
+Céréales sucrées|Breakfast cereal,Corn flakes,Frosted flakes
+Muesli croustillant|Granola,Muesli
+Flocons d’avoine nature|Porridge,Oatmeal
+Barre de céréales|Energy bar,Flapjack
+Compote sucrée|Apple sauce
+Ketchup|Ketchup
+Sauce barbecue|Barbecue sauce
+Sauce sucrée-salée|Sweet and sour,Sweet chilli sauce
+Sauce salée|Mayonnaise,Mustard,Aioli,Tartar sauce,Pesto
+Sauce tomate en pot|Tomato sauce,Marinara sauce
+Pain de mie|Sliced bread,White bread
+Pain|Bread,Baguette,Sourdough,Ciabatta,Rye bread,Whole wheat bread,Brown bread
+Pizza|Pizza,Sicilian pizza,California-style pizza
+Burger|Hamburger,Cheeseburger,Veggie burger,Whopper,Slider
+Kebab ou tacos|Taco,Burrito,Doner kebab,Shawarma,Gyro,Korean taco
+Fritures|French fries,Fried chicken,Chicken nugget,Onion ring,Potato wedges,Chicken fingers
+Sushis|Sushi,Sashimi,California roll,Gimbap
+Sandwich|Sandwich,Submarine sandwich,Breakfast sandwich,Club sandwich,Panini,Blt
+Féculents|Rice,Steamed rice,White rice,Pasta,Mashed potato,Couscous,Baked potato
+Viande, poisson ou œufs|Steak,Roast beef,Roast chicken,Grilled chicken,Fried egg,Scrambled eggs,Boiled egg,Omelette,Pork chop,Beef tenderloin,Salmon,Fried fish,Meatball,Lamb and mutton
+Légumes|Broccoli,Carrot,Green bean,Asparagus,Leaf vegetable,Tomato,Zucchini,Roasted vegetables,Ratatouille
+Fromage|Cheese,Camembert Cheese,Brie,Blue cheese,Gouda cheese,Goat cheese,Gruyère cheese,Cheddar cheese
+Fruit entier|Apple,Banana,Orange,Strawberry,Pear,Peach,Grape,Kiwifruit,Mango,Pineapple,Watermelon,Clementine
+Fruits secs|Dried fruit,Raisin,Dried apricot
+Fruits à coque nature|Nuts & seeds,Almond,Walnut,Cashew,Pistachio,Mixed nuts,Hazelnut
+Lait|Milk
+Café ou thé sans sucre|Coffee (drink),Espresso,Tea,Green tea,Black drink,Caffè americano,Ristretto,Earl grey tea
+Eau|Drinking water,Bottled water,Mineral water,Water bottle
+Bière ou vin|Beer,Wine,Red wine,White wine,Lager,Beer glass,Wine glass
+Lasagnes|Lasagne,Pastitsio
+Pâtes en sauce|Spaghetti,Bolognese sauce,Carbonara,Penne,Linguine,Fettuccine,Capellini,Spaghetti alla puttanesca
+Raviolis ou gnocchis|Ravioli,Gnocchi,Tortellini
+Gratin de pâtes|Macaroni and cheese
+Risotto ou paella|Risotto,Paella
+Couscous ou tajine|Tajine,Couscous
+Gratin, raclette ou tartiflette|Gratin,Raclette,Tartiflette,Fondue,Scalloped potatoes
+Quiche|Quiche
+Croque-monsieur|Croque-monsieur,Melt sandwich,Grilled cheese
+Hot-dog|Hot dog,Chili dog
+Poisson pané et frites|Fish and chips
+Galette salée|Galette
+Soupe de nouilles|Ramen,Noodle soup,Beef noodle soup,Pho,Laksa
+Nouilles sautées|Fried noodles,Pad thai,Chow mein,Yakisoba,Lo mein
+Viande sauce sucrée|General tso's chicken,Sweet and sour pork,Teriyaki
+Curry|Curry,Yellow curry,Red curry,Green curry,Massaman curry,Chicken tikka masala,Korma
+Riz sauté|Fried rice,Nasi goreng,Yeung chow fried rice
+Nems ou rouleaux|Spring roll,Egg roll,Gỏi cuốn,Rice paper
+Gyozas ou raviolis vapeur|Jiaozi,Dim sum,Dumpling,Wonton,Mandu,Shumai,Xiaolongbao
+Bibimbap|Bibimbap
+Poke bowl|Poke
+Falafels ou houmous|Falafel,Hummus
+Nachos ou guacamole|Nachos,Guacamole
+Quesadilla|Quesadilla
+Ribs sauce barbecue|Ribs,Pork ribs,Spare ribs,Barbecue chicken
+Charcuterie|Ham,Salami,Prosciutto,Sausage,Bacon,Chorizo,Salumi
+Fruits de mer|Oyster,Mussel,Shrimp,Lobster,Crab,Seafood boil,Scampi,Clam
+Tartare|Steak tartare,Carpaccio,Tartare
+Salade César|Caesar salad
+Salade composée|Salad,Greek salad,Garden salad,Caprese salad,Spinach salad,Israeli salad,Cobb salad,Potato salad
+Soupe|Soup,Pumpkin soup,Leek soup,Carrot and red lentil soup,Tomato soup,Gazpacho,Clam chowder,French onion soup,Minestrone
+Pancakes au sirop|Pancake
+Pain perdu|French toast,Bread pudding
+Churros|Churro
+Cheesecake|Cheesecake
+Crème brûlée|Crème brûlée
+Panna cotta|Panna cotta,Blancmange
+Macarons|Macaroon,Macaron
+Muffin ou cupcake|Muffin,Cupcake
+Crumble|Crumble,Cobbler,Fruit crisp
+Cake|Banana bread,Carrot cake,Pound cake,Fruitcake,Loaf cake,Parkin
+Bûche de Noël|Yule log,Swiss roll,Bûche de noël
+Galette des rois|Galette des rois,King cake
+Pâtisserie orientale|Baklava,Kanafeh,Basbousa
+Cannoli|Cannoli
+Pop-corn sucré|Popcorn,Kettle corn,Caramel corn
+Barbe à papa|Cotton candy
+Sucette|Lollipop,Candy cane,Stick candy
+Guimauves|Marshmallow
+Caramels ou nougat|Caramel,Fudge,Toffee,Nougat,Turkish delight
+Bol smoothie|Açaí na tigela
+Thé aux perles|Bubble tea
+Matcha latte sucré|Matcha
+Café au lait sans sucre|Cappuccino,Latte,Latte macchiato,Flat white,Café au lait
+Champagne ou cidre|Champagne,Champagne stemware,Sparkling wine
+Salade de fruits maison|Fruit salad
+Olives|Olive
+Bretzel|Pretzel,Lye roll
+Biscuits apéritif|Potato chip,Cracker,Tortilla chip
+Tarte au citron|Lemon meringue pie,Key lime pie,Lemon tart
