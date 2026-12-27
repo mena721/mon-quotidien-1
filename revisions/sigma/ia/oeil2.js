@@ -9,4 +9,4 @@ onmessage=async({data:m})=>{try{
   const V=new Float32Array(512);for(const px of m.vues){const x=new Float32Array(3*224*224),M=[.48145466,.4578275,.40821073],Q=[.26862954,.26130258,.27577711];for(let i=0;i<224*224;i++)for(let c=0;c<3;c++)x[c*50176+i]=(px[i*4+c]/255-M[c])/Q[c];
     const r=(await s.run({x:new ort.Tensor('float32',x,[1,3,224,224])})).e.data;let q=0;for(const v of r)q+=v*v;q=Math.sqrt(q);for(let k=0;k<512;k++)V[k]+=r[k]/q}
   let q=0;for(const v of V)q+=v*v;q=Math.sqrt(q);const o={};for(let i=0;i<I.length;i++){let a=0;for(let k=0;k<512;k++)a+=V[k]/q*E[i*512+k];if(!(o[I[i]]>a))o[I[i]]=a}
-  postMessage({n:m.n,l:Object.entries(o).map(([k,v])=>[+k,v]).sort((a,b)=>b[1]-a[1])})}catch(e){postMessage({n:m.n,err:String(e&&e.message||e)})}};
+  for(let k=0;k<512;k++)V[k]/=q;postMessage({n:m.n,v:V,l:Object.entries(o).map(([k,v])=>[+k,v]).sort((a,b)=>b[1]-a[1])})}catch(e){postMessage({n:m.n,err:String(e&&e.message||e)})}};
