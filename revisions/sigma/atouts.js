@@ -4,7 +4,7 @@
 const {P,D,O,SP,H,$,$$,E,lit,regle,calme,large,p2,iso,auj,dt,plus,hm,s,maj,esp,T,M,nomM,teinte,ic,tuile,tuileI,ligne,groupe,choix,rond,st,fait,seances,retard,dire,feuille,V,MO,A,FIN,TOUCHE,rafraichit,va,modal,ouvreModal,tete,segs,bip,vibre,hub}=RV;
 const charge=u=>new Promise((ok,ko)=>{const z=document.createElement('script');z.src=u;z.onload=ok;z.onerror=ko;document.head.append(z)});
 /* le bouton jour / nuit et les curseurs viennent de la bêta : ils lisent leurs réglages ici */
-window.REVUI={PRESETS:{menthe:{c2:'#2f6fb5'}},get:()=>({preset:'menthe',cur:UI.cur,clic:UI.clic}),reduced:calme,set(o){regle({th:o.mode==='sombre'?'n':'j'})},apply(){RV.fond();if(RV.haut()?.h==='jour'&&$('#pay')?.dataset.k!==RV.lumiere())RV.rafraichit()}};
+window.REVUI={PRESETS:{menthe:{c2:'#2f6fb5'}},get:()=>({preset:'menthe',cur:UI.cur,clic:UI.clic}),reduced:calme,set(o){regle({th:o.mode==='sombre'?'n':'j'})},apply(){RV.fond();if(RV.haut()?.h==='jour')RV.rafraichit();else RV.perime()}};
 
 /* ================= INTRO ================= */
 /* le logo se dessine, puis le rideau se lève. Ou « bonjour » qui s'écrit. Rien à toucher ; un appui le passe */
