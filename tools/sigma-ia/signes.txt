@@ -1,0 +1,5 @@
+NON:quelqu’un|a photo of a person,a selfie,a dog,a cat
+NON:une pièce ou un paysage|a photo of a room,a desk with a computer,a street,a landscape,a car,a wall,furniture
+NON:un écran ou une feuille|a screenshot of a phone,a page of text,a notebook with handwriting
+ETI|a nutrition facts label,a barcode,the back of a food package with ingredients list
+EMB|a supermarket food package,a packaged food product

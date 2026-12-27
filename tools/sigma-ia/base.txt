@@ -1,0 +1,145 @@
+coca zero,coca cola zero,pepsi max,coca light,soda zero,soda light|Soda sans sucre|1 canette|0|0|33|
+coca,coca cola,cola,pepsi|Cola|1 canette de 33 cl|35|0|33|a glass of cola,a can of cola soda,a bottle of cola
+fanta,sprite,orangina,oasis,schweppes,soda,limonade,7up|Soda|1 canette de 33 cl|25|0|33|a glass of orange soda,a can of soft drink,a glass of lemonade
+ice tea,the glace,lipton,fuze tea|Thé glacé|1 canette de 33 cl|15|0|33|a glass of iced tea with lemon,a bottle of iced tea
+red bull,redbull|Boisson énergisante|1 canette de 25 cl|27|0|25|a slim can of energy drink
+monster|Monster|1 canette de 50 cl|55|0|50|a large black can of energy drink
+jus d orange,jus de pomme,jus de fruit,jus de fruits,jus de raisin,jus multifruit,jus,smoothie|Jus de fruits|1 verre de 20 cl|20|0|20|a glass of orange juice,a glass of fruit juice,a smoothie in a glass
+sirop,grenadine,diabolo|Sirop à l’eau|1 verre|16|0||a glass of red grenadine syrup drink,a glass of green mint syrup drink
+frappuccino,cafe frappe,cafe glace|Café glacé sucré|1 grand gobelet|40|8||an iced coffee with whipped cream,a frappuccino
+milkshake,milk shake|Milkshake|1 moyen|45|12||a milkshake with whipped cream
+chocolat chaud,lait chocolate,lait au chocolat,nesquik,poulain,ovomaltine|Chocolat chaud|1 bol|18|12||a cup of hot chocolate
+cocktail,mojito|Cocktail sucré|1 verre|20|0||a cocktail,a mojito with mint
+lait d avoine|Lait d’avoine|1 verre de 20 cl|7|0|20|
+powerade,gatorade,isostar|Boisson de sport|50 cl|20|0|50|a bottle of blue sports drink
+nutella,pate a tartiner|Pâte à tartiner|1 cuillère à soupe|8|1||a jar of chocolate hazelnut spread,bread with chocolate spread
+confiture,gelee|Confiture|1 cuillère à soupe|9|3||a jar of jam,toast with jam
+miel|Miel|1 cuillère à café|6|0||a jar of honey,honey on a spoon
+sirop d erable,sirop d agave|Sirop d’érable ou d’agave|1 cuillère à soupe|13|0||a bottle of maple syrup
+morceau de sucre,morceaux de sucre,sucre en poudre,cuillere de sucre,cuilleres de sucre|Sucre|1 morceau|5|0||sugar cubes,a bowl of white sugar
+kinder bueno,bueno|Kinder Bueno|2 barres|15|3||a wrapped hazelnut chocolate wafer bar
+kinder|Kinder|1 barre|6|1||
+snickers,mars,twix,kitkat,kit kat,bounty,lion|Barre chocolatée|1 barre|24|3||a chocolate bar with caramel and nougat,a chocolate candy bar
+m m s,m ms,mms,maltesers|Bonbons au chocolat|1 petit sachet|24|2||colorful chocolate candies,chocolate truffles in a box
+bonbon,bonbons,haribo,tagada,dragibus,crocodile|Bonbons|1 poignée de 40 g|22|0||gummy candies,colorful candy,a bag of candy
+chewing gum|Chewing-gum sans sucre|1|0|0||
+chocolat noir 85,chocolat 85,chocolat a 85|Chocolat noir 85 %|2 carrés|3|0||
+chocolat noir|Chocolat noir 70 %|2 carrés|6|0||a tablet of dark chocolate,squares of dark chocolate
+chocolat au lait,chocolat blanc,milka,chocolat|Chocolat au lait|2 carrés|10|1||a tablet of milk chocolate,squares of milk chocolate
+oreo|Oreo|3 biscuits|13|0||black sandwich cookies with white cream
+prince,bn,petit ecolier,granola,biscuit,biscuits,gateaux secs|Biscuits|3 biscuits|13|1||a plate of biscuits,butter biscuits,chocolate biscuits
+speculoos|Spéculoos|3 biscuits|8|0||
+cookie,cookies|Cookie|1 gros|17|0||chocolate chip cookies
+croissant,croissants|Croissant|1|5|1||a croissant,croissants
+pain au chocolat,pains au chocolat,chocolatine,chocolatines|Pain au chocolat|1|9|1||a pain au chocolat pastry
+pain aux raisins|Pain aux raisins|1|14|8||a raisin swirl pastry,a cinnamon roll
+brioche,pain au lait,pains au lait|Brioche|2 tranches|9|1||a brioche,sliced brioche bread
+donut,donuts,beignet,beignets|Beignet|1|13|1||donuts,a glazed donut,beignets with powdered sugar
+gaufre|Gaufre au sucre|1|15|1||waffles,a waffle with whipped cream
+crepe au nutella,crepe nutella|Crêpe à la pâte à tartiner|1|17|2||a crepe with chocolate
+crepe au sucre,crepe,crepes|Crêpe au sucre|1|10|2||folded sweet crepes,crepes with sugar
+gateau au chocolat,gateau,brownie,fondant,moelleux|Gâteau|1 part|25|1||a slice of chocolate cake,a brownie,a birthday cake,a slice of cake,red velvet cake,strawberry shortcake,a chocolate layer cake
+tarte|Tarte aux fruits|1 part|18|7||a strawberry tart,a slice of fruit pie,an apple pie
+eclair,religieuse,millefeuille|Éclair|1|18|3||a chocolate eclair,a cream puff pastry
+tiramisu|Tiramisu|1 part|20|3||tiramisu
+flan|Flan|1 part|18|5||a slice of custard flan
+mousse au chocolat|Mousse au chocolat|1 pot|14|3||chocolate mousse
+riz au lait,semoule au lait,danette,creme dessert,liegeois|Crème dessert|1 pot|15|5||a cup of vanilla pudding dessert,rice pudding
+magnum|Glace en bâtonnet|1|20|3||a chocolate coated ice cream bar on a stick
+glace,glaces,sorbet,cornet|Glace|2 boules|20|4||an ice cream cone,scoops of ice cream in a bowl,sorbet,a scoop of vanilla ice cream,an ice cream sundae
+ben jerry|Pot de glace|un demi-pot|45|8||a pint tub of ice cream
+yaourt aux fruits,yaourt fruits,yaourt sucre,yaourt aromatise,yaourt vanille,actimel,yaourt a boire|Yaourt sucré|1 pot|10|5||a fruit yogurt,frozen yogurt with toppings
+yaourt nature,yaourt grec,skyr,fromage blanc,petit suisse,yaourt|Yaourt nature|1 pot|0|5||a bowl of plain white yogurt,a pot of plain yogurt
+cereales au chocolat,chocapic,tresor,lion cereales,frosties,miel pops,cereales|Céréales sucrées|1 bol|12|1||a bowl of breakfast cereal with milk,chocolate cereal
+muesli croustillant,granola maison,cruesli,muesli|Muesli croustillant|1 bol|11|3||a bowl of granola,crunchy muesli
+flocons d avoine,flocon d avoine,porridge|Flocons d’avoine nature|1 bol|0|1||a bowl of oatmeal porridge
+barre de cereales,barre de cereale|Barre de céréales|1|8|1||a granola bar
+barre proteinee|Barre protéinée|1|2|1||a protein bar
+whey,proteine en poudre|Whey|1 dose|1|2||a protein shake in a shaker bottle
+compote sans sucre,compote sans sucres ajoutes|Compote sans sucre ajouté|1 gourde|0|11||
+compote|Compote sucrée|1 gourde|6|10||applesauce in a bowl,a pouch of applesauce
+ketchup|Ketchup|1 cuillère à soupe|3.5|0||a bottle of ketchup,ketchup sauce
+sauce barbecue,barbecue|Sauce barbecue|1 dosette|7|0||
+sauce aigre douce,sauce chinoise,sauce teriyaki,teriyaki,sauce soja sucree|Sauce sucrée-salée|1 dosette|9|0||a small bowl of soy sauce,sweet chili sauce
+mayonnaise,mayo,moutarde,sauce blanche,sauce algerienne|Sauce salée|1 cuillère à soupe|0.5|0||mayonnaise in a bowl
+sauce tomate|Sauce tomate en pot|1 portion|3|5||
+pain de mie|Pain de mie|2 tranches|3|0||slices of white sandwich bread
+pain,baguette,tartine,tartines|Pain|2 tranches|0|1||a baguette,a loaf of bread,slices of bread,garlic bread,bruschetta with tomatoes
+pizza|Pizza|1 pizza|4|6||a pizza,a slice of pizza
+burger,big mac,cheeseburger,hamburger,mcdo,mcdonald|Burger|1|6|3||a hamburger,a cheeseburger
+kebab,tacos,wrap|Kebab ou tacos|1|3|3||a doner kebab,a kebab sandwich,tacos,a burrito wrap
+nuggets,frites,chips,poulet frit|Fritures|1 portion|0.5|0||french fries,chicken nuggets,fried chicken,chicken wings,onion rings,poutine
+sushi,sushis,maki,makis|Sushis|8 pièces|5|1||sushi,sushi rolls,maki,sashimi
+sandwich,panini|Sandwich|1|2|2||a sandwich,a club sandwich,a panini,a pulled pork sandwich,a sub sandwich
+riz,pates,semoule,pomme de terre,pommes de terre,puree,lentilles,pois chiches,quinoa|Féculents|1 assiette|0|1||a plate of white rice,plain pasta,boiled potatoes,mashed potatoes,a bowl of lentils,a plate of rice
+poulet,boeuf,steak,viande,poisson,saumon,thon,oeuf,oeufs,jambon,dinde,omelette|Viande, poisson ou œufs|1 portion|0|0||a grilled steak,roast chicken,grilled salmon,fried eggs,an omelette,pork chop,boiled eggs,eggs benedict,deviled eggs,prime rib beef,sliced duck
+salade,legume,legumes,haricots verts,brocoli,carotte,carottes,tomate,tomates,courgette,avocat,soupe|Légumes|1 portion|0|4||a green salad,steamed vegetables,broccoli,carrots,tomatoes,a bowl of vegetable soup,avocado
+fromage,comte,emmental,camembert,mozzarella|Fromage|1 portion|0|0||a piece of cheese,a cheese plate
+pomme,pommes,banane,bananes,orange,oranges,clementine,clementines,mandarine,poire,fraises,raisin,kiwi,mangue,ananas,fruit,fruits,peche,melon,pasteque,myrtilles,framboises,litchi,litchis,cerises,prune,abricot|Fruit entier|1|0|14||an apple,a banana,oranges,strawberries,grapes,a kiwi,a pear,a mango,fresh fruit,berries,clementines
+datte,dattes,raisins secs,abricots secs|Fruits secs|3 fruits|0|20||dates,dried apricots,raisins
+amandes,noix,noisettes,cacahuetes,beurre de cacahuete,noix de cajou|Fruits à coque nature|1 poignée|0|1||almonds,walnuts,a bowl of mixed nuts,peanuts
+lait|Lait|1 verre de 20 cl|0|10|20|a glass of milk
+cafe,the,tisane,infusion|Café ou thé sans sucre|1 tasse|0|0||a cup of black coffee,an espresso,a cup of tea
+eau,eau petillante,perrier|Eau|1 verre|0|0||a glass of water,a bottle of water
+biere,vin|Bière ou vin|1 verre|1|0||a glass of beer,a glass of red wine,a glass of white wine
+lasagne,lasagnes|Lasagnes|1 part|2|6||lasagna,cannelloni,a square of baked lasagna with cheese
+bolognaise,spaghetti,spaghettis,carbonara,pates a la sauce|Pâtes en sauce|1 assiette|1.5|4||spaghetti bolognese,spaghetti carbonara,pasta with tomato sauce,pasta with cream sauce
+raviolis,ravioli,gnocchi,gnocchis|Raviolis ou gnocchis|1 assiette|0.5|2||ravioli,gnocchi
+macaroni,gratin de pates|Gratin de pâtes|1 part|0|3||macaroni and cheese
+risotto,paella|Risotto ou paella|1 assiette|0.5|2||risotto,paella
+couscous,tajine|Couscous ou tajine|1 assiette|0.5|7||couscous with vegetables and meat,a tagine
+gratin dauphinois,gratin,tartiflette,raclette,fondue|Gratin, raclette ou tartiflette|1 part|0|3||potato gratin,raclette cheese with potatoes,cheese fondue
+quiche|Quiche|1 part|0.5|2||a quiche,a slice of quiche
+croque monsieur,croque madame|Croque-monsieur|1|2|2||a croque monsieur,a grilled cheese sandwich
+hot dog,hotdog|Hot-dog|1|5|1||a hot dog
+fish and chips|Poisson pané et frites|1 assiette|1|1||fish and chips,fried calamari
+crepe salee,galette saucisse,galette complete|Galette salée|1|0|2||a savory buckwheat galette with egg and ham
+ramen,pho,bo bun|Soupe de nouilles|1 bol|3|3||ramen noodle soup,pho noodle soup
+pad thai,nouilles sautees|Nouilles sautées|1 assiette|10|3||pad thai noodles,stir fried noodles
+porc au caramel,poulet au caramel,poulet aigre doux,poulet general tao|Viande sauce sucrée|1 assiette|18|3||sweet and sour chicken,glazed caramel pork
+curry,poulet curry,tikka masala|Curry|1 assiette|3|6||chicken curry with rice,tikka masala
+riz cantonais|Riz sauté|1 assiette|0.5|2||fried rice
+nem,nems,rouleau de printemps,rouleaux de printemps|Nems ou rouleaux|3 pièces|3|2||spring rolls,fried egg rolls,samosas,fresh spring rolls
+gyoza,gyozas,raviolis vapeur,dim sum|Gyozas ou raviolis vapeur|6 pièces|1.5|1||dumplings,gyoza,takoyaki balls
+bibimbap|Bibimbap|1 bol|6|4||bibimbap
+poke bowl,poke,poké bowl|Poke bowl|1 bol|7|9||a poke bowl with raw fish and rice
+falafel,falafels,houmous|Falafels ou houmous|1 portion|0|2||falafel,hummus
+guacamole,nachos|Nachos ou guacamole|1 portion|1|3||nachos with cheese,guacamole,tortilla chips with cheese and salsa
+quesadilla,quesadillas,enchiladas|Quesadilla|1|1.5|3||a cheese quesadilla
+ribs,travers de porc|Ribs sauce barbecue|1 portion|18|1||barbecue baby back ribs,ribs glazed with barbecue sauce
+charcuterie,saucisson,pate de campagne|Charcuterie|1 portion|0.5|0||a charcuterie board with sausage and ham,foie gras
+crevettes,moules,huitres,fruits de mer,homard|Fruits de mer|1 portion|0|1||oysters,mussels,shrimps,scallops,lobster,escargots snails
+tartare|Tartare|1 portion|0.5|1||beef tartare,tuna tartare,ceviche
+salade cesar,cesar|Salade César|1 assiette|1|3||caesar salad
+salade grecque,salade composee,taboule|Salade composée|1 assiette|1|6||greek salad,a mixed salad bowl,tabbouleh,caprese salad,beet salad,seaweed salad
+soupe a l oignon,soupe de poisson|Soupe|1 bol|0.5|5||french onion soup,clam chowder,miso soup,a bowl of soup,lobster bisque
+pancake,pancakes|Pancakes au sirop|3 pancakes|22|4||pancakes with syrup
+pain perdu|Pain perdu|2 tranches|18|5||french toast,bread pudding
+churros,churro|Churros|5 pièces|14|0||churros
+cheesecake|Cheesecake|1 part|22|4||cheesecake,a slice of cheesecake with fruit topping
+creme brulee|Crème brûlée|1|19|3||creme brulee
+panna cotta|Panna cotta|1|16|4||panna cotta
+macaron,macarons|Macarons|3 pièces|15|1||macarons
+muffin,cupcake,cupcakes|Muffin ou cupcake|1|24|2||a muffin,cupcakes with frosting
+crumble|Crumble|1 part|20|9||fruit crumble
+carrot cake,cake|Cake|1 tranche|22|3||carrot cake,a slice of pound cake
+buche de noel,buche|Bûche de Noël|1 part|24|2||a yule log cake
+galette des rois,frangipane|Galette des rois|1 part|13|2||a french king cake galette
+baklava,patisserie orientale,cornes de gazelle|Pâtisserie orientale|2 pièces|18|1||baklava
+cannoli|Cannoli|1|14|2||cannoli
+popcorn,pop corn|Pop-corn sucré|1 petit pot|18|0||popcorn
+barbe a papa|Barbe à papa|1|30|0||cotton candy
+sucette,sucettes|Sucette|1|9|0||a lollipop
+guimauve,chamallow,chamallows|Guimauves|5 pièces|20|0||marshmallows
+caramel,caramels,nougat|Caramels ou nougat|3 pièces|15|1||caramel candies,nougat
+smoothie bowl,acai bowl,acai|Bol smoothie|1 bol|20|18||an acai smoothie bowl with fruit
+bubble tea,the aux perles|Thé aux perles|1 gobelet|32|3|50|bubble tea with tapioca pearls
+matcha latte|Matcha latte sucré|1 gobelet|16|8||a matcha latte
+cappuccino,latte,cafe au lait|Café au lait sans sucre|1 tasse|0|9||a cappuccino,a latte with foam art
+champagne,cidre|Champagne ou cidre|1 verre|2|0||a glass of champagne
+salade de fruits|Salade de fruits maison|1 bol|0|18||a bowl of fruit salad
+olives,olive|Olives|1 poignée|0|0||a bowl of olives
+bretzel,pretzel|Bretzel|1|2|1||a pretzel
+chips de legumes,crackers,biscuits aperitif|Biscuits apéritif|1 poignée|1|1||potato chips,crackers
+tarte au citron,tarte citron|Tarte au citron|1 part|26|2||a lemon meringue pie
+bagel|Bagel|1|4|2||a bagel sandwich

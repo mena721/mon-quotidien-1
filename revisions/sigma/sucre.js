@@ -19,93 +19,13 @@ RV.sucreJ=()=>`${g(tot(auj()))} sur ${g(maxi())} aujourd’hui`;
 const cube=p=>`<i class="cu">${p<1?'<img src="mo/sucre.webp" alt="" draggable="false">':''}${p>0?`<img src="mo/sucre2.webp" alt="" draggable="false" style="clip-path:inset(${(94-88*p).toFixed(0)}% 0 0)">`:''}</i>`;
 const cubes=(n,m)=>{const k=Math.min(14,Math.max(m/5,Math.ceil(n/5)));return`<div class="zcu${k>5?' b':''}">${Array.from({length:k},(_,i)=>cube(Math.max(0,Math.min(1,(n-i*5)/5)))).join('')}</div>`};
 /* ---------- la petite liste, pour répondre sans internet : noms, titre, portion, sucre libre, sucre naturel, centilitres ---------- */
-const B=`coca zero,coca cola zero,pepsi max,coca light,soda zero,soda light|Soda sans sucre|1 canette|0|0|33
-coca,coca cola,cola,pepsi|Cola|1 canette de 33 cl|35|0|33
-fanta,sprite,orangina,oasis,schweppes,soda,limonade,7up|Soda|1 canette de 33 cl|25|0|33
-ice tea,the glace,lipton,fuze tea|Thé glacé|1 canette de 33 cl|15|0|33
-red bull,redbull|Boisson énergisante|1 canette de 25 cl|27|0|25
-monster|Monster|1 canette de 50 cl|55|0|50
-jus d orange,jus de pomme,jus de fruit,jus de fruits,jus de raisin,jus multifruit,jus,smoothie|Jus de fruits|1 verre de 20 cl|20|0|20
-sirop,grenadine,diabolo|Sirop à l’eau|1 verre|16|0|
-frappuccino,cafe frappe,cafe glace|Café glacé sucré|1 grand gobelet|40|8|
-milkshake,milk shake|Milkshake|1 moyen|45|12|
-chocolat chaud,lait chocolate,lait au chocolat,nesquik,poulain,ovomaltine|Chocolat chaud|1 bol|18|12|
-cocktail,mojito|Cocktail sucré|1 verre|20|0|
-lait d avoine|Lait d’avoine|1 verre de 20 cl|7|0|20
-powerade,gatorade,isostar|Boisson de sport|50 cl|20|0|50
-nutella,pate a tartiner|Pâte à tartiner|1 cuillère à soupe|8|1|
-confiture,gelee|Confiture|1 cuillère à soupe|9|3|
-miel|Miel|1 cuillère à café|6|0|
-sirop d erable,sirop d agave|Sirop d’érable ou d’agave|1 cuillère à soupe|13|0|
-morceau de sucre,morceaux de sucre,sucre en poudre,cuillere de sucre,cuilleres de sucre|Sucre|1 morceau|5|0|
-kinder bueno,bueno|Kinder Bueno|2 barres|15|3|
-kinder|Kinder|1 barre|6|1|
-snickers,mars,twix,kitkat,kit kat,bounty,lion|Barre chocolatée|1 barre|24|3|
-m m s,m ms,mms,maltesers|Bonbons au chocolat|1 petit sachet|24|2|
-bonbon,bonbons,haribo,tagada,dragibus,crocodile|Bonbons|1 poignée de 40 g|22|0|
-chewing gum|Chewing-gum sans sucre|1|0|0|
-chocolat noir 85,chocolat 85,chocolat a 85|Chocolat noir 85 %|2 carrés|3|0|
-chocolat noir|Chocolat noir 70 %|2 carrés|6|0|
-chocolat au lait,chocolat blanc,milka,chocolat|Chocolat au lait|2 carrés|10|1|
-oreo|Oreo|3 biscuits|13|0|
-prince,bn,petit ecolier,granola,biscuit,biscuits,gateaux secs|Biscuits|3 biscuits|13|1|
-speculoos|Spéculoos|3 biscuits|8|0|
-cookie,cookies|Cookie|1 gros|17|0|
-croissant,croissants|Croissant|1|5|1|
-pain au chocolat,pains au chocolat,chocolatine,chocolatines|Pain au chocolat|1|9|1|
-pain aux raisins|Pain aux raisins|1|14|8|
-brioche,pain au lait,pains au lait|Brioche|2 tranches|9|1|
-donut,donuts,beignet,beignets|Beignet|1|13|1|
-gaufre|Gaufre au sucre|1|15|1|
-crepe au nutella,crepe nutella|Crêpe à la pâte à tartiner|1|17|2|
-crepe au sucre,crepe,crepes|Crêpe au sucre|1|10|2|
-gateau au chocolat,gateau,brownie,fondant,moelleux|Gâteau|1 part|25|1|
-tarte|Tarte aux fruits|1 part|18|7|
-eclair,religieuse,millefeuille|Éclair|1|18|3|
-tiramisu|Tiramisu|1 part|20|3|
-flan|Flan|1 part|18|5|
-mousse au chocolat|Mousse au chocolat|1 pot|14|3|
-riz au lait,semoule au lait,danette,creme dessert,liegeois|Crème dessert|1 pot|15|5|
-magnum|Glace en bâtonnet|1|20|3|
-glace,glaces,sorbet,cornet|Glace|2 boules|20|4|
-ben jerry|Pot de glace|un demi-pot|45|8|
-yaourt aux fruits,yaourt fruits,yaourt sucre,yaourt aromatise,yaourt vanille,actimel,yaourt a boire|Yaourt sucré|1 pot|10|5|
-yaourt nature,yaourt grec,skyr,fromage blanc,petit suisse,yaourt|Yaourt nature|1 pot|0|5|
-cereales au chocolat,chocapic,tresor,lion cereales,frosties,miel pops,cereales|Céréales sucrées|1 bol|12|1|
-muesli croustillant,granola maison,cruesli,muesli|Muesli croustillant|1 bol|11|3|
-flocons d avoine,flocon d avoine,porridge|Flocons d’avoine nature|1 bol|0|1|
-barre de cereales,barre de cereale|Barre de céréales|1|8|1|
-barre proteinee|Barre protéinée|1|2|1|
-whey,proteine en poudre|Whey|1 dose|1|2|
-compote sans sucre,compote sans sucres ajoutes|Compote sans sucre ajouté|1 gourde|0|11|
-compote|Compote sucrée|1 gourde|6|10|
-ketchup|Ketchup|1 cuillère à soupe|3.5|0|
-sauce barbecue,barbecue|Sauce barbecue|1 dosette|7|0|
-sauce aigre douce,sauce chinoise,sauce teriyaki,teriyaki,sauce soja sucree|Sauce sucrée-salée|1 dosette|9|0|
-mayonnaise,mayo,moutarde,sauce blanche,sauce algerienne|Sauce salée|1 cuillère à soupe|0.5|0|
-sauce tomate|Sauce tomate en pot|1 portion|3|5|
-pain de mie|Pain de mie|2 tranches|3|0|
-pain,baguette,tartine,tartines|Pain|2 tranches|0|1|
-pizza|Pizza|1 pizza|4|6|
-burger,big mac,cheeseburger,hamburger,mcdo,mcdonald|Burger|1|6|3|
-kebab,tacos,wrap|Kebab ou tacos|1|3|3|
-nuggets,frites,chips,poulet frit|Fritures|1 portion|0.5|0|
-sushi,sushis,maki,makis|Sushis|8 pièces|5|1|
-sandwich,panini|Sandwich|1|2|2|
-riz,pates,semoule,pomme de terre,pommes de terre,puree,lentilles,pois chiches,quinoa|Féculents|1 assiette|0|1|
-poulet,boeuf,steak,viande,poisson,saumon,thon,oeuf,oeufs,jambon,dinde,omelette|Viande, poisson ou œufs|1 portion|0|0|
-salade,legume,legumes,haricots verts,brocoli,carotte,carottes,tomate,tomates,courgette,avocat,soupe|Légumes|1 portion|0|4|
-fromage,comte,emmental,camembert,mozzarella|Fromage|1 portion|0|0|
-pomme,pommes,banane,bananes,orange,oranges,clementine,clementines,mandarine,poire,fraises,raisin,kiwi,mangue,ananas,fruit,fruits,peche,melon,pasteque,myrtilles,framboises,litchi,litchis,cerises,prune,abricot|Fruit entier|1|0|14|
-datte,dattes,raisins secs,abricots secs|Fruits secs|3 fruits|0|20|
-amandes,noix,noisettes,cacahuetes,beurre de cacahuete,noix de cajou|Fruits à coque nature|1 poignée|0|1|
-lait|Lait|1 verre de 20 cl|0|10|20
-cafe,the,tisane,infusion|Café ou thé sans sucre|1 tasse|0|0|
-eau,eau petillante,perrier|Eau|1 verre|0|0|
-biere,vin|Bière ou vin|1 verre|1|0|`.split('\n').map(l=>{const [a,n,p,x,f,c]=l.split('|');return{a:a.split(','),n,p,g:+x,f:+f,c:+c||0}});
+const B=window.ALIM.split('\n').map(l=>{const [a,n,p,x,f,c]=l.split('|');return{a:a.split(','),n,p,g:+x,f:+f,c:+c||0}});
 const net=t=>' '+String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/(\d)[.,](\d)/g,'$1_$2').replace(/[^a-z0-9_]+/g,' ').split(' ').map(w=>w.length>3&&!(w in NB)?w.replace(/[sx]$/,''):w).join(' ')+' ',NB={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,demi:.5,demie:.5};
 const AL=B.flatMap(o=>o.a.map(a=>[net(a).trim(),o])).sort((p,q)=>q[0].length-p[0].length);
-const piece=k=>`${fr(k)} pièce${k>=2?'s':''}`;function local(t){let q=net(t);if(/ (8[05]|9\d) /.test(q))q=q.replace(/ chocolat( noir)?( a)?( (8[05]|9\d))? /,' chocolat noir 85 ');const l=[];for(const [a,o] of AL){const i=q.indexOf(' '+a+' ');if(i<0||l.some(x=>x.o===o))continue;const av=q.slice(0,i).trim().split(' ').slice(-4),ap=q.slice(i+a.length+2).trim().split(' ').slice(0,4);if(/ (pas|sans|ni|jamais) (?!mal )/.test(' '+av.slice(-3).join(' ')+' ')){q=q.slice(0,i)+' # '+q.slice(i+a.length+2);continue}let k=1;
+const MOTS=new Set(AL.flatMap(([a])=>a.split(' ')).filter(w=>w.length>4)),ecartM=(a,b,m)=>{if(Math.abs(a.length-b.length)>m)return 9;let p=Array.from({length:b.length+1},(_,i)=>i),pp=p;for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],pp[j-2]+1)}pp=p;p=c}return p[b.length]};
+const COUR=new Set('manger mange apres avant midi matin petit grand demain aujourd avec sans beaucoup encore moins sucre grammes gramme verre assiette bol tasse portion chaud froid maison jamais combien pourquoi comment quelle quel notre votre ensuite'.split(' '));
+const corrige=q=>' '+q.trim().split(' ').map(w=>{if(w.length<5||/\d/.test(w)||MOTS.has(w)||COUR.has(w)||AL.some(([a])=>a===w))return w;const m=w.length>7?2:1;let b=w,d=m+1;for(const x of MOTS){if(x[0]!==w[0])continue;const e=ecartM(w,x,m);if(e<d){d=e;b=x}}return b}).join(' ')+' ';
+const piece=k=>`${fr(k)} pièce${k>=2?'s':''}`;function local(t){const q=net(t),l=local1(q);return l.length?l:local1(corrige(q))}function local1(q){if(/ (8[05]|9\d) /.test(q))q=q.replace(/ chocolat( noir)?( a)?( (8[05]|9\d))? /,' chocolat noir 85 ');const l=[];for(const [a,o] of AL){const i=q.indexOf(' '+a+' ');if(i<0||l.some(x=>x.o===o))continue;const av=q.slice(0,i).trim().split(' ').slice(-4),ap=q.slice(i+a.length+2).trim().split(' ').slice(0,4);if(/ (pas|sans|ni|jamais) (?!mal )/.test(' '+av.slice(-3).join(' ')+' ')){q=q.slice(0,i)+' # '+q.slice(i+a.length+2);continue}let k=1;
     const v=/(\d+(?:_\d+)?) ?(cl|ml|l) /.exec([...av,...ap].join(' ')+' ');if(v&&o.c)k=Math.max(.1,Math.min(10,+v[1].replace('_','.')*({cl:1,ml:.1,l:100}[v[2]])/o.c));else{const m=av.slice(-3).reverse().map(w=>NB[w]??(/^\d+(_\d)?$/.test(w)?+w.replace('_','.'):0)).find(Boolean);if(m&&m<=12)k=m}
     q=q.slice(0,i)+' # '+q.slice(i+a.length+2);const u=/^(1|2|3|8) (.*)$/.exec(o.p),pk=u&&+u[1]>1?k>=+u[1]?k/+u[1]:k>1?k/+u[1]:1:k;l.push({o,i,n:o.n,p:v&&o.c?`${v[1].replace('_',',')} ${v[2]}`:o.p==='1'?piece(k):k===1?o.p:u&&+u[1]>1?`${fr(k)} ${u[2]}`:`${fr(k)} × ${o.p}`,g:o.g*pk,f:o.f*pk})}
   return l.sort((x,y)=>x.i-y.i).slice(0,6).map(({n,p,g,f})=>({n,p,g,f}))}
@@ -130,30 +50,42 @@ const valide=()=>{const t=auj(),j=jour(t),n=tot(t),h=plus(t,-1),jh=jour(h),deb=O
   if(!j.z&&deb&&!(jh.l||[]).length&&!jh.z&&!jh.n)return`<section class="zva"><p><b>Hier, tu es resté sous ta dose ?</b></p><div><button class="bt s" data-a="zhier" data-v="0">Non</button><button class="bt" data-a="zhier" data-v="1">Oui</button></div></section>`;
   if(a.fin&&!j.z)return'';if(j.z&&n<=maxi())return`<section class="zva f"><span class="ro on">${ic('ok')}</span><p><b>Journée validée</b><small>${E(a.m.nom)} : ${camp(a).toLowerCase()}</small></p><button class="bl_" data-a="zvalx">Annuler</button></section>`;
   return n>maxi()?`<section class="zva f"><p><b>Tu restes à ton camp aujourd’hui</b><small>Pas grave. Demain, ça repart.</small></p></section>`:`<section class="zva"><p><b>${(j.l||[]).length?'Fini pour aujourd’hui ?':'Zéro sucre aujourd’hui ?'}</b><small>Valide ce soir et monte d’un camp</small></p><button class="bt" data-a="zval">Valider</button></section>`};
-function corpsA(){const a=asc(),r=a.m.n-a.k;return`<div class="zg"><div><section class="zma">${carte(a.m,a.fin?99:a.k)}<h2>${camp(a)}</h2><p>${a.fin?`${TOUT} jours sous ta dose. Continue pour toi, plus pour la montagne.`:a.k?`Encore ${jrs(r)} sous ta dose et tu es au sommet.`:'Chaque jour sous ta dose te fait monter d’un camp.'}</p></section>${valide()}</div>
+/* ---------- la montagne en vraie 3D ---------- */
+const scr=u=>new Promise((ok,ko)=>{const z=document.createElement('script');z.src=u;z.onload=ok;z.onerror=()=>{z.remove();ko(new Error(u))};document.head.append(z)});let m3;const moteur=()=>m3||=scr('reliefs.js').then(()=>scr('relief.js')).catch(e=>{m3=null;throw e});
+const boite=(m,k,o='')=>`<div class="r3" data-m="${MT.indexOf(m)}" data-k="${k}" ${o}><p class="r3w" role="status">Je déplie la montagne</p></div>`;
+const pose3=async(e,o={})=>{if(!e||e.dataset.e||$('canvas',e))return;e.dataset.e=1;const m=MT[+e.dataset.m],k=+e.dataset.k,secours=()=>{delete e.dataset.e;if(!e.isConnected)return;$$('.r3e',e).forEach(x=>x.remove());e.classList.add('la','ko');if(!$('.cz',e))e.insertAdjacentHTML('beforeend',carte(m,k));o.fin?.()};
+  try{await moteur();$$('.r3e',e).forEach(x=>x.remove());const pr=k/m.n>.82,ok=await RELIEF.pose(e,{id:m.id,n:m.n,k,haut:pr&&k<m.n?'':`<b>${E(m.nom)}<small>${alt(m.a)}</small></b>`,ici:k>=m.n?'':`<b>${k?`Camp ${k}`:'Départ'}</b>`,echec:secours,...o});delete e.dataset.e;if(!ok&&!$('canvas',e))secours()}catch(x){secours()}};
+/* la montagne se pose quand on la voit ; revenue d'un plein écran, elle reprend sa place */
+const vu3=new IntersectionObserver(l=>l.forEach(x=>{if(!x.target.isConnected)return vu3.unobserve(x.target);if(x.isIntersecting&&!x.target.closest('#modal')&&RV.modal.hidden){pose3(x.target,{saut:x.target.dataset.deja});x.target.dataset.deja=1}}),{rootMargin:'120px'});
+const voir3=z=>$$('.r3',z||document).forEach(e=>vu3.observe(e));RV.apresM=()=>{const e=$('.r3',haut()?.el);if(e){vu3.unobserve(e);vu3.observe(e)}};
+function corpsA(){const a=asc(),r=a.m.n-a.k;return`<div class="zg"><div><section class="zma">${boite(a.m,a.fin?a.m.n:a.k)}<button class="r t r3g" data-a="zm3" data-i="${MT.indexOf(a.m)}" aria-label="Voir en grand">${ic('grand')}</button><h2>${camp(a)}</h2><p>${a.fin?`${TOUT} jours sous ta dose. Continue pour toi, plus pour la montagne.`:a.k?`Encore ${jrs(r)} sous ta dose et tu es au sommet.`:'Chaque jour sous ta dose te fait monter d’un camp.'}</p></section>${valide()}</div>
   <div><section class="gr"><div class="gh"><h2>Tes sommets</h2><span class="mu">${a.v} sur ${MT.length}</span></div><div class="zms">${MT.map((m,i)=>`<button class="${i<a.v?'v':i===a.i&&!a.fin?'c':'f'}" data-a="zmt" data-i="${i}" aria-label="${E(m.nom)}, ${alt(m.a)}"><img src="mo/s/${m.id}.webp" alt="" decoding="async" loading="lazy" draggable="false"><span><b>${E(m.nom)}</b><small>${alt(m.a)}</small></span><em>${i<a.v?ic('ok'):i===a.i?`${a.k} sur ${m.n}`:jrs(m.n)}</em></button>`).join('')}</div><p class="pi_">Du plus petit au plus haut. Un jour au-dessus de ta dose ne te fait rien perdre : tu restes à ton camp.</p></section></div></div>`}
 /* le plein écran après validation : le chemin monte, ou la photo du sommet */
-let der=null;MO.camp=()=>{const d=der,a=asc();der=null;if(d?.som){const m=d.m,s_=a.fin?null:a.m;ouvreModal(`<div class="zso"><img src="mo/s/${m.id}.webp" alt=""><header><button class="r t" data-a="ferme" aria-label="Fermer">${ic('x')}</button></header><div><p>${alt(m.a)}</p><h1>${E(m.nom)}</h1><p>Tu es au sommet. ${jrs(m.n)} sous ta dose pour y arriver.</p><p>${s_?`Prochain : ${E(s_.nom)}, ${alt(s_.a)}, en ${jrs(s_.n)}.`:'Les dix sommets sont à toi.'}</p><button class="bt" data-a="ferme">Continuer</button></div></div>`,{});
-    if(!calme()){MV.an($('.zso img'),[{transform:'scale(1.14)'},{transform:'none'}],MV.pose(1500,2.4));MV.monte([...$('.zso>div').children],420,60,36);setTimeout(()=>RV.fete($('.zso h1'),1),700)}return}
-  const m=a.m,r=m.n-a.k;ouvreModal(tete('Ton ascension',E(m.nom))+`<div class="nz"><div class="finr fic">${carte(m,a.fin?99:a.k)}<h1>${a.k&&!a.fin?'Camp '+a.k:a.fin?'Au sommet':'Au départ'}</h1><p class="mu">${a.fin?'Les dix sommets sont à toi.':`Encore ${jrs(r)} jusqu’au sommet, à ${alt(m.a)}.`}</p><div class="bb c"><button class="bt" data-a="ferme">Continuer</button></div></div></div>`,{});RV.carteA($('#modal'),260,.9)};
+let der=null;const grand3=(m,k,o)=>{ouvreModal(`<div class="zso r3p">${boite(m,k,'data-p="1"')}<header><button class="r t" data-a="ferme" aria-label="Fermer">${ic('x')}</button></header><div class="r3t">${o.h}</div></div>`,{});return $('#modal .r3')};
+MO.relief=i=>{const m=MT[+i]||asc().m,a=asc(),j=MT.indexOf(m),k=a.fin||j<a.i?m.n:j===a.i?a.k:0;pose3(grand3(m,k,{h:`<p>${alt(m.a)}</p><h1>${E(m.nom)}</h1><p>${k>=m.n?`Gravi en ${jrs(m.n)} sous ta dose.`:j===a.i?`${camp(a)}.`:`${jrs(m.n)} de montée.`} ${matchMedia('(pointer:fine)').matches?'Fais glisser pour tourner, molette pour zoomer.':'Un doigt pour tourner, deux pour zoomer.'}</p>`}),{plein:1,dy:-.16})};
+MO.camp=()=>{const d=der,a=asc();der=null;const so=d?.som,m=so?d.m:a.m,k=so||a.fin?m.n:a.k,s_=a.fin?null:a.m,r=m.n-k,e=grand3(m,k,{h:so?`<p>${alt(m.a)}</p><h1>${E(m.nom)}</h1><p>Tu es au sommet. ${jrs(m.n)} sous ta dose pour y arriver.</p><p>${s_?`Prochain : ${E(s_.nom)}, ${alt(s_.a)}, en ${jrs(s_.n)}.`:'Les dix sommets sont à toi.'}</p><button class="bt" data-a="ferme">Continuer</button>`:`<p>${E(m.nom)}</p><h1>${k&&!a.fin?'Camp '+k:a.fin?'Au sommet':'Au départ'}</h1><p>${a.fin?'Les dix sommets sont à toi.':`Encore ${jrs(r)} jusqu’au sommet, à ${alt(m.a)}.`}</p><button class="bt" data-a="ferme">Continuer</button>`});
+  pose3(e,{plein:1,dy:-.16,de:d&&k?k-1:null,fin:()=>{if(so&&!calme()&&e.isConnected){vibre([14,60,24]);RV.fete($('.r3t h1'),1)}}})};
 /* ---------- la page ---------- */
 let R=null,br='',ph=null,occ=0;
 const verdict=x=>x<1?['z','Pas de sucre ajouté']:x<5?['p','Un peu de sucre']:x<10?['q','Pas mal de sucre']:['b','Beaucoup de sucre'];
+const doses=p=>[p.po,100,p.pa].filter((x,i,a)=>x&&a.indexOf(x)===i).sort((a,b)=>a-b).map(x=>[x/100,x===p.pa?`Tout, ${fr(Math.round(x))} ${p.u}`:`${fr(Math.round(x))} ${p.u}`]);
 function reponse(){if(occ)return`<section class="zr"><div class="zq">${occ.img?`<img src="${occ.img}" alt="Ta photo">`:''}${occ.q?`<p>${E(occ.q)}</p>`:'<p>Ta photo</p>'}</div><p class="zat" role="status"><span class="pts"><i></i><i></i><i></i></span>Je regarde</p></section>`;if(!R)return'';
   const tq=`<div class="zq">${R.img?`<img src="${R.img}" alt="Ta photo">`:''}<p>${E(R.q||'Ta photo')}</p><button class="bx" data-a="zsx" aria-label="Effacer la réponse">${ic('x')}</button></div>`;
   if(R.err)return`<section class="zr">${tq}<h2>L’IA n’a pas répondu</h2><p class="zt">${E(R.err)}</p><div class="bb"><button class="bt" data-a="zse">Réessayer</button></div></section>`;
-  if(!R.l.length)return`<section class="zr">${tq}<p class="zt">${E(R.t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\n+/g,'<br>')}</p></section>`;
+  if(!R.l.length)return`<section class="zr">${tq}<p class="zt">${E(R.t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\n+/g,'<br>')}</p>${R.sc?`<div class="bb"><button class="bt" data-a="zsc">Scanner le code-barres</button></div>`:''}</section>`;
   const x=R.l.reduce((q,a)=>q+a.g,0)*R.k,f=R.l.reduce((q,a)=>q+a.f,0)*R.k,[c,v]=verdict(x),ap=tot(auj())+x;
-  return`<section class="zr ${c}">${tq}<div class="zv"><div><h2>${v}</h2><p>${x<1?f>=1?`${g(f)} de sucre naturel, qui ne compte pas`:'Tu peux y aller':`${mor(x)}${f>=1?`. Le sucre naturel ne compte pas`:''}`}</p></div><b>${g(x)}</b></div>${x>=1?cubes(x,5):''}
-  ${R.l.length>1?`<ul>${R.l.map(a=>`<li><span>${E(a.n)}<small>${E(a.p)}</small></span><b>${g(a.g*R.k)}</b></li>`).join('')}</ul>`:`<p class="mu">${E(R.l[0].n)}, ${E(R.l[0].p)}${R.src?`. ${maj(R.src)}`:''}</p>`}
+  return`<section class="zr ${c}">${tq}${R.al?.length>1&&!R.fait?`<div class="zal" role="group" aria-label="C’est plutôt">${R.al.map(i=>`<button data-a="zsa" data-i="${i}" aria-pressed="${B[i].n===R.l[0].n}">${E(B[i].n)}</button>`).join('')}</div>`:''}<div class="zv"><div><h2>${v}</h2><p>${x<1?f>=1?`${g(f)} de sucre naturel, qui ne compte pas`:'Tu peux y aller':`${mor(x)}${f>=1?`. Le sucre naturel ne compte pas`:''}`}</p></div><b>${g(x)}</b></div>${x>=1?cubes(x,5):''}
+  ${R.l.length>1?`<ul>${R.l.map(a=>`<li><span>${E(a.n)}<small>${E(a.p)}</small></span><b>${g(a.g*R.k)}</b></li>`).join('')}</ul>`:`<p class="mu">${E(R.l[0].n)}, ${E(R.pr?`${fr(Math.round(R.k*100))} ${R.pr.u}`:R.l[0].p)}${R.src?`. ${maj(R.src)}`:''}</p>`}
   ${R.t?`<p class="zt">${E(R.t)}</p>`:''}${R.m&&x>=1?`<p class="zt"><b>À la place :</b> ${E(R.m)}</p>`:''}
-  ${R.no?`<p class="zt mu">Réponse de ma liste, l’IA n’a pas répondu : ${E(R.no.replace(/\.$/,''))}. <button class="bl_" data-a="zse">Réessayer</button></p>`:''}${R.fait?`<p class="zt"><b>C’est noté.</b> ${g(tot(auj()))} aujourd’hui.</p>`:`<div class="zp"><span>Quantité</span>${choix('zsk',R.k,[[.5,'Moitié'],[1,'Normale'],[2,'Double']],'aria-label="Quantité"')}</div>${x>=1&&ap>maxi()?`<p class="zt">Avec ça, tu serais à ${g(ap)} aujourd’hui, pour ${g(maxi())} maximum.</p>`:''}<div class="bb">${x>=1?'<button class="bt s" data-a="zsn">Je laisse</button>':''}<button class="bt" data-a="zso">${x>=1?'Je l’ai pris':'Noter'}</button></div>`}</section>`}
+  ${R.no?`<p class="zt mu">Réponse trouvée sans internet, l’IA de Google n’a pas répondu : ${E(R.no.replace(/\.$/,''))}. <button class="bl_" data-a="zse">Réessayer</button></p>`:''}${R.fait?`<p class="zt"><b>C’est noté.</b> ${g(tot(auj()))} aujourd’hui.</p>`:`<div class="zp"><span>Quantité</span>${choix('zsk',R.k,R.pr?doses(R.pr):[[.5,'Moitié'],[1,'Normale'],[2,'Double']],'aria-label="Quantité"')}</div>${x>=1&&ap>maxi()?`<p class="zt">Avec ça, tu serais à ${g(ap)} aujourd’hui, pour ${g(maxi())} maximum.</p>`:''}<div class="bb">${x>=1?'<button class="bt s" data-a="zsn">Je laisse</button>':''}<button class="bt" data-a="zso">${x>=1?'Je l’ai pris':'Noter'}</button></div>`}</section>`}
 const etat=(n,m,j)=>!(j.l||[]).length?`Rien de noté. Vise zéro, ${g(m)} c’est le maximum.`:n<1?'Zéro sucre ajouté pour l’instant.':n<=m?`Encore ${g(m-n)} possibles, mais vise zéro.`:`${g(n-m)} au-dessus. Pas grave : le prochain repas repart de zéro.`;
+const aides=cle=>{const e=IAL.etat(),pc=Math.round(IAL.avance()*100);return groupe('',[e==='ok'?ligne({ic:RV.tuileI('tel'),t:'L’IA hors ligne est prête',s:'Tes photos sont reconnues sans internet',a:'ialr',nc:1,v:'Retirer'}):e==='cours'?`<div class="li ialc">${RV.tuileI('tel')}<span class="lt"><b>Téléchargement</b><small>Tu peux continuer, garde l’appli ouverte</small><i class="iab"><i style="transform:scaleX(${IAL.avance()})"></i></i></span><em id="iap">${pc} %</em></div>`:IAL.possible()?ligne({a:'iali',ic:RV.tuileI('tel'),t:'Installer l’IA hors ligne',s:`Reconnaît tes photos sans internet. ${IAL.taille}, une seule fois`,nc:1,v:'Installer'}):'',cle?'':ligne({a:'aide',ic:RV.tuileI('cle'),t:'Ajouter l’IA de Google',s:'Plus précise quand tu as internet, clé gratuite'})])};
+IAL.suivi(()=>{const p=$('#iap',haut()?.el||document);if(!p)return;const a=IAL.avance();p.textContent=Math.round(a*100)+' %';$('.iab>i',p.parentNode).style.transform=`scaleX(${a})`});
 function corpsJ(){const t=auj(),j=jour(t),n=tot(t),m=maxi(),l=j.l||[],S7=Array.from({length:7},(_,i)=>plus(t,i-6)),no=S7.filter(d=>(jour(d).l||[]).length),ok=no.filter(d=>tot(d)<=m).length,cle=REVIA.getKey();
   return`<div class="zg"><div><section class="zh"><p class="zhs">Sucre ajouté aujourd’hui</p><div class="zhn"><b>${fr(arr(n))}<i>g</i></b>${cubes(n,m)}</div><p>${etat(n,m,j)}</p>${j.e?`<p class="zhe">${g(j.e)} évités aujourd’hui</p>`:''}</section>
-  <section class="zc">${ph?`<div class="phj"><img src="${ph}" alt="Photo à envoyer"><button class="bl_" data-a="zsr">Retirer la photo</button></div>`:''}<form class="env" data-form="zs"><label class="zb" tabindex="0" aria-label="${ph?'Changer la photo':'Prendre en photo'}">${ic('photo')}<input id="zsp" type="file" accept="image/*" hidden></label><textarea id="zst" rows="1" aria-label="Ce que tu manges" placeholder="Photo, ou dis-moi" enterkeyhint="send">${E(br)}</textarea><button aria-label="Envoyer" ${occ?'disabled':''}>${ic('haut')}</button></form>
+  <section class="zc">${ph?`<div class="phj"><img src="${ph}" alt="Photo à envoyer"><button class="bl_" data-a="zsr">Retirer la photo</button></div>`:''}<form class="env" data-form="zs"><label class="zb" tabindex="0" aria-label="${ph?'Changer la photo':'Prendre en photo'}">${ic('photo')}<input id="zsp" type="file" accept="image/*" hidden></label><button type="button" class="zb2" data-a="zsc" aria-label="Scanner un code-barres">${ic('code')}</button><textarea id="zst" rows="1" aria-label="Ce que tu manges" placeholder="Photo, ou dis-moi" enterkeyhint="send">${E(br)}</textarea><button aria-label="Envoyer" ${occ?'disabled':''}>${ic('haut')}</button></form>
   ${R||occ?'':`<div class="puces">${[['Une envie','J’ai une envie de sucre, je fais quoi\u00a0?'],['Petit-déj','Propose-moi un petit-déj sans sucre ajouté.'],['Fast-food','Je prends quoi au fast-food sans sucre ajouté\u00a0?']].map(([x,q])=>`<button data-a="zsq" data-q="${q}">${x}</button>`).join('')}</div>`}</section>
-  ${R||occ?'':valide()}${reponse()}${cle?'':groupe('',[ligne({a:'aide',ic:RV.tuileI('cle'),t:'Activer les photos',s:'Une clé Google gratuite, à coller une seule fois'})],'Sans elle, je réponds déjà à l’écrit pour les aliments courants.')}</div>
+  ${R||occ?'':valide()}${reponse()}${aides(cle)}</div>
   <div>${l.length?groupe('Aujourd’hui',l.map((x,i)=>`<div class="li"><span class="lt"><b>${E(x.t)}</b>${x.p?`<small>${E(x.p)}</small>`:''}</span><em>${g(x.g)}</em><button class="pt3" data-a="zsd" data-i="${i}" aria-label="Enlever ${E(x.t)}">${ic('x')}</button></div>`)):''}
   ${no.length?`<section class="gr"><div class="gh"><h2>7 jours</h2></div><div class="ca zs7"><p>${ok} jour${s(ok)} sous ta dose, sur ${no.length} noté${s(no.length)}</p><div>${S7.map(d=>{const y=tot(d),a=(jour(d).l||[]).length;return`<span class="${a?y<=m?'o':'h':''}"><b>${a?fr(arr(y)):''}</b><i style="height:${a?Math.max(6,Math.min(64,y/Math.max(50,m)*64)):4}px"></i><small>${dt(d,{weekday:'short'}).replace('.','')}</small></span>`}).join('')}</div></div></section>`:''}</div></div>`}
 const COMPTE=[['Sucre, miel et sirops','Blanc, roux, de coco : c’est pareil'],['Sodas, thés glacés et jus','Même un pur jus 100 % fruits'],['Gâteaux, bonbons, chocolat','Et la pâte à tartiner'],['Le sucre caché','Yaourts aux fruits, céréales, ketchup, plats préparés']],PAS=[['Fruits entiers','Deux ou trois par jour, sans te poser de question'],['Lait, yaourt et fromage nature','Leur sucre est naturel'],['Riz, pâtes, pain, pommes de terre','Garde-les : il t’en faut pour réviser et faire du sport'],['Légumes','Tous']];
@@ -166,26 +98,43 @@ const PIEGE=['Monster','Cola','Gâteau','Barre chocolatée','Jus de fruits','Bis
 const corpsR=()=>`<div class="zg"><div>${groupe('Plutôt ça',PLUTOT.map(([t,x])=>`<div class="li"><span class="lt"><b>${t}</b><small>${x}</small></span></div>`))}${groupe('Lire une étiquette',LIS.map(([t,x])=>`<div class="li"><span class="lt"><b>${t}</b><small>${x}</small></span></div>`))}</div><div>${groupe('Combien de sucre ajouté',PIEGE.map(n=>B.find(x=>x.n===n)).map(x=>`<div class="li"><span class="lt"><b>${x.n}</b><small>${x.p==='1'?'1 pièce':x.p}</small></span><em>${g(x.g)}</em></div>`),'Des ordres de grandeur. L’étiquette a toujours raison.')}</div></div>`;
 const FI=[['jour','Aujourd’hui',corpsJ],['montee','Ascension',corpsA],['dose','Ma dose',corpsD],['reperes','Repères',corpsR]],signe=()=>{const a=asc();return[auj(),a.i,a.k,a.v].join('/')};
 const sous=a=>a.fin?'Dix sommets sur dix':a.k?`${E(a.m.nom)}, camp ${a.k} sur ${a.m.n}`:`${E(a.m.nom)}, ${jrs(a.m.n)} de montée`;
-RV.sucre=k=>{k=FI.some(x=>x[0]===k)?k:'jour';const a=asc();return{t:'Zéro sucre',c:'mtr zsu',photo:'sucre',petit:1,apres:taille,entre:RV.entrePh,h:`<div class="ph_"><img class="dsg" src="mo/s/${a.m.id}.webp" alt="" decoding="async" draggable="false"><i>${E(a.m.nom)}, ${alt(a.m.a)}</i></div><div class="tph"><div><h1><span class="rl"><span class="mot_">Zéro sucre</span></span></h1><p class="ssp" id="zsub">${sous(a)}</p></div>${a.N?`<div class="gd"><b data-n="${a.N}">${a.N}</b><small>jour${a.N>1?'s':''} réussi${a.N>1?'s':''}</small></div>`:''}</div>
+RV.sucre=k=>{k=FI.some(x=>x[0]===k)?k:'jour';const a=asc();return{t:'Zéro sucre',c:'mtr zsu',photo:'sucre',petit:1,apres:e=>{taille(e);voir3(e)},entre:RV.entrePh,h:`<div class="ph_"><img class="dsg" src="mo/s/${a.m.id}.webp" alt="" decoding="async" draggable="false"><i>${E(a.m.nom)}, ${alt(a.m.a)}</i></div><div class="tph"><div><h1><span class="rl"><span class="mot_">Zéro sucre</span></span></h1><p class="ssp" id="zsub">${sous(a)}</p></div>${a.N?`<div class="gd"><b data-n="${a.N}">${a.N}</b><small>jour${a.N>1?'s':''} réussi${a.N>1?'s':''}</small></div>`:''}</div>
   <div class="fi" data-pil role="group" aria-label="Zéro sucre">${FI.map(([x,n])=>`<button data-a="zsf" data-v="${x}" aria-pressed="${x===k}">${n}</button>`).join('')}</div><div id="zsz" data-k="${k}" data-s="${signe()}">${FI.find(x=>x[0]===k)[2]()}</div>`}};
-A.zsf=b=>{const v=b.dataset.v,e=haut(),z=$('#zsz',e.el),l=$$('.fi>button',e.el);if(z.dataset.k===v)return;const sens=l.indexOf(b)>l.findIndex(x=>x.dataset.v===z.dataset.k)?1:-1;l.forEach(x=>x.setAttribute('aria-pressed',x===b));MV.pilule(b.parentNode);b.parentNode.scrollTo({left:b.offsetLeft-(b.parentNode.clientWidth-b.offsetWidth)/2,behavior:calme()?'auto':'smooth'});history.replaceState(history.state,'','#o/sucre/'+v);e.h='o/sucre/'+v;z.dataset.k=v;z.innerHTML=FI.find(x=>x[0]===v)[2]();if(!calme()){MV.cote([...z.querySelectorAll('.zg>div>*')].slice(0,8),40*sens,20,26);if(v==='montee')RV.carteA(z,120,.8)}};
+A.zsf=b=>{const v=b.dataset.v,e=haut(),z=$('#zsz',e.el),l=$$('.fi>button',e.el);if(z.dataset.k===v)return;const sens=l.indexOf(b)>l.findIndex(x=>x.dataset.v===z.dataset.k)?1:-1;l.forEach(x=>x.setAttribute('aria-pressed',x===b));MV.pilule(b.parentNode);b.parentNode.scrollTo({left:b.offsetLeft-(b.parentNode.clientWidth-b.offsetWidth)/2,behavior:calme()?'auto':'smooth'});history.replaceState(history.state,'','#o/sucre/'+v);e.h='o/sucre/'+v;z.dataset.k=v;z.innerHTML=FI.find(x=>x[0]===v)[2]();if(!calme()){MV.cote([...z.querySelectorAll('.zg>div>*')].slice(0,8),40*sens,20,26);}voir3(z)};
 /* on ne refait que le contenu : la page ne saute pas, le texte en cours reste */
 const taille=e=>{const a=$('#zst',e);if(a?.value){a.style.height='auto';a.style.height=Math.min(120,a.scrollHeight)+'px'}};
 const red=(vers)=>{perime();const z=$('#zsz',haut()?.el||document);if(!z)return;if(z.dataset.s!==signe())return rafraichit();if(z.dataset.k!=='jour')return;z.innerHTML=corpsJ();taille(z);if(vers)$('.zr',z)?.scrollIntoView({block:'nearest',behavior:RV.calme()?'auto':'smooth'})};
 const range=(d,o)=>P.set('su:'+d,d===auj()?{...o,m:maxi()}:o);
+/* ce que l'IA locale a vu : la ligne la plus vraisemblable, et de quoi corriger d'un doigt */
+const item=i=>{const o=B[i];return{n:o.n,p:o.p==='1'?'1 pièce':o.p,g:o.g,f:o.f}},COUSINS={'Cola':['Soda sans sucre'],'Soda':['Soda sans sucre'],'Boisson énergisante':['Soda sans sucre'],'Yaourt nature':['Yaourt sucré'],'Yaourt sucré':['Yaourt nature'],'Compote sucrée':['Compote sans sucre ajouté'],'Chocolat noir 70 %':['Chocolat noir 85 %'],'Flocons d’avoine nature':['Muesli croustillant'],'Lait':['Lait d’avoine'],'Café ou thé sans sucre':['Chocolat chaud']};
+async function regarde(q,img){const v=await IAL.voir(img),[i0]=v[0],l=v.filter(x=>x[0]>=0);
+  if(i0===-4||i0===-5&&v[0][1]>.45)return{l:[],t:'Je vois un emballage. Scanne son code-barres : ce sera exact, au lieu d’une estimation.',sc:1};
+  if(i0<0||!l.length)return{l:[],t:i0===-1?'Je vois quelqu’un, pas un plat. Reprends la photo juste au-dessus de l’assiette.':'Je ne vois pas de nourriture. Reprends la photo de plus près, avec de la lumière.'};
+  const c=l[0][0],al=[...(COUSINS[B[c].n]||[]).map(n=>B.findIndex(o=>o.n===n)),...l.slice(1).map(x=>x[0])].filter((x,i,a)=>x>=0&&x!==c&&a.indexOf(x)===i).slice(0,3),it_=item(c);
+  return{l:[it_],al:[c,...al],t:l[0][1]<.42?'Je ne suis pas sûr. Corrige-moi si besoin.':'',m:it_.g>=5?'Un fruit entier, un yaourt nature ou de l’eau pétillante.':'',src:'reconnu par ton appareil, sans internet'}}
+/* un produit scanné : tout est compté pour 100, la quantité se règle */
+const prod=(p,k)=>[{n:p.n,p:`${fr(Math.round(k*100))} ${p.u}`,g:p.l*k,f:Math.max(0,p.s-p.l)*k}];
+RV.sucreP=p=>{const k=p.po/100,pq=p.pq==='jus'?'Un jus compte en entier, même 100 % fruits.':p.pq==='sans'?'Je n’ai pas sa liste d’ingrédients, alors je compte tout.':'';R={q:[p.b,p.n].filter(Boolean).join(', '),k,pr:p,l:prod(p,1),t:`Pour 100 ${p.u} : ${fr(p.s)} g de sucres${p.l>0&&p.l<p.s?`, dont environ ${fr(p.l)} g ajoutés`:p.l?'':', tous naturels'}. ${p.m?.length?`Repéré dans les ingrédients : ${p.m.join(', ')}.`:p.l?'':'Aucun sucre ajouté dans les ingrédients.'} ${pq}`.trim(),m:p.l>=10?'La même chose nature, ou un fruit entier.':'',src:'lu sur l’étiquette'};br='';ph=null;/* le verdict s'affiche dans « Aujourd'hui », d'où que l'on vienne */const e=haut()?.el,z=e&&$('#zsz',e);if(!z)return void setTimeout(()=>{location.hash='o/sucre/jour'},900);if(z.dataset.k!=='jour')setTimeout(()=>{const b=$('.fi>button[data-v=jour]',haut().el);if(b){A.zsf(b);red(1)}},700);else red(1)};
 async function envoie(q,img){q=(q||'').trim().slice(0,600);if(occ||!q&&!img)return;const cle=REVIA.getKey();
-  const seul=()=>{const l=local(q);return l.length?{l,t:'',m:l.some(x=>x.g>=5)?'Un fruit entier, un yaourt nature ou de l’eau pétillante.':'',src:'d’après ma liste'}:null};
-  if(!cle||!navigator.onLine){const r=!img&&seul();if(r){R={q,k:1,...r};br='';return red(1)}if(img){ph=img;red()}if(!cle){dire(img?'Pour lire une photo, installe la clé gratuite':'Pour ça, il me faut l’IA. Installe la clé gratuite');A.aide()}else dire(img?'Pas d’internet. Je garde ta photo, renvoie-la plus tard':'Pas d’internet. Écris un aliment courant, je connais les plus fréquents');return}
-  occ={q,img};br='';ph=null;red(1);try{const r=await demandeIA(q,img);R={q,img,k:1,...r}}catch(e){const r=!img&&seul();R=r?{q,k:1,...r,no:e.message}:{q,img,k:1,l:[],t:'',err:e.message}}occ=0;red(1)}
-Object.assign(A,{zvalx(){const d=auj();range(d,{...jour(d),z:0});rafraichit()},zval(){document.activeElement?.blur?.();const d=auj(),j=jour(d),av=asc();range(d,{...j,z:1});const ap=asc();vibre([10,40,16]);der={som:ap.v>av.v,m:av.m};rafraichit();va('camp')},
+  const seul=()=>{const l=local(q);if(l.length)return{l,t:'',m:l.some(x=>x.g>=5)?'Un fruit entier, un yaourt nature ou de l’eau pétillante.':'',src:'d’après ma liste'};const x=IAL.repond(q,net);return x?{l:[],t:x}:null},ici=img&&IAL.etat()==='ok';
+  if(!cle||!navigator.onLine){const r=!img&&seul();if(r){R={q,k:1,...r};br='';return red(1)}
+    if(ici){occ={q,img};br='';ph=null;red(1);try{R={q,img,k:1,...await regarde(q,img)}}catch(e){R={q,img,k:1,l:[],t:'',err:e.message}}occ=0;return red(1)}
+    if(img){ph=img;red()}
+    if(img&&navigator.onLine&&IAL.possible())return RV.feuille('Reconnaître tes photos',`<p class="intro">Deux façons, toutes les deux gratuites.</p>${groupe('',[ligne({ic:RV.tuileI('tel'),a:'ialp',t:'L’IA dans ton appareil',s:`Marche sans internet. ${IAL.taille} à télécharger une fois`}),ligne({ic:RV.tuileI('cle'),a:'aide',t:'L’IA de Google',s:'Plus précise, avec une clé gratuite et internet'})])}`,{c:'pt'});
+    if(!cle&&navigator.onLine){dire('Pour ça, il me faut l’IA de Google. Installe la clé gratuite');A.aide()}else dire(img?'Pas d’internet. Je garde ta photo, renvoie-la plus tard':'Pas d’internet. Écris un aliment, ou demande « j’ai une envie »');return}
+  occ={q,img};br='';ph=null;red(1);try{const r=await demandeIA(q,img);R={q,img,k:1,...r}}catch(e){let r=!img&&seul();if(ici)try{r=await regarde(q,img)}catch(_){}R=r?{q,img,k:1,...r,no:e.message}:{q,img,k:1,l:[],t:'',err:e.message}}occ=0;red(1)}
+Object.assign(A,{zm3(b){const i=b.dataset.i;if($('#feuille')?.open)RV.fferme();va('relief/'+i)},zvalx(){const d=auj();range(d,{...jour(d),z:0});rafraichit()},zval(){document.activeElement?.blur?.();const d=auj(),j=jour(d),av=asc();range(d,{...j,z:1});const ap=asc();vibre([10,40,16]);der={som:ap.v>av.v,m:av.m};rafraichit();va('camp')},
 zhier(b){document.activeElement?.blur?.();const d=plus(auj(),-1),j=jour(d),o=+b.dataset.v,av=asc();range(d,o?{...j,z:1,m:maxi()}:{...j,n:1});if(!o){red();return dire('Merci d’être honnête. On repart d’ici')}const ap=asc();vibre([10,40,16]);der={som:ap.v>av.v,m:av.m};rafraichit();va('camp')},
-zmt(b){const i=+b.dataset.i,m=MT[i],a=asc(),v=i<a.v;RV.feuille(E(m.nom),`<div class="zmf${v||i===a.i?'':' f'}"><img src="mo/s/${m.id}.webp" alt=""></div><p class="intro">${v?`Gravi en ${jrs(m.n)} sous ta dose.`:i===a.i?`${camp(a)}. Encore ${jrs(m.n-a.k)}.`:`${jrs(m.n)} de montée. Avant, il y a ${E(MT[i-1].nom)}.`}</p><p class="mu">${alt(m.a)} d’altitude.</p>`,{c:'pt'})},f_zs(){const z=$('#zst',haut().el);z.blur();envoie(z.value,ph)},zse(){const {q,img}=R;R=null;envoie(q,img)},zsq(b){envoie(b.dataset.q,null)},zsx(){R=null;red()},zsr(){ph=null;red()},zsk(b){R.k=+b.dataset.v;red()},
-zso(){const d=auj(),j=jour(d),x=arr(R.l.reduce((q,a)=>q+a.g,0)*R.k),t=R.l.map(a=>a.n).join(', ').slice(0,90),p=(R.k===.5?'Moitié, ':R.k===2?'Double, ':'')+(R.l.length===1?R.l[0].p:'');range(d,{...j,l:[...(j.l||[]),{t,p:p.replace(/, $/,''),g:x}]});vibre(8);R=null;red();dire('Noté, '+g(x),'Annuler',()=>{range(d,j);red()})},
+zmt(b){const i=+b.dataset.i,m=MT[i],a=asc(),v=i<a.v;RV.feuille(E(m.nom),`<div class="zmf${v||i===a.i?'':' f'}"><img src="mo/s/${m.id}.webp" alt=""></div><p class="intro">${v?`Gravi en ${jrs(m.n)} sous ta dose.`:i===a.i?`${camp(a)}. Encore ${jrs(m.n-a.k)}.`:`${jrs(m.n)} de montée. Avant, il y a ${E(MT[i-1].nom)}.`}</p><p class="mu">${alt(m.a)} d’altitude.</p><div class="bb"><button class="bt" data-a="zm3" data-i="${i}">Voir en 3D</button></div>`,{c:'pt'})},f_zs(){const z=$('#zst',haut().el);z.blur();envoie(z.value,ph)},zse(){const {q,img}=R;R=null;envoie(q,img)},zsq(b){envoie(b.dataset.q,null)},zsx(){R=null;red()},zsr(){ph=null;red()},zsk(b){R.k=+b.dataset.v;red()},zsa(b){const x=item(+b.dataset.i);R.l=[x];R.t='';R.m=x.g>=5?'Un fruit entier, un yaourt nature ou de l’eau pétillante.':'';red()},zsc(){document.activeElement?.blur?.();va('scan')},
+ialp(){RV.fferme();A.iali()},iali(){IAL.installe().then(()=>{dire('L’IA hors ligne est prête');if(ph)envoie(br,ph);else red()}).catch(()=>{dire('Le téléchargement s’est arrêté. Il reprendra où il en était');red()});red()},ialr(){RV.demande('Retirer l’IA hors ligne ?','Tu pourras la reprendre quand tu veux.','Retirer',async()=>{await IAL.retire();dire('Retirée');red()},1)},
+zso(){const d=auj(),j=jour(d),x=arr(R.l.reduce((q,a)=>q+a.g,0)*R.k),t=R.l.map(a=>a.n).join(', ').slice(0,90),p=R.pr?`${fr(Math.round(R.k*100))} ${R.pr.u}`:(R.k===.5?'Moitié, ':R.k===2?'Double, ':'')+(R.l.length===1?R.l[0].p:'');range(d,{...j,l:[...(j.l||[]),{t,p:p.replace(/, $/,''),g:x}]});vibre(8);R=null;red();dire('Noté, '+g(x),'Annuler',()=>{range(d,j);red()})},
 zsn(){const d=auj(),j=jour(d),x=arr(R.l.reduce((q,a)=>q+a.g,0)*R.k);range(d,{...j,l:j.l||[],e:(j.e||0)+x});vibre(8);R=null;red();dire(`${g(x)} évités, bien joué`,'Annuler',()=>{range(d,j);red()})},
 zsd(b){const d=auj(),j=jour(d),l=[...j.l];l.splice(+b.dataset.i,1);range(d,{...j,l});red();dire('Enlevé','Annuler',()=>{range(d,j);red()})},zsm(b){P.set('su:cfg',{m:b.dataset.v});perime();rafraichit()}});
 document.addEventListener('change',async e=>{if(e.target.id!=='zsp')return;const f=e.target.files?.[0];e.target.value='';if(!f)return;const i=await RV.petit(f);if(!i)return;envoie(br,i)});
 document.addEventListener('input',e=>{if(e.target.id!=='zst')return;br=e.target.value;e.target.style.height='auto';e.target.style.height=Math.min(120,e.target.scrollHeight)+'px'});
 document.addEventListener('keydown',e=>{if(e.target.id==='zst'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.f_zs()}});
 let jz=auj();document.addEventListener('visibilitychange',()=>{if(document.hidden||auj()===jz)return;jz=auj();perime();if($('#zsz',haut()?.el||document)&&RV.modal.hidden)rafraichit()});
-RV.sucreT={local,B,asc,MT,auj};
+RV.sucreT={local,B,asc,MT,auj,net};
+/* la montagne du moment et la suivante se rangent sur l'appareil quand rien ne presse */
+setTimeout(async()=>{if(!navigator.serviceWorker?.controller||!navigator.onLine||navigator.connection?.saveData)return;const i=asc().i;for(const u of ['ia/code.js','ia/zxing.js','ia/zxing_reader.wasm','ia/produits.json',...MT.slice(i,i+2).flatMap(m=>['bin','webp'].map(x=>`mo/r/${m.id}.${x}`))]){try{if(!await caches.match(u))await(await fetch(u)).arrayBuffer()}catch(e){return}}},25000);
 })();
