@@ -113,7 +113,7 @@ async function regarde(q,img){const {l:v,v:em}=await IAL.voir(img),[i0]=v[0],l=v
   const or=LOC;if(i0===-4||i0===-5&&v[0][1]>.45)return{or,l:[],t:'Je vois un emballage. Scanne son code-barres : ce sera exact, au lieu d’une estimation.',sc:1};
   if(i0<0||!l.length)return{or,l:[],t:i0===-1?'Je vois quelqu’un, pas un plat. Reprends la photo juste au-dessus de l’assiette.':'Je ne vois pas de nourriture. Reprends la photo de plus près, avec de la lumière.'};
   const c=l[0][0],al=[...(COUSINS[nomI(c)]||[]).map(n=>B.findIndex(o=>o.n===n)),...l.slice(1).map(x=>x[0])].filter((x,i,a)=>x!==-1&&x!==c&&a.indexOf(x)===i).slice(0,3),it_=item(c);
-  return{or,l:[it_],al:[c,...al],vu:c,ch:c,v:em,t:l[0][1]<.42?'Je ne suis pas sûr. Corrige-moi si besoin.':'',m:it_.g>=5?'Un fruit entier, un yaourt nature ou de l’eau pétillante.':'',src:''}}
+  return{or,l:[it_],al:[c,...al],vu:c,ch:c,v:em,t:l[0][1]<.7?'Je ne suis pas sûr. Corrige-moi si besoin.':'',m:it_.g>=5?'Un fruit entier, un yaourt nature ou de l’eau pétillante.':'',src:''}}
 /* elle n'apprend que d'une vraie correction, une fois le plat noté */
 const memo=()=>R?.v&&R.ch!==R.vu?IAL.apprend(R.v,R.pe||(typeof R.ch==='number'?R.ch:{n:R.ch.slice(2),g:R.l[0].g})):null;
 /* un produit scanné : tout est compté pour 100, la quantité se règle */
