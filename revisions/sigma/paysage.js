@@ -16,10 +16,10 @@ RV.jours_=()=>{const t=auj(),d=P.days.find(x=>seances(x.d).length)?.d||t,a=[t,[d
 /* vers où regarder ce jour-là : on avance vers le premier sommet, puis de sommet en sommet */
 function cap(d){const x=exd(),a=large()?134:139,t=[auj(),x[0]].sort()[0];if(!x.length||d<=t)return a;let p=t,v=a;for(const e of x){const w=SOM[nom(e)][0];if(d<=e)return v+(w-v)*ecart(p,d)/Math.max(1,ecart(p,e));p=e;v=w}return v}
 const flocon=(_,i)=>`<i style="left:${(i*61.8)%100}%;--t:${(13+i%7*2.6).toFixed(1)}s;--q:-${(i*2.37).toFixed(1)}s;--z:${[2,3,2,5,3,2,8][i%7]}px;--x:${-30-i%5*28}px;--o:${[.8,.7,.6,.5,.8,.6,.28][i%7]}"></i>`;
-/* écran fin (tous les iPhone) : la montagne en 5200 points de large */
-const fic=q=>q==='mont'&&devicePixelRatio>1.3?'mont2':q;
+/* écran fin (tous les iPhone) : la montagne en 5200 points de large. Les images restent sur l'appareil : une image refaite change de nom */
+const fic=q=>q==='mont'&&devicePixelRatio>1.3?'mont4':q+'3';
 RV.paysage=()=>{const k=lumiere(),C=CIEL[k],n=large()?26:24,im=q=>`<div class="lc l_${q}"><img class="c_ ${q}" src="mo/${k}/${fic(q)}.webp" alt="" draggable="false"></div>`;
-  return`<div class="pay" id="pay" data-k="${k}" style="--h0:${C[0]};--h1:${C[1]}" aria-hidden="true">${im('ciel')}<div class="lc l_nua"><div class="c_ nua"><i style="background-image:url(mo/${k}/nu.webp)"></i></div></div>${im('mont')}${im('sap')}${calme()?'':`<div class="nei">${Array.from({length:n},flocon).join('')}</div>`}<div class="vo"></div></div>
+  return`<div class="pay" id="pay" data-k="${k}" style="--h0:${C[0]};--h1:${C[1]}" aria-hidden="true">${im('ciel')}<div class="lc l_nua"><div class="c_ nua"><i style="background-image:url(mo/${k}/${fic('nu')}.webp)"></i></div></div>${im('mont')}${im('sap')}${calme()?'':`<div class="nei">${Array.from({length:n},flocon).join('')}</div>`}<div class="vo"></div></div>
   <div class="soms">${exd().map(d=>`<button class="som_" data-a="pasj" data-d="${d}" data-s="${nom(d)}" tabindex="-1"><b>${maj(dt(d,{weekday:'long',day:'numeric'}))}</b><small>${EXAMS.filter(e=>e.d===d).map(e=>RV.CR[e.sid]).join(', ')}</small></button>`).join('')}</div>`};
 RV.CR={methodes:'Méthodes',fourier:'Fourier',bdd:'BDD',python:'Python',structures:'Structures',optimisation:'Optimisation',marches:'Marchés',eco:'Éco'};
 let Z=null;
@@ -54,5 +54,7 @@ let ac;RV.sonne=()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();ac.
 /* l'altitude : de Chamonix (1 035 m) au Mont Blanc (4 806 m), une séance après l'autre */
 RV.altitude=()=>{const n=P.tasks.length,k=P.tasks.filter(fait).length;return Math.round((1035+3771*k/n)/5)*5};
 /* les autres moments se rangent sur l'appareil quand rien ne presse : le paysage marche alors sans internet, à toute heure */
-setTimeout(async()=>{if(!navigator.serviceWorker?.controller||!navigator.onLine||navigator.connection?.saveData)return;const l=[...Object.keys(CIEL).flatMap(k=>['ciel','nu',fic('mont'),'sap'].map(n=>`mo/${k}/${n}.webp`)),...Object.keys(SOMMET).flatMap(i=>[`mo/s/${i}.webp`,`mo/c/${i}.webp`])];for(const u of l){try{if(!await caches.match(u)){await(await fetch(u)).arrayBuffer();await new Promise(r=>setTimeout(r,700))}}catch(e){return}}},12000);
+setTimeout(async()=>{if(!navigator.serviceWorker?.controller||!navigator.onLine||navigator.connection?.saveData)return;const l=[...Object.keys(CIEL).flatMap(k=>['ciel','nu','mont','sap'].map(n=>`mo/${k}/${fic(n)}.webp`)),...Object.keys(SOMMET).flatMap(i=>[`mo/s/${i}.webp`,`mo/c/${i}.webp`])];for(const u of l){try{if(!await caches.match(u)){await(await fetch(u)).arrayBuffer();await new Promise(r=>setTimeout(r,700))}}catch(e){return}}
+  /* tout est rangé : on jette les anciennes images */
+  try{const c=await caches.open('revs-paysage-1');for(const q of await c.keys())if(/\/sigma\/mo\/[a-z]+\/(ciel|nu|mont2?|sap)\.webp$/.test(new URL(q.url).pathname))await c.delete(q)}catch(e){}},12000);
 })();
