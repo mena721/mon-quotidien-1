@@ -198,13 +198,13 @@ function route(){let h=decodeURIComponent(location.hash.slice(1))||'jour';const 
 const nom=e=>{document.title=(e.x.t||'').replace(/<[^>]+>/g,'')+' · Révisions Σ';if(!('ontouchstart' in window))e.el.focus({preventScroll:true})};
 addEventListener('popstate',e=>{if(e.hasUAVisualTransition)sansAnim=1;route();sansAnim=0});
 const va=h=>{location.hash=h},remplace=h=>{const i=history.state?.i;history.replaceState({i},'','#'+h);route()};
-function retour(){if(cur>0&&history.state?.i>0)history.back();else{const h=haut()?.h||'';const p={m:'mat',c:'m/'+matiereDe(h),f:'m/'+matiereDe(h),fo:'m/'+matiereDe(h),se:'m/'+matiereDe(h),ex:'m/'+matiereDe(h),la:'m/'+matiereDe(h),df:h==='df'?'m/python':'df',en:'m/anglais',o:'outils',labo:'outils'}[h.split('/')[0]]||'jour';sansAnim=0;cur=0;history.replaceState({i:0},'','#'+p);const av=haut();pile=[];const e=cree(p,0);pile.push(e);if(av&&av!==e&&!parPhoto(e,av,-1))glisse(e,av,-1);barres(p);nom(e)}}
+function retour(){if(cur>0&&history.state?.i>0)recule1();else{const h=haut()?.h||'';const p={m:'mat',c:'m/'+matiereDe(h),f:'m/'+matiereDe(h),fo:'m/'+matiereDe(h),se:'m/'+matiereDe(h),ex:'m/'+matiereDe(h),la:'m/'+matiereDe(h),df:h==='df'?'m/python':'df',en:'m/anglais',o:'outils',labo:'outils'}[h.split('/')[0]]||'jour';sansAnim=0;cur=0;history.replaceState({i:0},'','#'+p);const av=haut();pile=[];const e=cree(p,0);pile.push(e);if(av&&av!==e&&!parPhoto(e,av,-1))glisse(e,av,-1);barres(p);nom(e)}}
 /* balayage depuis le bord gauche */
 {let g=null;scene.addEventListener('touchstart',e=>{if(large()||e.touches.length>1||pile.length<2||haut().x.racine)return;const t=e.touches[0];if(t.clientX>26||e.target.closest('.nav')||t.clientX>14&&e.target.closest('a,button,input,label,summary'))return;e.preventDefault();const a=haut(),b=pile.at(-2);g={x:t.clientX,t:e.timeStamp,a,b,d:0};montre(b);a.el.classList.add('mv');b.el.classList.add('mv');b.el.style.transform=`translate3d(${-scene.clientWidth*.28}px,0,0)`;a.el.style.zIndex=3},{passive:false});
 scene.addEventListener('touchmove',e=>{if(!g)return;g.d=Math.max(0,e.touches[0].clientX-g.x);g.a.el.style.transform=`translate3d(${g.d}px,0,0)`;g.b.el.style.transform=`translate3d(${(g.d-scene.clientWidth)*.28}px,0,0)`},{passive:true});
 const f=e=>{if(!g)return;const {a,b,d,t}=g,W=scene.clientWidth,ok=e.type==='touchend'&&(d>W*.38||d/(e.timeStamp-t||1)>.45);g=null;const o={duration:calme()?1:Math.max(120,240*(ok?1-d/W:d/W)),easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'};
   const q=a.el.animate([{transform:`translate3d(${d}px,0,0)`},{transform:`translate3d(${ok?W:0}px,0,0)`}],o),r=b.el.animate([{transform:`translate3d(${(d-W)*.28}px,0,0)`},{transform:`translate3d(${ok?0:-W*.28}px,0,0)`}],o);
-  q.onfinish=()=>{for(const z of [a,b]){z.el.style.transform='';z.el.classList.remove('mv');z.el.style.zIndex=''}if(ok){sansAnim=1;a.el.style.visibility='hidden';history.back()}else b.el.hidden=true;q.cancel();r.cancel()}};
+  q.onfinish=()=>{for(const z of [a,b]){z.el.style.transform='';z.el.classList.remove('mv');z.el.style.zIndex=''}if(ok){sansAnim=1;a.el.style.visibility='hidden';recule1()}else b.el.hidden=true;q.cancel();r.cancel()}};
 scene.addEventListener('touchend',f);scene.addEventListener('touchcancel',f)}
 
 /* ---------- plein écran : séance, exercices, cartes, sport ---------- */
@@ -222,7 +222,9 @@ function fermeModal(){arrete();if(mfa)return;/* elle se ferme déjà */app.inert
   const suite=()=>{const e=haut();if(e?.vieux)montre(e);RV.apresM?.()};
   if(mdy){const a=an(z,[{transform:`translate3d(0,${mdy}px,0)`},{transform:'translate3d(0,102%,0)'}],TIR,{f:'both'});mfa=[a];a.onfinish=()=>{mfa=null;f();a.cancel();suite()};return}
   const [x,y]=mor||[innerWidth/2,innerHeight/2],D=disque(x,y,1);mdi=D.e;D.e.style.background=getComputedStyle(z).getPropertyValue('--bg');const a=an(z,[{opacity:1},{opacity:0}],MV.pose(150,1.6),{f:'both'});mfa=[a,D.a];D.a.onfinish=()=>{mfa=null;D.e.remove();mdi=null;f();a.cancel();suite()}}
-function ferme(){if(cur>0)history.back();else{const h=haut()?.h||'jour';history.replaceState({i:0},'','#'+h);cur=0;route()}}
+/* un seul retour à la fois : deux appuis très rapprochés ne sautent pas deux pages */
+let enR=0;addEventListener('popstate',()=>{enR=0});function recule1(){if(performance.now()-enR<600&&enR)return;enR=performance.now();history.back()}
+function ferme(){if(cur>0)recule1();else{const h=haut()?.h||'jour';history.replaceState({i:0},'','#'+h);cur=0;route()}}
 /* du doigt, tirer le haut d'un plein écran (ou de l'assistant) vers le bas le referme */
 {let g=null;document.addEventListener('touchstart',e=>{if(large()||e.touches.length>1)return;const h=e.target.closest?.('#modal .mt,#aide .fh');if(!h||e.target.closest('button,input'))return;g={z:h.closest('#modal,#aide'),y:e.touches[0].clientY,d:0,t:e.timeStamp}},{passive:true});
 document.addEventListener('touchmove',e=>{if(!g)return;g.d=Math.max(0,e.touches[0].clientY-g.y);if(g.d>4){e.preventDefault();g.z.style.transform=`translate3d(0,${g.d}px,0)`}},{passive:false});
@@ -232,6 +234,9 @@ const tete=(t,x='',d='')=>`<header class="mt"><button class="bx" data-a="ferme" 
 const segs=(n,i,a='')=>`<div class="sgs" aria-hidden="true">${Array.from({length:n},(_,k)=>`<i class="${k<i?'v':k===i?'c':''}"></i>`).join('')}</div>`;
 
 /* ---------- clics, clavier ---------- */
+/* ce qui est en train de partir ne répond plus : une séance fermée, une page qui glisse dehors, une feuille qui descend */
+const parti=t=>{const v=t.closest?.('.vue');return!!(v&&v!==haut()?.el||t.closest?.('#modal')&&(modal.hidden||mfa)||t.closest?.('#feuille.sort'))};
+for(const n of ['click','submit'])document.addEventListener(n,e=>{if(parti(e.target)){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&A[b.dataset.a]){if(b.tagName==='A'&&!b.dataset.suit)e.preventDefault();A[b.dataset.a](b,e)}});
 document.addEventListener('submit',e=>{const f=e.target.dataset.form;if(f){e.preventDefault();A['f_'+f]?.(e.target)}});
 document.addEventListener('keydown',e=>{const champ=e.target.closest?.('input,textarea,select,.pyb');if(mn&&e.key==='Escape'){fermeMenu();e.preventDefault();return}if(mn&&/^Arrow(Up|Down)$/.test(e.key)){const l=$$('button',mn.z),i=l.indexOf(document.activeElement);l[(i+(e.key==='ArrowDown'?1:-1)+l.length)%l.length].focus();e.preventDefault();return}

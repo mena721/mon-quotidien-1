@@ -2,7 +2,9 @@
    Tout est rangé dans la progression (su:date, su:cfg), donc synchronisé et sauvegardé. */
 (function(){
 'use strict';
-const {MO,va,ouvreModal,tete,calme,st,P,$,$$,E,auj,plus,dt,maj,s,fr,ic,ligne,groupe,choix,val,dire,A,rafraichit,perime,haut,vibre,lit}=RV;
+const {MO,va,ouvreModal,tete,calme,st,P,$,$$,E,plus,dt,maj,s,fr,ic,ligne,groupe,choix,val,dire,A,rafraichit,perime,haut,vibre,lit}=RV;
+/* sa journée finit à 4 h du matin : ce qu'il mange à 1 h compte encore pour la veille */
+const auj=()=>{const d=new Date(Date.now()-4*36e5),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
 /* ---------- la dose ---------- */
 const MD={hard:['Hardcore',10],strict:['Strict',25],doux:['Souple',50]},mode=()=>MD[val('su:cfg')?.m]?val('su:cfg').m:'hard',maxi=()=>MD[mode()][1];
 const arr=x=>x<10?Math.round(x*2)/2:Math.round(x),g=x=>fr(arr(x))+'\u00a0g',jour=d=>val('su:'+d)||{},tot=d=>(jour(d).l||[]).reduce((q,x)=>q+x.g,0),mor=x=>{const n=Math.round(x/5);return n?`${n} morceau${n>1?'x':''}`:'moins d’un morceau'};
@@ -27,7 +29,7 @@ jus d orange,jus de pomme,jus de fruit,jus de fruits,jus de raisin,jus multifrui
 sirop,grenadine,diabolo|Sirop à l’eau|1 verre|16|0|
 frappuccino,cafe frappe,cafe glace|Café glacé sucré|1 grand gobelet|40|8|
 milkshake,milk shake|Milkshake|1 moyen|45|12|
-chocolat chaud,nesquik,poulain,ovomaltine|Chocolat chaud|1 bol|18|12|
+chocolat chaud,lait chocolate,lait au chocolat,nesquik,poulain,ovomaltine|Chocolat chaud|1 bol|18|12|
 cocktail,mojito|Cocktail sucré|1 verre|20|0|
 lait d avoine|Lait d’avoine|1 verre de 20 cl|7|0|20
 powerade,gatorade,isostar|Boisson de sport|50 cl|20|0|50
@@ -63,7 +65,7 @@ eclair,religieuse,millefeuille|Éclair|1|18|3|
 tiramisu|Tiramisu|1 part|20|3|
 flan|Flan|1 part|18|5|
 mousse au chocolat|Mousse au chocolat|1 pot|14|3|
-danette,creme dessert,liegeois|Crème dessert|1 pot|15|5|
+riz au lait,semoule au lait,danette,creme dessert,liegeois|Crème dessert|1 pot|15|5|
 magnum|Glace en bâtonnet|1|20|3|
 glace,glaces,sorbet,cornet|Glace|2 boules|20|4|
 ben jerry|Pot de glace|un demi-pot|45|8|
@@ -95,7 +97,7 @@ poulet,boeuf,steak,viande,poisson,saumon,thon,oeuf,oeufs,jambon,dinde,omelette|V
 salade,legume,legumes,haricots verts,brocoli,carotte,carottes,tomate,tomates,courgette,avocat,soupe|Légumes|1 portion|0|4|
 fromage,comte,emmental,camembert,mozzarella|Fromage|1 portion|0|0|
 pomme,pommes,banane,bananes,orange,oranges,clementine,clementines,mandarine,poire,fraises,raisin,kiwi,mangue,ananas,fruit,fruits,peche,melon,pasteque,myrtilles,framboises,litchi,litchis,cerises,prune,abricot|Fruit entier|1|0|14|
-datte,dattes,raisins secs,abricots secs|Fruits secs|3|0|20|
+datte,dattes,raisins secs,abricots secs|Fruits secs|3 fruits|0|20|
 amandes,noix,noisettes,cacahuetes,beurre de cacahuete,noix de cajou|Fruits à coque nature|1 poignée|0|1|
 lait|Lait|1 verre de 20 cl|0|10|20
 cafe,the,tisane,infusion|Café ou thé sans sucre|1 tasse|0|0|
@@ -103,12 +105,12 @@ eau,eau petillante,perrier|Eau|1 verre|0|0|
 biere,vin|Bière ou vin|1 verre|1|0|`.split('\n').map(l=>{const [a,n,p,x,f,c]=l.split('|');return{a:a.split(','),n,p,g:+x,f:+f,c:+c||0}});
 const net=t=>' '+String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/(\d)[.,](\d)/g,'$1_$2').replace(/[^a-z0-9_]+/g,' ').split(' ').map(w=>w.length>3&&!(w in NB)?w.replace(/[sx]$/,''):w).join(' ')+' ',NB={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,demi:.5,demie:.5};
 const AL=B.flatMap(o=>o.a.map(a=>[net(a).trim(),o])).sort((p,q)=>q[0].length-p[0].length);
-const piece=k=>`${fr(k)} pièce${k>=2?'s':''}`;function local(t){let q=net(t);if(/ (8[05]|9\d) /.test(q))q=q.replace(/ chocolat( noir)?( a)?( (8[05]|9\d))? /,' chocolat noir 85 ');const l=[];for(const [a,o] of AL){const i=q.indexOf(' '+a+' ');if(i<0||l.some(x=>x.o===o))continue;const av=q.slice(0,i).trim().split(' ').slice(-4),ap=q.slice(i+a.length+2).trim().split(' ').slice(0,4);let k=1;
+const piece=k=>`${fr(k)} pièce${k>=2?'s':''}`;function local(t){let q=net(t);if(/ (8[05]|9\d) /.test(q))q=q.replace(/ chocolat( noir)?( a)?( (8[05]|9\d))? /,' chocolat noir 85 ');const l=[];for(const [a,o] of AL){const i=q.indexOf(' '+a+' ');if(i<0||l.some(x=>x.o===o))continue;const av=q.slice(0,i).trim().split(' ').slice(-4),ap=q.slice(i+a.length+2).trim().split(' ').slice(0,4);if(/ (pas|sans|ni|jamais) (?!mal )/.test(' '+av.slice(-3).join(' ')+' ')){q=q.slice(0,i)+' # '+q.slice(i+a.length+2);continue}let k=1;
     const v=/(\d+(?:_\d+)?) ?(cl|ml|l) /.exec([...av,...ap].join(' ')+' ');if(v&&o.c)k=Math.max(.1,Math.min(10,+v[1].replace('_','.')*({cl:1,ml:.1,l:100}[v[2]])/o.c));else{const m=av.slice(-3).reverse().map(w=>NB[w]??(/^\d+(_\d)?$/.test(w)?+w.replace('_','.'):0)).find(Boolean);if(m&&m<=12)k=m}
     q=q.slice(0,i)+' # '+q.slice(i+a.length+2);const u=/^(1|2|3|8) (.*)$/.exec(o.p),pk=u&&+u[1]>1?k>=+u[1]?k/+u[1]:k>1?k/+u[1]:1:k;l.push({o,i,n:o.n,p:v&&o.c?`${v[1].replace('_',',')} ${v[2]}`:o.p==='1'?piece(k):k===1?o.p:u&&+u[1]>1?`${fr(k)} ${u[2]}`:`${fr(k)} × ${o.p}`,g:o.g*pk,f:o.f*pk})}
   return l.sort((x,y)=>x.i-y.i).slice(0,6).map(({n,p,g,f})=>({n,p,g,f}))}
 /* ---------- l'IA ---------- */
-const sport=()=>{try{return RV.SP.logs().some(l=>l.d===auj())}catch(e){return false}};
+const sport=()=>{try{return RV.SP.logs().some(l=>l.d===RV.auj())}catch(e){return false}};
 const consigne=()=>`Tu es le compteur de sucre d’un étudiant francophone qui supprime le sucre ajouté. Tu réponds en français simple, en le tutoyant, phrases courtes, sans emoji.
 Tu comptes seulement les « sucres libres » au sens de l’OMS : sucre ajouté par l’industriel, le cuisinier ou lui-même, miel, sirops, jus de fruits (même 100 % pur jus) et smoothies. Tu ne comptes pas dans « ajoute » : fruits entiers, légumes, lactose du lait et du yaourt nature, amidon du pain, du riz et des pâtes ; leur sucre naturel va dans « naturel ».
 Photo d’un plat : liste ce que tu vois vraiment et estime la quantité servie. Photo d’une étiquette : lis « dont sucres » pour 100 g et la portion, retire le lactose ou le fruit si la liste d’ingrédients le permet, mets source à « etiquette ». Édulcorants : 0 g, mais dis-le. Si tu hésites, prends l’estimation la plus probable et dis ce qui la ferait changer.
@@ -126,8 +128,8 @@ async function demandeIA(q,img){const co=[...(R&&R.q&&!R.err?[{role:'user',parts
 const carte=(m,k)=>RV.carteH(m.id,m.n,k).replace(/\d+ étapes?/,jrs(m.n));
 const valide=()=>{const t=auj(),j=jour(t),n=tot(t),h=plus(t,-1),jh=jour(h),deb=Object.keys(st()).some(k=>/^su:\d/.test(k)&&k.slice(3)<h),a=asc();
   if(!j.z&&deb&&!(jh.l||[]).length&&!jh.z&&!jh.n)return`<section class="zva"><p><b>Hier, tu es resté sous ta dose ?</b></p><div><button class="bt s" data-a="zhier" data-v="0">Non</button><button class="bt" data-a="zhier" data-v="1">Oui</button></div></section>`;
-  if(a.fin&&!j.z)return'';if(j.z)return n<=maxi()?`<section class="zva f"><span class="ro on">${ic('ok')}</span><p><b>Journée validée</b><small>${E(a.m.nom)} : ${camp(a).toLowerCase()}</small></p></section>`:'';
-  return n>maxi()?`<section class="zva f"><p><b>Tu restes à ton camp aujourd’hui</b><small>On ne redescend jamais. Demain, ça repart.</small></p></section>`:`<section class="zva"><p><b>${(j.l||[]).length?'Fini pour aujourd’hui ?':'Zéro sucre aujourd’hui ?'}</b><small>Valide ce soir et monte d’un camp</small></p><button class="bt" data-a="zval">Valider</button></section>`};
+  if(a.fin&&!j.z)return'';if(j.z&&n<=maxi())return`<section class="zva f"><span class="ro on">${ic('ok')}</span><p><b>Journée validée</b><small>${E(a.m.nom)} : ${camp(a).toLowerCase()}</small></p><button class="bl_" data-a="zvalx">Annuler</button></section>`;
+  return n>maxi()?`<section class="zva f"><p><b>Tu restes à ton camp aujourd’hui</b><small>Pas grave. Demain, ça repart.</small></p></section>`:`<section class="zva"><p><b>${(j.l||[]).length?'Fini pour aujourd’hui ?':'Zéro sucre aujourd’hui ?'}</b><small>Valide ce soir et monte d’un camp</small></p><button class="bt" data-a="zval">Valider</button></section>`};
 function corpsA(){const a=asc(),r=a.m.n-a.k;return`<div class="zg"><div><section class="zma">${carte(a.m,a.fin?99:a.k)}<h2>${camp(a)}</h2><p>${a.fin?`${TOUT} jours sous ta dose. Continue pour toi, plus pour la montagne.`:a.k?`Encore ${jrs(r)} sous ta dose et tu es au sommet.`:'Chaque jour sous ta dose te fait monter d’un camp.'}</p></section>${valide()}</div>
   <div><section class="gr"><div class="gh"><h2>Tes sommets</h2><span class="mu">${a.v} sur ${MT.length}</span></div><div class="zms">${MT.map((m,i)=>`<button class="${i<a.v?'v':i===a.i&&!a.fin?'c':'f'}" data-a="zmt" data-i="${i}" aria-label="${E(m.nom)}, ${alt(m.a)}"><img src="mo/s/${m.id}.webp" alt="" decoding="async" loading="lazy" draggable="false"><span><b>${E(m.nom)}</b><small>${alt(m.a)}</small></span><em>${i<a.v?ic('ok'):i===a.i?`${a.k} sur ${m.n}`:jrs(m.n)}</em></button>`).join('')}</div><p class="pi_">Du plus petit au plus haut. Un jour au-dessus de ta dose ne te fait rien perdre : tu restes à ton camp.</p></section></div></div>`}
 /* le plein écran après validation : le chemin monte, ou la photo du sommet */
@@ -162,20 +164,21 @@ const corpsD=()=>`<div class="zg"><div>${choix('zsm',mode(),Object.entries(MD).m
 const LIS=[['Regarde « dont sucres »','Moins de 5 g pour 100 g, c’est peu. Plus de 15 g, c’est beaucoup.'],['Lis les trois premiers ingrédients','Si le sucre y est, repose le produit.'],['Repère ses autres noms','Sirop de glucose-fructose, dextrose, maltodextrine, saccharose, sirop de riz, jus concentré.'],['Méfie-toi de « allégé »','Moins de gras veut souvent dire plus de sucre.']],PLUTOT=[['Une envie de sucré','Une pomme avec du beurre de cacahuète sans sucre, ou un yaourt nature et des fruits'],['Au petit-déj','Œufs et pain, ou flocons d’avoine, lait et banane'],['À boire','Eau pétillante et citron, thé glacé maison sans sucre'],['Au fast-food','Burger et frites, eau, sans ketchup ni sauce barbecue'],['Pendant une séance','Amandes, noix, un fruit'],['Vraiment du chocolat','Un carré de noir à 85 % : 1,5 g']];
 const PIEGE=['Monster','Cola','Gâteau','Barre chocolatée','Jus de fruits','Biscuits','Céréales sucrées','Yaourt sucré','Burger','Ketchup'];
 const corpsR=()=>`<div class="zg"><div>${groupe('Plutôt ça',PLUTOT.map(([t,x])=>`<div class="li"><span class="lt"><b>${t}</b><small>${x}</small></span></div>`))}${groupe('Lire une étiquette',LIS.map(([t,x])=>`<div class="li"><span class="lt"><b>${t}</b><small>${x}</small></span></div>`))}</div><div>${groupe('Combien de sucre ajouté',PIEGE.map(n=>B.find(x=>x.n===n)).map(x=>`<div class="li"><span class="lt"><b>${x.n}</b><small>${x.p==='1'?'1 pièce':x.p}</small></span><em>${g(x.g)}</em></div>`),'Des ordres de grandeur. L’étiquette a toujours raison.')}</div></div>`;
-const FI=[['jour','Aujourd’hui',corpsJ],['montee','Ascension',corpsA],['dose','Ma dose',corpsD],['reperes','Repères',corpsR]],signe=()=>{const a=asc();return a.i+'/'+a.k};
+const FI=[['jour','Aujourd’hui',corpsJ],['montee','Ascension',corpsA],['dose','Ma dose',corpsD],['reperes','Repères',corpsR]],signe=()=>{const a=asc();return[auj(),a.i,a.k,a.v].join('/')};
 const sous=a=>a.fin?'Dix sommets sur dix':a.k?`${E(a.m.nom)}, camp ${a.k} sur ${a.m.n}`:`${E(a.m.nom)}, ${jrs(a.m.n)} de montée`;
-RV.sucre=k=>{k=FI.some(x=>x[0]===k)?k:'jour';const a=asc();return{t:'Zéro sucre',c:'mtr zsu',photo:'sucre',petit:1,entre:RV.entrePh,h:`<div class="ph_"><img class="dsg" src="mo/s/${a.m.id}.webp" alt="" decoding="async" draggable="false"><i>${E(a.m.nom)}, ${alt(a.m.a)}</i></div><div class="tph"><div><h1><span class="rl"><span class="mot_">Zéro sucre</span></span></h1><p class="ssp" id="zsub">${sous(a)}</p></div>${a.N?`<div class="gd"><b data-n="${a.N}">${a.N}</b><small>jour${a.N>1?'s':''} réussi${a.N>1?'s':''}</small></div>`:''}</div>
+RV.sucre=k=>{k=FI.some(x=>x[0]===k)?k:'jour';const a=asc();return{t:'Zéro sucre',c:'mtr zsu',photo:'sucre',petit:1,apres:taille,entre:RV.entrePh,h:`<div class="ph_"><img class="dsg" src="mo/s/${a.m.id}.webp" alt="" decoding="async" draggable="false"><i>${E(a.m.nom)}, ${alt(a.m.a)}</i></div><div class="tph"><div><h1><span class="rl"><span class="mot_">Zéro sucre</span></span></h1><p class="ssp" id="zsub">${sous(a)}</p></div>${a.N?`<div class="gd"><b data-n="${a.N}">${a.N}</b><small>jour${a.N>1?'s':''} réussi${a.N>1?'s':''}</small></div>`:''}</div>
   <div class="fi" data-pil role="group" aria-label="Zéro sucre">${FI.map(([x,n])=>`<button data-a="zsf" data-v="${x}" aria-pressed="${x===k}">${n}</button>`).join('')}</div><div id="zsz" data-k="${k}" data-s="${signe()}">${FI.find(x=>x[0]===k)[2]()}</div>`}};
 A.zsf=b=>{const v=b.dataset.v,e=haut(),z=$('#zsz',e.el),l=$$('.fi>button',e.el);if(z.dataset.k===v)return;const sens=l.indexOf(b)>l.findIndex(x=>x.dataset.v===z.dataset.k)?1:-1;l.forEach(x=>x.setAttribute('aria-pressed',x===b));MV.pilule(b.parentNode);b.parentNode.scrollTo({left:b.offsetLeft-(b.parentNode.clientWidth-b.offsetWidth)/2,behavior:calme()?'auto':'smooth'});history.replaceState(history.state,'','#o/sucre/'+v);e.h='o/sucre/'+v;z.dataset.k=v;z.innerHTML=FI.find(x=>x[0]===v)[2]();if(!calme()){MV.cote([...z.querySelectorAll('.zg>div>*')].slice(0,8),40*sens,20,26);if(v==='montee')RV.carteA(z,120,.8)}};
 /* on ne refait que le contenu : la page ne saute pas, le texte en cours reste */
-const red=(vers)=>{perime();const z=$('#zsz',haut()?.el||document);if(!z)return;if(z.dataset.s!==signe())return rafraichit();if(z.dataset.k!=='jour')return;z.innerHTML=corpsJ();if(vers)$('.zr',z)?.scrollIntoView({block:'nearest',behavior:RV.calme()?'auto':'smooth'})};
+const taille=e=>{const a=$('#zst',e);if(a?.value){a.style.height='auto';a.style.height=Math.min(120,a.scrollHeight)+'px'}};
+const red=(vers)=>{perime();const z=$('#zsz',haut()?.el||document);if(!z)return;if(z.dataset.s!==signe())return rafraichit();if(z.dataset.k!=='jour')return;z.innerHTML=corpsJ();taille(z);if(vers)$('.zr',z)?.scrollIntoView({block:'nearest',behavior:RV.calme()?'auto':'smooth'})};
 const range=(d,o)=>P.set('su:'+d,d===auj()?{...o,m:maxi()}:o);
 async function envoie(q,img){q=(q||'').trim().slice(0,600);if(occ||!q&&!img)return;const cle=REVIA.getKey();
   const seul=()=>{const l=local(q);return l.length?{l,t:'',m:l.some(x=>x.g>=5)?'Un fruit entier, un yaourt nature ou de l’eau pétillante.':'',src:'d’après ma liste'}:null};
-  if(!cle||!navigator.onLine){const r=!img&&seul();if(r){R={q,k:1,...r};br='';return red(1)}if(!cle){dire(img?'Pour lire une photo, installe la clé gratuite':'Pour ça, il me faut l’IA. Installe la clé gratuite');A.aide()}else dire('Pas d’internet. Écris un aliment courant, je connais les plus fréquents');return}
+  if(!cle||!navigator.onLine){const r=!img&&seul();if(r){R={q,k:1,...r};br='';return red(1)}if(img){ph=img;red()}if(!cle){dire(img?'Pour lire une photo, installe la clé gratuite':'Pour ça, il me faut l’IA. Installe la clé gratuite');A.aide()}else dire(img?'Pas d’internet. Je garde ta photo, renvoie-la plus tard':'Pas d’internet. Écris un aliment courant, je connais les plus fréquents');return}
   occ={q,img};br='';ph=null;red(1);try{const r=await demandeIA(q,img);R={q,img,k:1,...r}}catch(e){const r=!img&&seul();R=r?{q,k:1,...r,no:e.message}:{q,img,k:1,l:[],t:'',err:e.message}}occ=0;red(1)}
-Object.assign(A,{zval(){const d=auj(),j=jour(d),av=asc();range(d,{...j,z:1});const ap=asc();vibre([10,40,16]);der={som:ap.v>av.v,m:av.m};rafraichit();va('camp')},
-zhier(b){const d=plus(auj(),-1),j=jour(d),o=+b.dataset.v,av=asc();range(d,o?{...j,z:1,m:maxi()}:{...j,n:1});if(!o){red();return dire('Merci d’être honnête. On repart d’ici')}const ap=asc();vibre([10,40,16]);der={som:ap.v>av.v,m:av.m};rafraichit();va('camp')},
+Object.assign(A,{zvalx(){const d=auj();range(d,{...jour(d),z:0});rafraichit()},zval(){document.activeElement?.blur?.();const d=auj(),j=jour(d),av=asc();range(d,{...j,z:1});const ap=asc();vibre([10,40,16]);der={som:ap.v>av.v,m:av.m};rafraichit();va('camp')},
+zhier(b){document.activeElement?.blur?.();const d=plus(auj(),-1),j=jour(d),o=+b.dataset.v,av=asc();range(d,o?{...j,z:1,m:maxi()}:{...j,n:1});if(!o){red();return dire('Merci d’être honnête. On repart d’ici')}const ap=asc();vibre([10,40,16]);der={som:ap.v>av.v,m:av.m};rafraichit();va('camp')},
 zmt(b){const i=+b.dataset.i,m=MT[i],a=asc(),v=i<a.v;RV.feuille(E(m.nom),`<div class="zmf${v||i===a.i?'':' f'}"><img src="mo/s/${m.id}.webp" alt=""></div><p class="intro">${v?`Gravi en ${jrs(m.n)} sous ta dose.`:i===a.i?`${camp(a)}. Encore ${jrs(m.n-a.k)}.`:`${jrs(m.n)} de montée. Avant, il y a ${E(MT[i-1].nom)}.`}</p><p class="mu">${alt(m.a)} d’altitude.</p>`,{c:'pt'})},f_zs(){const z=$('#zst',haut().el);z.blur();envoie(z.value,ph)},zse(){const {q,img}=R;R=null;envoie(q,img)},zsq(b){envoie(b.dataset.q,null)},zsx(){R=null;red()},zsr(){ph=null;red()},zsk(b){R.k=+b.dataset.v;red()},
 zso(){const d=auj(),j=jour(d),x=arr(R.l.reduce((q,a)=>q+a.g,0)*R.k),t=R.l.map(a=>a.n).join(', ').slice(0,90),p=(R.k===.5?'Moitié, ':R.k===2?'Double, ':'')+(R.l.length===1?R.l[0].p:'');range(d,{...j,l:[...(j.l||[]),{t,p:p.replace(/, $/,''),g:x}]});vibre(8);R=null;red();dire('Noté, '+g(x),'Annuler',()=>{range(d,j);red()})},
 zsn(){const d=auj(),j=jour(d),x=arr(R.l.reduce((q,a)=>q+a.g,0)*R.k);range(d,{...j,l:j.l||[],e:(j.e||0)+x});vibre(8);R=null;red();dire(`${g(x)} évités, bien joué`,'Annuler',()=>{range(d,j);red()})},
@@ -183,5 +186,6 @@ zsd(b){const d=auj(),j=jour(d),l=[...j.l];l.splice(+b.dataset.i,1);range(d,{...j
 document.addEventListener('change',async e=>{if(e.target.id!=='zsp')return;const f=e.target.files?.[0];e.target.value='';if(!f)return;const i=await RV.petit(f);if(!i)return;envoie(br,i)});
 document.addEventListener('input',e=>{if(e.target.id!=='zst')return;br=e.target.value;e.target.style.height='auto';e.target.style.height=Math.min(120,e.target.scrollHeight)+'px'});
 document.addEventListener('keydown',e=>{if(e.target.id==='zst'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.f_zs()}});
-RV.sucreT={local,B,asc,MT};
+let jz=auj();document.addEventListener('visibilitychange',()=>{if(document.hidden||auj()===jz)return;jz=auj();perime();if($('#zsz',haut()?.el||document)&&RV.modal.hidden)rafraichit()});
+RV.sucreT={local,B,asc,MT,auj};
 })();
