@@ -188,3 +188,11 @@ input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90de
 @media(min-width:900px){.zsu .ph_{height:100vh;margin-bottom:calc(46vh - 100vh)}.zsu .zms{margin:0;padding-inline:9px}}
 @media(prefers-reduced-transparency:reduce){:root{--vf:var(--cr);--vb:none}}
 .zsu .phj{background:var(--vf);-webkit-backdrop-filter:var(--vb);backdrop-filter:var(--vb);box-shadow:var(--vo);border-radius:28px;padding:8px 18px 8px 8px;width:max-content;max-width:100%}.zsu .phj img{border-radius:20px}.zsu .phj .bl_{color:var(--enc)}.zva .bl_{flex:none;color:var(--enc);padding:10px 6px}
+/* l'assistant en verre lui aussi : il ne se colle plus aux boutons pleins qui passent dessous */
+@media screen and (max-width:899px){#onglets .aid{background:light-dark(#ffffffa8,#1b2f4fa6);color:light-dark(#d9541a,var(--vif));-webkit-backdrop-filter:var(--vb);backdrop-filter:var(--vb);box-shadow:var(--vo)}#onglets .aid :is(i,rect,path,svg){color:inherit}}
+@media(prefers-reduced-transparency:reduce){#onglets .aid{background:var(--cr)}}
+/* une ombre large se coupait net au bord de la rangée d'onglets et du titre */
+.fi button{box-shadow:inset 1.2px 1.4px 1px -.4px light-dark(#fff,#ffffff80),inset -1.2px -1.4px 1px -.6px light-dark(#fff,#ffffff52),inset 0 0 0 .6px light-dark(#ffffffa6,#ffffff24)}.zsu .fi button{box-shadow:inset 1.2px 1.4px 1px -.4px light-dark(#fff,#ffffff80),inset -1.2px -1.4px 1px -.6px light-dark(#fff,#ffffff52),inset 0 0 0 .6px light-dark(#ffffffa6,#ffffff24)}
+.zsu .tph{text-shadow:none}.zsu .tph h1{filter:drop-shadow(0 1px 12px #0a18304d)}.zsu .tph .ssp,.zsu .tph .gd{text-shadow:0 1px 14px #0a183066}
+/* « Dimanche 27 décembre » perdait la fin de son dernier e : la date peut prendre l'espace libre avant les boutons */
+@media screen and (max-width:899px){.nav:has(.cpt)>.nt{margin-right:-14px}}
