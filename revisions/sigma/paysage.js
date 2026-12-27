@@ -35,7 +35,7 @@ RV.pose_=(el,jour)=>{const p=$('#pay',el);if(!p)return;
   const lire=e=>{const m=/matrix\(([^)]+)\)/.exec(getComputedStyle(e).transform);return m?m[1].split(',').slice(4).map(Number):[0,0]};
   const met=(e,x,y,doux,fin='')=>{const a=doux?lire(e):0,T=(u,v)=>`translate3d(${u}px,${v}px,0)${fin}`;x=r(x);y=r(y);e.getAnimations().forEach(k=>k.cancel());e.style.transform=T(x,y);if(a&&!calme()&&(Math.abs(a[0]-x)>.5||Math.abs(a[1]-y)>.5))an(e,k=>({transform:T(a[0]+(x-a[0])*k,a[1]+(y-a[1])*k)}),MV.LENT)};
   const place=doux=>{const x=pan(az),b=large();met(ci,-x*.99,ys-39.2*q,doux);met(nu,-x*.98,ys-29.2*q,doux);met(mo,-x,ys-15.2*q,doux);met(sa,-x*1.1-8*q,Math.min(ys-15.2*q,Hh-48*q)+(b?2.2:3.4)*q,doux);
-    let px=-1e4;for(const e of so){const S=SOM[e.dataset.s],X=(S[0]-A0)*q-x,Y=ys-(S[1]-10.8)*q,l=e.offsetWidth/2+10,bo=X>(b?W*.36:l+108)&&X<W-l,g=bo&&X-l<px+10?66:0,v=bo&&(!g||Y-g-34-e.offsetHeight>(b?100:84));if(v)px=X+l;e.style.setProperty('--g',g+'px');
+    let px=-1e4;for(const e of so){const S=SOM[e.dataset.s],X=(S[0]-A0)*q-x,Y=ys-(S[1]-10.8)*q,l=e.offsetWidth/2+10,bo=X>(b?W*.36:l+108)&&X<W-l,g=bo&&X-l<px+10?66:0,v=bo&&(!g||Y-g-34-e.offsetHeight>(b?100:document.documentElement.classList.contains('ios')?130:84));if(v)px=X+l;e.style.setProperty('--g',g+'px');
       const V=e.dataset.v==='1';e.dataset.v=v?1:0;e.style.visibility=v?'':'hidden';met(e,X,Y,doux&&V&&v);if(v&&!V&&doux&&!calme())MV.fondu(e,180,300)}};
   Z={va(d){az=cap(d);so.forEach(e=>e.classList.toggle('on',e.dataset.d===d));place(1)},mes(){mes();place()}};
   /* le navigateur ramollit une grande image qu'il réduit à la volée : on la réduit une fois, avec soin, au point d'écran près */
