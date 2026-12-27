@@ -78,7 +78,7 @@ A.versOb=()=>{const z=$('#ob',RV.haut().el),i=$('#obi');if(!i)return;z.scrollInt
 /* sous le paysage : ce qui n'est pas urgent */
 function suiteH(){const t=auj(),a=seances(t),r=a.filter(x=>!fait(x)),L=retard(),dem=EXAMS.filter(x=>ecart(t,x.d)===1),ct=Object.values(hub().exams).filter(x=>x.date>=t&&ecart(t,x.date)<=7).sort((p,q)=>p.date.localeCompare(q.date)),er=RV.erreurs().length;
   return`${anneaux()}<div class="acc"><div>${r.length&&r.length===a.length&&!EXAMS.some(x=>x.d===t)?rdvH(r[0]):''}
-   ${groupe('',[ligne({a:'elan',ic:tuile('elan'),t:'Pas motivé ?',s:'Lire, bouger ou souffler deux minutes'}),
+   ${groupe('',[ligne({a:'elan',ic:tuile('elan'),t:'Pas motivé ?',s:'Lire, bouger ou souffler deux minutes'}),ligne({h:'#o/sucre',ic:tuile('sucre'),t:'Zéro sucre',s:RV.sucreJ()}),
     L.length?ligne({a:'retard',ic:tuile('minuteur'),t:`${L.length} séance${s(L.length)} à rattraper`,s:'On les étale sur les jours qui viennent ?',v:hm(L.reduce((q,x)=>q+x.min,0))}):'',
     ...dem.map(x=>ligne({h:'#ex/'+x.sid,ic:tuile(x.sid),t:'Demain : '+E(nomM(x.sid)),s:'Ta fiche est prête',v:E(x.h)})),
     r.length&&RV.paires(r[0].sid).length>3&&!dem.length?ligne({h:'#r/'+r[0].sid,ic:tuile('exos'),t:'S’échauffer une minute',s:E(nomM(r[0].sid))+', vrai ou faux'}):'',
