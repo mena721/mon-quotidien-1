@@ -139,7 +139,7 @@ const haut=()=>pile.at(-1);
 const FIXE=/^(c|f|fo|la|df)\//,perime=()=>pile.forEach(e=>{if(!FIXE.test(e.h))e.vieux=1});   /* un cours ne change pas : on ne le redessine jamais */
 function ecran(h){const [v,...a]=h.split('/');const x=enDouceur(()=>V[v](...a));return x&&{racine:ONG.some(o=>o[0]===v),...x}}
 /* x : {t titre, h contenu, r retour [nom], g actions à droite, sur au-dessus du titre, sous sous le titre, c classe, apres(el), petit : titre seulement dans la barre} */
-function peint(e,x){const el=e.el,y=e.top||0;if(e.x?.maj&&x.maj&&e.x.c===x.c&&el.firstChild&&x.maj(el)!==false){e.x=x;e.vieux=0;return}e.x=x;el.className='vue '+(x.c||'');el.style.cssText=x.st||'';
+function peint(e,x){const el=e.el,y=e.top||0;if(e.x?.maj&&x.maj&&e.x.c===x.c&&el.firstChild&&x.maj(el)!==false){const nt=$('.nav .nt',el);if(nt&&x.nt&&x.nt!==e.x.nt)nt.innerHTML=x.nt;e.x=x;e.vieux=0;return}e.x=x;el.className='vue '+(x.c||'');el.style.cssText=x.st||'';
   el.innerHTML=`<header class="nav">${x.racine?'<span class="nr"></span>':`<button class="nr" data-a="retour" aria-label="Retour">${ic('g')}</button>`}<span class="nt" aria-hidden="true">${x.nt||x.t}</span><div class="na">${x.g||''}</div></header><div class="cont">${x.photo?'':x.petit?`<h1 class="vh">${x.t}</h1>`:`<div class="gt">${x.sur?`<p class="su">${x.sur}</p>`:''}<h1>${x.t}</h1>${x.sous?`<p class="so">${x.sous}</p>`:''}</div>`}${x.h}</div>`;
   e.vieux=0;if(e.neuf==null&&!calme()&&!sansAnim){e.neuf=0;pose1(el,large()?250:430)}else{ajuste(el);reveille(el)}x.apres?.(el);if(y)el.scrollTop=y;titre(el);if(!el.hidden)pilules(el)}
 /* chaque rangée de filtres a sa pilule noire */
