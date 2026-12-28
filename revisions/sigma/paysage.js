@@ -17,7 +17,9 @@ RV.jours_=()=>{const t=auj(),d=P.days.find(x=>seances(x.d).length)?.d||t,a=[t,[d
 function cap(d){const x=exd(),a=large()?134:139,t=[auj(),x[0]].sort()[0];if(!x.length||d<=t)return a;let p=t,v=a;for(const e of x){const w=SOM[nom(e)][0];if(d<=e)return v+(w-v)*ecart(p,d)/Math.max(1,ecart(p,e));p=e;v=w}return v}
 const flocon=(_,i)=>`<i style="left:${(i*61.8)%100}%;--t:${(13+i%7*2.6).toFixed(1)}s;--q:-${(i*2.37).toFixed(1)}s;--z:${[2,3,2,5,3,2,8][i%7]}px;--x:${-30-i%5*28}px;--o:${[.8,.7,.6,.5,.8,.6,.28][i%7]}"></i>`;
 /* écran fin (tous les iPhone) : la montagne en 5200 points de large. Les images restent sur l'appareil : une image refaite change de nom */
-const fic=q=>q==='mont'&&devicePixelRatio>1.3?'mont4':q+'3';
+const fic=q=>q==='sap'?'sap4':q==='mont'&&devicePixelRatio>1.3?'mont4':q+'3';
+/* l'image des sapins s'arrête au-dessus du plus grand : 58 % des 48 degrés, le reste était vide */
+const SH=1949/3360*48;
 RV.paysage=()=>{const k=lumiere(),C=CIEL[k],n=large()?26:24,im=q=>`<div class="lc l_${q}"><img class="c_ ${q}" src="mo/${k}/${fic(q)}.webp" alt="" draggable="false"></div>`;
   return`<div class="pay" id="pay" data-k="${k}" style="--h0:${C[0]};--h1:${C[1]}" aria-hidden="true">${im('ciel')}<div class="lc l_nua"><div class="c_ nua"><i style="background-image:url(mo/${k}/${fic('nu')}.webp)"></i></div></div>${im('mont')}${im('sap')}${calme()?'':`<div class="nei">${Array.from({length:n},flocon).join('')}</div>`}<div class="vo"></div></div>
   <div class="soms">${exd().map(d=>`<button class="som_" data-a="pasj" data-d="${d}" data-s="${nom(d)}" tabindex="-1"><b>${maj(dt(d,{weekday:'long',day:'numeric'}))}</b><small>${EXAMS.filter(e=>e.d===d).map(e=>RV.CR[e.sid]).join(', ')}</small></button>`).join('')}</div>`};
@@ -29,17 +31,17 @@ RV.pose_=(el,jour)=>{const p=$('#pay',el);if(!p)return;
   let [ci,nu,mo,sa]=['.ciel','.nua','.mont','.sap'].map(q=>$(q,p));const so=$$('.som_',el),L=[['.l_ciel',0,0,8],['.l_nua',4,0,14],['.l_mont',7,3,34],['.l_sap',24,9,110]].map(([q,...m])=>[$(q,p),...m]);L.push([$('.soms',el),7,3,34]);
   let W,Hh,q,ys,mx,az=cap(jour);const D=()=>devicePixelRatio||1,r=v=>Math.round(v*D())/D();
   const mes=()=>{W=p.clientWidth;Hh=p.clientHeight;const l=large();q=l?Math.max(W/78,Hh/34):Math.max(Hh/35,W/30);ys=l?Hh*.40:Hh*.50;mx=(A1-A0)*q-W;
-    const pose=(e,w,h)=>{e.style.width=r(w)+'px';e.style.height=r(h)+'px'};pose(ci,(A1-A0)*q,50*q);pose(nu,(A1-A0)*q,36*q);pose(mo,(A1-A0)*q,48*q);pose(sa,120*q,48*q)};
+    const pose=(e,w,h)=>{e.style.width=r(w)+'px';e.style.height=r(h)+'px'};pose(ci,(A1-A0)*q,50*q);pose(nu,(A1-A0)*q,36*q);pose(mo,(A1-A0)*q,48*q);pose(sa,120*q,SH*q)};
   const pan=a=>Math.max(0,Math.min(mx,(a-A0)*q-W*(large()?.60:.40)));
   /* place tout pour le regard az ; doux : en glissant depuis la place actuelle, même en plein mouvement */
   const lire=e=>{const m=/matrix\(([^)]+)\)/.exec(getComputedStyle(e).transform);return m?m[1].split(',').slice(4).map(Number):[0,0]};
   const met=(e,x,y,doux,fin='')=>{const a=doux?lire(e):0,T=(u,v)=>`translate3d(${u}px,${v}px,0)${fin}`;x=r(x);y=r(y);e.getAnimations().forEach(k=>k.cancel());e.style.transform=T(x,y);if(a&&!calme()&&(Math.abs(a[0]-x)>.5||Math.abs(a[1]-y)>.5))an(e,k=>({transform:T(a[0]+(x-a[0])*k,a[1]+(y-a[1])*k)}),MV.LENT)};
-  const place=doux=>{const x=pan(az),b=large();met(ci,-x*.99,ys-39.2*q,doux);met(nu,-x*.98,ys-29.2*q,doux);met(mo,-x,ys-15.2*q,doux);met(sa,-x*1.1-8*q,Math.min(ys-15.2*q,Hh-48*q)+(b?2.2:3.4)*q,doux);
+  const place=doux=>{const x=pan(az),b=large();met(ci,-x*.99,ys-39.2*q,doux);met(nu,-x*.98,ys-29.2*q,doux);met(mo,-x,ys-15.2*q,doux);met(sa,-x*1.1-8*q,Math.min(ys-15.2*q,Hh-48*q)+((b?2.2:3.4)+48-SH)*q,doux);
     let px=-1e4;for(const e of so){const S=SOM[e.dataset.s],X=(S[0]-A0)*q-x,Y=ys-(S[1]-10.8)*q,l=e.offsetWidth/2+10,bo=X>(b?W*.36:l+108)&&X<W-l,g=bo&&X-l<px+10?66:0,v=bo&&(!g||Y-g-34-e.offsetHeight>(b?100:document.documentElement.classList.contains('ios')?130:84));if(v)px=X+l;e.style.setProperty('--g',g+'px');
       const V=e.dataset.v==='1';e.dataset.v=v?1:0;e.style.visibility=v?'':'hidden';met(e,X,Y,doux&&V&&v);if(v&&!V&&doux&&!calme())MV.fondu(e,180,300)}};
   Z={va(d){az=cap(d);so.forEach(e=>e.classList.toggle('on',e.dataset.d===d));place(1)},mes(){mes();place()}};
   /* le navigateur ramollit une grande image qu'il réduit à la volée : on la réduit une fois, avec soin, au point d'écran près */
-  const im={m:mo,s:sa};let pret=0,fini_=0;const finit=()=>{if(!pret)return;clearTimeout(fini_);fini_=setTimeout(async()=>{for(const k of ['m','s']){if(!p.isConnected)return;const i=im[k],v=k==='m'?mo:sa,w=Math.round(parseFloat(v.style.width)*D()),h=Math.round(parseFloat(v.style.height)*D());if(!i.naturalWidth||w>i.naturalWidth*1.02||w<50||v.width===w&&v!==i)continue;
+  const im={m:mo,s:sa};let pret=0,fini_=0;const finit=()=>{if(!pret)return;clearTimeout(fini_);fini_=setTimeout(async()=>{for(const k of ['m','s']){if(!p.isConnected)return;const i=im[k],v=k==='m'?mo:sa,w=Math.round(parseFloat(v.style.width)*D()),h=Math.round(parseFloat(v.style.height)*D());if(!i.naturalWidth||w>i.naturalWidth*1.02||w<50||w*h>16e6||v.width===w&&v!==i)continue;
     try{const b=await createImageBitmap(i,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'}),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(b,0,0);b.close();if(!p.isConnected)return;await Promise.all(v.getAnimations().map(a=>a.finished.catch(()=>{})));c.className=v.className;c.style.cssText=v.style.cssText;v.replaceWith(c);if(k==='m')mo=c;else sa=c}catch(e){}}},2400)};
   Z.mes();so.forEach(e=>e.classList.toggle('on',e.dataset.d===jour));Promise.all([mo,ci].map(i=>i.decode().catch(()=>{}))).then(()=>{p.classList.add('la');return sa.decode().catch(()=>{})}).then(()=>{p.classList.add('ls');pret=1;finit()});
   let w0=p.clientWidth,h0=p.clientHeight;new ResizeObserver(()=>{if(!p.isConnected||!p.clientWidth||p.clientWidth===w0&&p.clientHeight===h0)return;w0=p.clientWidth;h0=p.clientHeight;Z.mes();finit()}).observe(p);
@@ -56,5 +58,5 @@ RV.altitude=()=>{const n=P.tasks.length,k=P.tasks.filter(fait).length;return Mat
 /* les autres moments se rangent sur l'appareil quand rien ne presse : le paysage marche alors sans internet, à toute heure */
 setTimeout(async()=>{if(!navigator.serviceWorker?.controller||!navigator.onLine||navigator.connection?.saveData)return;const l=[...Object.keys(CIEL).flatMap(k=>['ciel','nu','mont','sap'].map(n=>`mo/${k}/${fic(n)}.webp`)),...Object.keys(SOMMET).flatMap(i=>[`mo/s/${i}7.webp`,`mo/c/${i}.webp`]),'mo/plan/maplibre-5.24.2.js'];for(const u of l){try{if(!await caches.match(u)){await(await fetch(u)).arrayBuffer();await new Promise(r=>setTimeout(r,700))}}catch(e){return}}
   /* tout est rangé : on jette les anciennes images */
-  try{const c=await caches.open('revs-paysage-1');for(const q of await c.keys())if(/\/sigma\/mo\/([a-z]+\/(ciel|nu|mont2?|sap)|s\/[a-z]+)\.webp$/.test(new URL(q.url).pathname))await c.delete(q)}catch(e){}},12000);
+  try{const c=await caches.open('revs-paysage-1');for(const q of await c.keys())if(/\/sigma\/mo\/([a-z]+\/(ciel|nu|mont2?|sap3?)|s\/[a-z]+)\.webp$/.test(new URL(q.url).pathname))await c.delete(q)}catch(e){}},12000);
 })();
