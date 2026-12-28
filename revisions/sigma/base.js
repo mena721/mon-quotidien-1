@@ -84,7 +84,8 @@ gris:{n:'',a:'#8e8e93',b:'#5b5b60',i:'#fff',t:'#5b5b60',u:'#aeaeb2'}};
 Object.assign(M,{repos:{n:'Repos',t:'#21376e',u:'#a9c0ff',g:''},fini:{n:'Fini',t:'#0f7a3f',u:'#5fe39a',g:''},jourj:{n:'Jour J',t:'#8a5b00',u:'#ffd23f',g:''},
 mois:{n:'Mon mois',t:'#17658c',u:'#86ccf0'},
 musique:{n:'Musique',t:'#6335d9',u:'#b59bff'},
-sucre:{n:'Zéro sucre',t:'#a3420b',u:'#ffb27f'}});
+sucre:{n:'Zéro sucre',t:'#a3420b',u:'#ffb27f'},
+metro:{n:'Métro',t:'#1d5c9e',u:'#92c4f7'}});
 M.elan={n:'Pas motivé ?',t:'#944700',u:'#ffb36b'};for(const k in M){const x=MATS[k];if(x){M[k].t=x[0];M[k].u=x[1]}}
 const nomM=id=>M[id]?.n||id,teinte=id=>{const m=M[id]||M.gris;return`--tl:${m.t};--td:${m.u}`};
 const svg_=(k,c)=>`<svg class="${c}" viewBox="0 0 256 256" aria-hidden="true">${ICO[k]||''}</svg>`;

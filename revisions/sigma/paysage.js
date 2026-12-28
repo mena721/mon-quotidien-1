@@ -54,7 +54,7 @@ let ac;RV.sonne=()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();ac.
 /* l'altitude : de Chamonix (1 035 m) au Mont Blanc (4 806 m), une séance après l'autre */
 RV.altitude=()=>{const n=P.tasks.length,k=P.tasks.filter(fait).length;return Math.round((1035+3771*k/n)/5)*5};
 /* les autres moments se rangent sur l'appareil quand rien ne presse : le paysage marche alors sans internet, à toute heure */
-setTimeout(async()=>{if(!navigator.serviceWorker?.controller||!navigator.onLine||navigator.connection?.saveData)return;const l=[...Object.keys(CIEL).flatMap(k=>['ciel','nu','mont','sap'].map(n=>`mo/${k}/${fic(n)}.webp`)),...Object.keys(SOMMET).flatMap(i=>[`mo/s/${i}7.webp`,`mo/c/${i}.webp`])];for(const u of l){try{if(!await caches.match(u)){await(await fetch(u)).arrayBuffer();await new Promise(r=>setTimeout(r,700))}}catch(e){return}}
+setTimeout(async()=>{if(!navigator.serviceWorker?.controller||!navigator.onLine||navigator.connection?.saveData)return;const l=[...Object.keys(CIEL).flatMap(k=>['ciel','nu','mont','sap'].map(n=>`mo/${k}/${fic(n)}.webp`)),...Object.keys(SOMMET).flatMap(i=>[`mo/s/${i}7.webp`,`mo/c/${i}.webp`]),'mo/plan/maplibre-5.24.2.js'];for(const u of l){try{if(!await caches.match(u)){await(await fetch(u)).arrayBuffer();await new Promise(r=>setTimeout(r,700))}}catch(e){return}}
   /* tout est rangé : on jette les anciennes images */
   try{const c=await caches.open('revs-paysage-1');for(const q of await c.keys())if(/\/sigma\/mo\/([a-z]+\/(ciel|nu|mont2?|sap)|s\/[a-z]+)\.webp$/.test(new URL(q.url).pathname))await c.delete(q)}catch(e){}},12000);
 })();
