@@ -4,7 +4,7 @@
 'use strict';
 const {MO,A,FIN,$,$$,E,fr,ic,vibre,dire,modal,ouvreModal,tete,choix,ferme,lit,ecrit}=RV,VUS='rev-s-prod';
 let flux=null,w=null,h=0,occ=0,n=0,piste=null,moi=0;
-const arrete=()=>{moi++;clearTimeout(h);flux?.getTracks().forEach(t=>t.stop());flux=null;piste=null;occ=0;clearTimeout(arrete.w);arrete.w=setTimeout(()=>{if(!flux){w?.terminate();w=null}},20000)};FIN.push(arrete);document.addEventListener('visibilitychange',()=>{if(!modal.hidden&&$('#vid')){if(document.hidden)arrete();else demarre()}});
+const arrete=()=>{moi++;clearTimeout(h);flux?.getTracks().forEach(t=>t.stop());flux=null;piste=null;occ=0;clearTimeout(arrete.w);arrete.w=setTimeout(()=>{if(!flux){w?.terminate();w=null}},20000)};FIN.push(arrete);document.addEventListener('visibilitychange',()=>{if(!modal.hidden&&$('#vid')){if(document.hidden)arrete();else if(!$('.scn.sa'))demarre()}});
 const ouvrier=()=>{clearTimeout(arrete.w);return w||=new Worker('ia/code.js')};
 /* lit une image : le numéro, ou rien */
 const lire=i=>new Promise(ok=>{const q=ouvrier(),k=++n,f=({data:m})=>{if(m.n!==k)return;q.removeEventListener('message',f);clearTimeout(z);ok(m.c)},z=setTimeout(()=>{q.removeEventListener('message',f);ok('')},9000);q.addEventListener('message',f);q.postMessage({n:k,i},[i.data.buffer])});

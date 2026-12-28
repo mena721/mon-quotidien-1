@@ -15,10 +15,10 @@ function explain(status,msg){
   return 'Erreur de Gemini ('+status+').';
 }
 async function req(path,key,body){
-  let res;
-  try{res=await fetch(API+path,{method:body?'POST':'GET',headers:{'x-goog-api-key':key,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})}
-  catch(e){const er=new Error(navigator.onLine?'Impossible de joindre Gemini (connexion bloquée ou instable).':'Pas de connexion : l\'assistant a besoin d\'internet.');er.raw=String(e&&e.message||e);throw er}
-  const j=await res.json().catch(()=>({}));
+  let res;const ac=new AbortController(),z=setTimeout(()=>ac.abort(),50000);
+  try{res=await fetch(API+path,{method:body?'POST':'GET',headers:{'x-goog-api-key':key,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:ac.signal})}
+  catch(e){clearTimeout(z);const er=new Error(ac.signal.aborted?'Gemini met trop de temps à répondre.':navigator.onLine?'Impossible de joindre Gemini (connexion bloquée ou instable).':'Pas de connexion : l\'assistant a besoin d\'internet.');er.raw=String(e&&e.message||e);throw er}
+  const j=await res.json().catch(()=>({}));clearTimeout(z);if(ac.signal.aborted)throw new Error('Gemini met trop de temps à répondre.');
   if(!res.ok){const raw=j?.error?.message||'';const er=new Error(explain(res.status,raw));er.status=res.status;er.raw=raw;throw er}
   return j;
 }
@@ -54,9 +54,9 @@ async function stream(model,key,body,onText){
   try{res=await fetch(API+'models/'+model+':streamGenerateContent?alt=sse',{method:'POST',signal:ac.signal,headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(body)})}
   catch(e){clearTimeout(t);const er=new Error(ac.signal.aborted?'Gemini met trop de temps à répondre.':navigator.onLine?'Impossible de joindre Gemini (connexion bloquée ou instable).':'Pas de connexion : l\'assistant a besoin d\'internet.');er.timeout=ac.signal.aborted;er.raw=String(e&&e.message||e);throw er}
   if(!res.ok){clearTimeout(t);const j=await res.json().catch(()=>({}));const raw=(Array.isArray(j)?j[0]:j)?.error?.message||'';const er=new Error(explain(res.status,raw));er.status=res.status;er.raw=raw;throw er}
-  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',out='';
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',out='',mu=0;
   try{
-    for(let end=false;!end;){const {done,value}=await rd.read();if(done){end=true;buf+='\n'}
+    for(let end=false;!end;){const {done,value}=await Promise.race([rd.read(),new Promise((_,n)=>{clearTimeout(mu);mu=setTimeout(()=>{ac.abort();n(new Error('coupé'))},first?20000:16000)})]);if(done){end=true;buf+='\n'}
       else buf+=dec.decode(value,{stream:true});let i;
       while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
         if(!line.startsWith('data:'))continue;
@@ -66,8 +66,8 @@ async function stream(model,key,body,onText){
         if(txt){if(!first){first=true;clearTimeout(t)}out+=txt;onText(out)}
         if(j.candidates?.[0]?.finishReason==='MAX_TOKENS'){out+=' …';onText(out)}
       }}
-  }catch(e){clearTimeout(t);if(first){e.partial=out}if(ac.signal.aborted&&!first){const er=new Error('Gemini met trop de temps à répondre.');er.timeout=true;throw er}throw e}
-  clearTimeout(t);
+  }catch(e){clearTimeout(t);clearTimeout(mu);if(first){e.partial=out}if(ac.signal.aborted&&!first){const er=new Error('Gemini met trop de temps à répondre.');er.timeout=true;throw er}throw e}
+  clearTimeout(t);clearTimeout(mu);
   return {candidates:[{content:{parts:[{text:out}]}}]};
 }
 async function generate(body,key,onText){

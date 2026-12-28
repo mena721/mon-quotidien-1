@@ -13,15 +13,18 @@ const RAD=Math.PI/180,ecartM=(a,b,c,d)=>{const x=(d-b)*Math.cos((a+c)/2*RAD),y=c
 const dist=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toLocaleString('fr-FR',{maximumFractionDigits:m<1e4?1:0})+' km',minutes=m=>Math.max(1,Math.round(m/78));
 
 /* ---------- où on est ---------- */
-let pos=null,etat='',veille=null,sel=null,choisi=0,chemin=null,boussole=null,suivi=1,pres=[],vieux=0,voulu=0,marche=null;const OU='rev-s-ou';   /* dernière position : gardée ici, jamais envoyée ni sauvegardée ailleurs */
+let pos=null,etat='',veille=null,sel=null,choisi=0,chemin=null,boussole=null,suivi=1,pres=[],vieux=0,voulu=0,marche=null,cv=null;const OU='rev-s-ou';   /* dernière position : gardée ici, jamais envoyée ni sauvegardée ailleurs */
 const calcule=()=>{pres=S.map((s,i)=>({i,m:ecartM(pos.la,pos.lo,s[1],s[2]),z:cap(pos.la,pos.lo,s[1],s[2])})).sort((a,b)=>a.m-b.m).slice(0,7);if(!choisi)sel=pres[0].i};
-function trouve(p){const c=p.coords,d=pos?ecartM(pos.la,pos.lo,c.latitude,c.longitude):1e9;const neuf=etat!=='ok',av0=vieux;pos={la:c.latitude,lo:c.longitude,ac:c.accuracy,t:Date.now()};etat='ok';vieux=voulu=0;if(neuf||av0||d>25)ecrit(OU,pos);marche=c.heading!=null&&!isNaN(c.heading)&&c.speed>.6?c.heading:null;if(neuf||av0||d>6){const av=sel;calcule();if(chemin&&(sel!==chemin.i||ecartM(pos.la,pos.lo,chemin.la,chemin.lo)>120))oteChemin();panneau();filtres();if(neuf||sel!==av||av0&&d>60)cadre();else if(suivi)centre()}moi();aiguilles()}
+function trouve(p){const c=p.coords,d=pos?ecartM(pos.la,pos.lo,c.latitude,c.longitude):1e9;const neuf=etat!=='ok',av0=vieux;pos={la:c.latitude,lo:c.longitude,ac:c.accuracy,t:Date.now()};etat='ok';vieux=voulu=0;if(neuf||av0||d>25)ecrit(OU,pos);marche=c.heading!=null&&!isNaN(c.heading)&&c.speed>.6?c.heading:null;if(neuf||av0||d>6){const av=sel;calcule();if(chemin&&(sel!==chemin.i||ecartM(pos.la,pos.lo,chemin.la,chemin.lo)>120))oteChemin();panneau(1);filtres();if(neuf||suivi&&(sel!==av||av0&&d>60))cadre();else if(suivi)centre()}moi();aiguilles()}
 function rate(e){if(pos){if(vieux){arrete();if(voulu)dire(e.code===1?'Position refusée, je garde la dernière':'Position introuvable, je garde la dernière');voulu=0;panneau()}return}etat=e.code===1?'refus':'echec';arrete();panneau()}
 function cherche(){if(!navigator.geolocation){etat='echec';return panneau()}if(!pos){etat='att';panneau()}else if(vieux&&voulu)panneau();if(veille==null)veille=navigator.geolocation.watchPosition(trouve,rate,{enableHighAccuracy:true,maximumAge:15000,timeout:20000})}
 /* l'iPhone repose la question à chaque nouvelle demande : on n'en fait qu'une, et on repart de la dernière position */
 const souviens=()=>{const o=pos?null:lit(OU,null);if(o?.la){pos=o;etat='ok';vieux=1;calcule()}};
-const reprend=async()=>{if(veille!=null)return;if(pos&&!vieux&&Date.now()-pos.t>12e4){vieux=1;panneau();moi()}
-  try{if((await navigator.permissions.query({name:'geolocation'})).state==='granted'&&vue()&&(pos||lit('rev-s-metro',0)))cherche()}catch(e){}};
+let rv=0;const age=()=>pos&&!vieux&&Date.now()-pos.t>12e4;
+/* au réveil de l'iPhone, la recherche peut rester muette : on lui laisse trois secondes, puis on le dit */
+const reprend=async()=>{clearTimeout(rv);if(veille!=null){if(age())rv=setTimeout(async()=>{if(!age()||!vue()||document.hidden)return;vieux=1;marche=null;panneau();moi();if(await permise()){arrete();cherche()}},3000);return}
+  if(age()){vieux=1;marche=null;panneau();moi()}if(await permise()&&vue()&&(pos||lit('rev-s-metro',0)))cherche()};
+const permise=async()=>{try{return(await navigator.permissions.query({name:'geolocation'})).state==='granted'}catch(e){return false}};
 const quand=t=>{const d=new Date(t),n=new Date,h=`${d.getHours()} h ${String(d.getMinutes()).padStart(2,'0')}`;return d.toDateString()===n.toDateString()?h:new Date(n-864e5).toDateString()===d.toDateString()?'hier à '+h:d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})};
 function arrete(){if(veille!=null)navigator.geolocation.clearWatch(veille);veille=null}
 /* la boussole, en direct. L'iPhone oublie la permission dès que l'appli se ferme : la question ne part donc que d'un toucher fait exprès (demande=1).
@@ -38,17 +41,19 @@ let page=null;const vue=()=>page?.isConnected?$('.mtl',page):null;
 const fle='<svg class="mfl" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-9 6 7 0 4-6 7Z"/></svg>';
 const lieu=(i)=>pos?(pres.find(p=>p.i===i)||{i,m:ecartM(pos.la,pos.lo,S[i][1],S[i][2]),z:cap(pos.la,pos.lo,S[i][1],S[i][2])}):{i,m:null};
 const plans=i=>{const [,a,o]=S[i];return/iP(hone|ad|od)|Mac/.test(navigator.platform)?`https://maps.apple.com/?daddr=${a},${o}&dirflg=w`:`https://www.google.com/maps/dir/?api=1&destination=${a},${o}&travelmode=walking`};
-const sens=z=>z==null?'':`<small class="mts_" data-z="${z.toFixed(1)}"></small><button class="mtq" data-a="mtd">De quel côté ?</button>`;
+const sens=z=>z==null?'':`<small class="mts_" data-z="${z.toFixed(1)}"></small><button class="mtcq" data-a="mtd">De quel côté ?</button>`;
 const temps=(m,z)=>m==null?'':m>8000?`<p class="mtm"><b>${dist(m)}</b></p>`:`<p class="mtm"><b>${minutes(m*1.25)}<i>min</i></b><small>à ${dist(m)}</small>${sens(z)}</p>`;
 const fiche=i=>{const p=lieu(i),c=chemin?.i===i?chemin:null;return`<section class="mtk"><div class="mth"><div><h2>${E(S[i][0])}</h2>${rls(i)}</div>${c?`<p class="mtm"><b>${minutes(c.m)}<i>min</i></b><small>${dist(c.m)} à pied</small>${sens(p.z)}</p>`:temps(p.m,p.z)}</div>
-  <div class="mta">${pos&&p.m<8000&&!c?'<button class="bt s" data-a="mtv">Voir le chemin</button>':''}<a class="bt" href="${plans(i)}" target="_blank" rel="noopener">M’y emmener</a></div></section>`};
+  <div class="mta">${pos&&p.m<8000&&!c?`<button class="bt s" data-a="mtv"${cv===i?' disabled':''}>${cv===i?'Je cherche…':'Voir le chemin'}</button>`:''}<a class="bt" href="${plans(i)}" target="_blank" rel="noopener">M’y emmener</a></div></section>`};
 const rang=p=>`<button class="mtr_" data-a="mtc" data-i="${p.i}"><span style="--z:${p.z.toFixed(0)}deg">${fle}</span><span><b>${E(S[p.i][0])}</b>${rls(p.i)}</span><span class="mtd">${p.m>8000?`<b>${dist(p.m)}</b>`:`<b>${minutes(p.m*1.25)} min</b><small>${dist(p.m)}</small>`}</span></button>`;
 const versQui=i=>`<section class="mtk mtq"><h3>Les directions</h3>${DE[i].map(k=>`<p>${rl(k)}<span>${bouts(k).filter(n=>n!==S[i][0]).map(E).join(', ')}</span></p>`).join('')}</section>`;
 const PIED='<p class="mtf">Ta position reste sur ton appareil, la dernière y est gardée. Le plan vient de l’IGN, qui voit donc la zone affichée. « Voir le chemin » lui envoie ton point de départ. Stations : Île-de-France Mobilités et IGN, tracés simplifiés, sans les travaux du jour. Moteur du plan : MapLibre.</p>';
 const DIT={'':['Où es-tu ?','Je te montre les métros autour de toi, du plus proche au plus loin.','Me localiser'],att:['Je te cherche…','Quelques secondes suffisent.',''],refus:['Je n’ai pas accès à ta position','Sur iPhone : Réglages, Confidentialité et sécurité, Service de localisation, puis Sites web Safari : choisis « Lorsque l’app est active ». Reviens ensuite ici.','Réessayer'],echec:['Position introuvable','Le signal passe mal, surtout sous terre. Rapproche-toi d’une fenêtre ou de la rue.','Réessayer']};
 function contenu(){if(etat!=='ok'){const [t,x,b]=DIT[etat];return`${sel!=null?fiche(sel):''}<section class="mtk mto"><h2>${t}</h2><p>${x}</p>${b?`<button class="bt" data-a="mtl">${b}</button>`:'<i class="mtw"></i>'}</section>${sel!=null?versQui(sel):''}${PIED}`}
   const loin=pres[0].m>8000,l=pres.filter(p=>p.i!==sel).slice(0,6);return`${loin?'<section class="mtk mto"><h2>Pas de métro près de toi</h2><p>Voici les plus proches quand même. L’appli connaît Paris, Lyon, Marseille, Toulouse, Lille et Rennes.</p></section>':''}${vieux?`<section class="mtk mtv_"><p><b>${voulu?'Je te cherche…':'Tu as bougé ?'}</b><small>Position ${/^\d+ h/.test(quand(pos.t))?'de ':/^hier/.test(quand(pos.t))?'d’':'du '}${quand(pos.t)}</small></p>${voulu?'':'<button class="bt s" data-a="mtl">Mettre à jour</button>'}</section>`:pos.ac>250?`<section class="mtk mto"><p>Ta position est approximative, à ${dist(pos.ac)} près.</p></section>`:''}${fiche(sel)}<section class="mtk mtx">${l.map(rang).join('')}</section>${versQui(sel)}${PIED}`}
-function panneau(){const z=vue();if(!z)return;z.innerHTML=contenu();aiguilles();RV.reveille?.(z)}
+/* pendant qu'un doigt touche le panneau, il ne se redessine pas : sinon le toucher se perd quand on marche */
+let doigt=0,attend=0;const leve=()=>setTimeout(()=>{doigt=0;if(attend){attend=0;panneau()}},340);document.addEventListener('pointerdown',e=>{if(e.target.closest?.('.mtl'))doigt=1},{passive:true,capture:true});for(const n of ['pointerup','pointercancel'])document.addEventListener(n,()=>{if(doigt)leve()},{passive:true,capture:true});
+function panneau(doux){const z=vue();if(!z)return;if(doux&&doigt){attend=1;return}attend=0;z.innerHTML=contenu();aiguilles();RV.reveille?.(z)}
 const cote=d=>{const a=Math.abs(d);return a<28?'devant toi':a>140?'derrière toi':d>0?'à ta droite':'à ta gauche'};
 const aiguilles=()=>{const z=vue();if(!z)return;const s=boussole??marche;z.classList.toggle('dem',s==null&&doit());z.style.setProperty('--cap',(s??carte?.getBearing()??0).toFixed(1)+'deg');const c=$('.mtk .mts_',z);if(c){const x=s==null?'':cote(tour(s,+c.dataset.z));if(c.textContent!==x)c.textContent=x}};
 
@@ -87,7 +92,8 @@ function epingle(id){const l=id.slice(1).split('-').map(Number),d=3,R=11,g=4,p=5
   /* la pointe touche la station : on rogne la marge du bas */
   const H_=(h+q+m)*d;return[x.getImageData(0,0,c.width,H_),{pixelRatio:d}]}
 const script=()=>window.maplibregl?Promise.resolve():charge||=new Promise((o,n)=>{const s=document.createElement('script');s.src=MOTEUR;s.onload=o;s.onerror=()=>{charge=null;s.remove();n(Error('moteur'))};document.head.append(s)});
-async function plan(hote){if(!boite){boite=document.createElement('div');boite.className='mtc_'}hote.prepend(boite);
+addEventListener('online',()=>{const z=page?.isConnected&&$('.mtp',page);if(z&&!carte)plan(z).then(()=>{if(carte){carte._n??=nuit();moi();filtres()}})});
+async function plan(hote){hote.classList.remove('ko');$('.mts',hote).textContent='';if(!boite){boite=document.createElement('div');boite.className='mtc_'}hote.prepend(boite);
   if(carte){carte.resize();carte.jumpTo({padding:marge()});hote.classList.add('la');return}
   try{await Promise.all([script(),document.fonts.load('600 14px Instrument'),document.fonts.load('500 14px Instrument'),document.fonts.load('400 14px Instrument')]);if(carte||!boite.isConnected)return;
     try{maplibregl.addProtocol('ign',morceau)}catch(e){}
@@ -112,13 +118,13 @@ const filtres=()=>{if(!carte?.getLayer('stas'))return;const f=fs();for(const k i
 function prends(i){sel=i;choisi=1;suivi=suivi===2?0:suivi;if(chemin?.i!==i)oteChemin();panneau();filtres();cadre();const e=page;if(e.scrollTop>40)e.scrollTo({top:0,behavior:calme()?'auto':'smooth'});RV.vibre(6)}
 function oteChemin(){if(!chemin)return;chemin=null;carte?.getSource('che')?.setData(che())}
 Object.assign(A,{
-  mtl(){ecrit('rev-s-metro',1);suivi=1;voulu=1;cherche();bouton()},
+  mtl(){ecrit('rev-s-metro',1);suivi=1;voulu=1;if(vieux)arrete();cherche();bouton()},
   /* un toucher : on revient sur soi ; un deuxième : le plan tourne avec toi */
   mtd(){ecouteCap(1)},
   async mtp(){if(!pos||veille==null)return A.mtl();if(suivi===1&&!choisi){await ecouteCap(1);for(let i=0;i<12&&boussole==null&&ecoute;i++)await new Promise(r=>setTimeout(r,60));if(boussole!=null){suivi=2;carte?.easeTo({center:[pos.lo,pos.la],bearing:boussole,zoom:Math.max(16.6,carte.getZoom()),pitch:58,duration:900,padding:marge()});return bouton()}}suivi=1;choisi=0;calcule();if(chemin&&chemin.i!==sel)oteChemin();panneau();filtres();cadre();bouton()},
   mtn(){suivi=suivi===2?1:suivi;carte?.easeTo({bearing:0,duration:600});bouton()},
   mtc(b){prends(+b.dataset.i)},
-  async mtv(b){if(!pos||sel==null)return;const i=sel,la=pos.la,lo=pos.lo;b.disabled=true;b.textContent='Je cherche…';try{const r=await fetch(`https://data.geopf.fr/navigation/itineraire?resource=bdtopo-osrm&profile=pedestrian&optimization=shortest&start=${lo.toFixed(5)},${la.toFixed(5)}&end=${S[i][2]},${S[i][1]}&geometryFormat=geojson&getSteps=false`,{signal:AbortSignal.timeout(12000),credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const j=await r.json();if(!j.geometry?.coordinates?.length)throw 0;if(sel!==i)return;chemin={i,la,lo,m:j.distance,g:{type:'LineString',coordinates:[[lo,la],...j.geometry.coordinates,[S[i][2],S[i][1]]]}};carte?.getSource('che')?.setData(che());panneau();choisi=1;cadre()}catch(e){if(b.isConnected){b.disabled=false;b.textContent='Voir le chemin'}dire(navigator.onLine?'Le chemin ne répond pas, réessaie':'Il faut internet pour tracer le chemin')}}});
+  async mtv(b){if(!pos||sel==null||cv===sel)return;const i=sel,la=pos.la,lo=pos.lo;cv=i;panneau();try{const r=await fetch(`https://data.geopf.fr/navigation/itineraire?resource=bdtopo-osrm&profile=pedestrian&optimization=shortest&start=${lo.toFixed(5)},${la.toFixed(5)}&end=${S[i][2]},${S[i][1]}&geometryFormat=geojson&getSteps=false`,{signal:AbortSignal.timeout(12000),credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const j=await r.json();if(!j.geometry?.coordinates?.length)throw 0;if(cv===i)cv=null;if(sel!==i)return;chemin={i,la,lo,m:j.distance,g:{type:'LineString',coordinates:[[lo,la],...j.geometry.coordinates,[S[i][2],S[i][1]]]}};carte?.getSource('che')?.setData(che());panneau();choisi=1;cadre()}catch(e){if(cv===i)cv=null;panneau();if(sel===i)dire(navigator.onLine?'Le chemin ne répond pas, réessaie':'Il faut internet pour tracer le chemin')}}});
 /* clair ou sombre : le plan suit tout de suite */
 new MutationObserver(()=>{if(carte&&carte._n!==nuit()){carte._n=nuit();carte.setStyle(style(nuit()),{diff:false})}}).observe(H,{attributes:true,attributeFilter:['data-theme']});
 let tr=0;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(()=>{if(carte&&vue()){carte.resize();cadre(1)}},180)});

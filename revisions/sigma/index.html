@@ -14,6 +14,7 @@
 <link rel="icon" href="logo-192.png">
 <link rel="preload" as="image" href="ossau.webp">
 <script src="version.js"></script>
+<script src="soins.js"></script>
 <script>
 /* réglages de sigma, à elle seule (rev-ui-s) */
 {let u={};try{u=JSON.parse(localStorage.getItem('rev-ui-s')||localStorage.getItem('rev-ui-o'))||{}}catch(e){}/* 0.6 : tout le monde repart sur « comme l'appareil », une seule fois */if(!u.ap){u.ap=1;u.th='';try{localStorage.setItem('rev-ui-s',JSON.stringify(u))}catch(e){}}window.UI=u;const h=document.documentElement;if(navigator.standalone)h.classList.add('ios');h.dataset.th=u.th||(matchMedia('(prefers-color-scheme:dark)').matches?'n':'j');h.dataset.tx=u.tx||'';
