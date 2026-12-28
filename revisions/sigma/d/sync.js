@@ -16,7 +16,7 @@ const setMeta=m=>ls.set(META,JSON.stringify({...meta(),...m}));
 const subs=new Set();
 let state='idle',lastErr='';
 function emit(){subs.forEach(f=>{try{f(status())}catch(e){}})}
-function status(){return {ready:ready(),user:auth?{email:auth.email,uid:auth.uid}:null,state,error:lastErr,last:meta().last||0}}
+function status(){return {ready:ready(),user:auth?{email:auth.email,uid:auth.uid}:null,state,error:lastErr,last:meta().last||0,perdu:auth?'':meta().perdu||''}}
 
 /* ---------- erreurs en français ---------- */
 const MSG={EMAIL_EXISTS:'Un compte existe déjà avec cet e-mail : choisis « Se connecter ».',
@@ -43,18 +43,20 @@ async function signIn(email,pw,create){
   if(!ready())throw new Error('La synchronisation n\'est pas encore configurée.');
   email=String(email||'').trim().toLowerCase();
   const j=await call(IDT+(create?'signUp':'signInWithPassword')+'?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,returnSecureToken:true})});
-  keep(j,email);setMeta({last:0});lastErr='';emit();
+  keep(j,email);setMeta({last:0,perdu:''});lastErr='';emit();
   await sync(true);
   return status();
 }
 async function reset(email){if(!ready())throw new Error('La synchronisation n\'est pas encore configurée.');
-  await call(IDT+'sendOobCode?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestType:'PASSWORD_RESET',email:String(email||'').trim()})})}
-function signOut(){auth=null;ls.del(AK);setMeta({last:0});state='idle';lastErr='';emit()}
+  // Firebase envoie lui-même le lien, à usage unique : l'appli ne voit ni l'e-mail reçu ni le nouveau mot de passe
+  try{await call(IDT+'sendOobCode?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/json','X-Firebase-Locale':'fr'},body:JSON.stringify({requestType:'PASSWORD_RESET',email:String(email||'').trim().toLowerCase()})})}
+  catch(e){if(e.code!=='EMAIL_NOT_FOUND')throw e.code==='RESET_PASSWORD_EXCEED_LIMIT'||e.code==='QUOTA_EXCEEDED'?new Error('Trop de demandes : réessaie plus tard.'):e}}   // on ne dit jamais si une adresse a un compte
+function signOut(){auth=null;ls.del(AK);setMeta({last:0,perdu:''});state='idle';lastErr='';emit()}
 async function token(){
   if(!auth)throw new Error('Non connecté.');
   if(Date.now()<auth.exp)return auth.id;
   try{const j=await call('https://securetoken.googleapis.com/v1/token?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(auth.rt)});keep(j,auth.email);return auth.id}
-  catch(e){if(!e.offline&&e.status&&e.status<500){signOut()}throw e}
+  catch(e){if(!e.offline&&e.status&&e.status<500){const m=auth?.email;signOut();setMeta({perdu:m||''})}throw e}
 }
 
 /* ---------- fusion des progressions (téléphone + ordi) ---------- */

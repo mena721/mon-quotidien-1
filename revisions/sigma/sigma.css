@@ -248,3 +248,4 @@ input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90de
 @media(min-width:900px){.mtp{margin-top:-118px}.mtg{top:calc(100vh - 118px - 90px)}.mtl{top:-118px}.mtk h2{font-size:32px}}
 @media(max-width:899px) and (max-height:480px){.mtl{top:calc(-68px - var(--st));width:330px;padding:calc(var(--st) + 14px) 0 110px}.mtg{top:calc(100vh - 68px - var(--st) - 150px)}}
 @media(prefers-reduced-transparency:reduce){.mtk,.mtf{background:var(--cr)}}
+.mail{overflow-wrap:anywhere}small .mail{display:block}b.mail{color:var(--enc);font-weight:500}.lien.oub{margin:6px 0 0 -14px;color:var(--mu)}.oub+.bb{margin-top:8px}.fc .err_{margin:14px 0 0;color:light-dark(#b3261e,#ff9d8f);font-weight:500}.oub+.err_{margin-top:2px}.err_+.bb{margin-top:14px}#feuille .mdl{padding:16px 18px 10px 40px;margin:14px 0}#feuille form>.mu+.ca{margin-top:12px}
