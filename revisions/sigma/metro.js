@@ -24,13 +24,13 @@ const reprend=async()=>{if(veille!=null)return;if(pos&&!vieux&&Date.now()-pos.t>
   try{if((await navigator.permissions.query({name:'geolocation'})).state==='granted'&&vue()&&(pos||lit('rev-s-metro',0)))cherche()}catch(e){}};
 const quand=t=>{const d=new Date(t),n=new Date,h=`${d.getHours()} h ${String(d.getMinutes()).padStart(2,'0')}`;return d.toDateString()===n.toDateString()?h:new Date(n-864e5).toDateString()===d.toDateString()?'hier à '+h:d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})};
 function arrete(){if(veille!=null)navigator.geolocation.clearWatch(veille);veille=null}
-/* la boussole, en direct. L'iPhone demande une permission, une fois par ouverture de l'appli et seulement après un toucher : celui qui ouvre l'onglet suffit */
-let ecoute=0,permis=0,vise=null,trv=0;const tour=(a,b)=>((b-a)%360+540)%360-180,CAP='rev-s-cap';
+/* la boussole, en direct. L'iPhone oublie la permission dès que l'appli se ferme : la question ne part donc que d'un toucher fait exprès (demande=1).
+   Sans toucher, requestPermission répond « granted » si c'est déjà accordé, sinon elle échoue sans rien afficher */
+let ecoute=0,permis=0,vise=null,trv=0;const tour=(a,b)=>((b-a)%360+540)%360-180;let refus=0;const doit=()=>!!window.DeviceOrientationEvent?.requestPermission&&!permis&&!refus;
 let tp=0;const pas=()=>{const n=performance.now(),k=1-Math.exp(-Math.min(120,n-tp)/62);tp=n;trv=0;if(vise==null)return;const d=boussole==null?0:tour(boussole,vise);boussole=Math.abs(d)<.4||boussole==null||calme()?vise:(boussole+d*k+360)%360;aiguilles();moi();let encore=boussole!==vise;if(suivi===2&&carte){if(carte.isEasing())encore=true;else if(Math.abs(tour(carte.getBearing(),boussole))>.05)carte.jumpTo({bearing:boussole})}if(encore)trv=requestAnimationFrame(pas)};
 const vers=a=>{if(boussole!=null&&Math.abs(tour(vise??boussole,a))<.6)return;vise=a;if(!trv){tp=performance.now()-16;trv=requestAnimationFrame(pas)}};
 const tourne=e=>{if(e.webkitCompassAccuracy<0)return;const c=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(c!=null)vers((c+(screen.orientation?.angle||0)+360)%360)};
-async function ecouteCap(force){if(ecoute||!window.DeviceOrientationEvent||!force&&lit(CAP,'')==='non')return;try{if(!permis&&DeviceOrientationEvent.requestPermission){const q=await DeviceOrientationEvent.requestPermission();ecrit(CAP,q==='granted'?'oui':'non');if(q!=='granted')return}if(ecoute)return;ecoute=permis=1;addEventListener('ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation',tourne)}catch(e){}}
-document.addEventListener('click',e=>{if(e.target.closest?.('a[href="#o/metro"]'))ecouteCap()},true);
+async function ecouteCap(demande){if(ecoute||!window.DeviceOrientationEvent)return;try{if(!permis&&DeviceOrientationEvent.requestPermission){if(!demande&&navigator.userActivation?.isActive)return;const q=await DeviceOrientationEvent.requestPermission();if(q!=='granted'){refus=q==='denied';if(refus&&demande)dire('Boussole refusée. Pour changer d’avis, ferme l’appli et rouvre-la');return aiguilles()}}if(ecoute||!vue()||document.hidden)return;ecoute=permis=1;aiguilles();addEventListener('ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation',tourne)}catch(e){}}
 const sourd=()=>{if(ecoute){ecoute=0;removeEventListener('deviceorientationabsolute',tourne);removeEventListener('deviceorientation',tourne);boussole=vise=null}};
 
 /* ---------- le panneau ---------- */
@@ -38,7 +38,7 @@ let page=null;const vue=()=>page?.isConnected?$('.mtl',page):null;
 const fle='<svg class="mfl" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-9 6 7 0 4-6 7Z"/></svg>';
 const lieu=(i)=>pos?(pres.find(p=>p.i===i)||{i,m:ecartM(pos.la,pos.lo,S[i][1],S[i][2]),z:cap(pos.la,pos.lo,S[i][1],S[i][2])}):{i,m:null};
 const plans=i=>{const [,a,o]=S[i];return/iP(hone|ad|od)|Mac/.test(navigator.platform)?`https://maps.apple.com/?daddr=${a},${o}&dirflg=w`:`https://www.google.com/maps/dir/?api=1&destination=${a},${o}&travelmode=walking`};
-const sens=z=>z==null?'':`<small class="mts_" data-z="${z.toFixed(1)}"></small>`;
+const sens=z=>z==null?'':`<small class="mts_" data-z="${z.toFixed(1)}"></small><button class="mtq" data-a="mtd">De quel côté ?</button>`;
 const temps=(m,z)=>m==null?'':m>8000?`<p class="mtm"><b>${dist(m)}</b></p>`:`<p class="mtm"><b>${minutes(m*1.25)}<i>min</i></b><small>à ${dist(m)}</small>${sens(z)}</p>`;
 const fiche=i=>{const p=lieu(i),c=chemin?.i===i?chemin:null;return`<section class="mtk"><div class="mth"><div><h2>${E(S[i][0])}</h2>${rls(i)}</div>${c?`<p class="mtm"><b>${minutes(c.m)}<i>min</i></b><small>${dist(c.m)} à pied</small>${sens(p.z)}</p>`:temps(p.m,p.z)}</div>
   <div class="mta">${pos&&p.m<8000&&!c?'<button class="bt s" data-a="mtv">Voir le chemin</button>':''}<a class="bt" href="${plans(i)}" target="_blank" rel="noopener">M’y emmener</a></div></section>`};
@@ -50,7 +50,7 @@ function contenu(){if(etat!=='ok'){const [t,x,b]=DIT[etat];return`${sel!=null?fi
   const loin=pres[0].m>8000,l=pres.filter(p=>p.i!==sel).slice(0,6);return`${loin?'<section class="mtk mto"><h2>Pas de métro près de toi</h2><p>Voici les plus proches quand même. L’appli connaît Paris, Lyon, Marseille, Toulouse, Lille et Rennes.</p></section>':''}${vieux?`<section class="mtk mtv_"><p><b>${voulu?'Je te cherche…':'Tu as bougé ?'}</b><small>Position ${/^\d+ h/.test(quand(pos.t))?'de ':/^hier/.test(quand(pos.t))?'d’':'du '}${quand(pos.t)}</small></p>${voulu?'':'<button class="bt s" data-a="mtl">Mettre à jour</button>'}</section>`:pos.ac>250?`<section class="mtk mto"><p>Ta position est approximative, à ${dist(pos.ac)} près.</p></section>`:''}${fiche(sel)}<section class="mtk mtx">${l.map(rang).join('')}</section>${versQui(sel)}${PIED}`}
 function panneau(){const z=vue();if(!z)return;z.innerHTML=contenu();aiguilles();RV.reveille?.(z)}
 const cote=d=>{const a=Math.abs(d);return a<28?'devant toi':a>140?'derrière toi':d>0?'à ta droite':'à ta gauche'};
-const aiguilles=()=>{const z=vue();if(!z)return;const s=boussole??marche;z.style.setProperty('--cap',(s??carte?.getBearing()??0).toFixed(1)+'deg');const c=$('.mtk .mts_',z);if(c){const x=s==null?'':cote(tour(s,+c.dataset.z));if(c.textContent!==x)c.textContent=x}};
+const aiguilles=()=>{const z=vue();if(!z)return;const s=boussole??marche;z.classList.toggle('dem',s==null&&doit());z.style.setProperty('--cap',(s??carte?.getBearing()??0).toFixed(1)+'deg');const c=$('.mtk .mts_',z);if(c){const x=s==null?'':cote(tour(s,+c.dataset.z));if(c.textContent!==x)c.textContent=x}};
 
 /* ---------- le plan ---------- */
 let carte=null,charge=null,boite=null,pt=null,cadreVu='';
@@ -88,7 +88,7 @@ function epingle(id){const l=id.slice(1).split('-').map(Number),d=3,R=11,g=4,p=5
   const H_=(h+q+m)*d;return[x.getImageData(0,0,c.width,H_),{pixelRatio:d}]}
 const script=()=>window.maplibregl?Promise.resolve():charge||=new Promise((o,n)=>{const s=document.createElement('script');s.src=MOTEUR;s.onload=o;s.onerror=()=>{charge=null;s.remove();n(Error('moteur'))};document.head.append(s)});
 async function plan(hote){if(!boite){boite=document.createElement('div');boite.className='mtc_'}hote.prepend(boite);
-  if(carte){carte.resize();carte.jumpTo({padding:marge()});return}
+  if(carte){carte.resize();carte.jumpTo({padding:marge()});hote.classList.add('la');return}
   try{await Promise.all([script(),document.fonts.load('600 14px Instrument'),document.fonts.load('500 14px Instrument'),document.fonts.load('400 14px Instrument')]);if(carte||!boite.isConnected)return;
     try{maplibregl.addProtocol('ign',morceau)}catch(e){}
     const c=pos?[pos.lo,pos.la]:[2.3488,48.8566];
@@ -97,7 +97,7 @@ async function plan(hote){if(!boite){boite=document.createElement('div');boite.c
     carte.on('dragstart',()=>{suivi=0;bouton()});carte.on('rotate',()=>{if(boussole==null)aiguilles();bouton()});carte.on('error',e=>{RV.MERR=e.error?.message});
     carte.on('click',e=>{const a=18,f=carte.queryRenderedFeatures([[e.point.x-a,e.point.y-6],[e.point.x+a,e.point.y+34]],{layers:['stas','stap','sta','pts']});if(f.length){let b=null,m=1e9;for(const q of f){const p=carte.project([S[q.properties.i][2],S[q.properties.i][1]]),d=Math.hypot(p.x-e.point.x,p.y-20-e.point.y);if(d<m){m=d;b=q.properties.i}}prends(b)}});
     carte.on('mousemove',e=>{carte.getCanvas().style.cursor=carte.queryRenderedFeatures(e.point,{layers:['stas','stap','sta','pts']}).length?'pointer':''});
-    carte.jumpTo({padding:marge()});cadre(1);moi();hote.classList.add('la');RV.METRO_=carte;
+    carte.jumpTo({padding:marge()});cadre(1);moi();(boite.parentElement||hote).classList.add('la');RV.METRO_=carte;
   }catch(e){hote.classList.add('ko');$('.mts',hote).textContent=navigator.onLine?'Le plan ne s’ouvre pas sur cet appareil':'Pas d’internet : le plan arrivera plus tard'}}
 /* la place laissée libre par le panneau */
 const marge=()=>{const r=boite?.getBoundingClientRect(),z=vue();if(!r||!z)return{};if(grand())return{top:90,bottom:40,left:40,right:Math.min(r.width*.55,z.getBoundingClientRect().width+60)};return{top:105,bottom:Math.max(60,r.height-haut_()+10),left:20,right:20}};
@@ -112,8 +112,9 @@ const filtres=()=>{if(!carte?.getLayer('stas'))return;const f=fs();for(const k i
 function prends(i){sel=i;choisi=1;suivi=suivi===2?0:suivi;if(chemin?.i!==i)oteChemin();panneau();filtres();cadre();const e=page;if(e.scrollTop>40)e.scrollTo({top:0,behavior:calme()?'auto':'smooth'});RV.vibre(6)}
 function oteChemin(){if(!chemin)return;chemin=null;carte?.getSource('che')?.setData(che())}
 Object.assign(A,{
-  mtl(){ecrit('rev-s-metro',1);suivi=1;voulu=1;ecouteCap();cherche();bouton()},
+  mtl(){ecrit('rev-s-metro',1);suivi=1;voulu=1;cherche();bouton()},
   /* un toucher : on revient sur soi ; un deuxième : le plan tourne avec toi */
+  mtd(){ecouteCap(1)},
   async mtp(){if(!pos||veille==null)return A.mtl();if(suivi===1&&!choisi){await ecouteCap(1);for(let i=0;i<12&&boussole==null&&ecoute;i++)await new Promise(r=>setTimeout(r,60));if(boussole!=null){suivi=2;carte?.easeTo({center:[pos.lo,pos.la],bearing:boussole,zoom:Math.max(16.6,carte.getZoom()),pitch:58,duration:900,padding:marge()});return bouton()}}suivi=1;choisi=0;calcule();if(chemin&&chemin.i!==sel)oteChemin();panneau();filtres();cadre();bouton()},
   mtn(){suivi=suivi===2?1:suivi;carte?.easeTo({bearing:0,duration:600});bouton()},
   mtc(b){prends(+b.dataset.i)},
@@ -122,9 +123,9 @@ Object.assign(A,{
 new MutationObserver(()=>{if(carte&&carte._n!==nuit()){carte._n=nuit();carte.setStyle(style(nuit()),{diff:false})}}).observe(H,{attributes:true,attributeFilter:['data-theme']});
 let tr=0;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(()=>{if(carte&&vue()){carte.resize();cadre(1)}},180)});
 /* en quittant l'onglet, la recherche continue dix minutes : revenir ne redemande rien */
-let fin=0;const oeil=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){clearTimeout(fin);reprend();if(permis)ecouteCap()}else{sourd();clearTimeout(fin);fin=setTimeout(arrete,6e5)}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)sourd();else if(vue()){reprend();if(permis)ecouteCap()}});
-RV.metro=()=>({t:'Métro',c:'mtro',petit:1,maj:()=>true,apres(e){page=e;souviens();e.addEventListener('click',()=>ecouteCap());oeil.disconnect();oeil.observe(e);const z=$('.mtp',e);panneau();bouton();if(carte)carte._n===undefined&&(carte._n=nuit());plan(z).then(()=>{if(carte){carte._n??=nuit();moi();filtres()}})},
+let fin=0;const oeil=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){clearTimeout(fin);reprend();ecouteCap()}else{sourd();clearTimeout(fin);fin=setTimeout(arrete,6e5)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sourd();else if(vue()){reprend();ecouteCap()}});
+RV.metro=()=>({t:'Métro',c:'mtro',petit:1,maj:()=>true,apres(e){page=e;souviens();oeil.disconnect();oeil.observe(e);const z=$('.mtp',e);panneau();bouton();if(carte)carte._n===undefined&&(carte._n=nuit());plan(z).then(()=>{if(carte){carte._n??=nuit();moi();filtres()}})},
   h:`<div class="mtp"><p class="mts" role="status"></p></div><div class="mtg"><button class="mtn" data-a="mtn" aria-label="Remettre le nord en haut" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-9 4 0H-4Z" fill="var(--vif)"/><path d="M0 9 4 0H-4Z" fill="currentColor" opacity=".45"/></svg></button><button class="mtb" data-a="mtp" aria-label="Revenir sur moi">${ic('ici')}</button></div><div class="mtl"></div>`});
 RV.metro_={trouve,cherche,get e(){return{pos,etat,sel,choisi,chemin,suivi,boussole,pres,z:carte?.getZoom()}}};
 })();
