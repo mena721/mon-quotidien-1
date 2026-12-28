@@ -21,7 +21,7 @@ L_="optimisation,aube,160,174,4.6,13 methodes,matin,139,152,4.6,12.4 fourier,soi
 Q={q.split(',')[0]:q.split(',')[1:] for q in L_.split()}
 GA=dict(eco=.62,python=.5,sport=.7);WA=dict(eco=(1.5,1.06,.66),sport=(1.16,1.,.87));SA=dict(eco=.7,sport=.85);FA=dict(eco=.3,sport=.7)
 def photo(n):
-    mo,*g=Q[n];A0,A1,E0,E1=map(float,g);ex,sat,fb,gc=R[mo];sat*=SA.get(n,1);fb*=FA.get(n,1);ca,za,_=lit('s7/a_'+mo);cb,zb,_=lit('s7/b_'+mo);print(ca.shape,cb.shape);c=np.concatenate([ca,cb],1);z=np.concatenate([za,zb],1);H,W=z.shape;c=grain(np.log(c.mean(-1).clip(1e-5)).astype('f4'),c.astype('f4'),4,1,.10);ciel=z>50000
+    mo,*g=Q[n];A0,A1,E0,E1=map(float,g);ex,sat,fb,gc=R[mo];sat*=SA.get(n,1);fb*=FA.get(n,1);ca,za,_=lit('s7/a_'+mo);cb,zb,_=lit('s7/b_'+mo);print(ca.shape,cb.shape);c=np.concatenate([ca,cb],1);z=np.concatenate([za,zb],1);H,W=z.shape;c=grain(np.log(c.mean(-1).clip(1e-5)).astype('f4'),c.astype('f4'),4,1,.13);ciel=z>50000
     az=np.radians(A0+(np.arange(W)+.5)/W*(A1-A0))[None];el=np.radians(E1-(np.arange(H)+.5)/H*(E1-E0))[:,None];A,h=SOL[mo];A=math.radians(A);h=math.radians(h);mu=np.cos(el)*np.cos(h)*np.cos(az-A)+np.sin(el)*np.sin(h)
     cs=canaux('fin/c_'+mo);S=np.stack([cs['ViewLayer.Combined.'+a] for a in 'RGB'],-1).astype('f4');hs,ws,_=S.shape
     X=(np.degrees(az[0])-78)/104*ws-.5;Y=(50-np.degrees(el[:,0]).clip(.3))/50*hs-.5
@@ -35,3 +35,10 @@ def photo(n):
     s=ton(o2*wb*k,sat,1.);s=np.clip(s+(s-gf(s,(1.1,1.1,0)))*.2,0,1);y=ton(sk.astype('f4')*wb*k*gc,sat*.95,.7)
     im=np.clip(s*al+y*(1-al)+np.random.default_rng(2).normal(0,.6/255,s.shape),0,1);w_=2400;im=np.asarray(Image.fromarray((im*255+.5).astype('u1')).resize((w_,round(H*w_/W)),3),'f4')/255;im=pique(im,None,.22,.3);Image.fromarray((im*255+.5).astype('u1')).save('s7/fin.png');print(n,W,H)
 photo('optimisation')
+# le câble du téléphérique, mesuré comme une fine lame de rocher : remplacé par la paroi juste à côté
+a=np.asarray(Image.open('s7/fin.png'),'f4').copy();ys=[918,939,985,1032,1061,1096,1130,1165,1190,1207,1225];xs=[859,857,852.2,838.7,829.5,821,811.5,801.5,799.5,789,775]
+b=a.copy()
+for y in range(916,1228):
+    x=np.interp(y,ys,xs);X=np.arange(int(x)-8,int(x)+10);w=np.clip((5-np.abs(X-x))/2,0,1)[:,None];b[y,X]=a[y,X]*(1-w)+a[y,X+11]*w
+Image.fromarray(b.round().astype('u1')).save('s7/fin.png');Image.fromarray(b.round().astype('u1')).crop((730,850,970,1250)).resize((960,1600),3).save('s7/z.png')
+Image.open('s7/fin.png').save('/home/user/mon-quotidien-1/revisions/sigma/mo/s/optimisation7.webp',quality=88,method=6)
