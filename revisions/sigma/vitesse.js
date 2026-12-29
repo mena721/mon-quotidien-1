@@ -1,6 +1,6 @@
 /* Révisions Σ : le mode focus. Une carte propose de laisser le téléphone dans une autre pièce. On la touche : dix secondes de compte à rebours,
    l'écran s'éteint peu à peu et les étoiles s'étirent en traits blancs, comme un vaisseau qui passe en vitesse lumière.
-   Tout le ciel est dessiné par la carte graphique, en un seul appel par image. */
+   Aucune image n'est calculée en route : la puce graphique joue tout seule un trajet préparé. */
 (function(){
 'use strict';
 const {$,E,ic,A,lit,ecrit,calme,large,auj,iso,hub,hsave,hm,dire,vibre,haut,seances,fait,nomM,va,modal,TOUCHE,perime,rafraichit}=RV,{an,monte,fondu,DOUX,VIF}=MV,app=$('#app');
@@ -8,31 +8,37 @@ const DUR=10,CLE='rev-s-foc',MAXI=4*36e5,lis=()=>{const o=lit(CLE,{});return o&&
 /* départ encore valable ? Au-delà de quatre heures, il a été oublié : on ne compte rien */
 const depart=()=>{const t=+lis().t||0,d=Date.now()-t;if(!t)return 0;if(d<0||d>MAXI){garde({t:0});return 0}return t};
 
-/* ---------- le ciel ---------- */
-const VS=`#version 300 es
-layout(location=0) in vec4 a;uniform vec2 r;uniform vec4 u;uniform float d;out vec3 p;out float o;out float b;flat out float w;
-const float Z=40.;void main(){float t=float(gl_VertexID>>1),c=float(gl_VertexID&1)*2.-1.;float zt=mod(a.z-u.x,Z)+.28,zh=max(zt-u.y,.28);
-vec2 k=vec2(r.y)*.5*u.z,T=a.xy*k/zt,H=a.xy*k/zh,v=H-T;float l=length(v);vec2 n=l>.01?v/l:normalize(a.xy);
-float s=(.55+1.5*a.w*a.w)*d,q=clamp(s*7./zh,.7*d,2.1*d);w=q;vec2 P=mix(T,H,t)+n*(t*2.-1.)*q*2.+vec2(-n.y,n.x)*c*q*2.;
-p=vec3(mix(-q*2.,l+q*2.,t),c*q*2.,l);o=t;b=smoothstep(Z,Z*.72,zt)*(.35+.65*a.w)*clamp(9./zh,.3,1.)*u.w;gl_Position=vec4(P/(r*.5),0.,1.);}`,
-FS=`#version 300 es
-precision highp float;in vec3 p;in float o;in float b;flat in float w;out vec4 f;void main(){float x=length(vec2(p.x-clamp(p.x,0.,p.z),p.y))/w,i=exp(-x*x*2.2)*b*mix(.12,1.,smoothstep(0.,1.,o));f=vec4(vec3(.9,.95,1.)*i,i);}`,
-VG=`#version 300 es
-void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(q,0.,1.);}`,
-FG=`#version 300 es
-precision highp float;uniform vec2 r;uniform float g;out vec4 f;void main(){float x=length(gl_FragCoord.xy-r*.5)/r.y;float i=g*(exp(-x*x*mix(60.,2.2,g))+.18*g);vec3 c=mix(vec3(.55,.75,1.),vec3(1.),clamp(i*1.2,0.,1.))*min(i,1.);f=vec4(c,min(i,1.));}`;
-function ciel(cv){const g=cv.getContext('webgl2',{alpha:true,antialias:false,depth:false,powerPreference:'high-performance'});if(!g)return null;
-  const pr=(v,f)=>{const p=g.createProgram();for(const [t,s] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);g.attachShader(p,x)}g.linkProgram(p);return g.getProgramParameter(p,g.LINK_STATUS)?p:null},P=pr(VS,FS),G=pr(VG,FG);if(!P||!G)return null;
-  const N=1500,A_=new Float32Array(N*4);for(let i=0;i<N;i++){const an_=Math.random()*Math.PI*2,R=.55+Math.sqrt(Math.random())*11;A_.set([Math.cos(an_)*R,Math.sin(an_)*R,Math.random()*40,Math.random()],i*4)}
-  const V=g.createVertexArray();g.bindVertexArray(V);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,A_,g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,4,g.FLOAT,false,0,0);g.vertexAttribDivisor(0,1);const V0=g.createVertexArray();
-  const U=(p,n)=>g.getUniformLocation(p,n),u={r:U(P,'r'),u:U(P,'u'),d:U(P,'d'),gr:U(G,'r'),g:U(G,'g')};g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);let D=1;
-  const taille=()=>{D=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*D);cv.height=Math.round(cv.clientHeight*D)};taille();
-  return{taille,dessine(s){g.viewport(0,0,cv.width,cv.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.useProgram(P);g.bindVertexArray(V);g.uniform2f(u.r,cv.width,cv.height);g.uniform4f(u.u,s.s,s.l,s.f,s.i);g.uniform1f(u.d,D);g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,N);
-    if(s.g>.002){g.useProgram(G);g.bindVertexArray(V0);g.uniform2f(u.gr,cv.width,cv.height);g.uniform1f(u.g,s.g);g.drawArrays(g.TRIANGLES,0,3)}},fin(){g.getExtension('WEBGL_lose_context')?.loseContext()}}}
-/* où en est le voyage à la seconde t : chemin parcouru, longueur des traits, ouverture, éclat des étoiles, lueur du centre */
-const lis_=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},V0=.22,K=.56,che=t=>V0/K*(Math.exp(K*t)-1),SAUT=DUR+1.5;
-const etat=t=>{if(t<SAUT){const x=Math.min(t,DUR+.3),v=V0*Math.exp(K*x),j=lis_(DUR-.15,DUR+.6,t);return{s:che(x)+(t-x)*v,l:.01+v*.11+j*32,f:1.05-.3*lis_(4,DUR,t),i:lis_(0,1.6,t)*(1-lis_(DUR+.45,DUR+1.35,t)),g:.16*lis_(6,DUR-.2,t)*(1-j)+j*(1-lis_(DUR+.5,DUR+1.45,t))}}
-  return{s:7+(t-SAUT)*.16,l:.01,f:1.05,i:.62*lis_(SAUT,SAUT+1.8,t),g:0}};
+/* ---------- le ciel ----------
+   Safari limite à 60 images par seconde tout ce qu'une page redessine elle-même. Ici, rien n'est redessiné : le trajet de chaque étoile est calculé d'avance,
+   puis confié d'un bloc à la puce graphique (transform et opacity seulement), qui le joue seule à la vitesse de l'écran, 120 images par seconde sur un iPhone Pro. */
+const lis_=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},V0=.22,K=.56,FINI=DUR+1.6,Z_=40,PRES=.28;
+/* chemin parcouru, longueur des traits, ouverture : le vaisseau part presque à l'arrêt et accélère sans cesse */
+const vit=t=>V0*Math.exp(K*Math.min(t,DUR+.3)),che=t=>{const x=Math.min(t,DUR+.3);return V0/K*(Math.exp(K*x)-1)+(t-x)*vit(t)},saut=t=>lis_(DUR-.15,DUR+.6,t),
+ trait=t=>.01+vit(t)*.11+saut(t)*32,ouv=t=>1.05-.3*lis_(4,DUR,t),ecl=t=>lis_(0,1.6,t)*(1-lis_(DUR+.45,DUR+1.35,t));
+const IPS=60,NT=Math.round(FINI*IPS),T_=Array.from({length:NT+1},(_,i)=>i/IPS),PAS=T_.map(t=>[che(t),trait(t),ouv(t),ecl(t)]);
+/* f(i) donne l'état à l'image i, [a,b,c…]. On ne garde que les étapes utiles : entre deux, une ligne droite suffit, à tol près */
+function etapes(f,tol,css){const P=T_.map((_,i)=>f(i)),R=[];let a=0;const met=i=>R.push({offset:i/NT,...css(P[i])});met(0);
+  while(a<NT){if(P[a+1].saute){met(a+1);R.at(-1).offset=(a+1)/NT;a++;continue}let b=a+1;for(;b<NT&&!P[b+1].saute&&b-a<90;b++){const c=b+1;let ok=1;for(let k=1;k<4&&ok;k++){const m=a+Math.round((c-a)*k/4),q=(m-a)/(c-a);for(let n=0;n<tol.length;n++)if(Math.abs(P[a][n]+(P[c][n]-P[a][n])*q-P[m][n])>tol[n]){ok=0;break}}if(!ok)break}met(b);a=b}return R}
+let SEM=1;const has=()=>{SEM=(SEM*16807)%2147483647;return SEM/2147483647};
+let PL=null;/* le plan de vol, préparé pendant que la carte est à l'écran : au toucher, tout est déjà prêt */
+function plan(w,h){if(PL&&PL.w===w&&PL.h===h)return PL;SEM=20261229;const H2=h/2,D=Math.hypot(w,h)/2,N=w<900?200:270,E_=[];
+  for(let n=0;n<N;n++){const an_=has()*360,R=.55+Math.pow(has(),.75)*7,z0=has()*Z_,s=has(),ep=.8+1.5*s*s;let av=null;
+    E_.push({an_,ep,k:etapes(i=>{const [S,L,F,I]=PAS[i],zt=((z0-S)%Z_+Z_)%Z_+PRES,zh=Math.max(zt-L,PRES),k=H2*F*R,a=Math.min(k/zt,D*1.1),b=Math.min(k/zh,D*1.25),y=Math.max(.5,Math.min(1.5,7/zh)),p=[a,Math.max(b-a,ep*y),y,lis_(Z_,Z_*.72,zt)*(.4+.6*s)*Math.max(.35,Math.min(1,9/zh))*I];p.saute=av!==null&&zt>av;av=zt;return p},[1.2,1.6,.12,.03],([a,l,y,o])=>({transform:`rotate(${an_.toFixed(1)}deg) translateX(${a.toFixed(1)}px) scale(${(l/100).toFixed(4)},${y.toFixed(2)})`,opacity:+o.toFixed(3)}))})}
+  /* les voiles : des plaques d'étoiles entières qui viennent vers nous, avec des traits de plus en plus longs */
+  const V=[];[[1,6.8,.04,5,1],[5,8.6,.22,7,1],[7,DUR+.7,.8,12,1]].forEach(([t0,t1,e,q,o],c)=>{for(let n=0;n<q;n++){const z0=Z_*(n+.5*(c%2))/q+1;let av=null;V.push({e,k:etapes(i=>{const [S,,F,I]=PAS[i],t=T_[i],zt=((z0-S)%Z_+Z_)%Z_+PRES,s=Math.min(7*F/zt,4.2),p=[s,o*lis_(t0,t0+1.4,t)*(1-lis_(t1-1,t1,t))*lis_(Z_,Z_*.8,zt)*(1-lis_(3,4.2,s))*(c===2?1-lis_(DUR+.45,DUR+.7,t):1)*Math.min(1,I*1.2)];p.saute=av!==null&&zt>av;av=zt;return p},[.02,.03],([s,o])=>({transform:`scale(${s.toFixed(3)})`,opacity:+o.toFixed(3)}))})}});
+  const un=(f,tol,css)=>etapes(i=>f(T_[i]),tol,css),so=([s,o])=>({transform:`scale(${s.toFixed(3)})`,opacity:+o.toFixed(3)});
+  const lu=t=>.16*lis_(6,DUR-.2,t)*(1-saut(t))+saut(t)*(1-lis_(DUR+.5,DUR+1.45,t));
+  return PL={w,h,E_,V,G:[0,1].map(n=>un(t=>[1+n*.35+Math.max(0,t-DUR+.2)*(1.1+n*.5),saut(t)*(1-lis_(DUR+.45,DUR+1.35,t))],[.02,.03],so)),L:un(t=>[.35+1.9*lu(t),lu(t)],[.03,.03],so),
+    N:un(t=>{const x=1-Math.min(1,t/7.5);return[.97*(1-x*x)+.03*lis_(8,DUR,t)]},[.01],([o])=>({opacity:+o.toFixed(3)}))}}
+/* une plaque d'étoiles, peinte une fois. e : longueur d'un trait par rapport à sa distance au centre */
+function plaque(w,h,n,e,g){const c=document.createElement('canvas'),d=Math.min(devicePixelRatio||1,w>=900?1:g===undefined?1.3:1.7),x=c.getContext('2d'),D=Math.hypot(w,h)/2;c.width=Math.round(w*d);c.height=Math.round(h*d);x.scale(d,d);x.translate(w/2,h/2);x.lineCap='round';
+  for(let i=0;i<n;i++){const a=has()*6.2832;let r=g?D*(.02+.25*has()):D*(.09+.95*Math.sqrt(has())),l_=1+e*(.6+.8*has()),R=r*l_+.6;const o=.35+.65*has(),C=Math.cos(a),S=Math.sin(a),B=Math.min(w/2/Math.abs(C),h/2/Math.abs(S))*(.55+.44*has());/* jamais coupé net au bord de la plaque */if(!g&&R>B){R=B;r=R/l_}let s=`rgba(${has()<.3?'205,226,255':'255,255,255'},${o})`;if(e>.1){const l=x.createLinearGradient(C*r,S*r,C*R,S*R);l.addColorStop(0,'rgba(214,231,255,0)');l.addColorStop(1,s);s=l}x.strokeStyle=s;x.lineWidth=(g?.8:.7)+has()*(g?1.6:.8);x.beginPath();x.moveTo(C*r,S*r);x.lineTo(C*R,S*R);x.stroke()}return c}
+function ciel(z){const w=innerWidth,h=innerHeight,p=plan(w,h),o={duration:FINI*1000,fill:'both',easing:'linear'},f=document.createDocumentFragment(),J=[];
+  const v=document.createElement('div');v.className='fvo';for(const x of p.V){const c=plaque(w,h,w<900?130:210,x.e);v.append(c);J.push([c,x.k])}
+  const e=document.createElement('div');e.className='fet';for(const x of p.E_){const i=document.createElement('i');i.style.cssText=`height:${x.ep.toFixed(1)}px;margin-top:${(-x.ep/2).toFixed(2)}px`;e.append(i);J.push([i,x.k])}
+  for(const k of p.G){const c=plaque(w,h,w<900?330:480,7,1);v.append(c);J.push([c,k])}const l=document.createElement('div');l.className='flu';J.push([l,p.L],[$('.fnuit',z),p.N]);f.append(v,e,l);$('.fnuit',z).after(f);for(const [x,k] of J)x.animate(k,o)}
+/* après le saut : quelques étoiles calmes, qui dérivent un peu puis s'arrêtent */
+function calmes(z){const c=plaque(innerWidth,innerHeight,90,.001,0);c.className='fca';$('.fnuit',z).after(c);if(!calme())c.animate([{opacity:0,transform:'scale(1)'},{opacity:.7,transform:'scale(1.05)',offset:.3},{opacity:.7,transform:'scale(1.12)'}],{duration:9000,easing:'cubic-bezier(.2,.6,.3,1)',fill:'both'})}
 
 /* ---------- l'écran ---------- */
 let Z=null;
@@ -40,33 +46,30 @@ const reste=()=>seances(auj()).find(x=>!fait(x)),mn=t=>Math.floor((Date.now()-t)
 const SVG=(()=>{let d='';for(let i=0;i<15;i++){const a=i*2.399,r=5+i%4*2.6,l=3.5+i%3*3.2;d+=`M${(20+Math.cos(a)*r).toFixed(1)} ${(20+Math.sin(a)*r).toFixed(1)}L${(20+Math.cos(a)*(r+l)).toFixed(1)} ${(20+Math.sin(a)*(r+l)).toFixed(1)}`}return`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`})();
 RV.focIc=`<span class="tu foct">${SVG}</span>`;
 function ouvre(pose_){if(Z)return;carteFin();const z=document.createElement('div');z.id='foc';z.setAttribute('role','dialog');z.setAttribute('aria-modal','true');z.setAttribute('aria-label','Mode focus');z.tabIndex=-1;
-  z.innerHTML='<div class="fnuit"></div><canvas aria-hidden="true"></canvas><div class="fco"></div>';document.body.append(z);app.inert=true;const av=document.activeElement;av?.blur?.();z.focus({preventScroll:true});
-  Z={z,co:$('.fco',z),c:null,q:0,t0:performance.now(),n:-1,ph:''};if(!calme())try{Z.c=ciel($('canvas',z))}catch(e){}
-  if(pose_){$('.fnuit',z).style.opacity=1;Z.t0-=SAUT*1000;arrive();if(!calme())fondu(z,0,420)}else{app.classList.add('vfoc');/* la montagne reste seule derrière : on remonte jusqu'à elle */const e=haut()?.el;if(e?.scrollTop)e.scrollTo({top:0,behavior:calme()?'auto':'smooth'});compteur()}boucle()}
-function compteur(){Z.ph='cpt';Z.co.innerHTML=`<p class="fdi">${large()?'Pose ton tel dans une autre pièce':'Va poser ton tel dans une autre pièce'}</p><div class="fnb" aria-hidden="true"></div><button class="fan" data-a="focx">Annuler</button>`;vibre(12);
-  if(!calme()){monte([$('.fdi',Z.co)],180,0,18);fondu($('.fan',Z.co),600,500)}}
-function chiffre(n){const b=$('.fnb',Z.co),o=b.firstElementChild,e=document.createElement('b');e.textContent=n;b.append(e);if(n<4)vibre(10);if(calme()){o?.remove();return}
-  if(o)an(o,[{transform:'none',opacity:1},{transform:'scale(1.7)',opacity:0}],MV.pose(260,2),{f:'both'}).onfinish=()=>o.remove();an(e,[{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],VIF)}
+  z.innerHTML='<div class="fnuit"></div><div class="fco"></div>';document.body.append(z);app.inert=true;const av=document.activeElement;av?.blur?.();z.focus({preventScroll:true});Z={z,co:$('.fco',z),ph:'',H:[]};
+  if(pose_){$('.fnuit',z).style.opacity=1;arrive();if(!calme())fondu(z,0,420)}else{app.classList.add('vfoc');/* la montagne reste seule derrière : on remonte jusqu'à elle */const e=haut()?.el;if(e?.scrollTop)e.scrollTo({top:0,behavior:calme()?'auto':'smooth'});compteur()}}
+/* t : seconde où l'on prend le voyage en route (0, sauf dans les essais) */
+function compteur(){Z.ph='cpt';const z=Z.z;Z.co.innerHTML=`<p class="fdi">${large()?'Pose ton tel dans une autre pièce':'Va poser ton tel dans une autre pièce'}</p><div class="fnb" aria-hidden="true">${Array.from({length:DUR},(_,i)=>`<b>${DUR-i}</b>`).join('')}</div><button class="fan" data-a="focx">Annuler</button>`;vibre(12);const B=$('.fnb',z).children;
+  if(calme()){[...B].forEach((b,i)=>b.animate([{opacity:1},{opacity:1}],{delay:i*1000,duration:1000}));$('.fnuit',z).animate([{opacity:0},{opacity:1}],{duration:DUR*1000,fill:'both'})}
+  else{ciel(z);monte([$('.fdi',z)],180,0,18);fondu($('.fan',z),600,500);
+    [...B].forEach((b,i)=>b.animate([{opacity:0,transform:'scale(.6)',easing:'cubic-bezier(.2,.9,.3,1.25)'},{opacity:1,transform:'scale(1)',offset:.2,easing:'linear'},{opacity:1,transform:'scale(1.03)',offset:.82,easing:'cubic-bezier(.5,0,.9,.5)'},{opacity:0,transform:'scale(1.7)'}],{delay:i*1000,duration:1220}));
+    for(const e of [$('.fdi',z),$('.fan',z)])e.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translate3d(0,${e.matches('p')?-60:60}px,0) scale(1.2)`}],{delay:DUR*1000,duration:300,easing:'ease-in',fill:'forwards'})}
+  horaire(0)}
+function horaire(t){Z.H.forEach(clearTimeout);const a=(s,f)=>{if(s>=t)Z.H.push(setTimeout(f,(s-t)*1000))};a(DUR-3,()=>vibre(10));a(DUR-2,()=>vibre(10));a(DUR-1,()=>vibre(10));a(DUR,()=>vibre([30,40,60]));Z.H.push(setTimeout(arrive,Math.max(0,((calme()?DUR:DUR+1.2)-t)*1000)))}
 /* la nuit est tombée : on y reste jusqu'à « J'ai fini » */
-function arrive(){Z.ph='pose';if(!depart())garde({t:Date.now(),n:reste()?.id||''});texte(1)}
+function arrive(){if(!Z||Z.ph==='pose')return;Z.ph='pose';const z=Z.z;calmes(z);setTimeout(()=>{$('.fnuit',z).style.opacity=1;for(const e of z.querySelectorAll('.fvo,.fet,.flu'))e.remove()},700);if(!depart())garde({t:Date.now(),n:reste()?.id||''});texte(1)}
 function texte(neuf){const t=depart();if(!t)return quitte();const m=mn(t),x=reste(),g=large();Z.m=m;
   Z.co.innerHTML=`<div class="fpo"><h2>${m?`${m<60?m+' min':hm(m)}`:'C’est parti'}</h2><p>${m?'sans ton tel. Continue, ou arrête-toi là.':g?'Ton tel est loin\u00a0? À toi de jouer.':'Verrouille ton tel et <span style="white-space:nowrap">laisse-le</span> dans une autre pièce.'}</p>${x&&!m?`<p class="fsu">À faire\u00a0: ${E(nomM(x.sid))}, ${hm(x.min)}</p>`:''}</div><div class="fbt">${g&&x?`<button class="fgo" data-a="focs" data-id="${x.id}">Commencer ${E(nomM(x.sid))}</button>`:''}<button class="fan" data-a="focf">J’ai fini</button></div>`;
   if(neuf&&!calme()){monte([...$('.fpo',Z.co).children],60,90,26);fondu($('.fbt',Z.co),700,600)}}
-function boucle(){if(!Z)return;cancelAnimationFrame(Z.q);const z=Z,nu=$('.fnuit',z.z),pas=()=>{if(Z!==z)return;const t=(performance.now()-z.t0)/1000;
-    if(z.ph==='cpt'){const n=Math.ceil(DUR-t);if(n>0&&n!==z.n){z.n=n;chiffre(n)}{const x=1-Math.min(1,t/7.5);nu.style.opacity=.97*(1-x*x)+.03*lis_(8,DUR,t)};if(n<=0&&!z.fi){z.fi=1;vibre([30,40,60]);nu.style.opacity=1;const e=$('.fco',z.z);calme()?e.innerHTML='':an(e,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.5)'}],MV.pose(300,2),{f:'both'})}
-      if(t>=(calme()?DUR:DUR+1.15)){z.co.getAnimations().forEach(a=>a.cancel());arrive()}}
-    z.c?.dessine(etat(t));
-    /* une fois les étoiles posées, plus rien ne bouge : on arrête de dessiner, la batterie dit merci */
-    if(z.ph==='pose'&&(!z.c||t>SAUT+7))return z.q=0;z.q=requestAnimationFrame(pas)};z.q=requestAnimationFrame(pas)}
-function quitte(f){if(!Z)return;const z=Z;Z=null;cancelAnimationFrame(z.q);app.inert=!modal.hidden;app.classList.remove('vfoc');const fin=()=>{z.c?.fin();z.z.remove()};z.z.style.pointerEvents='none';if(calme())fin();else an(z.z,[{opacity:1},{opacity:0}],MV.pose(420,2),{f:'both'}).onfinish=fin;f?.()}
+function quitte(f){if(!Z)return;const z=Z;Z=null;z.H.forEach(clearTimeout);app.inert=!modal.hidden;app.classList.remove('vfoc');const fin=()=>z.z.remove();z.z.style.pointerEvents='none';if(calme())fin();else an(z.z,[{opacity:1},{opacity:0}],MV.pose(420,2),{f:'both'}).onfinish=fin;f?.()}
 function finit(suite){const t=depart(),m=t?mn(t):0;garde({t:0,v:Date.now()});if(m){const h=hub(),j=iso(new Date(t));h.focus[j]=(h.focus[j]||0)+m;hsave(h);perime()}quitte(()=>{if(typeof suite==='function')suite();else if(m){rafraichit();dire(`${m<60?m+' min':hm(m)} sans ton tel, bravo`)}})}
 Object.assign(A,{foc(){ouvre()},focx(){garde({v:Date.now()});quitte()},focf(){finit()},focs(b){const i=b.dataset.id;finit(()=>va('s/'+i))},focn(){garde({v:Date.now()});carteFin(1)}});
 TOUCHE.unshift(k=>{if(!Z)return false;if(k==='Escape')Z.ph==='cpt'?A.focx():finit();return true});
-addEventListener('resize',()=>{if(!Z)return;Z.c?.taille();if(!Z.q)Z.c?.dessine(etat((performance.now()-Z.t0)/1000));if(Z.ph==='pose')texte()});
+addEventListener('resize',()=>{if(Z?.ph==='pose')texte()});
 
 /* ---------- la carte de l'accueil ---------- */
 let C=null,ci=0;const libre=()=>haut()?.h==='jour'&&haut().el.scrollTop<50&&modal.hidden&&!$('#feuille').open&&$('#aide').hidden&&$('#mini').dataset.k!=='t'&&!RV.H.classList.contains('intro')&&!Z;
-function carte(){if(C||document.hidden||!libre()||depart()||Date.now()-(+lis().v||0)<3*36e5||!reste())return;const c=document.createElement('div');c.id='foca';c.innerHTML=`<button class="fcb" data-a="foc"><span class="foct">${SVG}</span><span class="lt"><b>Laisse ton tel dans une autre pièce</b><small>Touche pour passer en mode focus</small></span></button><button class="fcx" data-a="focn" aria-label="Pas maintenant">${ic('x')}</button>`;app.append(c);C=c;
+function carte(){if(C||document.hidden||!libre()||depart()||Date.now()-(+lis().v||0)<3*36e5||!reste())return;const c=document.createElement('div');c.id='foca';c.innerHTML=`<button class="fcb" data-a="foc"><span class="foct">${SVG}</span><span class="lt"><b>Laisse ton tel dans une autre pièce</b><small>Touche pour passer en mode focus</small></span></button><button class="fcx" data-a="focn" aria-label="Pas maintenant">${ic('x')}</button>`;app.append(c);C=c;if(!calme())setTimeout(()=>{if(C===c)plan(innerWidth,innerHeight)},900);
   an(c,[{transform:'translate3d(0,150px,0) scale(.94)',opacity:0},{transform:'none',opacity:1}],DOUX);ci=setInterval(()=>{if(!libre())carteFin(1)},250);
   let y=null,d=0;c.addEventListener('touchstart',e=>{y=e.touches[0].clientY;d=0},{passive:true});c.addEventListener('touchmove',e=>{if(y==null)return;d=e.touches[0].clientY-y;c.style.transform=`translate3d(0,${d>0?d:d*.2}px,0)`},{passive:true});
   const f=()=>{if(y==null)return;y=null;if(d>34){garde({v:Date.now()});carteFin(1,d)}else if(d){an(c,[{transform:c.style.transform},{transform:'none'}],VIF);c.style.transform=''}};c.addEventListener('touchend',f);c.addEventListener('touchcancel',f)}
@@ -77,5 +80,5 @@ let part=0;const reprend=()=>{if(depart()){if(Z){if(Z.ph==='pose'&&mn(depart())!
 RV.focus_=()=>{if(!reprend())setTimeout(carte,RV.H.classList.contains('intro')?3600:1800)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){part=Date.now();return}if(!reprend()&&Date.now()-part>12e5)setTimeout(carte,900)});
 setInterval(()=>{if(Z?.ph==='pose'&&!document.hidden)reprend()},15e3);
-RV.focT={etat,Z:()=>Z,carte,depart,relance:boucle};
+RV.focT={Z:()=>Z,carte,depart,plan,/* essais : se placer à la seconde t, à l'arrêt ou en marche */va(t,stop){for(const a of Z.z.getAnimations({subtree:true})){a.currentTime=t*1000;if(stop)a.pause()}stop?Z.H.forEach(clearTimeout):horaire(t)}};
 })();

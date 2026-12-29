@@ -169,7 +169,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 let ot=0;addEventListener('resize',()=>{const l=large();if(ot!==l){ot=l;RV.barres(RV.haut()?.h||'jour')}});ot=large();
 RV.fond();mT();try{SP.syncObj()}catch(e){}RV.route();
 {const q=H.classList.contains('intro')?1750:260,z=$(large()?'#cote':'#onglets');if(large()){MV.pop($$(':scope>.r,:scope>.aid,:scope>.bl',z),q,60,.7);MV.fondu($('.dt_',z),q)}else MV.an(z,[{opacity:0,transform:'translate3d(0,90px,0)'},{opacity:1,transform:'none'}],MV.DOUX,{q:q+500})}
-RV.focus_();RV.demarre();
+RV.focus_?.();RV.demarre();
 /* les photos sont décodées d'avance : une page s'ouvre déjà complète */
 setTimeout(()=>{RV.photos_=Object.keys(SOMMET).map(i=>{const m=new Image;m.src=`mo/s/${i}7.webp`;m.decode?.().catch(()=>{});return m})},1200);
 })();
