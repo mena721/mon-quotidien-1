@@ -144,4 +144,7 @@ olives,olive|Olives|1 poignée|0|0|
 bretzel,pretzel|Bretzel|1|2|1|
 chips de legumes,crackers,biscuits aperitif|Biscuits apéritif|1 poignée|1|1|
 tarte au citron,tarte citron|Tarte au citron|1 part|26|2|
-bagel|Bagel|1|4|2|`;
+bagel|Bagel|1|4|2|
+koshari,koshary,kochari,kushari|Koshari|1 assiette|2|5|
+mouloukhia,mouloukhieh,mloukhia,mloukhieh,molokhia,mulukhiyah,melokhia|Mouloukhia et riz|1 assiette|0|2|
+tortilla espagnole,tortilla de patatas,tortilla de pommes de terre,omelette espagnole|Tortilla espagnole|1 part|0|2|`;

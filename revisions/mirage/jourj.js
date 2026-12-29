@@ -32,7 +32,7 @@ function dessous(q){const d=depart(q),l=duJour(q),k=q.e.d,r=q.j?seances(auj()).f
    <div id="jjf">${groupe('À relire',`${l.length>1?`<div class="fo jjm">${choix('jjm',sid,l.map(x=>[x.sid,E(nomM(x.sid))]),'aria-label="Matière"')}</div>`:''}${kf.map(f=>`<div class="fo"><b>${E(f.n)}</b>${f.py?`<pre>${E(f.tex)}</pre>`:tex(f.tex,1)}</div>`).join('')}`,'',`<a class="bl_" href="#ex/${sid}">Toute la fiche</a>`)}</div></div>`}
 const ecran=q=>({t:'Jour J',nt:`<small>${q.j?'Veille d’examen':'Jour d’examen'}</small>${maj(dt(auj()))}`,petit:1,g:RV.barreHaut(),c:'accueil jj_',
   apres(el){el._jj=q.e.d;RV.pose_(el,q.e.d);RV.compteur()},
-  maj(el){const p=$('#pay',el);if(!p||p.dataset.k!==RV.lumiere()||el._jj!==q.e.d)return false;$('.nb',el).innerHTML=gros(q);$('#tij',el).innerHTML=titre(q);$('#su',el).innerHTML=cartes(q);const b=$('#bas_',el);b.innerHTML=dessous(q);ajuste(b);RV.compteur()},
+  maj(el){const p=$('#pay',el);if(!p||p.dataset.k!==RV.lumiere()||p.dataset.z!==RV.decorZ()||el._jj!==q.e.d)return false;RV.decorMaj(el);$('.nb',el).innerHTML=gros(q);$('#tij',el).innerHTML=titre(q);$('#su',el).innerHTML=cartes(q);const b=$('#bas_',el);b.innerHTML=dessous(q);ajuste(b);RV.compteur()},
   entre(el,q0=0){RV.leve(q0);monte([$('.nb',el),$('#tij',el),...$$('#su .k',el)],q0+80,40,50)},
   h:`<div class="hero">${RV.paysage()}<div class="nb jjh">${gros(q)}</div><div class="co"><div class="ti" id="tij">${titre(q)}</div><div class="bas"><div class="su" id="su">${cartes(q)}</div></div></div></div><div class="suite" id="bas_">${dessous(q)}</div>`});
 const J0=V.jour;V.jour=(...a)=>{const q=actif();cle=signe(q);return q?ecran(q):J0(...a)};
