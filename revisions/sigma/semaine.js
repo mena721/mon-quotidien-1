@@ -4,7 +4,7 @@
 'use strict';
 const {P,$,$$,E,H,calme,large,auj,ecart,s,fait,EXAMS,lit,ecrit,A,MO,ic,maj,dt,plus,vibre}=RV,{an}=MV;
 const K0='2026-12-28',CLE='rev-s-asc';
-/* la semaine commence le lundi ; dix semaines, puis on recommence */
+/* la semaine commence le lundi ; une montagne par entrée de SEM, puis on recommence */
 const rang=d=>{const n=SEM.length;return((Math.floor(ecart(K0,d)/7)%n)+n)%n};
 let ko=0;const choisie=()=>UI.mt!=='mb'&&window.SEM?.length;
 RV.sem=(d=auj())=>choisie()&&!ko?SEM[rang(d)]:null;
