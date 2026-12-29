@@ -13,6 +13,7 @@ const F={
 'sport-v1':x=>{if(!ob(x))return null;const r={...x};for(const k of ['log','plan','meas','chat'])if(k in r)r[k]=Array.isArray(r[k])?r[k].filter(ob):[];if('lv' in r&&!ob(r.lv))r.lv={};if(r.log)r.log=r.log.filter(l=>typeof l.d==='string');if(r.plan)r.plan=r.plan.filter(l=>typeof l.d==='string');return r},
 'rev-s-tm':x=>ob(x)&&/^[tp]$/.test(x.m)&&nb(x.l)&&x.l>0&&nb(x.r)&&nb(x.f)?x:null,
 'rev-s-ou':x=>ob(x)&&nb(x.la)&&nb(x.lo)&&nb(x.t)?x:null,
+'rev-s-foc':x=>ob(x)&&nb(x.t??0)&&nb(x.v??0)?x:null,
 'rev-s-cur':x=>x===null||ob(x)&&x.id?x:null,
 'rev-s-et':x=>ob(x)?x:null,'rev-s-br':x=>ob(x)?x:null,'rev-s-prod':x=>ob(x)?trie(x):null,'rev-s-calc':x=>Array.isArray(x)?x.filter(ob):null,'rev-ui-s':x=>ob(x)?x:null};
 for(const k in F){try{const s=localStorage.getItem(k);if(s===null)continue;let x;try{x=JSON.parse(s)}catch(e){x=undefined}const r=x===undefined?null:F[k](x);if(r!==null&&JSON.stringify(r)===JSON.stringify(x)||r===null&&x===null)continue;
