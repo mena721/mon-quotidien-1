@@ -19,7 +19,7 @@ i_=edt(gf(ciel.astype('f4'),.8)>.02,return_distances=False,return_indices=True);
 el=np.radians(C['e1']-(np.arange(H)+.5)/H*(C['e1']-C['e0']))[:,None];zc=z*np.sin(el)+C['zc'];m_=np.where(ciel,0,z)
 def moment(mo):
     ex,sat,fb,gc=c6.R[mo];wb=np.array(c6.WB[mo],'f4');s,h,ps,pc=L[mo];cs=c6.canaux(V3+'/fin/c_'+mo);S=np.stack([cs['ViewLayer.Combined.'+a] for a in 'RGB'],-1).astype('f4');hs=S.shape[0]
-    air=np.median(S[int((50-13.5)/50*hs)],0)[None,None]*np.array([.92,1.,1.10],'f4');amb=S.reshape(-1,3).mean(0)
+    air=np.median(S[int((50-13.5)/50*hs)],0)[None,None]*np.array([.92,1.,1.10],'f4');amb=S.reshape(-1,3).mean(0);da=dict(midi=.62,gouter=.45,matin=.3,soir=.3,aube=.2).get(mo,0)*Q.get('da',1.);amb=amb+(amb.mean()-amb)*da   # l'ombre d'un beau jour est bleue, pas électrique
     if h>0: q=math.exp(-.10/math.sin(math.radians(h+1.2)));co=np.array(c6.TEINTE.get(mo,(1,.60+.40*q**.75,.24+.76*q**1.6)),'f4');en=9.5*math.exp(-.16/math.sin(math.radians(h+1.2)))/math.pi
     else: co,en=np.zeros(3,'f4'),0
     k_=Q.get('k',{}).get(mo,1.);c=s*(en*ps*co)+CI*(amb*pc*1.25)
@@ -27,6 +27,8 @@ def moment(mo):
     nc=~ciel;nc[int(H*.80):]=False;k=ex*k_*Q.get('ex',1.)*.18/np.exp(np.log(np.maximum(out[nc].mean(-1),1e-4)).mean())
     s=c6.ton(out[i_[0],i_[1]]*k,sat*Q.get('sa',1.),1.)
     if mo=='nuit': s=s*np.array([.86,.95,1.10],'f4')
+    v_=dict(midi=.42,gouter=.34,matin=.12,soir=.12).get(mo,0)*Q.get('da',1.)
+    if v_: l_=(s*np.array([.3,.59,.11],'f4')).sum(-1,keepdims=True);s=s+(l_*np.array([.97,1.,1.06],'f4')-s)*v_*np.clip((s[...,2:]-s[...,:1])/np.maximum(s[...,2:],1e-3)*2.2,0,1)   # les bleus trop vifs
     s=eclat(courbe(s.astype('f4'),YM.get(mo,I_),{'nuit':.6,'veille':.25}.get(mo,0)),mo);s=fin_(np.clip(s,0,1),al,f=(.30,.24));print(mo,'k',round(float(k),2),'lum',round(float(s[nc].mean()),3),flush=True);return s
 LUM=np.array([.3,.59,.11],'f4')
 def foyer(k,c):
@@ -47,7 +49,7 @@ g=max(1,W//420);zz=z[::g,::g];cc=CI.mean(-1)[::g,::g];h,w=zz.shape;sk=zz>50000
 def som():
     if 'so' in Q: return round(Q['so'][1]*h),round(Q['so'][0]*w)
     pr=(~sk)&(zz<C['d']*1.6);y=np.where(pr.any(1))[0][0];return y+1,int(np.median(np.where(pr[y])[0]))
-sy,sx=som();by,bx=Q.get('dep',[None,None])[::-1] if 'dep' in Q else (.76,sx/w-.21);by,bx=round(by*h),round(bx*w);nz=gf(np.random.default_rng(5).random((h,w)),6);nz=(nz-nz.min())/np.ptp(nz);lc=np.log(np.maximum(gf(cc,1),1e-3));ne=np.clip((lc-np.percentile(lc[~sk],15))/(np.percentile(lc[~sk],85)-np.percentile(lc[~sk],15)),0,1)
+sy,sx=som();by,bx=Q.get('dep',[None,None])[::-1] if 'dep' in Q else (.62,sx/w-.15);by,bx=round(by*h),round(bx*w);nz=gf(np.random.default_rng(5).random((h,w)),6);nz=(nz-nz.min())/np.ptp(nz);lc=np.log(np.maximum(gf(cc,1),1e-3));ne=np.clip((lc-np.percentile(lc[~sk],15))/(np.percentile(lc[~sk],85)-np.percentile(lc[~sk],15)),0,1)
 b_=edt(~sk);co=1+2.2*(1-ne)+1.6*nz+3*np.exp(-b_/2.2);D=np.full((h,w),1e18);P=np.full((h,w),-1);D[by,bx]=0;T=[(0,by,bx)]
 while T:
     d,y,x=heapq.heappop(T)
