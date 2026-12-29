@@ -78,7 +78,7 @@ poulet,boeuf,steak,viande,poisson,saumon,thon,oeuf,oeufs,jambon,dinde,omelette|V
 salade,legume,legumes,haricots verts,brocoli,carotte,carottes,tomate,tomates,courgette,avocat,soupe|Légumes|1 portion|0|4|
 fromage,comte,emmental,camembert,mozzarella|Fromage|1 portion|0|0|
 pomme,pommes,banane,bananes,orange,oranges,clementine,clementines,mandarine,poire,fraises,raisin,kiwi,mangue,ananas,fruit,fruits,peche,melon,pasteque,myrtilles,framboises,litchi,litchis,cerises,prune,abricot|Fruit entier|1|0|14|
-datte,dattes,raisins secs,abricots secs|Fruits secs|3 fruits|0|20|
+datte,dattes,raisins secs,abricots secs,fruits secs,fruit sec|Fruits secs|3 fruits|0|20|
 amandes,noix,noisettes,cacahuetes,beurre de cacahuete,noix de cajou|Fruits à coque nature|1 poignée|0|1|
 lait|Lait|1 verre de 20 cl|0|10|20
 cafe,the,tisane,infusion|Café ou thé sans sucre|1 tasse|0|0|
