@@ -3,7 +3,7 @@
    Aucune image n'est calculée en route : la puce graphique joue tout seule un trajet préparé. */
 (function(){
 'use strict';
-const {$,E,ic,A,lit,ecrit,calme,large,auj,iso,hub,hsave,hm,dire,vibre,haut,seances,fait,nomM,va,modal,TOUCHE,perime,rafraichit}=RV,{an,monte,fondu,DOUX,VIF}=MV,app=$('#app');
+const {$,$$,E,ic,A,lit,ecrit,calme,large,auj,iso,hub,hsave,hm,dire,vibre,haut,seances,fait,nomM,va,modal,TOUCHE,perime,rafraichit,regle,H}=RV,{an,monte,fondu,DOUX,VIF}=MV,app=$('#app');
 const DUR=10,CLE='rev-s-foc',MAXI=4*36e5,lis=()=>{const o=lit(CLE,{});return o&&typeof o==='object'?o:{}},garde=o=>ecrit(CLE,{...lis(),...o});
 /* départ encore valable ? Au-delà de quatre heures, il a été oublié : on ne compte rien */
 const depart=()=>{const t=+lis().t||0,d=Date.now()-t;if(!t)return 0;if(d<0||d>MAXI){garde({t:0});return 0}return t};
@@ -42,17 +42,14 @@ function ciel(z){const w=innerWidth,h=innerHeight,T0=document.timeline.currentTi
   for(let n=0;n<2;n++)F.push(()=>{const c=plaque(w,h,w<900?430:620,7,1);v.append(c);joue(c,p.G[n])});
   const pas=()=>{if(!Z||Z.z!==z||!F.length)return;F.shift()();setTimeout(pas,70)};requestAnimationFrame(()=>setTimeout(pas,30))}
 const tout=()=>{while(Z?.F?.length)Z.F.shift()()};
-/* après le saut : quelques étoiles calmes, qui dérivent un peu puis s'arrêtent */
-function calmes(z){const c=plaque(innerWidth,innerHeight,90,.001,0);c.className='fca';$('.fnuit',z).after(c);if(!calme())c.animate([{opacity:0,transform:'scale(1)'},{opacity:.7,transform:'scale(1.05)',offset:.3},{opacity:.7,transform:'scale(1.12)'}],{duration:9000,easing:'cubic-bezier(.2,.6,.3,1)',fill:'both'})}
-
 /* ---------- l'écran ---------- */
 let Z=null;
 const reste=()=>seances(auj()).find(x=>!fait(x)),mn=t=>Math.floor((Date.now()-t)/6e4);
 const SVG=(()=>{let d='';for(let i=0;i<15;i++){const a=i*2.399,r=5+i%4*2.6,l=3.5+i%3*3.2;d+=`M${(20+Math.cos(a)*r).toFixed(1)} ${(20+Math.sin(a)*r).toFixed(1)}L${(20+Math.cos(a)*(r+l)).toFixed(1)} ${(20+Math.sin(a)*(r+l)).toFixed(1)}`}return`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`})();
 RV.focIc=`<span class="tu foct">${SVG}</span>`;
-function ouvre(pose_){if(Z)return;carteFin(1);const z=document.createElement('div');z.id='foc';z.setAttribute('role','dialog');z.setAttribute('aria-modal','true');z.setAttribute('aria-label','Mode focus');z.tabIndex=-1;
-  z.innerHTML='<div class="fnuit"></div><div class="fco"></div>';document.body.append(z);app.inert=true;const av=document.activeElement;av?.blur?.();z.focus({preventScroll:true});Z={z,co:$('.fco',z),ph:'',H:[]};
-  if(pose_){$('.fnuit',z).style.opacity=1;arrive();if(!calme())fondu(z,0,420)}else{app.classList.add('vfoc');/* la montagne reste seule derrière : on remonte jusqu'à elle */const e=haut()?.el;if(e?.scrollTop)e.scrollTo({top:0,behavior:calme()?'auto':'smooth'});compteur()}}
+function ouvre(){if(Z)return;carteFin(1);const z=document.createElement('div');z.id='foc';z.setAttribute('role','dialog');z.setAttribute('aria-modal','true');z.setAttribute('aria-label','Mode focus');z.tabIndex=-1;
+  z.innerHTML='<div class="fnuit"></div><div class="fco"></div>';document.body.append(z);app.inert=true;chauffe();const av=document.activeElement;av?.blur?.();z.focus({preventScroll:true});Z={z,co:$('.fco',z),ph:'',H:[]};
+  app.classList.add('vfoc');/* la montagne reste seule derrière : on remonte jusqu'à elle */const e=haut()?.el;if(e?.scrollTop)e.scrollTo({top:0,behavior:calme()?'auto':'smooth'});compteur()}
 /* t : seconde où l'on prend le voyage en route (0, sauf dans les essais) */
 function compteur(){Z.ph='cpt';const z=Z.z;Z.co.innerHTML=`<p class="fdi">${large()?'Pose ton tel dans une autre pièce':'Va poser ton tel dans une autre pièce'}</p><div class="fnb" aria-hidden="true">${Array.from({length:DUR},(_,i)=>`<b>${DUR-i}</b>`).join('')}</div><button class="fan" data-a="focx">Annuler</button>`;vibre(12);const B=$('.fnb',z).children;
   if(calme()){[...B].forEach((b,i)=>b.animate([{opacity:1},{opacity:1}],{delay:i*1000,duration:1000}));$('.fnuit',z).animate([{opacity:0},{opacity:1}],{duration:DUR*1000,fill:'both'})}
@@ -61,29 +58,39 @@ function compteur(){Z.ph='cpt';const z=Z.z;Z.co.innerHTML=`<p class="fdi">${larg
     for(const e of [$('.fdi',z),$('.fan',z)])e.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translate3d(0,${e.matches('p')?-60:60}px,0) scale(1.2)`}],{delay:DUR*1000,duration:300,easing:'ease-in',fill:'forwards'})}
   horaire(0)}
 function horaire(t){Z.H.forEach(clearTimeout);const a=(s,f)=>{if(s>=t)Z.H.push(setTimeout(f,(s-t)*1000))};a(DUR-3,()=>vibre(10));a(DUR-2,()=>vibre(10));a(DUR-1,()=>vibre(10));a(DUR,()=>vibre([30,40,60]));Z.H.push(setTimeout(arrive,Math.max(0,((calme()?DUR:DUR+1.2)-t)*1000)))}
-/* la nuit est tombée : on y reste jusqu'à « J'ai fini » */
-function arrive(){if(!Z||Z.ph==='pose')return;Z.ph='pose';const z=Z.z;calmes(z);setTimeout(()=>{$('.fnuit',z).style.opacity=1;for(const e of z.querySelectorAll('.fvo,.fet,.flu'))e.remove()},700);if(!depart())garde({t:Date.now(),n:reste()?.id||''});texte(1)}
-function texte(neuf){const t=depart();if(!t)return quitte();const m=mn(t),x=reste(),g=large();Z.m=m;
-  Z.co.innerHTML=`<div class="fpo"><h2>${m?`${m<60?m+' min':hm(m)}`:'C’est parti'}</h2><p>${m?'sans ton tel. Continue, ou arrête-toi là.':g?'Ton tel est loin\u00a0? À toi de jouer.':'Verrouille ton tel et <span style="white-space:nowrap">laisse-le</span> dans une autre pièce.'}</p>${x&&!m?`<p class="fsu">À faire\u00a0: ${E(nomM(x.sid))}, ${hm(x.min)}</p>`:''}</div><div class="fbt">${g&&x?`<button class="fgo" data-a="focs" data-id="${x.id}">Commencer ${E(nomM(x.sid))}</button>`:''}<button class="fan" data-a="focf">J’ai fini</button></div>`;
-  if(neuf&&!calme()){monte([...$('.fpo',Z.co).children],60,90,26);fondu($('.fbt',Z.co),700,600)}}
+/* on est arrivé : derrière la nuit, l'appli a changé d'ambiance. On attend que la montagne soit prête, puis la nuit se lève sur elle */
+async function arrive(){if(!Z||Z.ph==='pose')return;Z.ph='pose';const {z}=Z,S=t=>new Promise(r=>setTimeout(r,t)),t0=Date.now();if(!depart())garde({t:Date.now(),n:reste()?.id||''});
+  app.classList.remove('vfoc');REVUI.apply();const e=haut()?.el;if(e)e.scrollTop=0;if(!calme())await S(450);while($('#pay',e)&&!$('#pay.ls',e)&&Date.now()-t0<2200)await S(40);if(Z?.z!==z)return;
+  const n=$('.fnuit',z);n.getAnimations().forEach(a=>a.cancel());n.style.opacity=1;for(const x of $$('.fvo,.fet,.flu,.fco',z))x.remove();vibre(8);
+  Z=null;app.inert=!modal.hidden;z.style.pointerEvents='none';if(calme())return z.remove();an(z,[{opacity:1},{opacity:0}],MV.pose(1100,2),{f:'both'}).onfinish=()=>z.remove();RV.leve(0);if(e)monte([$('.nb',e),$('#ti',e)].filter(Boolean),260,140,26)}
 function quitte(f){if(!Z)return;const z=Z;Z=null;z.H.forEach(clearTimeout);app.inert=!modal.hidden;app.classList.remove('vfoc');const fin=()=>z.z.remove();z.z.style.pointerEvents='none';if(calme())fin();else an(z.z,[{opacity:1},{opacity:0}],MV.pose(420,2),{f:'both'}).onfinish=fin;f?.()}
-function finit(suite){const t=depart(),m=t?mn(t):0;garde({t:0,v:Date.now()});if(m){const h=hub(),j=iso(new Date(t));h.focus[j]=(h.focus[j]||0)+m;hsave(h);perime()}quitte(()=>{if(typeof suite==='function')suite();else if(m){rafraichit();dire(`${m<60?m+' min':hm(m)} sans ton tel, bravo`)}})}
-Object.assign(A,{foc(){ouvre()},focx(){garde({v:Date.now()});quitte()},focf(){finit()},focs(b){const i=b.dataset.id;finit(()=>va('s/'+i))},focn(){garde({v:Date.now()});carteFin(1)}});
-TOUCHE.unshift(k=>{if(!Z)return false;if(k==='Escape')Z.ph==='cpt'?A.focx():finit();return true});
-addEventListener('resize',()=>{if(Z?.ph==='pose')texte()});
+/* ---------- l'ambiance ----------
+   Tant que le focus dure, toute l'appli change de couleurs et de ciel (focus.css, mo/fa, mo/fb). RV.foc() : a, nuit étoilée ; b, dernière lumière ; vide sinon. */
+const AMB=[['a','Nuit étoilée'],['b','Dernière lumière']],choisie=()=>UI.fo==='b'?'b':'a';
+RV.foc=()=>depart()?choisie():'';
+/* les images de l'ambiance arrivent sur l'appareil pendant le compte à rebours */
+const chauffe=()=>{const k=choisie(),m=devicePixelRatio>1.3?'mont4':'mont3';for(const n of ['ciel3',m,'sap4',...(k==='b'?['nu3']:[])])fetch(`mo/f${k}/${n}.webp`).catch(()=>{})};
+RV.focN=()=>{const m=mn(depart());return`<div class="nb fnn" data-m="${m}">${m<1?`<b class="mo_">C’est parti</b><span>${large()?'Ton tel est loin\u00a0? À toi de jouer':'Verrouille ton tel et laisse-le<br>dans une autre pièce'}</span>`:`<b>${m<60?m+'<small>min</small>':hm(m)}</b><span>sans ton tel</span>`}</div>`};
+/* passe d'une ambiance à l'autre en fondu */
+function change(){if(calme()||!document.startViewTransition||document.hidden)return REVUI.apply();H.classList.add('fvt');const v=document.startViewTransition(()=>REVUI.apply());v.ready.catch(()=>{});v.finished.catch(()=>{}).then(()=>H.classList.remove('fvt'))}
+function finit(){const t=depart(),m=t?mn(t):0;garde({t:0,v:Date.now()});if(m){const h=hub(),j=iso(new Date(t));h.focus[j]=(h.focus[j]||0)+m;hsave(h);perime()}change();dire(m?`${m<60?m+' min':hm(m)} sans ton tel, bravo`:'Mode focus terminé')}
+RV.focR=(groupe,ligne)=>groupe('Mode focus',[`<div class="fov" role="group" aria-label="Ambiance du mode focus">${AMB.map(([k,n])=>`<button class="t" data-a="fov" data-v="${k}" aria-pressed="${k===choisie()}"><span><img src="mo/f${k}/vig.webp" alt="" draggable="false" decoding="async"><i>${ic('ok')}</i></span><b>${n}</b></button>`).join('')}</div>`,...(RV.foc()?[ligne({a:'focf',t:'Arrêter le mode focus',nc:1})]:[])]);
+Object.assign(A,{foc(){if(!depart())ouvre()},focx(){garde({v:Date.now()});quitte()},focf(){finit()},focn(){garde({v:Date.now()});carteFin(1)},fov(b){if(b.dataset.v===choisie())return;regle({fo:b.dataset.v});$$('button',b.parentNode).forEach(x=>x.setAttribute('aria-pressed',x===b));if(depart())change()}});
+TOUCHE.unshift(k=>{if(!Z)return false;if(k==='Escape'&&Z.ph==='cpt')A.focx();return true});
 
 /* ---------- la carte de l'accueil ---------- */
 let C=null,ci=0;const libre=()=>haut()?.h==='jour'&&haut().el.scrollTop<50&&modal.hidden&&!$('#feuille').open&&$('#aide').hidden&&$('#mini').dataset.k!=='t'&&!RV.H.classList.contains('intro')&&!Z;
-function carte(){if(C||document.hidden||!libre()||depart()||Date.now()-(+lis().v||0)<3*36e5||!reste())return;const c=document.createElement('div');c.id='foca';c.innerHTML=`<button class="fcb" data-a="foc"><span class="foct">${SVG}</span><span class="lt"><b>Laisse ton tel dans une autre pièce</b><small>Touche pour passer en mode focus</small></span></button><button class="fcx" data-a="focn" aria-label="Pas maintenant">${ic('x')}</button>`;app.append(c);C=c;if(!calme())setTimeout(()=>{if(C===c)plan(innerWidth,innerHeight)},900);
+function carte(){if(C||document.hidden||!libre()||depart()||Date.now()-(+lis().v||0)<3*36e5||!reste())return;const c=document.createElement('div');c.id='foca';c.innerHTML=`<button class="fcb" data-a="foc"><span class="foct">${SVG}</span><span class="lt"><b>Laisse ton tel dans une autre pièce</b><small>Touche pour passer en mode focus</small></span></button><button class="fcx" data-a="focn" aria-label="Pas maintenant">${ic('x')}</button>`;app.append(c);C=c;if(!calme())setTimeout(()=>{if(C===c){plan(innerWidth,innerHeight);chauffe()}},900);
   an(c,[{transform:'translate3d(0,150px,0) scale(.94)',opacity:0},{transform:'none',opacity:1}],DOUX);ci=setInterval(()=>{if(!libre())carteFin(1)},250);
   let y=null,d=0;c.addEventListener('touchstart',e=>{y=e.touches[0].clientY;d=0},{passive:true});c.addEventListener('touchmove',e=>{if(y==null)return;d=e.touches[0].clientY-y;c.style.transform=`translate3d(0,${d>0?d:d*.2}px,0)`},{passive:true});
   const f=()=>{if(y==null)return;y=null;if(d>34){garde({v:Date.now()});carteFin(1,d)}else if(d){an(c,[{transform:c.style.transform},{transform:'none'}],VIF);c.style.transform=''}};c.addEventListener('touchend',f);c.addEventListener('touchcancel',f)}
 function carteFin(doux,d=0){clearInterval(ci);const c=C;C=null;if(!c)return;c.style.pointerEvents='none';if(!doux||calme())return c.remove();c.style.transform='';an(c,[{transform:`translate3d(0,${d}px,0)`,opacity:1},{transform:'translate3d(0,150px,0)',opacity:0}],MV.pose(260,2),{f:'both'}).onfinish=()=>c.remove()}
 
 /* au lancement, puis à chaque vrai retour dans l'appli */
-let part=0;const reprend=()=>{if(depart()){if(Z){if(Z.ph==='pose'&&mn(depart())!==Z.m)texte()}else ouvre(1);return true}};
-RV.focus_=()=>{if(!reprend())setTimeout(carte,RV.H.classList.contains('intro')?3600:1800)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){part=Date.now();return}if(!reprend()&&Date.now()-part>12e5)setTimeout(carte,900)});
-setInterval(()=>{if(Z?.ph==='pose'&&!document.hidden)reprend()},15e3);
+let part=0;RV.focus_=()=>{if(!depart())setTimeout(carte,H.classList.contains('intro')?3600:1800)};
+/* les minutes avancent ; au bout de quatre heures sans nouvelles, l'ambiance normale revient */
+const suit=()=>{if(Z||document.hidden)return;if(!depart()){if(H.dataset.fo)change();return}const n=$$('.fnn');if(n.length&&+n[0].dataset.m!==mn(depart()))n.forEach(e=>e.outerHTML=RV.focN())};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){part=Date.now();return}suit();if(!depart()&&Date.now()-part>12e5)setTimeout(carte,900)});
+setInterval(suit,5e3);
 RV.focT={tout,Z:()=>Z,carte,depart,plan,/* essais : se placer à la seconde t, à l'arrêt ou en marche */va(t,stop){tout();for(const a of Z.z.getAnimations({subtree:true})){a.currentTime=t*1000;if(stop)a.pause()}stop?Z.H.forEach(clearTimeout):horaire(t)}};
 })();

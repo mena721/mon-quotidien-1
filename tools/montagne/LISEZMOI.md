@@ -20,3 +20,7 @@ Images calculées d'avance avec Blender (Cycles), à partir du vrai relief.
 - `crete.py` : tracé de la crête pour le logo et les icônes. `icones.mjs` : jeu d'icônes (Phosphor, MIT).
 
 Les scripts se lancent depuis un dossier de travail qui contient les données et `fin/` ; ils n'écrivent jamais dans `revisions/`.
+
+## Les ambiances du mode focus
+
+`focus.py` repeint `mo/nuit` en nuit étoilée (`mo/fa`) et `mo/soir` en dernière lumière (`mo/fb`), avec un ciel calculé pour chacune et la vignette des réglages.

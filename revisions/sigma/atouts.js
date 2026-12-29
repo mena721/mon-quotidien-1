@@ -76,7 +76,7 @@ Object.assign(A,{eTr(){const x=suiv_();if(!x)return;RV.cinq=x.id;RV.remplace('s/
 /* ================= RÉGLAGES EN PLUS ================= */
 const rg=(i,a,b,t,h)=>`<div class="li ré">${tuileI(i)}<span class="lt"><b class="no">${t}</b></span>${h}</div>`;
 /* le bouton jour / nuit en verre ; trois choix simples si l'appareil ne sait pas l'afficher */
-RV.fondR=()=>`<div id="fdr">${rg('soleil','#ffb340','#ff8000','Fond',choix('reg',UI.th||'',[['','Appareil'],['j','Clair'],['n','Sombre']],'data-n="th" aria-label="Fond"'))}</div>`;
+RV.fondR=()=>RV.foc()?rg('soleil','#ffb340','#ff8000','Fond','<small class="fpa">En pause pendant le focus</small>'):`<div id="fdr">${rg('soleil','#ffb340','#ff8000','Fond',choix('reg',UI.th||'',[['','Appareil'],['j','Clair'],['n','Sombre']],'data-n="th" aria-label="Fond"'))}</div>`;
 let nj=null,njp=null;const autoR=()=>`<button class="li" data-a="fauto" role="checkbox" aria-checked="${!UI.th}">${rond(!UI.th)}<span class="lt"><b class="no">Comme mon appareil</b></span></button>`;
 RV.nuitPose=async el=>{nj?.free();nj=null;if(calme())return;try{await(njp??=charge('nuit.js'))}catch(e){return}const z=$('#fdr',el);if(!z?.isConnected||!REVNUIT.ok())return;const av=z.innerHTML;z.innerHTML='<div class="njz"></div>'+autoR();const a=()=>{const b=$('[data-a=fauto]',z);b.setAttribute('aria-checked',!UI.th);$('.ro',b).classList.toggle('on',!UI.th)};nj=REVNUIT.mount($('.njz',z),{h:148,change:a});if(!nj)z.innerHTML=av};
 A.fauto=()=>{const n=matchMedia('(prefers-color-scheme:dark)').matches;regle({th:UI.th?'':n?'n':'j'});REVUI.apply();const b=$('[data-a=fauto]');b.setAttribute('aria-checked',!UI.th);$('.ro',b).classList.toggle('on',!UI.th)};

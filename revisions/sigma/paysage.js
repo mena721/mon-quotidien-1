@@ -4,10 +4,10 @@
 'use strict';
 const {P,$,$$,E,H,calme,large,auj,dt,plus,ecart,s,maj,seances,fait,EXAMS}=RV,{an}=MV;
 /* haut du ciel et horizon, montrés tant que les images arrivent */
-const CIEL={nuit:['#060d1f','#16233f'],aube:['#27406e','#c9a094'],matin:['#2c66a8','#a9cbe4'],midi:['#235fa6','#9cc4e2'],gouter:['#2d63a2','#c4cfd6'],soir:['#1d3862','#6f9cb4'],veille:['#0c1a3a','#40507c']};
+const CIEL={nuit:['#060d1f','#16233f'],aube:['#27406e','#c9a094'],matin:['#2c66a8','#a9cbe4'],midi:['#235fa6','#9cc4e2'],gouter:['#2d63a2','#c4cfd6'],soir:['#1d3862','#6f9cb4'],veille:['#0c1a3a','#40507c'],fa:['#03050b','#152238'],fb:['#0d0c15','#c06c36']};
 const quand=()=>{const h=new Date().getHours()+new Date().getMinutes()/60;return h<6.7||h>=21?'nuit':h<8.9?'aube':h<11.5?'matin':h<14.7?'midi':h<16.3?'gouter':h<17.9?'soir':'veille'};
 /* l'heure du paysage suit aussi le fond choisi : clair la nuit, on garde le soir ; sombre le jour, aussi */
-const lumiere=()=>{const k=quand(),n=H.dataset.th==='n',nu=k==='nuit'||k==='veille';return n===nu?k:n?'nuit':'soir'};RV.lumiere=lumiere;RV.moment=lumiere;RV.nuit=()=>{const k=quand();return k==='nuit'||k==='veille'};
+const lumiere=()=>{if(H.dataset.fo)return'f'+H.dataset.fo;const k=quand(),n=H.dataset.th==='n',nu=k==='nuit'||k==='veille';return n===nu?k:n?'nuit':'soir'};RV.lumiere=lumiere;RV.moment=lumiere;RV.nuit=()=>{const k=quand();return k==='nuit'||k==='veille'};
 /* sommets, vus du Brévent : azimut et hauteur, en degrés. Les images vont de 78 à 182 degrés */
 const SOM={midi:[145,10.5],tacul:[152.8,10.5],mb:[166.5,11.4]},A0=78,A1=182,NS=['midi','tacul','mb'];
 const exd=()=>[...new Set(EXAMS.map(e=>e.d))],nom=d=>NS.slice(-exd().length)[exd().indexOf(d)]||'mb';
@@ -21,7 +21,7 @@ const fic=q=>q==='sap'?'sap4':q==='mont'&&devicePixelRatio>1.3?'mont4':q+'3';
 /* l'image des sapins s'arrête au-dessus du plus grand : 58 % des 48 degrés, le reste était vide */
 const SH=1949/3360*48;
 RV.paysage=()=>{const k=lumiere(),C=CIEL[k],n=large()?26:24,im=q=>`<div class="lc l_${q}"><img class="c_ ${q}" src="mo/${k}/${fic(q)}.webp" alt="" draggable="false"></div>`;
-  return`<div class="pay" id="pay" data-k="${k}" style="--h0:${C[0]};--h1:${C[1]}" aria-hidden="true">${im('ciel')}<div class="lc l_nua"><div class="c_ nua"><i style="background-image:url(mo/${k}/${fic('nu')}.webp)"></i></div></div>${im('mont')}${im('sap')}${calme()?'':`<div class="nei">${Array.from({length:n},flocon).join('')}</div>`}<div class="vo"></div></div>
+  return`<div class="pay" id="pay" data-k="${k}" style="--h0:${C[0]};--h1:${C[1]}" aria-hidden="true">${im('ciel')}<div class="lc l_nua">${k==='fa'?'':`<div class="c_ nua"><i style="background-image:url(mo/${k}/${fic('nu')}.webp)"></i></div>`}</div>${im('mont')}${im('sap')}${calme()?'':`<div class="nei">${Array.from({length:n},flocon).join('')}</div>`}<div class="vo"></div></div>
   <div class="soms">${exd().map(d=>`<button class="som_" data-a="pasj" data-d="${d}" data-s="${nom(d)}" tabindex="-1"><b>${maj(dt(d,{weekday:'long',day:'numeric'}))}</b><small>${EXAMS.filter(e=>e.d===d).map(e=>RV.CR[e.sid]).join(', ')}</small></button>`).join('')}</div>`};
 RV.CR={methodes:'Méthodes',fourier:'Fourier',bdd:'BDD',python:'Python',structures:'Structures',optimisation:'Optimisation',marches:'Marchés',eco:'Éco'};
 let Z=null;
@@ -29,14 +29,16 @@ let Z=null;
    Le défilement est en CSS (scroll-timeline). Seule la souris, sur ordinateur, demande un calcul. */
 RV.pose_=(el,jour)=>{const p=$('#pay',el);if(!p)return;
   let [ci,nu,mo,sa]=['.ciel','.nua','.mont','.sap'].map(q=>$(q,p));const so=$$('.som_',el),L=[['.l_ciel',0,0,8],['.l_nua',4,0,14],['.l_mont',7,3,34],['.l_sap',24,9,110]].map(([q,...m])=>[$(q,p),...m]);L.push([$('.soms',el),7,3,34]);
+  /* sans internet la toute première fois, l'ambiance du focus n'est pas encore sur l'appareil : on prend une autre heure, assombrie */
+  if(/^f/.test(p.dataset.k))for(const i of [ci,mo,sa]){const l=[...new Set([p.dataset.k==='fa'?'nuit':'soir',quand(),'soir','nuit'])];i.addEventListener('error',()=>{const k=l.shift();if(!k){i.style.visibility='hidden';return}i.classList.add('sec_');i.src=i.src.replace(/\/mo\/[a-z]+\//,`/mo/${k}/`)})}
   let W,Hh,q,ys,mx,az=cap(jour);const D=()=>devicePixelRatio||1,r=v=>Math.round(v*D())/D();
   const mes=()=>{W=p.clientWidth;Hh=p.clientHeight;const l=large();q=l?Math.max(W/78,Hh/34):Math.max(Hh/35,W/30);ys=l?Hh*.40:Hh*.50;mx=(A1-A0)*q-W;
-    const pose=(e,w,h)=>{e.style.width=r(w)+'px';e.style.height=r(h)+'px'};pose(ci,(A1-A0)*q,50*q);pose(nu,(A1-A0)*q,36*q);pose(mo,(A1-A0)*q,48*q);pose(sa,120*q,SH*q)};
+    const pose=(e,w,h)=>{e.style.width=r(w)+'px';e.style.height=r(h)+'px'};pose(ci,(A1-A0)*q,50*q);if(nu)pose(nu,(A1-A0)*q,36*q);pose(mo,(A1-A0)*q,48*q);pose(sa,120*q,SH*q)};
   const pan=a=>Math.max(0,Math.min(mx,(a-A0)*q-W*(large()?.60:.40)));
   /* place tout pour le regard az ; doux : en glissant depuis la place actuelle, même en plein mouvement */
   const lire=e=>{const m=/matrix\(([^)]+)\)/.exec(getComputedStyle(e).transform);return m?m[1].split(',').slice(4).map(Number):[0,0]};
   const met=(e,x,y,doux,fin='')=>{const a=doux?lire(e):0,T=(u,v)=>`translate3d(${u}px,${v}px,0)${fin}`;x=r(x);y=r(y);e.getAnimations().forEach(k=>k.cancel());e.style.transform=T(x,y);if(a&&!calme()&&(Math.abs(a[0]-x)>.5||Math.abs(a[1]-y)>.5))an(e,k=>({transform:T(a[0]+(x-a[0])*k,a[1]+(y-a[1])*k)}),MV.LENT)};
-  const place=doux=>{const x=pan(az),b=large();met(ci,-x*.99,ys-39.2*q,doux);met(nu,-x*.98,ys-29.2*q,doux);met(mo,-x,ys-15.2*q,doux);met(sa,-x*1.1-8*q,Math.min(ys-15.2*q,Math.max(Hh-48*q,ys-38.7*q))+((b?2.2:3.4)+48-SH)*q,doux);
+  const place=doux=>{const x=pan(az),b=large();met(ci,-x*.99,ys-39.2*q,doux);if(nu)met(nu,-x*.98,ys-29.2*q,doux);met(mo,-x,ys-15.2*q,doux);met(sa,-x*1.1-8*q,Math.min(ys-15.2*q,Math.max(Hh-48*q,ys-38.7*q))+((b?2.2:3.4)+48-SH)*q,doux);
     let px=-1e4;for(const e of so){const S=SOM[e.dataset.s],X=(S[0]-A0)*q-x,Y=ys-(S[1]-10.8)*q,l=e.offsetWidth/2+10,bo=X>(b?W*.36:l+108)&&X<W-l,g=bo&&X-l<px+10?66:0,v=bo&&(!g||Y-g-34-e.offsetHeight>(b?100:document.documentElement.classList.contains('ios')?130:84));if(v)px=X+l;e.style.setProperty('--g',g+'px');
       const V=e.dataset.v==='1';e.dataset.v=v?1:0;e.style.visibility=v?'':'hidden';met(e,X,Y,doux&&V&&v);if(v&&!V&&doux&&!calme())MV.fondu(e,180,300)}};
   Z={va(d){az=cap(d);so.forEach(e=>e.classList.toggle('on',e.dataset.d===d));place(1)},mes(){mes();place()}};
@@ -56,7 +58,7 @@ let ac;RV.sonne=()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();ac.
 /* l'altitude : de Chamonix (1 035 m) au Mont Blanc (4 806 m), une séance après l'autre */
 RV.altitude=()=>{const n=P.tasks.length,k=P.tasks.filter(fait).length;return Math.round((1035+3771*k/n)/5)*5};
 /* les autres moments se rangent sur l'appareil quand rien ne presse : le paysage marche alors sans internet, à toute heure */
-setTimeout(async()=>{if(!navigator.serviceWorker?.controller||!navigator.onLine||navigator.connection?.saveData)return;const l=[...Object.keys(CIEL).flatMap(k=>['ciel','nu','mont','sap'].map(n=>`mo/${k}/${fic(n)}.webp`)),...Object.keys(SOMMET).flatMap(i=>[`mo/s/${i}7.webp`,`mo/c/${i}.webp`]),'mo/plan/maplibre-5.24.2.js'];for(const u of l){try{if(!await caches.match(u)){await(await fetch(u)).arrayBuffer();await new Promise(r=>setTimeout(r,700))}}catch(e){return}}
+setTimeout(async()=>{if(!navigator.serviceWorker?.controller||!navigator.onLine||navigator.connection?.saveData)return;const l=[...Object.keys(CIEL).sort((a,b)=>(b==='f'+(UI.fo||'a'))-(a==='f'+(UI.fo||'a'))).flatMap(k=>['ciel',...(k==='fa'?[]:['nu']),'mont','sap'].map(n=>`mo/${k}/${fic(n)}.webp`)),'mo/fa/vig.webp','mo/fb/vig.webp',...Object.keys(SOMMET).flatMap(i=>[`mo/s/${i}7.webp`,`mo/c/${i}.webp`]),'mo/plan/maplibre-5.24.2.js'];for(const u of l){try{if(!await caches.match(u)){await(await fetch(u)).arrayBuffer();await new Promise(r=>setTimeout(r,700))}}catch(e){return}}
   /* tout est rangé : on jette les anciennes images */
   try{const c=await caches.open('revs-paysage-1');for(const q of await c.keys())if(/\/sigma\/mo\/([a-z]+\/(ciel|nu|mont2?|sap3?)|s\/[a-z]+)\.webp$/.test(new URL(q.url).pathname))await c.delete(q)}catch(e){}},12000);
 })();
