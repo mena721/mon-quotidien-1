@@ -11,7 +11,7 @@ function ressort(k,c){const w=Math.sqrt(k),z=c/(2*w),f=t=>{if(z<1){const d=w*Mat
 const pose=(d,n=3)=>({p:Array.from({length:PAS+1},(_,i)=>1-Math.pow(1-i/PAS,n)),d});
 /* aller-retour doux aux deux bouts, pour les grands gestes */
 const deux=d=>({p:Array.from({length:PAS+1},(_,i)=>{const x=i/PAS;return x<.36?.5*Math.pow(x/.36,2.2)*.52:1-.74*Math.pow(1-(x-.36)/.64,3)*1}),d});
-const DOUX=ressort(190,27.5),VIF=ressort(430,33),REB=ressort(400,21),LENT=ressort(90,19),GLISSE=ressort(300,30),SOUPLE=ressort(185,22.5);
+const DOUX=ressort(190,27.5),VIF=ressort(430,33),REB=ressort(400,21),LENT=ressort(90,19),GLISSE=ressort(300,30),CALME=ressort(260,32.2);
 /* mélange de deux valeurs écrites, nombre par nombre : « translate3d(0,40px,0) » et « none » */
 const NB=/(?<![a-z\d.])-?\d*\.?\d+(?:e-?\d+)?/gi;
 const neutre=s=>s.replace(/([a-z\d]+)\(([^)]*)\)/gi,(_,f,a)=>f+'('+a.replace(NB,/^scale/i.test(f)?'1':'0')+')');
@@ -23,11 +23,11 @@ function an(e,K,s=DOUX,o={}){if(!e)return null;const c=calme();if(Array.isArray(
   return e.animate(etapes(K,s),{duration:c?1:o.d||s.d,delay:c?0:o.q||0,fill:o.f||'backwards',easing:'linear'})}
 const vus=L=>[...L].filter(Boolean);
 /* entrées en cascade : ce qui est hors de l'écran ne joue pas */
-const monte=(L,q=0,p=45,y=30,s=SOUPLE)=>vus(L).forEach((e,i)=>an(e,bascule(0,y,Math.min(13,Math.abs(y)*.32),.045),s,{q:q+i*p}));
-/* un bloc arrive en se redressant : il vient de (x,y), penché de r degrés, un peu plus petit de k */
-const bascule=(x,y,r=10,k=.04)=>p=>{const m=1-p;return{opacity:Math.max(0,Math.min(1,p*1.7)),transform:`perspective(1000px) translate3d(${(x*m).toFixed(2)}px,${(y*m).toFixed(2)}px,0) rotateX(${(-r*m).toFixed(3)}deg) scale(${(1-k*m).toFixed(4)})`}};
-const cote=(L,x=40,q=0,p=40,s=DOUX)=>vus(L).forEach((e,i)=>an(e,[{opacity:0,transform:`translate3d(${x}px,0,0)`},{opacity:1,transform:'none'}],s,{q:q+i*p}));
-const pop=(L,q=0,p=50,k=.55)=>vus(L).forEach((e,i)=>an(e,[{opacity:0,transform:`scale(${k})`},{opacity:1,transform:'none'}],REB,{q:q+i*p}));
+/* un geste, un seul mouvement : les distances et les décalages sont courts, rien ne rebondit, rien ne se penche */
+const court=(v,m)=>Math.sign(v)*Math.min(Math.abs(v),m);
+const monte=(L,q=0,p=12,y=12)=>vus(L).forEach((e,i)=>an(e,[{opacity:0,transform:`translate3d(0,${court(y,12)}px,0)`},{opacity:1,transform:'none'}],CALME,{q:q+Math.min(i,8)*Math.min(p,12)}));
+const cote=(L,x=18,q=0,p=0)=>vus(L).forEach((e,i)=>an(e,[{opacity:0,transform:`translate3d(${court(x,18)}px,0,0)`},{opacity:1,transform:'none'}],CALME,{q:q+Math.min(i,8)*Math.min(p,8)}));
+const pop=(L,q=0,p=0)=>vus(L).forEach((e,i)=>an(e,[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],CALME,{q:q+Math.min(i,8)*Math.min(p,10)}));
 const fondu=(e,q=0,d=320,de=0,a=1,f)=>an(e,[{opacity:de},{opacity:a}],pose(d,2),{q,f});
 /* un mot qui monte derrière un bord : <span class="rl"><span>mot</span></span> */
 const roule=(e,q=0,sens=1,s=DOUX)=>an(e,[{transform:`translate3d(0,${112*sens}%,0)`},{transform:'none'}],s,{q});
@@ -70,34 +70,9 @@ function vole(src,A,B,fin){const T=58,v=document.createElement('div');v.classNam
    Une page ne remplace jamais une autre d'un coup : la sortie de l'une est l'entrée de l'autre. Toujours les mêmes règles : seulement transform et opacity,
    départ vif, arrivée longue et douce, et tout nouveau geste coupe proprement le mouvement en cours. */
 let pc=null;const coupe=()=>{const f=pc;pc=null;f?.()},passage=f=>{coupe();pc=f;return()=>{if(pc===f){pc=null;f()}}};
-/* l'anneau de lumière : dessiné une fois à sa plus grande taille, donc net du début à la fin */
-const ELAN=d=>({p:Array.from({length:PAS+1},(_,i)=>{const t=i/PAS;return Math.pow(t,1.35)*(1-t)+(1-Math.pow(1-t,2.4))*t}),d});
-const FERME=d=>({p:Array.from({length:PAS+1},(_,i)=>{const t=i/PAS;return t<.42?Math.pow(t/.42,2)*.42:1-.58*Math.pow(1-(t-.42)/.58,1.45)}),d});
-function halo(x,y,o={}){if(calme())return null;const R0=o.R||Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+24,R=R0/.915,z=document.createElement('div');z.className='halo';z.setAttribute('aria-hidden','true');z.style.cssText=`left:${x-R}px;top:${y-R}px;width:${2*R}px;height:${2*R}px`;z.innerHTML='<i></i><i></i>';document.body.append(z);
-  /* le second, plus fin, n'apparaît que déjà grand : réduit, son trait se casserait en pointillés */
-  const s=o.s||ELAN(o.d||440),g=(e,q,m,a,b)=>an(e,p=>{p=o.inv?1-p:p;p=Math.max(0,p);return{transform:`scale(${((o.k0||.03)+(1-(o.k0||.03))*p).toFixed(4)})`,opacity:Math.max(0,Math.min(1,(p-a)/b))*m*Math.max(0,1-Math.pow(p,3)*.8)}},s,{q,f:'both'});g(z.firstChild,o.q||0,1,0,.1);g(z.lastChild,(o.q||0)+55,.6,.2,.2).onfinish=()=>z.remove();return z}
-/* la page suivante se découvre dans l'anneau : un rond de sa couleur, collé à la lumière. quand(d) : à quel moment il atteint un point à d pixels du doigt */
-function flaque(x,y,o={}){const h=o.hote||document.body,b=h.getBoundingClientRect(),R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+24,e=document.createElement('i'),s=o.inv?FERME(o.d||430):ELAN(o.d||440);e.className='flq '+(o.c||'');e.style.cssText=`left:${x-R-b.left}px;top:${y-R-b.top}px;width:${2*R}px;height:${2*R}px;${o.fond?'background:'+o.fond:''}`;h.append(e);const a=an(e,p=>{p=o.inv?1-p:p;return{transform:`scale(${((o.inv?.004:.03)+.97*p).toFixed(4)})`}},s,{f:'both'});halo(x,y,{s,inv:o.inv});if(o.bout)setTimeout(()=>{if(e.isConnected)return;o.bout()},s.d+30);return{e,a,quand:d=>{let i=0;while(i<PAS&&s.p[i]*R<d)i++;return s.d*i/PAS}}}
-/* l'état d'un bloc en ce moment, même en plein mouvement */
-const ici_=e=>{if(!e.getAnimations().length)return['',1];const c=getComputedStyle(e);return[c.transform==='none'?'':' '+c.transform,+c.opacity]};
-/* l'onde pousse les blocs : chacun part (ou arrive) dans la direction qui l'éloigne du doigt, avec un retard selon sa distance */
-const place=(L,x,y)=>L.map(e=>{const r=e.getBoundingClientRect(),dx=r.left+r.width/2-x,dy=r.top+r.height/2-y,d=Math.hypot(dx,dy)||1;return{e,h:r.height,d,u:dx/d,v:dy/d,m:ici_(e)}});
-const VITE=d=>({p:Array.from({length:PAS+1},(_,i)=>Math.pow(i/PAS,1.7)),d});
-/* P : les places, si elles ont déjà été lues (on lit tout avant d'animer quoi que ce soit : le navigateur ne calcule la page qu'une fois) */
-function ecarte(L,x,y,o={}){const D=o.d||190,F=o.f||74,P=o.P||place(vus(L),x,y);let der=null,t=0;for(const {e,h,d,u,v,m:[T,op]} of P){const q=Math.min(110,d*.13),gd=h>innerHeight*.6,a=an(e,p=>({opacity:op*(1-p),transform:gd?(T||'none'):`perspective(1000px) translate3d(${(u*F*.55*p).toFixed(2)}px,${(v*F*p).toFixed(2)}px,0) rotateX(${(v*-9*p).toFixed(2)}deg) scale(${(1+.03*p).toFixed(4)})${T}`}),VITE(D),{q,f:'both'});if(q>=t){t=q;der=a}}return{a:der,L:P.map(k=>k.e)}}
-function rassemble(L,x,y,o={}){const F=o.f||58;for(const {e,h,d,u,v} of o.P||place(vus(L),x,y)){const q=(o.q??50)+Math.min(o.m||230,o.quand?o.quand(d*.94):d*.24),gd=h>innerHeight*.6,s=o.inv?1:-1;if(gd)fondu(e,Math.max(q,o.gd||0),300);else an(e,bascule(u*F*.5*s,v*F*s,v*10*s,.05),SOUPLE,{q})}}
-/* un titre s'écrit lettre par lettre, suivi de sa traînée. Les lettres sont posées à l'endroit exact du vrai titre, qui reprend sa place à la fin */
-function lettres(h,q=0,o={}){if(!h||calme())return;const n=h.textContent.trim();if(!n||n.length>30||h.querySelector('img,svg,.katex')){if(o.apres)return qq=>roule(h,qq);roule(h,q);return}
-  const hote=h.closest('.rl')||h,pa=hote.offsetParent;if(!pa){return}const b=pa.getBoundingClientRect(),c=getComputedStyle(h),z=document.createElement('span'),G=[],w=document.createTreeWalker(h,4),g=document.createRange();z.className='lts';z.setAttribute('aria-hidden','true');
-  for(let t;t=w.nextNode();)for(let i=0;i<t.data.length;i++){if(/\s/.test(t.data[i]))continue;g.setStart(t,i);g.setEnd(t,i+1);const r=g.getClientRects()[0];if(r&&r.width)G.push([t.data[i],r])}if(!G.length)return;const cl=-b.left-pa.clientLeft+pa.scrollLeft,ct=-b.top-pa.clientTop+pa.scrollTop,po=`font:${c.fontStyle} ${c.fontWeight} ${c.fontSize}/1 ${c.fontFamily};color:${c.color};left:${cl}px;top:${ct}px`;const joue=(qq=q)=>{
-  z.style.cssText=po;const tr=n.length<17;
-  z.innerHTML=G.map(([t,r])=>{const s=`<i style="left:${r.left}px;top:${r.top}px;line-height:${r.height}px">${t==='<'?'&lt;':t==='&'?'&amp;':t}</i>`;return tr?s+s:s}).join('');hote.parentNode.insertBefore(z,hote.nextSibling);
-  const S=o.s||1,p1=Math.min(24,330/G.length),K=(d,a)=>p=>({opacity:Math.max(0,Math.min(1,p*1.8))*a,transform:`perspective(700px) translate3d(${((1-p)*d*S).toFixed(2)}px,0,0) rotateY(${((1-p)*-58*S).toFixed(2)}deg)`});let a;[...z.children].forEach((e,i)=>{const j=tr?i>>1:i,q1=qq+j*p1;if(tr&&!(i&1)){/* la traînée : la même lettre, plus loin, qui s'éteint */an(e,p=>({opacity:Math.max(0,.34*Math.min(1,p*3)*(1-p)),transform:`translate3d(${((1-p)*96*S).toFixed(2)}px,0,0)`}),SOUPLE,{q:q1+26,f:'both'})}else a=an(e,K(46,1),SOUPLE,{q:q1})});
-  const fin=qq+G.length*p1+SOUPLE.d,v=hote.animate([{opacity:0},{opacity:0}],{duration:fin});h._lt?.();const ote=()=>{z.remove();v.cancel();if(h._lt===ote)h._lt=null};h._lt=ote;v.onfinish=ote;return ote};return o.apres?joue:joue()}
-/* ce qu'on touche grandit et devient la page. e : la page, r : le rectangle touché, c0 : sa couleur. Un petit bouton rond grandit en rond */
-function plaque(e,r,inv,c0){const W=e.clientWidth,Hh=e.clientHeight,b=e.getBoundingClientRect(),z=document.createElement('div'),x0=r.left-b.left,y0=r.top-b.top,gr=innerWidth>=900,rd=gr||r.width<130&&Math.abs(r.width-r.height)<26||r.width<90;z.className='plq'+(rd?' rd':'');z.setAttribute('aria-hidden','true');if(c0)z.innerHTML=`<i style="background:${c0}"></i>`;let K;const l=(a,c,p)=>a+(c-a)*p;
-  if(rd){const x=x0+r.width/2,y=y0+r.height/2,R=Math.hypot(Math.max(x,W-x),Math.max(y,Hh-y))+24,s0=(gr?Math.min:Math.max)(r.width,r.height)/2/R;z.style.cssText=`left:${x-R}px;top:${e.scrollTop+y-R}px;width:${2*R}px;height:${2*R}px;border-radius:50%`;K=p=>`scale(${l(s0,1,p).toFixed(4)})`;halo(x+b.left,y+b.top,{R,k0:s0,inv,s:inv?ressort(300,34):ressort(210,28)})}
-  else{const ra=Math.min(24,r.height/2,r.width*.2),ex=ra*W/(r.width-2*ra)+2,L=-ex,LW=W+2*ex,sx=r.width/LW,sy=r.height/Hh;z.style.cssText=`left:${L}px;top:${e.scrollTop}px;width:${LW}px;height:${Hh}px;border-radius:${ra/sx}px / ${ra/sy}px;transform-origin:0 0`;K=p=>`translate3d(${l(x0-L,0,p).toFixed(2)}px,${l(y0,0,p).toFixed(2)}px,0) scale(${l(sx,1,p).toFixed(4)},${l(sy,1,p).toFixed(4)})`}
+/* ce qu'on touche grandit et devient la page. e : la page, r : le rectangle touché, c0 : sa couleur */
+function plaque(e,r,inv,c0){const W=e.clientWidth,Hh=e.clientHeight,b=e.getBoundingClientRect(),z=document.createElement('div'),x0=r.left-b.left,y0=r.top-b.top;z.className='plq';z.setAttribute('aria-hidden','true');if(c0)z.innerHTML=`<i style="background:${c0}"></i>`;let K;const l=(a,c,p)=>a+(c-a)*p;
+  {const ra=Math.min(24,r.height/2,r.width*.2),ex=ra*W/(r.width-2*ra)+2,L=-ex,LW=W+2*ex,sx=r.width/LW,sy=r.height/Hh;z.style.cssText=`left:${L}px;top:${e.scrollTop}px;width:${LW}px;height:${Hh}px;border-radius:${ra/sx}px / ${ra/sy}px;transform-origin:0 0`;K=p=>`translate3d(${l(x0-L,0,p).toFixed(2)}px,${l(y0,0,p).toFixed(2)}px,0) scale(${l(sx,1,p).toFixed(4)},${l(sy,1,p).toFixed(4)})`}
   e.prepend(z);const s=inv?ressort(300,34):ressort(210,28),a=an(z,p=>({transform:K(inv?1-p:Math.min(1.004,p))}),s,{f:'both'});if(c0)fondu(z.firstChild,inv?110:0,inv?200:190,inv?0:1,inv?1:0,'both');return{z,a}}
 /* un mot vole d'une ligne au titre de la page */
 function vol(h,r,fr,q,inv){const R=h.getBoundingClientRect(),k=fr/parseFloat(getComputedStyle(h).fontSize),x=r.left-R.left,y=r.top-R.top+(r.height-R.height*k)/2;return h.animate(ressort(inv?300:210,inv?34:28).p.map(p=>{p=inv?1-p:p;const m=1-p;return{transformOrigin:'0 0',transform:`translate3d(${(x*m).toFixed(2)}px,${(y*m).toFixed(2)}px,0) scale(${(k+(1-k)*p).toFixed(4)})`}}),{duration:ressort(inv?300:210,inv?34:28).d,delay:q||0,fill:'both',easing:'linear'})}
@@ -106,5 +81,5 @@ function eclat(x,y,R=170,C=['#ff7f3f','#ffc48f','#7fb2e6']){if(calme())return;co
   $$_(z,'b').forEach((e,i)=>an(e,p=>({transform:`scale(${(.12+.88*p).toFixed(4)})`,opacity:Math.min(1,p*6)*(1-Math.pow(Math.min(1,Math.max(0,p)),3))}),pose(980,4),{q:i*85,f:'both'}));let a;
   $$_(z,'u>i').forEach((e,i)=>{const L=R*(.92+(i%3)*.17);a=an(e,p=>{const q=Math.min(1,Math.max(0,p));return{transform:`translate3d(0,${(-R*.34-(L-R*.34)*q).toFixed(1)}px,0) scaleY(${(q<.3?.2+q/.3*.8:Math.max(.05,1-(q-.3)/.7)).toFixed(3)})`,opacity:Math.min(1,p*8)}},pose(860,3.4),{q:70+(i%3)*32,f:'both'})});setTimeout(()=>z.remove(),1350)}
 const $$_=(z,s)=>[...z.querySelectorAll(s)];
-window.MV={place,ressort,pose,deux,DOUX,VIF,REB,LENT,GLISSE,an,monte,cote,pop,fondu,roule,rideau,compte,ou,origine,pilule,photo,disque,onde,vole,SOUPLE,bascule,coupe,passage,halo,flaque,ecarte,rassemble,lettres,plaque,vol,eclat};
+window.MV={ressort,pose,deux,DOUX,VIF,REB,LENT,GLISSE,an,monte,cote,pop,fondu,roule,rideau,compte,ou,origine,pilule,photo,disque,onde,vole,CALME,coupe,passage,plaque,vol,eclat};
 })();
