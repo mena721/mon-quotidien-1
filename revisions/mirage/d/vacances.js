@@ -153,7 +153,7 @@ no:R`<h4>Paramètres facultatifs</h4>
 </ul>`,
 ex:[
 {n:'Paramètres facultatifs (exos 3 et 4)',min:20,
-e:`<ol><li>Écrire <code>volBoite(x1, x2, x3)</code>, qu’on peut appeler avec 0 à 3 arguments : aucun → −1 ; un → cube ; deux → base carrée de côté x1 et hauteur x2 ; trois → pavé.</li>
+e:`<ol><li>Écrire <code>volBoite(x1, x2, x3)</code>, qu’on peut appeler avec 0 à 3 arguments : aucun → −1 ; un → cube ; deux → base carrée de côté x1 et hauteur x2 ; trois → pavé. À tester : <code>volBoite(5.2)</code> → 140.608 ; <code>volBoite(5.2, 3)</code> → 81.12 ; <code>volBoite(5.2, 3, 7.4)</code> → 115.44.</li>
 <li>Écrire <code>eleMax(liste, debut, fin)</code>, le plus grand élément entre les indices debut et fin (exclu), tous deux facultatifs. Pour <code>serie = [9,3,6,1,7,5,4,8,2]</code> : <code>eleMax(serie)</code> → 9 ; <code>eleMax(serie, 2, 5)</code> → 7 ; <code>eleMax(serie, 2)</code> → 8 ; <code>eleMax(serie, fin=3, debut=1)</code> → 6.</li></ol>`,
 c:`<p><b>1.</b></p>${py(`def volBoite(x1=None, x2=None, x3=None):
     if x1 is None:
@@ -246,7 +246,7 @@ no:R`<h4>TD1 : réactions d’appui</h4>
 <li><b>Section au niveau du trou</b> : largeur $h-d$ au lieu de $h$.</li>
 <li><b>Contrainte réelle</b> : $\sigma_{max}=K_t\,\sigma_{nom}$, avec $\sigma_{nom}$ sur la <b>petite</b> section et $K_t$ lu sur l’abaque selon $d/h$.</li>
 </ul>
-<h4>Flexion (pas d’exercice aujourd’hui, tout revient le 27)</h4>
+<h4>Flexion (les exercices sont dans la séance « Examen de janvier 2026 »)</h4>
 <ul>
 <li>$\sigma_{max}=\dfrac{|M_f|_{max}\,y_{max}}{I_{Gz}}$, $\ T=-\dfrac{dM_f}{dx}$, et pour un rectangle $I_{Gz}=\dfrac{bh^3}{12}$.</li>
 </ul>`,
@@ -534,7 +534,7 @@ $$\begin{aligned}\mathcal F\Big(\frac1{(1+x^2)^2}\Big)(\xi)&=\frac{2\pi}4(1+|\xi
 $$\begin{aligned}\mathcal F\Big(\frac x{(1+x^2)^3}\Big)(\xi)&=-\frac14\,i\xi\,\hat g(\xi)\\&=-\frac{i\pi}8\,\xi(1+|\xi|)e^{-|\xi|}.\end{aligned}$$
 <p class="pi">Pour vérifier : la fonction du 4 est réelle et impaire, donc sa transformée doit être imaginaire pure et impaire. C’est le cas.</p>`}
 ]},
-{id:'f5a',src:'Exercice 3 de ta feuille de TD3 (convolution), d’après le corrigé manuscrit de ton dossier, qui s’appelle « Corrigé TD 2 ». Les exercices 1 et 2 de cette feuille sont ceux du 22 décembre.',
+{id:'f5a',src:'Exercice 3 de ta feuille de TD3 (convolution), d’après le corrigé manuscrit de ton dossier, qui s’appelle « Corrigé TD 2 ». Les exercices 1 et 2 de cette feuille sont dans la séance « TD2 : exercices 1 et 2 (convolution) ».',
 no:R`<h4>Exercice 3</h4>
 <ul>
 <li><b>$L^\infty_{loc}$</b> : mesurable et bornée sur chaque compact (intervalle fermé borné).</li>
@@ -922,7 +922,7 @@ c:R`<p><b>1.</b> Si c’était un produit $(a,b)\otimes(c,d)$, on aurait $ac=0$,
 e:R`<ol><li>Valeurs propres et vecteurs propres normalisés de $\sigma_x$, $\sigma_y$, $\sigma_z$. En déduire ceux de $\sigma_x^2$ et $\sigma_x^3$.</li><li>Même question pour $B=\begin{pmatrix}1&i\\-i&1\end{pmatrix}$ et pour $B^2$.</li><li>Calculer $e^{\sigma_x}$.</li></ol>`,
 c:R`<p><b>1.</b> Chaque matrice a une trace nulle et un déterminant $-1$ : $\lambda^2-1=0$, donc $\lambda=\pm1$.</p>
 <div class="tw"><table><tr><th></th><th>λ = 1</th><th>λ = −1</th></tr><tr><td>$\sigma_x$</td><td>$\frac1{\sqrt2}\binom11$</td><td>$\frac1{\sqrt2}\binom1{-1}$</td></tr><tr><td>$\sigma_y$</td><td>$\frac1{\sqrt2}\binom1i$</td><td>$\frac1{\sqrt2}\binom1{-i}$</td></tr><tr><td>$\sigma_z$</td><td>$\binom10$</td><td>$\binom01$</td></tr></table></div>
-<p>Si $Av=\lambda v$, alors $A^kv=\lambda^kv$. $\sigma_x^2=I$ a pour seule valeur propre 1, avec les mêmes vecteurs. $\sigma_x^3=\sigma_x$ a les mêmes valeurs et vecteurs que $\sigma_x$.</p>
+<p>Si $Av=\lambda v$, alors $A^kv=\lambda^kv$. $\sigma_x^2=I$ est la matrice identité : sa seule valeur propre est 1, et tout vecteur non nul est propre, donc aussi ceux de $\sigma_x$. $\sigma_x^3=\sigma_x$ a les mêmes valeurs et vecteurs que $\sigma_x$.</p>
 <p><b>2.</b> $\operatorname{tr}B=2$ et $\det B=1-(i)(-i)=1-1=0$. Donc $\lambda^2-2\lambda=0$ : $\lambda=0$ ou $2$.</p>
 <ul><li>$\lambda=0$ : $x+iy=0$, donc $\frac1{\sqrt2}\binom1i$ (en effet $1+i\cdot i=0$).</li><li>$\lambda=2$ : $-x+iy=0$, donc $\frac1{\sqrt2}\binom1{-i}$ (en effet $-1+i(-i)=0$).</li></ul>
 <p>$B^2$ a les mêmes vecteurs propres, avec les valeurs propres $0$ et $4$.</p>
@@ -1233,7 +1233,7 @@ print(u ^ v)                  # Point3D(-3, 6, -3)
 print(abs(Point3D(3, 4, 0)))  # 5.0
 print(u == Point3D(1, 2, 3))  # True
 u[0] = 10
-print(u[0])                   # 10`)}<ol><li>Écrire la classe (<code>IndexError</code> si l’indice n’est pas 0, 1 ou 2).</li><li>Pourquoi <code>2 * u</code> a-t-il besoin de <code>__rmul__</code> ?</li><li>Que donne <code>u ^ v + u</code> ?</li></ol>`,
+print(u[0])                   # 10`)}<ol><li>Écrire la classe (<code>IndexError</code> si l’indice n’est pas 0, 1 ou 2).</li><li>Pourquoi <code>2 * u</code> a-t-il besoin de <code>__rmul__</code> ?</li><li>Avec <code>u = Point3D(1, 2, 3)</code>, que donne <code>u ^ v + u</code> ?</li></ol>`,
 c:`<p><b>1.</b> Commence par <code>__init__</code>, <code>__repr__</code> et <code>__add__</code> : les autres se ressemblent.</p>${py(`import math
 
 class Point3D:

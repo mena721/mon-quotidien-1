@@ -211,7 +211,7 @@ evaluate = lambda pop: sorted(pop, key=lambda i: i.fitness())`,"Ensuite : sélec
 ["Charges réparties",R`F_{\text{unif}}=qL\ \ (\text{au milieu})\qquad F_{\text{tri}}=\frac{q_{max}L}2\ \ \left(\text{à }\tfrac{2L}{3}\text{ de la pointe}\right)`]
 ]],
 ["Exercices types",[
-["Vis en traction",R`\sigma=\frac{4F}{\pi d^2}=49{,}6\ \text{MPa}\qquad\Delta L=\frac{\sigma L}E=0{,}037\ \text{mm}\qquad\sigma_e\ge4\sigma=198{,}4\ \text{MPa}`],
+["Vis en traction",R`\sigma=\frac{4F}{\pi d^2}=49{,}7\ \text{MPa}\qquad\Delta L=\frac{\sigma L}E=0{,}037\ \text{mm}\qquad\sigma_e\ge4\sigma\approx199\ \text{MPa}`],
 ["Poutre 2 appuis (janv. 2026)",R`M_f=-5x^2+23{,}75x-15\ \text{sur }[2,4],\quad M_{max}=13{,}2\ \text{kN·m en }x=2{,}375`],
 ["Section en I",R`I=\frac{10\cdot10^3}{12}-2\cdot\frac{4\cdot6^3}{12}=689{,}33\ \text{cm}^4\qquad\sigma_{max}=95{,}8\ \text{MPa}`],
 ["Charge triangulaire",R`T=-20000+\frac{625}2x^2\qquad M_f=20000x-\frac{625}6x^3`],

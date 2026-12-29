@@ -1,0 +1,370 @@
+@m1.0
+# 1. Trouver Φ
+Un schéma à un pas s’écrit toujours $y_{i+1}=y_i+h\,\Phi(t_i,y_i,h)$. On prend donc tout ce qui est multiplié par $h$, et on remplace $t_i$ par $t$ et $y_i$ par $y$ :
+$$\Phi(t,y,h)=f\big(t+\tfrac h2,\;y+\tfrac h2f(t,y)\big)$$
+Explicite ou implicite ? On cherche $y_{i+1}$ à droite du signe égal. Il n’y est pas : le schéma est **explicite**.
+> L’idée du schéma : on avance d’un demi-pas avec Euler, on regarde la pente à cet endroit, au milieu, et on s’en sert pour faire le pas entier.
+# 2. Consistance
+Le critère (th. 5.2) demande $\Phi(t,y,0)=f(t,y)$. On met $h=0$ partout :
+$$\Phi(t,y,0)=f\big(t+0,\;y+0\times f(t,y)\big)=f(t,y)$$
+C’est bon : le schéma est consistant.
+# 3. Stabilité
+Il faut montrer que $\Phi$ est lipschitzienne en $y$ (th. 5.4). On prend le même $t$, deux valeurs $y_1,y_2$, et on fait la différence. Les deux $f$ ont le même premier argument, donc on applique une première fois l’hypothèse sur $f$ :
+$$|\Phi(t,y_1,h)-\Phi(t,y_2,h)|\le L\,\Big|\big(y_1+\tfrac h2f(t,y_1)\big)-\big(y_2+\tfrac h2f(t,y_2)\big)\Big|$$
+On regroupe et on applique l’inégalité triangulaire :
+$$\le L\Big(|y_1-y_2|+\tfrac h2\,|f(t,y_1)-f(t,y_2)|\Big)$$
+On utilise une deuxième fois que $f$ est $L$-lipschitzienne, sur le dernier morceau :
+$$\le L\Big(1+\tfrac{hL}2\Big)|y_1-y_2|$$
+Il reste $h$ dans la constante. Comme $h\le h_0$, on la majore par $K=L\big(1+\tfrac{h_0L}2\big)$, qui ne dépend plus de $h$. Le schéma est stable.
+> Cette dernière phrase rapporte des points : la constante doit être la même pour tous les petits $h$.
+# 4. Ordre 2
+On calcule l’erreur de troncature, en mettant la **vraie** solution $y$ dans le schéma :
+$$\varepsilon_i=\frac{y(t_{i+1})-y(t_i)}h-\Phi(t_i,y(t_i),h)$$
+**Premier morceau.** Taylor à l’ordre 3 : $y(t_i+h)=y+hy'+\frac{h^2}2y''+O(h^3)$. On enlève $y$, on divise par $h$ :
+$$\frac{y(t_{i+1})-y(t_i)}h=y'+\frac h2y''+O(h^2)$$
+On remplace $y'$ par $f$. Pour $y''$, on dérive $y'(t)=f(t,y(t))$ par rapport à $t$. La variable $t$ apparaît deux fois, d’où deux termes : $y''=f_t+f_y\,y'=f_t+f_y\,f$. Donc
+$$\frac{y(t_{i+1})-y(t_i)}h=f+\frac h2f_t+\frac h2f\,f_y+O(h^2)$$
+**Deuxième morceau.** Taylor à deux variables, $f(t+a,y+b)=f+a\,f_t+b\,f_y+O(h^2)$, avec $a=\frac h2$ et $b=\frac h2f$ :
+$$\Phi=f+\frac h2f_t+\frac h2f\,f_y+O(h^2)$$
+**La différence.** Les trois premiers termes sont les mêmes : ils disparaissent. Il reste $\varepsilon_i=O(h^2)$. Le schéma est d’ordre 2 au moins.
+# 5. Conclusion sur l’erreur
+Consistant et stable, donc convergent. Et comme $\Phi$ est lipschitzienne, l’erreur finale a le même ordre que la troncature (th. 5.9) : $\max_i|y_i-y(t_i)|=O(h^2)$.
+> Concrètement : deux fois plus de points, et l’erreur est divisée par $2^2=4$.
+# 6. Le schéma du camarade
+Ici $\Phi(t,y,h)=f(t,y)+f(t+h,y+hf(t,y))$. On met $h=0$ : $\Phi(t,y,0)=f+f=2f$. Ce n’est pas $f$, donc le schéma n’est **pas** consistant. Il avance deux fois trop vite. Heun met $\frac12$ devant pour faire une moyenne.
+! Dans l’erreur de troncature, on écrit $y(t_i)$, la solution exacte, et pas $y_i$, la valeur calculée par le schéma.
+@m1.1
+# 1. Vérifier la solution
+Trois choses à montrer : l’équation et la condition de départ. On ne résout rien, on remplace.
+- À gauche : $y(t)=t-1+2e^{-t}$ donne $y'(t)=1-2e^{-t}$.
+- À droite : $t-y(t)=t-(t-1+2e^{-t})=1-2e^{-t}$. C’est la même chose.
+- Au départ : $y(0)=0-1+2=1$. C’est bon.
+# 2. Euler
+Ici $f(t,y)=t-y$ et $h=\frac12$. Les temps sont $t_0=0$, $t_1=0{,}5$, $t_2=1$. La formule : nouvelle valeur = ancienne + pas × pente.
+- Pente au départ : $f(0,1)=0-1=-1$. Donc $y_1=1+0{,}5\times(-1)=0{,}5$.
+- Pente en $(0{,}5\,;0{,}5)$ : $0{,}5-0{,}5=0$. Donc $y_2=0{,}5+0{,}5\times0=0{,}5$.
+# 3. Heun
+À chaque pas, 4 calculs, toujours dans cet ordre.
+**Premier pas**, de $t=0$ à $t=0{,}5$, en partant de $y_0=1$ :
+- pente au début : $f(0,1)=-1$ ;
+- valeur prédite (Euler) : $y^*=1+0{,}5\times(-1)=0{,}5$ ;
+- pente à la fin : $f(0{,}5\,;0{,}5)=0$ ;
+- on avance avec la moyenne des pentes : $y_1=1+\frac{0{,}5}2(-1+0)=1-0{,}25=0{,}75$.
+**Deuxième pas**, de $0{,}5$ à $1$, en partant de $0{,}75$ :
+- pente au début : $0{,}5-0{,}75=-0{,}25$ ;
+- valeur prédite : $y^*=0{,}75+0{,}5\times(-0{,}25)=0{,}625$ ;
+- pente à la fin : $1-0{,}625=0{,}375$ ;
+- $y_2=0{,}75+0{,}25\times(-0{,}25+0{,}375)=0{,}75+0{,}25\times0{,}125=0{,}78125$.
+# 4. Comparer
+La vraie valeur est $0{,}736$. Euler se trompe de $0{,}24$, Heun de $0{,}05$ : environ 5 fois moins, avec le même pas. Heun calcule deux pentes par pas au lieu d’une, et il est d’ordre 2.
+! La deuxième pente se calcule au temps d’arrivée $t_{i+1}$ et avec la valeur prédite $y^*$. Beaucoup gardent $t_i$ ou $y_i$.
+@m1.2
+# L’idée
+L’équation $y'=-Ay$ a pour solution $y_0e^{-At}$ : elle tend vers 0. On veut savoir si le schéma fait pareil. À chaque pas, il multiplie par un nombre $r$. Donc $y_i=r^i\,y_0$, et $y_i\to0$ exactement quand $|r|\lt1$.
+# 1. Trouver r
+Ici $f(t,y)=-Ay$, et on note $z=Ah$.
+**Euler explicite.** $y_{i+1}=y_i+h\,(-Ay_i)$. On met $y_i$ en facteur : $y_{i+1}=(1-z)\,y_i$, donc $r=1-z$.
+**Euler implicite.** $y_{i+1}=y_i-Ah\,y_{i+1}$. L’inconnue est des deux côtés : on la regroupe à gauche. $(1+z)\,y_{i+1}=y_i$, donc $r=\dfrac1{1+z}$.
+**Crank-Nicolson.** $y_{i+1}=y_i-\frac z2y_i-\frac z2y_{i+1}$. Même chose : $\big(1+\frac z2\big)y_{i+1}=\big(1-\frac z2\big)y_i$, donc $r=\dfrac{1-z/2}{1+z/2}$.
+# 2. Quand a-t-on |r| < 1 ?
+**Euler explicite.** On enlève la valeur absolue : $-1\lt1-z\lt1$. À droite : $z\gt0$, toujours vrai. À gauche : $z\lt2$. Il faut donc $h\lt\dfrac2A$. Il y a une condition sur $h$ : le schéma n’est **pas** A-stable. Son rayon de stabilité est 2.
+**Euler implicite.** $1+z\gt1$ car $z\gt0$, donc $0\lt r\lt1$. Vrai pour tout $h$ : **A-stable**.
+**Crank-Nicolson.** On compare le haut et le bas. Comme $z\gt0$ : $-\big(1+\frac z2\big)\lt1-\frac z2\lt1+\frac z2$. En divisant par $1+\frac z2$, on trouve $-1\lt r\lt1$. Vrai pour tout $h$ : **A-stable**.
+> Avec $A$ complexe, c’est pareil : $\operatorname{Re}(z)\gt0$ veut dire que $z$ est plus loin de $-1$ que 1, et que $\frac z2$ est plus près de $1$ que de $-1$.
+# 3. Avec A = 50
+Il faut $h\lt\frac2{50}=0{,}04$. Avec $h=0{,}1$ : $z=5$ et $r=1-5=-4$. En partant de 1, on obtient $1,\,-4,\,16,\,-64,\,256\dots$ Le signe change à chaque pas et la valeur explose, alors que la vraie solution s’écrase vers 0.
+! Pour l’A-stabilité, il faut que ça marche pour **tout** $h\gt0$. Si tu trouves une condition sur $h$, le schéma n’est pas A-stable.
+@m1.3
+# 1. Intégrer
+On intègre $y'(t)=f(t,y(t))$ entre $t_{i+1}$ et $t_{i+2}$. À gauche, l’intégrale d’une dérivée donne la différence des valeurs :
+$$y(t_{i+2})=y(t_{i+1})+\int_{t_{i+1}}^{t_{i+2}}f(s,y(s))\,ds$$
+# 2. Remplacer f par une droite
+On ne sait pas calculer cette intégrale, car on ne connaît pas $y(s)$. On connaît $f$ en deux points : $f_i$ et $f_{i+1}$. On prend la droite qui passe par ces deux points :
+$$P(s)=f_i\,\frac{s-t_{i+1}}{t_i-t_{i+1}}+f_{i+1}\,\frac{s-t_i}{t_{i+1}-t_i}$$
+> Pour vérifier : en $s=t_i$, la première fraction vaut 1 et la deuxième 0, donc $P=f_i$. En $s=t_{i+1}$, c’est l’inverse.
+**On simplifie avec** $s=t_i+uh$. Alors $s-t_i=uh$, $s-t_{i+1}=(u-1)h$ et $t_{i+1}-t_i=h$ :
+$$P=f_i\,\frac{(u-1)h}{-h}+f_{i+1}\,\frac{uh}h=f_i\,(1-u)+f_{i+1}\,u$$
+Les bornes : $s=t_{i+1}$ donne $u=1$, $s=t_{i+2}$ donne $u=2$. Et $ds=h\,du$. On calcule :
+$$\int_1^2(1-u)\,du=\Big[u-\frac{u^2}2\Big]_1^2=0-\frac12=-\frac12$$
+$$\int_1^2u\,du=\Big[\frac{u^2}2\Big]_1^2=2-\frac12=\frac32$$
+L’intégrale de $P$ vaut donc $h\big(-\frac12f_i+\frac32f_{i+1}\big)$, d’où le schéma :
+$$y_{i+2}=y_{i+1}+\frac h2\,(3f_{i+1}-f_i)$$
+> Contrôle rapide : la somme des coefficients vaut $\frac32-\frac12=1$. C’est obligatoire : si $f$ vaut toujours 1, on doit avancer de $h$.
+# 3. L’erreur de troncature
+On met la vraie solution : $f_i$ devient $y'(t)$ et $f_{i+1}$ devient $y'(t+h)$, avec $t=t_i$. On développe **tout** autour de $t$.
+**À gauche.** $y(t+2h)=y+2hy'+2h^2y''+\frac{8h^3}6y'''$ et $y(t+h)=y+hy'+\frac{h^2}2y''+\frac{h^3}6y'''$. On soustrait, on divise par $h$ :
+$$\frac{y(t+2h)-y(t+h)}h=y'+\frac32h\,y''+\frac76h^2y'''+o(h^2)$$
+**À droite.** $y'(t+h)=y'+hy''+\frac{h^2}2y'''$, donc
+$$\frac12\big(3y'(t+h)-y'(t)\big)=y'+\frac32h\,y''+\frac34h^2y'''+o(h^2)$$
+**Différence.** Les deux premiers termes s’en vont. Il reste $\frac76-\frac34=\frac{14}{12}-\frac9{12}=\frac5{12}$ :
+$$\varepsilon_i=\frac5{12}h^2y'''(t)+o(h^2)=O(h^2)$$
+Le schéma est d’ordre 2.
+# 4. Démarrer
+Pour calculer $y_2$, il faut $y_0$ **et** $y_1$. On n’a que $y_0=\alpha$. On calcule $y_1$ une seule fois, avec un schéma à un pas d’ordre 2 aussi, comme Heun. Avec Euler, on perdrait en précision dès le début.
+! $t_{i+1}$ et $t_{i+2}$ sont les bornes de l’intégrale, mais le polynôme passe par $t_i$ et $t_{i+1}$. On prolonge la droite plus loin que les deux points connus.
+@m3a.0
+# 1. Lire F
+Dans la fonction, `y` est un vecteur de deux nombres. En Python on compte à partir de 0, donc `y[0]` est $y_1$ et `y[1]` est $y_2$.
+- `val_f[:,0] = y[1]` : la première composante est $y_2$.
+- `val_f[:,1] = -y[0]` : la deuxième composante est $-y_1$.
+$$F(t,Y)=\begin{pmatrix}y_2\\-y_1\end{pmatrix}$$
+# 2. Lire l’appel
+`Euler_Sys(0, 3, 3, [1,0], F)` : $a=0$, $b=3$, $N=3$, départ $(1,0)$. Le pas vaut $h=\frac{3-0}3=1$. Il y aura $N+1=4$ lignes affichées.
+# 3. Dérouler
+La boucle fait $Y_{i+1}=Y_i+1\times F(Y_i)$. On écrit la règle une fois : nouvelle première = $y_1+y_2$, nouvelle deuxième = $y_2-y_1$.
+| i | Y au départ | y₁ + y₂ | y₂ − y₁
+| 0 | (1 ; 0) | 1 | −1
+| 1 | (1 ; −1) | 0 | −2
+| 2 | (0 ; −2) | −2 | −2
+Les temps avancent de 1 : 0, 1, 2, 3. Le programme affiche :
+~~~
+y =  [[ 1.  0.]
+      [ 1. -1.]
+      [ 0. -2.]
+      [-2. -2.]]
+t =  [0. 1. 2. 3.]
+~~~
+> N’oublie pas la première ligne : c’est la condition initiale, elle est affichée aussi. Les points après les chiffres montrent que ce sont des nombres à virgule.
+! Il faut utiliser les **anciennes** valeurs pour les deux composantes. Si tu calcules la nouvelle $y_1$ puis que tu t’en sers pour $y_2$, tout est faux.
+@m3a.1
+# 1. La solution exacte
+On a deux équations du premier ordre. On en fait une seule du deuxième ordre : on dérive $x'=y$, ce qui donne $x''=y'$. Or $y'=-x$. Donc
+$$x''=-x$$
+Les solutions sont $x(t)=A\cos t+B\sin t$. On trouve $A$ et $B$ avec les conditions de départ :
+- $x(0)=A=1$ ;
+- $x'(0)=B$, et $x'(0)=y(0)=0$, donc $B=0$.
+Il reste $x(t)=\cos t$. Et $y(t)=x'(t)=-\sin t$.
+**La courbe.** $x^2+y^2=\cos^2t+\sin^2t=1$ : c’est le cercle de centre 0 et de rayon 1. Le sens : on part de $(1,0)$, et juste après, $y=-\sin t$ est négatif. On descend, donc on tourne dans le sens des aiguilles d’une montre.
+# 2. Avec Euler
+$x_{i+1}=x_i+hy_i$ et $y_{i+1}=y_i-hx_i$. On calcule le carré de la distance à l’origine en développant les deux carrés :
+$$x_{i+1}^2=x_i^2+2hx_iy_i+h^2y_i^2$$
+$$y_{i+1}^2=y_i^2-2hx_iy_i+h^2x_i^2$$
+On additionne. Les doubles produits s’annulent :
+$$x_{i+1}^2+y_{i+1}^2=(1+h^2)\,(x_i^2+y_i^2)$$
+On prend la racine : la distance est multipliée par $\sqrt{1+h^2}$ à chaque pas. C’est plus grand que 1, donc on s’éloigne à chaque fois : la courbe est une **spirale** qui s’ouvre, pas un cercle.
+> Avec $h=1$, on multiplie par $\sqrt2$ : $1,\ \sqrt2,\ 2,\ 2\sqrt2$. Ce sont bien les distances des 4 points de l’exercice d’avant : $(1,0)$, $(1,-1)$, $(0,-2)$, $(-2,-2)$.
+> Pourquoi ? Euler avance tout droit, le long de la tangente. Sur un cercle, la tangente sort toujours du cercle.
+! Le signe compte dans $y_{i+1}=y_i-hx_i$. Avec un $+$, les doubles produits ne s’annulent plus et tu ne trouves rien.
+@m3a.2
+# 1. Ce qu’il faut
+Nyström à 2 pas : $y_{i+2}=y_i+2h\,f(t_{i+1},y_{i+1})$. On part de $y_i$, on saute deux pas, avec la pente du milieu. Il faut donc $y_0$ et $y_1$ avant de commencer.
+Les temps : $0\;;\;0{,}5\;;\;1\;;\;1{,}5\;;\;2$. Et $f(t,y)=-y+t+1$.
+# 2. y₁ avec Heun
+- pente au début : $f(0,1)=-1+0+1=0$ ;
+- valeur prédite : $1+0{,}5\times0=1$ ;
+- pente à la fin : $f(0{,}5\,;1)=-1+0{,}5+1=0{,}5$ ;
+- $y_1=1+\frac{0{,}5}2(0+0{,}5)=1+0{,}25\times0{,}5=1{,}125$.
+# 3. Nyström
+Ici $2h=1$, donc la formule devient $y_{i+2}=y_i+f(t_{i+1},y_{i+1})$.
+| Calcul | pente du milieu | résultat
+| y₂ = y₀ + f(0,5 ; y₁) | −1,125 + 1,5 = 0,375 | 1 + 0,375 = 1,375
+| y₃ = y₁ + f(1 ; y₂) | −1,375 + 2 = 0,625 | 1,125 + 0,625 = 1,75
+| y₄ = y₂ + f(1,5 ; y₃) | −1,75 + 2,5 = 0,75 | 1,375 + 0,75 = 2,125
+# 4. Contrôle
+La solution exacte est $t+e^{-t}$. En $t=2$ : $2+0{,}135=2{,}135$. On trouve $2{,}125$ : très proche.
+! On ajoute la pente à $y_i$, l’avant-dernière valeur, pas à $y_{i+1}$. C’est l’erreur la plus fréquente avec ce schéma.
+@m3a.3
+# 1. Poser les équations
+Il y a 4 inconnues : $c_1,c_2,\alpha,\beta$. Il faut 4 équations. On demande que la formule soit exacte pour $1$, $x$, $x^2$ et $x^3$.
+À gauche, $\int_{-1}^1x^k\,dx$ vaut 0 si $k$ est impair (l’aire à gauche compense celle de droite) et $\frac2{k+1}$ si $k$ est pair.
+$$\begin{cases}c_1+c_2=2&(1)\\c_1\alpha+c_2\beta=0&(2)\\c_1\alpha^2+c_2\beta^2=\frac23&(3)\\c_1\alpha^3+c_2\beta^3=0&(4)\end{cases}$$
+# 2. Résoudre
+On fait disparaître $c_1$ entre (2) et (4) : (4) $-\,\alpha^2\times$ (2) donne
+$$c_2\beta^3-c_2\beta\alpha^2=0\quad\Longleftrightarrow\quad c_2\,\beta\,(\beta^2-\alpha^2)=0$$
+Un produit nul : l’un des trois facteurs est nul.
+- $c_2=0$ ? Alors (2) donne $c_1\alpha=0$, donc $c_1\alpha^2=0$, et (3) dirait $0=\frac23$. Impossible.
+- $\beta=0$ ? Même problème : $c_1\alpha=0$, et (3) est impossible.
+- Donc $\beta^2=\alpha^2$. Comme $\alpha\lt\beta$, les deux sont opposés : $\beta=-\alpha$.
+On remplace dans (2) : $c_1\alpha-c_2\alpha=0$, donc $c_1=c_2$. Avec (1) : $c_1=c_2=1$. Avec (3) : $2\alpha^2=\frac23$, donc $\alpha^2=\frac13$ :
+$$\alpha=-\frac1{\sqrt3},\qquad\beta=\frac1{\sqrt3}$$
+La formule : $\displaystyle\int_{-1}^1f\approx f\Big(-\frac1{\sqrt3}\Big)+f\Big(\frac1{\sqrt3}\Big)$.
+# 3. Le degré de précision
+On sait que c’est exact jusqu’à $x^3$. Il faut tester $x^4$ : la vraie intégrale vaut $\frac25$, la formule donne $2\times\frac19=\frac29$. Ce n’est pas pareil. Le degré de précision est donc **3**.
+> Montrer que ça rate au degré suivant fait partie de la réponse. Sans ça, on a seulement prouvé « au moins 3 ».
+# 4. Passer sur [a, b]
+On cherche un changement de variable qui envoie $-1$ sur $a$ et $1$ sur $b$ : $t=\frac{b-a}2x+\frac{a+b}2$. Alors $dt=\frac{b-a}2dx$. Les points $x=\pm\frac1{\sqrt3}$ deviennent $\frac{a+b}2\pm\frac{b-a}{2\sqrt3}$, et $\frac1{2\sqrt3}=\frac{\sqrt3}6$ :
+$$\int_a^bf(t)\,dt\approx\frac{b-a}2\Big[f\Big(\tfrac{a+b}2-\tfrac{(b-a)\sqrt3}6\Big)+f\Big(\tfrac{a+b}2+\tfrac{(b-a)\sqrt3}6\Big)\Big]$$
+Remplacer $t$ par une expression du premier degré ne change pas le degré d’un polynôme : la formule reste exacte jusqu’au degré 3.
+! Pour les puissances impaires, l’intégrale sur $[-1,1]$ vaut 0. Seules les équations 1 et 3 ont un second membre non nul.
+@m2a.0
+# Le plan
+Quatre étapes, toujours les mêmes : intégrer, interpoler, intégrer le polynôme, remplacer par les valeurs approchées. À l’examen, écris-les dans cet ordre.
+# 1. Intégrer
+$y'=f(t,y)$. On intègre entre $t_i$ et $t_{i+2}$ (deux pas, car le schéma relie $y_{i+2}$ à $y_i$) :
+$$y(t_{i+2})-y(t_i)=\int_{t_i}^{t_{i+2}}f(t,y(t))\,dt$$
+# 2. Interpoler
+On note $F_k=f(t_k,y(t_k))$. Le polynôme de Lagrange $P_2$ passe par les trois points. Chaque $F_k$ est multiplié par une fraction qui vaut 1 en $t_k$ et 0 aux deux autres points.
+On pose tout de suite $s=t-t_i$ : les points deviennent $0$, $h$ et $2h$. C’est beaucoup plus simple :
+$$P_2=F_i\,\frac{(s-h)(s-2h)}{(-h)(-2h)}+F_{i+1}\,\frac{s(s-2h)}{(h)(-h)}+F_{i+2}\,\frac{s(s-h)}{(2h)(h)}$$
+> Comment remplir une fraction : au dessus, $s$ moins les **autres** points. Au dessous, **ton** point moins les autres points.
+# 3. Intégrer de 0 à 2h
+**Coefficient de** $F_i$. Le bas vaut $2h^2$. Le haut : $(s-h)(s-2h)=s^2-3hs+2h^2$.
+$$\int_0^{2h}(s^2-3hs+2h^2)\,ds=\frac{8h^3}3-6h^3+4h^3=\frac{2h^3}3$$
+On divise par $2h^2$ : $\dfrac h3$.
+**Coefficient de** $F_{i+1}$. Le bas vaut $-h^2$. Le haut : $s^2-2hs$.
+$$\int_0^{2h}(s^2-2hs)\,ds=\frac{8h^3}3-4h^3=-\frac{4h^3}3$$
+On divise par $-h^2$ : $\dfrac{4h}3$.
+**Coefficient de** $F_{i+2}$. Le bas vaut $2h^2$. Le haut : $s^2-hs$.
+$$\int_0^{2h}(s^2-hs)\,ds=\frac{8h^3}3-2h^3=\frac{2h^3}3$$
+On divise par $2h^2$ : $\dfrac h3$.
+> Contrôle : la somme des coefficients doit être la longueur de l’intervalle, $2h$. $\frac h3+\frac{4h}3+\frac h3=\frac{6h}3=2h$. C’est bon.
+# 4. Conclure
+$$y(t_{i+2})\approx y(t_i)+\frac h3\,(F_{i+2}+4F_{i+1}+F_i)$$
+On remplace les valeurs exactes $y(t_k)$ par les valeurs calculées $y_k$, et on obtient le schéma de l’énoncé.
+> C’est la formule de Simpson : 1, 4, 1. Si tu la reconnais, tu sais à l’avance quoi trouver.
+! On intègre de $t_i$ à $t_{i+2}$, donc de $0$ à $2h$. Avec $h$ comme borne, tous les coefficients sont faux.
+@m2a.1
+# 1. Pourquoi deux étapes
+Dans le schéma de Simpson, $y_{i+2}$ est à gauche et aussi à droite, dans $f(t_{i+2},y_{i+2})$. On ne peut pas la calculer directement. On fait donc une première estimation avec un schéma explicite, puis on la corrige.
+# 2. Décaler le prédicteur
+Le point milieu donne $y_{i+1}$ à partir de $y_i$. Nous, on veut $y_{i+2}$ à partir de $y_{i+1}$. On ajoute 1 à **tous** les indices :
+$$y^*_{i+2}=y_{i+1}+h\,f\big(t_{i+1}+\tfrac h2,\;y_{i+1}+\tfrac h2f(t_{i+1},y_{i+1})\big)$$
+# 3. Écrire l’algorithme
+**Initialisation**
+- $h=\dfrac{b-a}N$ ;
+- $t_0=a$ et $t_1=a+h$ ;
+- $y_0=\alpha$ et $y_1=\beta$.
+**Pour** $i=0,1,\dots,N-2$ :
+- $t_{i+2}=t_{i+1}+h$ ;
+- prédiction : $y^*_{i+2}$ avec la formule du dessus ;
+- correction : $y_{i+2}=y_i+\dfrac h3\big[f(t_{i+2},y^*_{i+2})+4f(t_{i+1},y_{i+1})+f(t_i,y_i)\big]$.
+> Pourquoi s’arrêter à $N-2$ ? La dernière valeur à remplir est $y_N$, et $i+2=N$ donne $i=N-2$.
+La seule différence avec le schéma de départ : $y^*_{i+2}$ à la place de $y_{i+2}$ dans $f$. Tout à droite est connu, donc on peut calculer.
+! La correction part de $y_i$, alors que la prédiction part de $y_{i+1}$. Ne mélange pas les deux.
+@m2a.2
+# 1. Préparer les tableaux
+Il y a $N+1$ temps : $t_0,\dots,t_N$. On crée deux tableaux remplis de zéros, puis on met les deux premières cases.
+~~~
+import numpy as np
+
+def pred_corr(a, b, N, alpha, beta, f):
+    h = (b - a) / N
+    t = np.zeros(N + 1)
+    y = np.zeros(N + 1)
+    t[0], t[1] = a, a + h
+    y[0], y[1] = alpha, beta
+~~~
+# 2. La boucle
+Le dernier `i` vaut N − 2. Comme `range(n)` s’arrête à n − 1, il faut `range(N - 1)`.
+~~~
+    for i in range(N - 1):
+        t[i+2] = t[i+1] + h
+        k0 = f(t[i], y[i])
+        k1 = f(t[i+1], y[i+1])
+        km = f(t[i+1] + h/2, y[i+1] + h/2*k1)
+        yp = y[i+1] + h*km
+        k2 = f(t[i+2], yp)
+        y[i+2] = y[i] + h/3*(k2 + 4*k1 + k0)
+    return t, y
+~~~
+- `k0` et `k1` : les pentes aux deux points déjà connus.
+- `km` : la pente au milieu du dernier pas. Elle sert à la prédiction.
+- `yp` : la valeur prédite, $y^*$.
+- `k2` : la pente au bout, calculée avec la valeur prédite.
+- La dernière ligne est la correction, Simpson.
+> On garde `k1` dans une variable car il sert deux fois. C’est plus rapide que de rappeler `f`.
+# 3. Le barème
+Le corrigé officiel donne 3 points si le programme est juste, 1,5 si la structure est là avec des erreurs d’indices ou d’ordre, 0 sinon. Les fautes de frappe sont tolérées. Écris donc toujours la structure, même si tu doutes d’un détail.
+! `return` doit être aligné avec `for`, pas dedans. Sinon la fonction s’arrête après le premier tour.
+@m2a.3
+# 1. Relier l’ordre et la courbe
+Une méthode d’ordre $k$ a une erreur qui se comporte comme $C\,h^k$. Comme $h=\frac{b-a}N$, on a aussi
+$$\text{erreur}\approx C\,\frac{(b-a)^k}{N^k}=\frac{C'}{N^k}$$
+On prend le logarithme des deux côtés. Un quotient devient une différence, et une puissance passe devant :
+$$\log(\text{erreur})\approx\log C'-k\,\log N$$
+C’est de la forme $Y=\text{constante}-k\,X$, avec $X=\log N$ en bas et $Y$ sur le côté. **La pente de la droite est donc** $-k$.
+# 2. Lire la pente
+On choisit deux points bien écartés, pour réduire l’erreur de lecture : $(2\,;-4{,}2)$ et $(4\,;-8{,}2)$.
+$$\text{pente}=\frac{\text{variation verticale}}{\text{variation horizontale}}=\frac{-8{,}2+4{,}2}{4-2}=\frac{-4}2=-2$$
+Donc $-k=-2$ : l’ordre le plus probable est **2**.
+> En clair : quand $N$ est multiplié par 100 (2 unités en bas), l’erreur est divisée par $10^4$ (4 unités sur le côté). Et $100^2=10^4$.
+! Les axes sont déjà des logarithmes. On ne reprend pas le log des valeurs lues.
+@m6.0
+# 1. Construire Adams-Moulton
+**Intégrer** entre $t_i$ et $t_{i+1}$ : $\displaystyle y(t_{i+1})=y(t_i)+\int_{t_i}^{t_{i+1}}f(s,y(s))\,ds$.
+**Interpoler.** On pose $x=s-t_i$. Les trois points $t_{i-1},t_i,t_{i+1}$ deviennent $-h,\,0,\,h$. On remplit les fractions de Lagrange : au dessus, $x$ moins les autres points ; au dessous, ton point moins les autres.
+- $f_{i-1}$ (point $-h$) : $\dfrac{x(x-h)}{(-h)(-2h)}=\dfrac{x(x-h)}{2h^2}$ ;
+- $f_i$ (point $0$) : $\dfrac{(x+h)(x-h)}{(h)(-h)}=-\dfrac{x^2-h^2}{h^2}$ ;
+- $f_{i+1}$ (point $h$) : $\dfrac{(x+h)x}{(2h)(h)}=\dfrac{x^2+hx}{2h^2}$.
+**Intégrer** de $0$ à $h$ :
+- $\displaystyle\int_0^h(x^2-hx)\,dx=\frac{h^3}3-\frac{h^3}2=-\frac{h^3}6$. On divise par $2h^2$ : $-\dfrac h{12}$.
+- $\displaystyle\int_0^h(x^2-h^2)\,dx=\frac{h^3}3-h^3=-\frac{2h^3}3$. On multiplie par $-\dfrac1{h^2}$ : $\dfrac{2h}3=\dfrac{8h}{12}$.
+- $\displaystyle\int_0^h(x^2+hx)\,dx=\frac{h^3}3+\frac{h^3}2=\frac{5h^3}6$. On divise par $2h^2$ : $\dfrac{5h}{12}$.
+> Contrôle : $\frac{-1+8+5}{12}=1$. La somme des coefficients vaut bien 1.
+On remplace $y(t_k)$ par $y_k$, et on trouve le schéma demandé.
+# 2. Prédire puis corriger
+**Au départ** : $h=\frac{b-a}N$, $t_0=a$, $t_1=a+h$, $y_0=\alpha$. On calcule $\beta=y_1$ avec Heun, à partir de $y_0$.
+**Pour** $i=1,\dots,N-1$ :
+- **prédiction** (Heun) : $y^{app}=y_i+\frac h2\big(f(t_i,y_i)+f(t_{i+1},\,y_i+hf(t_i,y_i))\big)$ ;
+- **correction** (Adams-Moulton) : $y_{i+1}=y_i+\frac h{12}\big(5f(t_{i+1},y^{app})+8f(t_i,y_i)-f(t_{i-1},y_{i-1})\big)$.
+> L’initialisation rapporte des points. Écris-la, même si elle paraît évidente.
+# 3. À la main
+$f(t,y)=-y+t+1$ et $h=1$. Avant de calculer, on simplifie Heun. $y_i+f(t_i,y_i)=t_i+1$ : les $y_i$ disparaissent. Donc la deuxième pente vaut $f(t_{i+1},t_{i+1})=-t_{i+1}+t_{i+1}+1=1$, toujours. Il reste
+$$y^{app}=y_i+\tfrac12\big(-y_i+t_i+1+1\big)=y_i+\tfrac12(-y_i+t_i+2)$$
+**Départ** : $y_0=1$ et $y_1=1+\frac12(-1+0+2)=1{,}5$. Les pentes : $f_0=f(0,1)=0$ et $f_1=f(1\,;1{,}5)=0{,}5$.
+**Vers** $t=2$ :
+- $y^{app}=1{,}5+\frac12(-1{,}5+1+2)=1{,}5+0{,}75=2{,}25$ ;
+- pente au bout : $f(2\,;2{,}25)=0{,}75$ ;
+- $y_2=1{,}5+\frac{5\times0{,}75+8\times0{,}5-0}{12}=1{,}5+\frac{7{,}75}{12}\approx2{,}1$. Pente : $f_2=-2{,}1+3=0{,}9$.
+**Vers** $t=3$ :
+- $y^{app}=2{,}1+\frac12(-2{,}1+2+2)=3{,}05\approx3{,}1$, et la pente au bout est $f(3\,;3{,}1)=0{,}9$ ;
+- $y_3=2{,}1+\frac{5\times0{,}9+8\times0{,}9-0{,}5}{12}=2{,}1+\frac{11{,}2}{12}\approx3{,}0$. Pente : $f_3=-3+4=1$.
+**Vers** $t=4$ :
+- $y^{app}=3+\frac12(-3+3+2)=4$, et la pente au bout est $f(4,4)=1$ ;
+- $y_4=3+\frac{5+8-0{,}9}{12}=3+\frac{12{,}1}{12}\approx4{,}0$.
+La solution exacte $t+e^{-t}$ donne $2{,}14$ ; $3{,}05$ ; $4{,}02$. Tout colle.
+! Une fois $y_{i+1}$ corrigée, on recalcule sa pente avec la valeur corrigée pour le pas suivant. On ne réutilise pas celle de la valeur prédite.
+@m6.1
+# L’idée
+À chaque pas, l’erreur vient de deux endroits : l’erreur d’avant qui grandit un peu, et une petite erreur nouvelle en $h^2$. On écrit ça, puis on additionne tout.
+# 1. Taylor
+On note $e_i=|y(t_i)-y_i|$. Le développement de Taylor avec reste donne, pour un certain $\theta_i$ entre $t_i$ et $t_{i+1}$ :
+$$y(t_{i+1})=y(t_i)+h\,y'(t_i)+\frac{h^2}2y''(\theta_i)$$
+Et $y'(t_i)=f(t_i,y(t_i))$, puisque $y$ est la solution.
+# 2. Soustraire Euler
+Euler : $y_{i+1}=y_i+hf(t_i,y_i)$. On soustrait ligne à ligne, et on regroupe les termes qui se ressemblent :
+$$y(t_{i+1})-y_{i+1}=\underbrace{y(t_i)-y_i}_{\text{erreur d’avant}}+h\underbrace{\big[f(t_i,y(t_i))-f(t_i,y_i)\big]}_{\text{Lipschitz}}+\underbrace{\tfrac{h^2}2y''(\theta_i)}_{\text{erreur nouvelle}}$$
+# 3. Majorer
+Valeur absolue et inégalité triangulaire. Le crochet est plus petit que $L\,|y(t_i)-y_i|=L\,e_i$, et $|y''|\le M$ :
+$$e_{i+1}\le e_i+hL\,e_i+\frac{h^2M}2=(1+hL)\,e_i+\frac{h^2M}2$$
+# 4. Dérouler la récurrence
+On note $q=1+hL$ et $c=\frac{h^2M}2$. On part de $e_0=0$, car $y(a)=\alpha=y_0$ :
+- $e_1\le c$ ;
+- $e_2\le q\,c+c=c\,(1+q)$ ;
+- $e_3\le c\,(1+q+q^2)$ ; et ainsi de suite.
+$$e_i\le c\sum_{k=0}^{i-1}q^k=c\cdot\frac{q^i-1}{q-1}$$
+Ici $q-1=hL$. Donc $e_i\le\dfrac{h^2M}2\cdot\dfrac{(1+hL)^i-1}{hL}=\dfrac{hM}{2L}\big((1+hL)^i-1\big)$.
+# 5. Faire apparaître l’exponentielle
+On sait que $1+x\le e^x$. Avec $x=hL$, puis en élevant à la puissance $i$ : $(1+hL)^i\le e^{ihL}$. Et $ih=t_i-a$, le temps écoulé depuis le début. On conclut :
+$$|y(t_i)-y_i|\le\frac{hM}{2L}\big(e^{L(t_i-a)}-1\big)$$
+> Ce que ça dit : l’erreur est proportionnelle à $h$, donc Euler est d’ordre 1. Et elle peut grandir vite avec le temps, à cause de l’exponentielle.
+! On simplifie un $h$ : $\frac{h^2}{hL}=\frac hL$. C’est là que l’ordre passe de 2 (sur un pas) à 1 (au total).
+@m6.2
+# 1. Compléter
+La formule d’Euler : $Y_{i+1}=Y_i+h\,F(t_i,Y_i)$. En Python, $t_i$ est `t[i]` et $Y_i$ est la ligne `y[i,:]`. On écrit donc `F(t[i], y[i,:])`.
+> `y[i,:]` veut dire « ligne i, toutes les colonnes ». C’est un vecteur de 2 nombres.
+# 2. Le système
+On note $x$ la première composante et $y$ la deuxième. Dans `F` :
+- `val_f[:,0] = 2*y[1]` : $x'(t)=2\,y(t)$ ;
+- `val_f[:,1] = -y[0]` : $y'(t)=-x(t)$.
+L’appel `Euler_Sys(0, 1, 2, [1,0], F)` donne le reste : $t\in[0,1]$, et la condition initiale $x(0)=1$, $y(0)=0$.
+# 3. Les valeurs affichées
+$N=2$, donc $h=\frac12$. On remplace dans Euler :
+- $x_{i+1}=x_i+\frac12\times2y_i=x_i+y_i$ ;
+- $y_{i+1}=y_i-\frac12x_i$.
+| i | x | y
+| 0 | 1 | 0
+| 1 | 1 + 0 = 1 | 0 − 0,5 = −0,5
+| 2 | 1 − 0,5 = 0,5 | −0,5 − 0,5 = −1
+~~~
+y =  [[ 1.   0. ]
+      [ 1.  -0.5]
+      [ 0.5 -1. ]]
+~~~
+> 3 lignes, car il y a N + 1 points. Seul `y` est affiché : il n’y a pas de `print` pour `t`.
+# 4. Tracer
+On veut la courbe des points $(x,y)$ : la première colonne en abscisse, la deuxième en ordonnée.
+~~~
+plt.plot(y[:,0], y[:,1])
+~~~
+! `plt.plot(t, y)` tracerait deux courbes en fonction du temps. Ce n’est pas ce qui est demandé.

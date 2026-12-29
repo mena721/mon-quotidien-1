@@ -1,0 +1,331 @@
+@f1.0
+# 1. Première limite
+**Ce qu’on veut faire** : passer la limite sous l’intégrale. Le théorème qui le permet est la convergence dominée. Il demande deux choses.
+On pose $f_n(x)=\dfrac{n\sin(x/n)}{x(1+x^2)}$ pour $x\gt0$. Elle est continue, donc mesurable.
+**La limite simple.** On fait apparaître une limite connue, $\dfrac{\sin u}u\to1$ quand $u\to0$, avec $u=\dfrac xn$ :
+$$\frac{n\sin(x/n)}x=\frac{\sin(x/n)}{x/n}\;\longrightarrow\;1$$
+Donc $f_n(x)\to\dfrac1{1+x^2}$ pour tout $x\gt0$.
+**La domination.** On cherche une fonction intégrable, sans $n$, plus grande que $|f_n|$. On sait que $|\sin u|\le|u|$ :
+$$|f_n(x)|\le\frac{n\cdot x/n}{x(1+x^2)}=\frac1{1+x^2}$$
+Cette fonction est intégrable sur $]0,+\infty[$, et elle ne dépend pas de $n$.
+**Conclusion.** Par le théorème de convergence dominée :
+$$\lim_n\int_0^{+\infty}f_n=\int_0^{+\infty}\frac{dx}{1+x^2}=\big[\arctan x\big]_0^{+\infty}=\frac\pi2$$
+# 2. Deuxième limite
+Ici, $n$ est aussi dans la borne. Le théorème veut un domaine fixe. On met la borne dans la fonction : $\mathbf 1_{[0,n]}(x)$ vaut 1 si $x\le n$, et 0 sinon.
+$$\int_0^n\Big(1-\frac xn\Big)^n\cos x\,dx=\int_0^{+\infty}\underbrace{\Big(1-\frac xn\Big)^n\cos x\;\mathbf 1_{[0,n]}(x)}_{f_n(x)}dx$$
+**La limite simple.** On fixe $x$. Dès que $n\gt x$, l’indicatrice vaut 1. On écrit la puissance avec une exponentielle :
+$$\Big(1-\frac xn\Big)^n=e^{\,n\ln(1-x/n)},\qquad n\ln\Big(1-\frac xn\Big)\sim n\times\Big(-\frac xn\Big)=-x$$
+Donc $f_n(x)\to e^{-x}\cos x$.
+**La domination.** On sait que $1-u\le e^{-u}$. Avec $u=\frac xn$, et comme $1-\frac xn\ge0$ sur $[0,n]$, on peut élever à la puissance $n$ : $\big(1-\frac xn\big)^n\le e^{-x}$. De plus $|\cos x|\le1$. Donc $|f_n(x)|\le e^{-x}$, intégrable et sans $n$.
+**Conclusion.** La limite vaut $\int_0^{+\infty}e^{-x}\cos x\,dx$. Pour la calculer, on écrit $\cos x=\operatorname{Re}(e^{ix})$ :
+$$\int_0^{+\infty}e^{-x}e^{ix}dx=\int_0^{+\infty}e^{-(1-i)x}dx=\frac1{1-i}=\frac{1+i}{(1-i)(1+i)}=\frac{1+i}2$$
+La partie réelle est $\dfrac12$. La limite vaut $\dfrac12$.
+# 3. Le contre-exemple
+$f_n$ vaut $n$ sur $]0,\frac1n[$ et 0 ailleurs : un rectangle de plus en plus haut et de plus en plus fin.
+- **Limite** : si $x\le0$, $f_n(x)=0$. Si $x\gt0$, dès que $\frac1n\le x$ on est sorti du rectangle, donc $f_n(x)=0$. La limite est 0 partout.
+- **Intégrale** : largeur × hauteur = $\frac1n\times n=1$, toujours.
+$\int f_n=1$ ne tend pas vers $\int0=0$. L’échange est faux ici. L’hypothèse qui manque est la domination.
+**Le démontrer.** Supposons qu’une fonction $g$ vérifie $f_n\le g$ pour tout $n$. On prend $x\in\,]0,1[$, et $n$ le plus grand entier plus petit que $\frac1x$. Alors $x\lt\frac1n$, donc $f_n(x)=n$. Et $n\ge\frac1x-1$. Donc
+$$g(x)\ge\frac1x-1$$
+Or $\frac1x$ n’est pas intégrable près de 0. Donc $g$ non plus : aucune domination n’est possible.
+! Écris toujours la phrase « $g$ est dans $L^1$ et ne dépend pas de $n$ ». C’est ce que le correcteur cherche.
+@f1.1
+# 1. L’intégrale
+**La petite intégrale.** $x$ est fixé, on intègre en $y$. Une primitive de $e^{-xy}$ est $-\frac{e^{-xy}}x$ :
+$$\int_a^be^{-xy}dy=-\frac{e^{-bx}}x+\frac{e^{-ax}}x=\frac{e^{-ax}-e^{-bx}}x$$
+C’est exactement la fonction qu’on veut intégrer. On la remplace donc par cette intégrale, et on obtient une intégrale double.
+**On échange.** $e^{-xy}$ est mesurable et **positive** : Tonelli suffit, sans rien vérifier d’autre.
+$$\int_0^{+\infty}\!\!\int_a^be^{-xy}dy\,dx=\int_a^b\!\!\int_0^{+\infty}e^{-xy}dx\,dy$$
+Maintenant c’est facile : pour $y\gt0$, $\int_0^{+\infty}e^{-xy}dx=\frac1y$. Il reste
+$$\int_a^b\frac{dy}y=\ln b-\ln a=\ln\frac ba$$
+> L’astuce : l’intégrale de départ n’a pas de primitive simple. En changeant l’ordre, tout devient facile.
+# 2. La convolution existe
+On pose $F(x,y)=f(x-y)g(y)$. Elle peut être négative, donc pas de Tonelli directement. On prend $|F|$, qui est positive, et on applique **Tonelli** :
+$$\iint|F|\,dx\,dy=\int|g(y)|\Big(\int|f(x-y)|\,dx\Big)dy$$
+Dans la parenthèse, $y$ est fixé. On pose $u=x-y$, $du=dx$ : on trouve $\int|f(u)|du=\|f\|_1$, qui ne dépend plus de $y$. On le sort :
+$$\iint|F|=\|f\|_1\int|g(y)|\,dy=\|f\|_1\,\|g\|_1\lt+\infty$$
+Donc $F\in L^1(\mathbb R^2)$. **Fubini** dit alors que $y\mapsto F(x,y)$ est intégrable pour presque tout $x$ : $f*g$ est définie presque partout. Il dit aussi que $f*g$ est dans $L^1$.
+**L’inégalité.** La valeur absolue d’une intégrale est plus petite que l’intégrale de la valeur absolue :
+$$\|f*g\|_1=\int\Big|\int F\,dy\Big|dx\le\iint|F|\,dy\,dx=\|f\|_1\,\|g\|_1$$
+# 3. La transformée
+On écrit les deux définitions l’une dans l’autre :
+$$\widehat{f*g}(\xi)=\int e^{-ix\xi}\Big(\int f(x-y)g(y)\,dy\Big)dx$$
+On veut échanger. On pose $G(x,y)=f(x-y)g(y)e^{-ix\xi}$. Comme $|e^{-ix\xi}|=1$, on a $|G|=|F|$, donc $G\in L^1(\mathbb R^2)$ d’après la question 2. **Fubini** s’applique :
+$$=\int g(y)\Big(\int f(x-y)e^{-ix\xi}dx\Big)dy$$
+Dans la parenthèse, on pose $u=x-y$, donc $x=u+y$ et $e^{-ix\xi}=e^{-iu\xi}\,e^{-iy\xi}$ :
+$$\int f(u)e^{-iu\xi}du\cdot e^{-iy\xi}=\hat f(\xi)\,e^{-iy\xi}$$
+Il reste $\hat f(\xi)\int g(y)e^{-iy\xi}dy=\hat f(\xi)\,\hat g(\xi)$.
+! L’ordre à retenir : d’abord Tonelli sur la valeur absolue pour prouver l’intégrabilité, ensuite Fubini pour échanger. Écrire « par Fubini » sans la première étape coûte des points.
+@f1.2
+# 1. Bien définie et dérivable
+On pose $f(x,\lambda)=e^{-x^2/2}\cos(\lambda x)$. Le théorème de dérivation sous l’intégrale a trois hypothèses. On les vérifie une par une.
+- **Intégrable en** $x$. $|\cos|\le1$, donc $|f(x,\lambda)|\le e^{-x^2/2}$, qui est intégrable. $F$ est bien définie.
+- **Dérivable en** $\lambda$. $x$ est fixe, on dérive le cosinus : $\dfrac{\partial f}{\partial\lambda}=-x\,e^{-x^2/2}\sin(\lambda x)$.
+- **Dérivée dominée.** $|\sin|\le1$, donc $\Big|\dfrac{\partial f}{\partial\lambda}\Big|\le|x|\,e^{-x^2/2}$. Cette fonction ne dépend pas de $\lambda$, et elle est intégrable : par parité son intégrale vaut $2\int_0^\infty xe^{-x^2/2}dx=2\big[-e^{-x^2/2}\big]_0^\infty=2$.
+Donc $F$ est dérivable sur $\mathbb R$ et $F'(\lambda)=-\displaystyle\int_{\mathbb R}x\,e^{-x^2/2}\sin(\lambda x)\,dx$.
+# 2. L’intégration par parties
+On remarque que $-x\,e^{-x^2/2}$ est la dérivée de $e^{-x^2/2}$. On choisit donc :
+- $u'(x)=-x\,e^{-x^2/2}$, d’où $u(x)=e^{-x^2/2}$ ;
+- $v(x)=\sin(\lambda x)$, d’où $v'(x)=\lambda\cos(\lambda x)$.
+$$F'(\lambda)=\Big[e^{-x^2/2}\sin(\lambda x)\Big]_{-\infty}^{+\infty}-\lambda\int_{\mathbb R}e^{-x^2/2}\cos(\lambda x)\,dx$$
+Le crochet est nul : le sinus est borné, et $e^{-x^2/2}\to0$ des deux côtés. L’intégrale qui reste est $F(\lambda)$. Donc $F'(\lambda)=-\lambda F(\lambda)$.
+# 3. Trouver F
+C’est une équation différentielle. Pour la résoudre proprement, on pose $G(\lambda)=F(\lambda)\,e^{\lambda^2/2}$ et on dérive :
+$$G'=F'e^{\lambda^2/2}+\lambda Fe^{\lambda^2/2}=(-\lambda F+\lambda F)\,e^{\lambda^2/2}=0$$
+$G$ est constante, égale à $G(0)=F(0)=\int e^{-x^2/2}dx=\sqrt{2\pi}$. Donc
+$$F(\lambda)=\sqrt{2\pi}\;e^{-\lambda^2/2}$$
+**La transformée de Fourier.** $e^{-ix\xi}=\cos(x\xi)-i\sin(x\xi)$. La fonction $e^{-x^2/2}\sin(x\xi)$ est impaire : son intégrale vaut 0. Il reste le cosinus, donc
+$$\widehat{e^{-x^2/2}}(\xi)=F(\xi)=\sqrt{2\pi}\;e^{-\xi^2/2}$$
+> La gaussienne est sa propre transformée, au facteur $\sqrt{2\pi}$ près. À savoir par cœur.
+! C’est la **dérivée** qu’il faut dominer, pas seulement la fonction.
+@f3a.0
+# 1. Convolables
+Deux façons simples de le justifier : les fonctions sont mesurables et positives, ou bien elles sont dans $L^1$. Ici, $f$ et $g$ sont positives (une exponentielle fois 0 ou 1), et mesurables car continues sauf en 0. C’est suffisant.
+> Attention : si $\alpha\ge0$, $f$ n’est pas dans $L^1$. L’argument « positives » marche dans tous les cas.
+# 2. Les bornes d’abord
+$$(f*g)(x)=\int_{\mathbb R}f(x-y)\,g(y)\,dy$$
+Le produit est nul dès qu’une des deux indicatrices est nulle. On cherche donc quand elles valent 1 **toutes les deux** :
+- $g(y)$ : il faut $y\ge0$ ;
+- $f(x-y)$ : il faut $x-y\ge0$, donc $y\le x$.
+On a $0\le y\le x$. Si $x\lt0$, c’est impossible : la convolution vaut 0. Si $x\ge0$, on intègre de $0$ à $x$ :
+$$(f*g)(x)=\int_0^xe^{\alpha(x-y)}e^{\beta y}\,dy$$
+# 3. Calculer
+On sépare ce qui dépend de $y$ : $e^{\alpha(x-y)}e^{\beta y}=e^{\alpha x}\,e^{(\beta-\alpha)y}$. Le premier facteur sort :
+$$(f*g)(x)=e^{\alpha x}\int_0^xe^{(\beta-\alpha)y}\,dy$$
+**Si** $\alpha=\beta$, l’exponentielle vaut 1 et l’intégrale vaut $x$ : $(f*g)(x)=x\,e^{\alpha x}$.
+**Si** $\alpha\neq\beta$, une primitive est $\dfrac{e^{(\beta-\alpha)y}}{\beta-\alpha}$ :
+$$(f*g)(x)=e^{\alpha x}\,\frac{e^{(\beta-\alpha)x}-1}{\beta-\alpha}=\frac{e^{\beta x}-e^{\alpha x}}{\beta-\alpha}$$
+# 4. Vérifier
+- On échange $\alpha$ et $\beta$ : le haut et le bas changent de signe, donc le résultat ne bouge pas. Normal, $f*g=g*f$.
+- En $x=0$, on trouve 0. La fonction se raccorde bien avec la partie nulle.
+! On sépare $\alpha=\beta$ parce qu’on ne peut pas diviser par $\beta-\alpha=0$. Oublier ce cas fait perdre des points.
+@f3a.1
+# 1. Dans tous les Lᵖ
+Une indicatrice vaut 0 ou 1, donc $|g|^p=g$. La norme ne dépend que de la longueur de l’intervalle :
+$$\|g\|_p=\Big(\int_{-a}^a1\,dx\Big)^{1/p}=(2a)^{1/p}\lt+\infty$$
+Pour $p=+\infty$, la plus grande valeur est 1. Pour $f$, c’est la même chose avec $a=1$ : $2^{1/p}$. Elles sont donc dans tous les $L^p$, en particulier dans $L^1$ : elles sont convolables.
+# 2. Paire
+On calcule $(f*g)(-x)$ et on veut retomber sur $(f*g)(x)$. On pose $z=-y$. Les bornes $-\infty,+\infty$ s’échangent et $dy=-dz$ : les deux signes se compensent.
+$$(f*g)(-x)=\int f(-x-y)g(y)\,dy=\int f(-x+z)\,g(-z)\,dz$$
+$f$ est paire : $f(-x+z)=f(x-z)$. $g$ aussi : $g(-z)=g(z)$. On trouve $\int f(x-z)g(z)\,dz=(f*g)(x)$.
+> À quoi ça sert : il suffit de calculer pour $x\ge0$, et on complète par symétrie.
+# 3. Le calcul
+**Le bon point de vue.** L’intégrale d’un produit d’indicatrices est la longueur de l’endroit où les deux valent 1. Avec $u=x-y$ :
+$$(f*g)(x)=\text{longueur de }[x-a,\,x+a]\cap[-1,1]$$
+On imagine une fenêtre de largeur $2a$, centrée en $x$, qui glisse vers la droite. On regarde ce qu’elle recouvre de $[-1,1]$.
+Le bord droit est $x+a\ge a\ge1$ : il est toujours après 1. Seul le bord gauche $x-a$ compte.
+- **Bord gauche avant** $-1$ ($x\le a-1$) : tout $[-1,1]$ est couvert. Longueur 2.
+- **Bord gauche entre** $-1$ **et** $1$ ($a-1\le x\le a+1$) : on couvre de $x-a$ à $1$. Longueur $1-(x-a)=1+a-x$.
+- **Bord gauche après** 1 ($x\ge a+1$) : plus rien. Longueur 0.
+Par parité, on remplace $x$ par $|x|$ :
+$$(f*g)(x)=\begin{cases}2&\text{si }|x|\le a-1\\1+a-|x|&\text{si }a-1\le|x|\le a+1\\0&\text{si }|x|\ge a+1\end{cases}$$
+# 4. L’allure
+Un plateau à la hauteur 2, puis deux pentes, puis 0 : un trapèze. Si $a=1$, le plateau est réduit à un point et on obtient un triangle.
+> Contrôle avec les aires : $\int f*g=\int f\times\int g=2\times2a=4a$. Le trapèze a pour bases $2(a+1)$ et $2(a-1)$, et pour hauteur 2 : $\frac{(2a+2)+(2a-2)}2\times2=4a$. C’est bon.
+! Vérifie les raccords : en $x=a-1$, la formule du milieu donne bien 2, et en $x=a+1$ elle donne 0. La convolution doit être continue.
+@f3a.2
+# 1. Bien définie et continue
+On note $f(x,t)=\dfrac{e^{-tx}}{1+x^2}$. Pour $t\ge0$ et $x\ge0$, $e^{-tx}\le1$, donc $0\le f(x,t)\le\dfrac1{1+x^2}$. C’est intégrable : $F(t)$ existe.
+**Continuité.** On prend une suite quelconque $t_n\to t$ et on montre $F(t_n)\to F(t)$. On applique la convergence dominée :
+- $f(x,t_n)\to f(x,t)$ pour chaque $x$, car l’exponentielle est continue ;
+- $|f(x,t_n)|\le\frac1{1+x^2}$, intégrable et sans $n$.
+Donc $F$ est continue sur $[0,+\infty[$. Et $F(0)=\int_0^\infty\frac{dx}{1+x^2}=\frac\pi2$.
+# 2. Limite à l’infini
+Le plus rapide est d’encadrer. $\frac1{1+x^2}\le1$, donc
+$$0\le F(t)\le\int_0^{+\infty}e^{-tx}\,dx=\frac1t\;\longrightarrow\;0$$
+> Avec la convergence dominée, ça marche aussi : pour $x\gt0$, $e^{-t_nx}\to0$, et la domination est la même.
+# 3. Dériver deux fois
+Chaque dérivée en $t$ fait sortir un facteur $-x$ :
+$$\frac{\partial f}{\partial t}=-\frac{x\,e^{-tx}}{1+x^2},\qquad\frac{\partial^2f}{\partial t^2}=\frac{x^2e^{-tx}}{1+x^2}$$
+**Le problème.** Pour dominer sans $t$, on est tenté de prendre $e^{-tx}\le1$. Mais alors il reste $\frac x{1+x^2}$, qui se comporte comme $\frac1x$ à l’infini : pas intégrable.
+**La solution.** On fixe $a\gt0$ et on se limite à $t\gt a$. Alors $e^{-tx}\le e^{-ax}$. Avec $\frac x{1+x^2}\le\frac12$ et $\frac{x^2}{1+x^2}\le1$ :
+$$\Big|\frac{\partial f}{\partial t}\Big|\le\frac12e^{-ax},\qquad\Big|\frac{\partial^2f}{\partial t^2}\Big|\le e^{-ax}$$
+Ces deux fonctions sont intégrables et ne dépendent pas de $t$. Le théorème s’applique deux fois sur $]a,+\infty[$. Comme $a$ peut être aussi petit qu’on veut, $F$ est deux fois dérivable sur $]0,+\infty[$ :
+$$F'(t)=-\int_0^{+\infty}\frac{x\,e^{-tx}}{1+x^2}dx,\qquad F''(t)=\int_0^{+\infty}\frac{x^2e^{-tx}}{1+x^2}dx$$
+> D’où vient $\frac x{1+x^2}\le\frac12$ ? De $(1-x)^2\ge0$, qui donne $2x\le1+x^2$.
+# 4. L’équation
+On additionne $F''$ et $F$ : même dénominateur, et le haut devient $x^2+1$.
+$$F''(t)+F(t)=\int_0^{+\infty}\frac{(x^2+1)\,e^{-tx}}{1+x^2}dx=\int_0^{+\infty}e^{-tx}dx=\frac1t$$
+! La phrase « on fixe $a\gt0$ et on travaille sur $t\gt a$ » est attendue. Sans elle, la domination est fausse.
+@f4.0
+# La méthode
+À chaque fois, deux étapes : montrer que $g\in L^1$ (sinon la transformée n’a pas de sens), puis calculer $\hat g(\xi)=\int g(x)e^{-ix\xi}dx$ en ramenant tout à $\hat f$.
+# 1. Multiplier par une exponentielle
+$|e^{i\alpha x}|=1$, donc $|g|=|f|$ et $\|g\|_1=\|f\|_1$. On regroupe les deux exponentielles :
+$$\hat g(\xi)=\int f(x)\,e^{i\alpha x}e^{-ix\xi}dx=\int f(x)\,e^{-ix(\xi-\alpha)}dx$$
+C’est la définition de $\hat f$, prise au point $\xi-\alpha$ : $\hat g(\xi)=\hat f(\xi-\alpha)$.
+# 2. Décaler
+On pose $y=x-\alpha$. Décaler ne change pas les volumes : $dx=dy$, et $\|g\|_1=\|f\|_1$. On remplace $x$ par $y+\alpha$ :
+$$\hat g(\xi)=\int f(y)\,e^{-i(y+\alpha)\xi}dy=e^{-i\alpha\xi}\int f(y)e^{-iy\xi}dy=e^{-i\alpha\xi}\hat f(\xi)$$
+> Les règles 1 et 2 sont symétriques : décaler d’un côté, c’est multiplier par une exponentielle de l’autre.
+# 3. Changer d’échelle
+On pose $y=\lambda x$. Chacune des $N$ coordonnées est multipliée par $\lambda$, donc le volume est multiplié par $|\lambda|^N$ : $dx=\dfrac{dy}{|\lambda|^N}$. Alors
+$$\|g\|_1=\frac{\|f\|_1}{|\lambda|^N}\lt\infty,\qquad\hat g(\xi)=\frac1{|\lambda|^N}\int f(y)\,e^{-iy\xi/\lambda}dy=\frac1{|\lambda|^N}\hat f\Big(\frac\xi\lambda\Big)$$
+> Resserrer une fonction élargit sa transformée, et l’inverse.
+# 4. Retourner et conjuguer
+On pose $y=-x$ : $dx=dy$ en valeur absolue, et $e^{-ix\xi}=e^{iy\xi}$.
+$$\hat g(\xi)=\int\overline{f(-x)}\,e^{-ix\xi}dx=\int\overline{f(y)}\,e^{iy\xi}dy$$
+Or $e^{iy\xi}$ est le conjugué de $e^{-iy\xi}$. Le conjugué d’un produit est le produit des conjugués, et on peut sortir la barre de l’intégrale :
+$$=\int\overline{f(y)e^{-iy\xi}}\,dy=\overline{\hat f(\xi)}$$
+! Au 3, c’est $|\lambda|$ et pas $\lambda$. Si $\lambda\lt0$, les bornes s’échangent, et ce signe s’ajoute.
+@f4.1
+# 1. Avant de calculer
+$f$ est continue et nulle hors de $[-1,1]$ : elle est dans $L^1$. De plus $f(x)=1-|x|$ sur $[-1,1]$, donc elle est **paire**. On utilise la formule des fonctions paires, qui évite les complexes :
+$$\hat f(\xi)=2\int_0^{+\infty}f(x)\cos(x\xi)\,dx=2\int_0^1(1-x)\cos(x\xi)\,dx$$
+# 2. Intégrer par parties
+On suppose $\xi\neq0$, car on va diviser par $\xi$. On dérive le polynôme et on intègre le cosinus :
+- $u=1-x$, $u'=-1$ ;
+- $v'=\cos(x\xi)$, $v=\dfrac{\sin(x\xi)}\xi$.
+$$\hat f(\xi)=2\Big[(1-x)\frac{\sin(x\xi)}\xi\Big]_0^1+\frac2\xi\int_0^1\sin(x\xi)\,dx$$
+Le crochet vaut 0 : en $x=1$, $1-x=0$ ; en $x=0$, $\sin0=0$. L’intégrale du sinus :
+$$\int_0^1\sin(x\xi)\,dx=\Big[-\frac{\cos(x\xi)}\xi\Big]_0^1=\frac{1-\cos\xi}\xi$$
+$$\hat f(\xi)=\frac{2(1-\cos\xi)}{\xi^2}$$
+# 3. Une forme plus jolie
+$1-\cos\xi=2\sin^2\frac\xi2$, donc $\hat f(\xi)=\dfrac{4\sin^2(\xi/2)}{\xi^2}=\Big(\dfrac{\sin(\xi/2)}{\xi/2}\Big)^2$. On voit que $\hat f\ge0$.
+# 4. En ξ = 0
+On revient à la définition : $\hat f(0)=\int f(x)\,dx$. C’est l’aire du triangle, base 2, hauteur 1 : $\frac{2\times1}2=1$.
+> Contrôle : quand $\xi\to0$, $1-\cos\xi\sim\frac{\xi^2}2$, donc la formule tend vers 1. C’est normal, $\hat f$ est continue (Riemann-Lebesgue).
+# 5. Autre méthode
+Le triangle est la convolution de deux rectangles : $f=\mathbf 1_{[-\frac12,\frac12]}*\mathbf 1_{[-\frac12,\frac12]}$. Donc $\hat f$ est le carré de la transformée du rectangle, $\dfrac{2\sin(\xi/2)}\xi$. On retrouve le même résultat en une ligne.
+! Traite toujours $\xi=0$ à part, avec une phrase. La formule n’a pas de sens en 0.
+@f4.2
+# 1. La transformée de f
+D’abord $f\in L^1$ : $\int e^{-\alpha|x|}dx=2\int_0^\infty e^{-\alpha x}dx=\frac2\alpha$.
+On coupe en 0 pour enlever la valeur absolue. Avant 0, $|x|=-x$. Après 0, $|x|=x$ :
+$$\hat f(\xi)=\int_{-\infty}^0e^{(\alpha-i\xi)x}dx+\int_0^{+\infty}e^{-(\alpha+i\xi)x}dx$$
+Chaque intégrale converge car $\alpha\gt0$, et on obtient
+$$\frac1{\alpha-i\xi}+\frac1{\alpha+i\xi}=\frac{(\alpha+i\xi)+(\alpha-i\xi)}{\alpha^2+\xi^2}=\frac{2\alpha}{\alpha^2+\xi^2}$$
+# 2. La transformée de 1/(1+x²)
+On veut transformer une fonction qui est déjà une transformée. C’est le signal : on utilise l’**inversion**.
+On prend $\alpha=1$ : $\hat f(\xi)=\dfrac2{1+\xi^2}$. Les hypothèses : $f\in L^1$, $\hat f\in L^1$, et $f$ est continue. Donc, pour tout $x$ :
+$$f(x)=\frac1{2\pi}\int\hat f(\xi)\,e^{ix\xi}d\xi$$
+On remplace $x$ par $-x$ : $\int\hat f(\xi)e^{-ix\xi}d\xi=2\pi f(-x)$. À gauche, c’est la transformée de $\hat f$. Ici $f$ est paire, donc la transformée de $\frac2{1+x^2}$ est $2\pi e^{-|\xi|}$. On divise par 2 :
+$$\mathcal F\Big(\frac1{1+x^2}\Big)(\xi)=\pi\,e^{-|\xi|}$$
+# 3. La convolution f ∗ f
+**Pourquoi ?** On veut $\frac1{(1+x^2)^2}$, qui est un carré. Et le carré de $\hat f$ est la transformée de $f*f$.
+$f*f$ est paire, on calcule pour $x\ge0$. Dans $\int e^{-\alpha|x-y|}e^{-\alpha|y|}dy$, les signes changent en $y=0$ et en $y=x$. On coupe en trois :
+- $y\lt0$ : $|x-y|=x-y$ et $|y|=-y$. L’exposant est $-\alpha x+2\alpha y$. Intégrale : $\dfrac{e^{-\alpha x}}{2\alpha}$.
+- $0\lt y\lt x$ : l’exposant est $-\alpha(x-y)-\alpha y=-\alpha x$, constant. Intégrale : $x\,e^{-\alpha x}$.
+- $y\gt x$ : l’exposant est $\alpha x-2\alpha y$. Intégrale : $\dfrac{e^{\alpha x-2\alpha x}}{2\alpha}=\dfrac{e^{-\alpha x}}{2\alpha}$.
+On additionne, et on remplace $x$ par $|x|$ :
+$$(f*f)(x)=\Big(\frac1\alpha+|x|\Big)e^{-\alpha|x|}$$
+Avec $\alpha=1$ : $\widehat{f*f}=(\hat f)^2=\dfrac4{(1+\xi^2)^2}$. On refait l’inversion ($f*f$ est continue et dans $L^1$, sa transformée aussi) :
+$$\mathcal F\Big(\frac4{(1+x^2)^2}\Big)(\xi)=2\pi(1+|\xi|)e^{-|\xi|}\;\Rightarrow\;\mathcal F\Big(\frac1{(1+x^2)^2}\Big)(\xi)=\frac\pi2(1+|\xi|)e^{-|\xi|}$$
+# 4. La dernière
+On cherche une fonction connue dont la dérivée ressemble à $\frac x{(1+x^2)^3}$. On essaie $g(x)=(1+x^2)^{-2}$ :
+$$g'(x)=-2\times2x\,(1+x^2)^{-3}=\frac{-4x}{(1+x^2)^3}$$
+Donc $\frac x{(1+x^2)^3}=-\frac14g'(x)$. $g$ est $C^1$, $g$ et $g'$ sont dans $L^1$ : on peut utiliser $\widehat{g'}=i\xi\,\hat g$.
+$$\mathcal F\Big(\frac x{(1+x^2)^3}\Big)(\xi)=-\frac14\,i\xi\cdot\frac\pi2(1+|\xi|)e^{-|\xi|}=-\frac{i\pi}8\,\xi\,(1+|\xi|)\,e^{-|\xi|}$$
+> Contrôle : la fonction est réelle et impaire, donc sa transformée doit être imaginaire pure et impaire. C’est le cas.
+! Écris les hypothèses de l’inversion **avant** de t’en servir : $f\in L^1$ et $\hat f\in L^1$.
+@f5a.0
+# 1. La convolution a un sens
+**Le souci.** $f$ et $g$ vivent sur $[0,+\infty[$ et ne sont pas forcément intégrables. On sait seulement qu’elles sont bornées sur chaque intervalle fermé et borné.
+On les prolonge par 0 avant 0. Dans $\int f(x-y)g(y)\,dy$, il faut alors $y\ge0$ et $x-y\ge0$, donc $0\le y\le x$.
+- Si $x\lt0$ : aucun $y$ ne convient, l’intégrale vaut 0.
+- Si $x\ge0$ : il reste $\displaystyle\int_0^xf(x-y)g(y)\,dy$, sur un intervalle **borné**.
+Quand $y$ va de $0$ à $x$, $x-y$ reste lui aussi entre $0$ et $x$. Sur $[0,x]$, les deux fonctions sont bornées, donc
+$$\int_0^x|f(x-y)|\,|g(y)|\,dy\le x\cdot\sup_{[0,x]}|f|\cdot\sup_{[0,x]}|g|\lt+\infty$$
+L’intégrale existe pour tout $x$ : $f*g$ a un sens.
+# 2. La récurrence
+On fixe $a\gt0$ et on note $M=M(a)=\sup_{[0,a]}|K|$. On note $P(n)$ l’inégalité à montrer.
+**Départ,** $n=1$. $K_1=K$. La formule donne $M^1\,\dfrac{x^0}{0!}=M$. Et $|K(x)|\le M$ sur $[0,a]$ par définition de $M$. C’est vrai.
+**On passe de** $n$ **à** $n+1$. On suppose $P(n)$ vraie. On écrit $K_{n+1}=K*K_n$. Pour $x\in[0,a]$ :
+$$|K_{n+1}(x)|\le\int_0^x|K(x-y)|\,|K_n(y)|\,dy$$
+- $x-y$ est entre $0$ et $a$, donc $|K(x-y)|\le M$.
+- $y$ est entre $0$ et $a$, donc on peut utiliser $P(n)$ : $|K_n(y)|\le M^n\dfrac{y^{n-1}}{(n-1)!}$.
+$$|K_{n+1}(x)|\le\frac{M^{n+1}}{(n-1)!}\int_0^xy^{n-1}dy=\frac{M^{n+1}}{(n-1)!}\cdot\frac{x^n}n=M^{n+1}\frac{x^n}{n!}$$
+La dernière égalité utilise $n\times(n-1)!=n!$. C’est exactement $P(n+1)$.
+**Conclusion.** La propriété est vraie pour $n=1$ et passe au suivant : elle est vraie pour tout $n\ge1$.
+> À quoi ça sert : $\frac{x^{n-1}}{(n-1)!}$ devient minuscule quand $n$ grandit. Les $K_n$ tendent donc vers 0, très vite.
+! Dans la récurrence, vérifie que $y$ et $x-y$ restent bien dans $[0,a]$. Sinon on n’a pas le droit d’utiliser $M$ ni $P(n)$.
+@f5a.1
+# 1. Faire apparaître une convolution
+Une convolution a la forme $\int g(x-t)\,k(t)\,dt$ : il faut une fonction de $x-t$. Dans $h$, on a $e^{-t}$. On écrit $e^{-t}=e^{-x}\,e^{x-t}$, et on sort $e^{-x}$ :
+$$h(x)=e^{-x}\int_x^{+\infty}e^{x-t}f(t)\,dt$$
+La borne $t\ge x$ veut dire $x-t\le0$. On la cache dans $g$ :
+$$g(y)=e^y\,\mathbf 1_{]-\infty,0]}(y),\qquad k(t)=f(t)\,\mathbf 1_{]0,+\infty[}(t)$$
+Vérification, pour $x\ge0$ : $g(x-t)=e^{x-t}$ si $t\ge x$, et 0 sinon. Comme $t\ge x\ge0$, $k(t)=f(t)$. On retrouve bien l’intégrale, donc $h(x)=e^{-x}(g*k)(x)$.
+# 2. Continuité et limite
+On utilise le théorème du cours : si $g\in L^p$ et $k\in L^q$ avec $\frac1p+\frac1q=1$ et $1\lt p\lt\infty$, alors $g*k$ est continue et tend vers 0 à l’infini. Ici $p=q=2$.
+- $g\in L^2$ : $\displaystyle\int g^2=\int_{-\infty}^0e^{2y}dy=\frac12$.
+- $k\in L^2$ : c’est $f$ prolongée par 0, et $f\in L^2$ d’après l’énoncé.
+Donc $g*k$ est continue. $e^{-x}$ aussi, donc $h$ est continue. Et
+$$e^xh(x)=(g*k)(x)\;\longrightarrow\;0\quad\text{quand }x\to+\infty$$
+> Ce que ça dit : $h$ décroît plus vite que $e^{-x}$.
+! Ce théorème ne marche pas avec $p=1$ et $q=\infty$ pour la limite nulle. C’est pour ça que l’énoncé donne $f\in L^2$.
+@f8.0
+# 1. Bien définie
+Il faut que la fonction sous l’intégrale soit dans $L^1$. $|e^{itx}|=1$, donc $|H(\lambda t)e^{itx}|=e^{-\lambda|t|}$. Son intégrale vaut $\frac2\lambda$, finie car $\lambda\gt0$.
+# 2. Le calcul
+On coupe en 0 pour enlever la valeur absolue :
+$$h_\lambda(x)=\frac1{2\pi}\Big(\int_{-\infty}^0e^{(\lambda+ix)t}dt+\int_0^{+\infty}e^{-(\lambda-ix)t}dt\Big)=\frac1{2\pi}\Big(\frac1{\lambda+ix}+\frac1{\lambda-ix}\Big)$$
+On met au même dénominateur. Le haut : $(\lambda-ix)+(\lambda+ix)=2\lambda$. Le bas : $\lambda^2+x^2$. Donc
+$$h_\lambda(x)=\frac{2\lambda}{2\pi(\lambda^2+x^2)}=\frac\lambda{\pi(x^2+\lambda^2)}$$
+# 3. L’intégrale vaut 1
+On pose $x=\lambda u$, $dx=\lambda\,du$ :
+$$\int h_\lambda=\int\frac{\lambda\cdot\lambda\,du}{\pi\lambda^2(u^2+1)}=\frac1\pi\int_{\mathbb R}\frac{du}{1+u^2}=\frac1\pi\times\pi=1$$
+# 4. Dans tous les Lᵖ
+- $p=\infty$ : le maximum est en $x=0$ et vaut $\frac1{\pi\lambda}$. $h_\lambda$ est bornée.
+- $p=1$ : question 3.
+- Entre les deux : on écrit $h_\lambda^p=h_\lambda^{p-1}\times h_\lambda$ et on majore le premier facteur par son maximum.
+$$\int h_\lambda^p\le\Big(\frac1{\pi\lambda}\Big)^{p-1}\int h_\lambda=\Big(\frac1{\pi\lambda}\Big)^{p-1}\lt+\infty$$
+> À retenir : une fonction dans $L^1$ et dans $L^\infty$ est dans tous les $L^p$.
+# 5. Le lien avec h
+$h=h_1$, donc $h(x)=\dfrac1{\pi(x^2+1)}$. On calcule :
+$$\frac1\lambda h\Big(\frac x\lambda\Big)=\frac1\lambda\cdot\frac1{\pi\big(\frac{x^2}{\lambda^2}+1\big)}=\frac1\lambda\cdot\frac{\lambda^2}{\pi(x^2+\lambda^2)}=\frac\lambda{\pi(x^2+\lambda^2)}=h_\lambda(x)$$
+# 6. Approximation de l’identité
+Trois points à vérifier, quand $\lambda\to0$ :
+- $h_\lambda\ge0$ : évident sur la formule ;
+- $\int h_\lambda=1$ : question 3 ;
+- toute la masse se concentre en 0. Pour $\delta\gt0$ fixé, avec $u=\frac x\lambda$ et la parité :
+$$\int_{|x|\ge\delta}h_\lambda=\frac2\pi\int_{\delta/\lambda}^{+\infty}\frac{du}{1+u^2}=\frac2\pi\Big(\frac\pi2-\arctan\frac\delta\lambda\Big)$$
+Quand $\lambda\to0$, $\frac\delta\lambda\to+\infty$ et l’arctangente tend vers $\frac\pi2$ : le tout tend vers 0.
+> Image : la courbe devient un pic de plus en plus haut et fin, mais son aire reste 1.
+! Ne confonds pas $\lambda\to0$ avec $\lambda\to+\infty$. C’est quand $\lambda$ devient petit que la courbe se resserre autour de 0.
+@f8.1
+# 1. En dimension 1
+**Régularité.** $\rho$ est $C^\infty$, car c’est l’exponentielle d’un polynôme. Elle est positive et plus petite que 1, donc $\rho\in L^\infty$. Et $\rho^p=e^{-px^2/2}$ est encore une gaussienne, donc intégrable : $\rho\in L^p$ pour tout $p$.
+**L’idée** : on calcule $\widehat{\rho'}$ de deux façons.
+D’un côté, on a une règle : $\rho$ est $C^1$, $\rho$ et $\rho'$ sont dans $L^1$, donc $\widehat{\rho'}=i\xi\hat\rho$.
+De l’autre, on dérive vraiment : $\rho'(x)=-x\,e^{-x^2/2}=-x\rho(x)$, donc $\widehat{\rho'}=-\widehat{x\rho}$.
+Et la règle « multiplier par $x$ » : comme $x\rho\in L^1$, $(\hat\rho)'=\widehat{-ix\rho}=-i\,\widehat{x\rho}$, donc $\widehat{x\rho}=\dfrac{(\hat\rho)'}{-i}=i(\hat\rho)'$.
+On rassemble :
+$$i\xi\hat\rho(\xi)=-i(\hat\rho)'(\xi)$$
+**On résout.** On simplifie par $-i$ : $(\hat\rho)'=-\xi\hat\rho$. Les solutions sont $\hat\rho(\xi)=\hat\rho(0)\,e^{-\xi^2/2}$. Et $\hat\rho(0)=\int\rho=\sqrt{2\pi}$. Donc
+$$\hat\rho(\xi)=\sqrt{2\pi}\;e^{-\xi^2/2}$$
+# 2. En dimension N
+Tout se sépare, car $|x|^2=x_1^2+\dots+x_N^2$ et l’exponentielle d’une somme est un produit :
+$$\rho(x)=\prod_je^{-x_j^2/2},\qquad e^{-ix\cdot\xi}=\prod_je^{-ix_j\xi_j}$$
+**Tonelli** ($\rho\ge0$) : $\int\rho=\prod_j\int e^{-x_j^2/2}dx_j=(2\pi)^{N/2}$, finie. Donc $\rho\in L^1$ et **Fubini** permet de séparer la transformée :
+$$\hat\rho(\xi)=\prod_{j=1}^N\int_{\mathbb R}e^{-x_j^2/2}e^{-ix_j\xi_j}dx_j=\prod_{j=1}^N\sqrt{2\pi}\,e^{-\xi_j^2/2}=(2\pi)^{N/2}e^{-|\xi|^2/2}$$
+> Chaque facteur est le résultat de la question 1.
+# 3. Avec λ
+On cherche $\mu$ tel que $\rho(\mu x)=e^{-\lambda|x|^2}$. Comme $\rho(\mu x)=e^{-\mu^2|x|^2/2}$, il faut $\frac{\mu^2}2=\lambda$, donc $\mu=\sqrt{2\lambda}$.
+On applique la règle d’échelle $\widehat{f(\mu\,\cdot)}(\xi)=\frac1{\mu^N}\hat f\big(\frac\xi\mu\big)$ :
+$$\frac1{(2\lambda)^{N/2}}\,(2\pi)^{N/2}\,e^{-\frac{|\xi|^2}{2\times2\lambda}}=\Big(\frac{2\pi}{2\lambda}\Big)^{N/2}e^{-|\xi|^2/4\lambda}=\Big(\frac\pi\lambda\Big)^{N/2}e^{-|\xi|^2/4\lambda}$$
+> Contrôle : avec $\lambda=\frac12$, on retrouve $(2\pi)^{N/2}e^{-|\xi|^2/2}$.
+! Les deux règles se ressemblent : dériver donne $i\xi\hat f$, multiplier par $x$ donne $i(\hat f)'$. Écris laquelle tu utilises, avec ses hypothèses.
+@f8.2
+# 1. L’équation
+**Dans tous les Lᵖ.** $0\lt f_\lambda\le1$, donc $f_\lambda\in L^\infty$. Et $f_\lambda^p=e^{-\lambda px^2}$ est une gaussienne, intégrable.
+On fait comme pour la gaussienne simple. On dérive : $f_\lambda'(x)=-2\lambda x\,f_\lambda(x)$. On transforme les deux côtés.
+- À gauche ($f_\lambda\in C^1$, $f_\lambda$ et $f_\lambda'$ dans $L^1$) : $\widehat{f_\lambda'}=i\xi\hat f_\lambda$.
+- À droite ($xf_\lambda\in L^1$) : $-2\lambda\,\widehat{xf_\lambda}=-2\lambda\,i\,(\hat f_\lambda)'$.
+Donc $i\xi\hat f_\lambda=-2\lambda i(\hat f_\lambda)'$. On divise par $i$ et on passe tout à gauche :
+$$2\lambda(\hat f_\lambda)'(\xi)+\xi\hat f_\lambda(\xi)=0$$
+# 2. La résoudre
+$(\hat f_\lambda)'=-\dfrac\xi{2\lambda}\hat f_\lambda$. Une primitive de $-\dfrac\xi{2\lambda}$ est $-\dfrac{\xi^2}{4\lambda}$, donc $\hat f_\lambda(\xi)=\hat f_\lambda(0)\,e^{-\xi^2/4\lambda}$.
+Et $\hat f_\lambda(0)=\int e^{-\lambda x^2}dx=\sqrt{\dfrac\pi\lambda}$. On lit :
+$$\alpha=\sqrt{\frac\pi\lambda},\qquad\beta=\frac1{4\lambda}$$
+# 3. Presque sa propre transformée
+On veut $\sqrt{\frac\pi\lambda}\,e^{-\xi^2/4\lambda}=\sqrt{2\pi}\,e^{-\lambda\xi^2}$. Les exposants doivent être égaux : $\frac1{4\lambda}=\lambda$, donc $\lambda^2=\frac14$ et $\lambda=\frac12$ (positif). Le facteur devient $\sqrt{2\pi}$ : c’est bon aussi.
+# 4. Convoler deux gaussiennes
+Calculer la convolution directement est long. On passe par Fourier, où elle devient un produit. $f_\alpha,f_\beta\in L^1$, donc
+$$\widehat{f_\alpha*f_\beta}=\hat f_\alpha\,\hat f_\beta=\sqrt{\frac\pi\alpha}\sqrt{\frac\pi\beta}\;e^{-\frac{\xi^2}{4\alpha}-\frac{\xi^2}{4\beta}}=\frac\pi{\sqrt{\alpha\beta}}\,e^{-\frac{\xi^2}4\left(\frac1\alpha+\frac1\beta\right)}$$
+On veut que ce soit $\gamma\hat f_\lambda=\gamma\sqrt{\frac\pi\lambda}\,e^{-\xi^2/4\lambda}$.
+- **Les exposants** : $\dfrac1\lambda=\dfrac1\alpha+\dfrac1\beta=\dfrac{\alpha+\beta}{\alpha\beta}$, donc $\lambda=\dfrac{\alpha\beta}{\alpha+\beta}$.
+- **Les facteurs** : $\gamma=\dfrac\pi{\sqrt{\alpha\beta}}\sqrt{\dfrac\lambda\pi}=\sqrt{\dfrac{\pi\lambda}{\alpha\beta}}=\sqrt{\dfrac\pi{\alpha+\beta}}$.
+Les deux transformées sont égales. Par **injectivité** de la transformée de Fourier, les fonctions sont égales presque partout, et partout car elles sont continues.
+> Contrôle en $x=0$ : $(f_\alpha*f_\beta)(0)=\int e^{-(\alpha+\beta)y^2}dy=\sqrt{\frac\pi{\alpha+\beta}}=\gamma$. C’est bon.
+! Dans la question 4, $\alpha$ et $\beta$ sont deux nombres quelconques. Ce ne sont pas ceux de la question 2.

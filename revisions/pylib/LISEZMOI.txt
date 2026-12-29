@@ -1,0 +1,5 @@
+Bibliothèques Python pour Pyodide 314.0.8, fichiers d'origine non modifiés de https://github.com/pyodide/pyodide/releases/tag/314.0.8
+Utilisées sans internet par Sigma et Mirage (packageBaseUrl dans leur d/py.js). Le moteur est dans ../py/.
+Licences : NumPy, pandas, contourpy, cycler, kiwisolver, python-dateutil (BSD) ; Matplotlib (licence Matplotlib, proche PSF) ; Pillow (MIT-CMU) ;
+fontTools, six, pytz, pyparsing, beautifulsoup4, soupsieve (MIT) ; packaging (Apache 2.0 ou BSD) ; typing_extensions (PSF). Le texte de chaque licence est dans le dossier .dist-info de chaque fichier .whl.
+Essai de tous les exercices : python3 tools/essai-python.py

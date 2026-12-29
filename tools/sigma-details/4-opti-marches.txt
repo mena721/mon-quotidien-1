@@ -1,0 +1,198 @@
+@o1a.0
+# 1. Écrire le programme
+**Les variables** : $x_1$ et $x_2$, le nombre de caisses de chaque catégorie. **L’objectif** : gagner le plus, $3x_1+2x_2$. **Les contraintes** : une par ressource limitée.
+- Stock : $x_1+x_2\le1000$.
+- Débouchés de la catégorie 2 : $x_2\le700$.
+- Transport : une caisse 1 prend 2 places, donc $2x_1+x_2\le1500$.
+- On n’achète pas un nombre négatif : $x_1,x_2\ge0$.
+# 2. Avec un graphique
+On trace chaque contrainte comme une droite. Le domaine permis est du côté de l’origine. L’optimum est toujours sur un **sommet**, donc on les cherche tous. Un sommet, c’est deux droites qui se croisent.
+- $2x_1+x_2=1500$ et $x_2=0$ : $x_1=750$.
+- $x_1+x_2=1000$ et $2x_1+x_2=1500$ : on soustrait, $x_1=500$, puis $x_2=500$.
+- $x_1+x_2=1000$ et $x_2=700$ : $x_1=300$.
+- $x_1=0$ et $x_2=700$.
+| Sommet | Calcul | Z
+| (750 ; 0) | 3 × 750 | 2250
+| (500 ; 500) | 1500 + 1000 | **2500**
+| (300 ; 700) | 900 + 1400 | 2300
+| (0 ; 700) | 1400 | 1400
+Le meilleur : 500 caisses de chaque, marge 2500 €.
+# 3. Avec le simplexe
+**On ajoute les écarts** : $e_1$ (stock libre), $e_2$ (débouchés libres), $e_3$ (places libres). Les inégalités deviennent des égalités. Au départ on n’achète rien, donc la base est $(e_1,e_2,e_3)$.
+| | x1 | x2 | e1 | e2 | e3 | b
+| e1 | 1 | 1 | 1 | 0 | 0 | 1000
+| e2 | 0 | 1 | 0 | 1 | 0 | 700
+| e3 | 2 | 1 | 0 | 0 | 1 | 1500
+| Z | 3 | 2 | 0 | 0 | 0 | 0
+**Premier tour.**
+- Qui entre ? Le plus grand nombre positif de la ligne $Z$ : 3, donc $x_1$. C’est ce qui rapporte le plus par unité.
+- Qui sort ? On divise $b$ par la colonne de $x_1$ : $\frac{1000}1=1000$, rien pour $e_2$ (0), $\frac{1500}2=750$. Le plus petit est 750 : $e_3$ sort. Le pivot est 2.
+- On divise la ligne du pivot par 2 : $(1\;\;\frac12\;\;0\;\;0\;\;\frac12\;\;750)$. C’est la nouvelle ligne $x_1$.
+- On fait des 0 dans la colonne : ligne $e_1$ moins 1 fois la ligne $x_1$ ; ligne $Z$ moins 3 fois la ligne $x_1$.
+| | x1 | x2 | e1 | e2 | e3 | b
+| e1 | 0 | 1/2 | 1 | 0 | −1/2 | 250
+| e2 | 0 | 1 | 0 | 1 | 0 | 700
+| x1 | 1 | 1/2 | 0 | 0 | 1/2 | 750
+| Z | 0 | 1/2 | 0 | 0 | −3/2 | −2250
+On est au sommet (750 ; 0), avec 2250 €.
+**Deuxième tour.** Il reste un positif, $\frac12$ : $x_2$ entre. Rapports : $\frac{250}{1/2}=500$, $\frac{700}1=700$, $\frac{750}{1/2}=1500$. Le plus petit est 500 : $e_1$ sort. Le pivot est $\frac12$, on multiplie sa ligne par 2, puis on fait des 0.
+| | x1 | x2 | e1 | e2 | e3 | b
+| x2 | 0 | 1 | 2 | 0 | −1 | 500
+| e2 | 0 | 0 | −2 | 1 | 1 | 200
+| x1 | 1 | 0 | −1 | 0 | 1 | 500
+| Z | 0 | 0 | −1 | 0 | −1 | −2500
+Plus aucun positif dans la ligne $Z$ : c’est fini.
+**Lire le résultat.** $x_1=500$, $x_2=500$, $Z=2500$. $e_1=e_3=0$ : stock et transport pleins. $e_2=200$ : on pourrait encore vendre 200 caisses de catégorie 2.
+# 4. Si une ressource change
+La nouvelle colonne $b$ = l’ancienne + $\Delta$ × la colonne finale de l’écart de cette ressource.
+**1001 places de stock.** $\Delta=1$, colonne $e_1$ : $(2,\,-2,\,-1)$.
+$x_2=500+2=502$, $e_2=200-2=198$, $x_1=500-1=499$. $Z=3\times499+2\times502=2501$. **On gagne 1 €.** C’est le prix dual du stock.
+**1400 emplacements.** $\Delta=-100$, colonne $e_3$ : $(-1,\,1,\,1)$.
+$x_2=500+100=600$, $e_2=200-100=100$, $x_1=500-100=400$. $Z=1200+1200=2400$. **On perd 100 €.** Tout reste positif, donc le calcul est valable.
+**Plus de débouchés.** Il en reste déjà 200 inutilisés : en avoir plus ne sert à rien. Le prix dual vaut 0.
+> Le prix dual se lit tout seul : c’est le nombre de la ligne $Z$ finale sous l’écart, sans le signe moins. Ici 1, 0 et 1.
+! Pour choisir qui sort, on ne divise que par des nombres **strictement positifs**. Un 0 ou un négatif, on saute la ligne.
+@o1a.1
+# 1. Résoudre le primal
+On cherche les sommets du domaine.
+- Avec $x_2=0$ : $x_1\le20$ et $2x_1\le12$. Le plus serré est $x_1=6$. Sommet $(6,0)$.
+- Avec $x_1=0$ : $4x_2\le20$ et $x_2\le12$. Le plus serré est $x_2=5$. Sommet $(0,5)$.
+- Les deux droites : $x_1+4x_2=20$ et $2x_1+x_2=12$. De la première, $x_1=20-4x_2$. On remplace : $40-8x_2+x_2=12$, donc $x_2=4$ et $x_1=4$.
+| Sommet | 20 x₁ + 30 x₂
+| (6 ; 0) | 120
+| (4 ; 4) | 80 + 120 = **200**
+| (0 ; 5) | 150
+L’optimum : $x_1=x_2=4$, $Z=200$.
+# 2. Écrire le dual
+On range le primal dans un tableau, puis on le lit dans l’autre sens.
+- Deux contraintes dans le primal : **deux variables** duales, $u_1$ et $u_2$.
+- Les seconds membres 20 et 12 deviennent les coefficients de l’objectif, et max devient min.
+- Chaque **colonne** du primal donne une contrainte. Colonne de $x_1$ : 1 et 2, objectif 20. Colonne de $x_2$ : 4 et 1, objectif 30. Le sens devient $\ge$.
+$$\min\,20u_1+12u_2\quad\text{s.c.}\begin{cases}u_1+2u_2\ge20\\4u_1+u_2\ge30\\u_1,u_2\ge0\end{cases}$$
+> Ce que veut dire $u_i$ : la valeur d’une unité de la ressource $i$. La première contrainte dit que les ressources d’un produit 1 doivent valoir au moins ce qu’il rapporte, 20.
+# 3. Passer du primal au dual
+**Les écarts complémentaires.** Si une variable du primal n’est pas nulle, la contrainte duale qui lui correspond est une **égalité**. Ici $x_1=4\neq0$ et $x_2=4\neq0$ : les deux contraintes duales sont des égalités.
+$$\begin{cases}u_1+2u_2=20\\4u_1+u_2=30\end{cases}$$
+De la première, $u_1=20-2u_2$. On remplace : $80-8u_2+u_2=30$, donc $u_2=\dfrac{50}7$, puis $u_1=20-\dfrac{100}7=\dfrac{40}7$.
+**Vérifier avec la dualité forte** : $20\times\frac{40}7+12\times\frac{50}7=\frac{800+600}7=\frac{1400}7=200$. C’est la même valeur que le primal : c’est juste.
+**Interpréter** : une unité de plus de la première ressource rapporte environ 5,71, et de la deuxième environ 7,14. Si on ne peut en acheter qu’une, on prend la deuxième.
+! On lit la matrice par **colonnes** pour écrire le dual. En la relisant par lignes, on obtient un problème faux qui a l’air normal.
+@o1a.2
+# 1. Écrire le programme
+**Les unités d’abord.** B prend 30 secondes, soit 0,5 minute. La journée fait 400 minutes. Tout est en minutes.
+- Machine : $x_A+\frac12x_B\le400$.
+- Matière C : une unité pour chaque produit, donc $x_A+x_B\le600$.
+- Minimums et maximums : $100\le x_A\le300$ et $100\le x_B\le500$.
+- Bénéfice à maximiser : $40x_A+30x_B$.
+# 2. Trouver les sommets
+On suit le bord du domaine, en partant d’en bas à droite. À chaque coin, deux contraintes sont à égalité, et il faut vérifier que **les autres sont respectées**.
+- $x_A=300$ et $x_B=100$ : machine $300+50=350$, C $400$. Permis.
+- $x_A=300$ et machine pleine : $\frac12x_B=100$, donc $x_B=200$. C : $500$. Permis.
+- Machine pleine et C épuisé : on soustrait $x_A+x_B=600$ et $x_A+\frac12x_B=400$. Il reste $\frac12x_B=200$, donc $x_B=400$ et $x_A=200$. Permis.
+- C épuisé et $x_B=500$ : $x_A=100$. Machine : $100+250=350$. Permis.
+- Le coin du bas à gauche : $(100,100)$.
+| Sommet (A ; B) | 40 A + 30 B
+| (300 ; 100) | 15 000
+| (300 ; 200) | 18 000
+| (200 ; 400) | **20 000**
+| (100 ; 500) | 19 000
+| (100 ; 100) | 7 000
+# 3. Conclure
+Il faut fabriquer 200 A et 400 B, pour un bénéfice de 20 000. La machine et la matière C sont utilisées à fond.
+> Pour se convaincre avec les pentes : en échangeant un A contre un B (matière C pleine), on perd 40 et on gagne 30, donc on ne va pas vers plus de B. En échangeant un A contre deux B (machine pleine), on perd 40 et on gagne 60, donc on va vers plus de B. On s’arrête au croisement.
+! Avec 30 au lieu de 0,5 dans la contrainte de la machine, tout le problème change. Vérifie les unités avant d’écrire.
+@q3.0
+# 1. La première mesure
+La probabilité d’un résultat, c’est le module au carré de son coefficient, divisé par la somme des deux (l’état n’est pas normalisé).
+Pour un complexe $a+ib$, le module au carré est $a^2+b^2$ :
+- coefficient de $|0\rangle$ : $2i$, donc $0^2+2^2=4$ ;
+- coefficient de $|1\rangle$ : $-(1-2i)=-1+2i$, donc $(-1)^2+2^2=5$.
+Total : 9. Donc $P(0)=\dfrac49$ et $P(1)=\dfrac59$. La somme fait 1, c’est bon.
+> Le signe moins devant ne change rien : le module ne le voit pas.
+# 2. Trouver a
+**Simplifier d’abord.** $\sin\frac\pi3=\frac{\sqrt3}2$. Et $e^{i\pi/2}=\cos\frac\pi2+i\sin\frac\pi2=i$. Donc $|\psi\rangle=-i|0\rangle-\frac{\sqrt3}2i\,|1\rangle$.
+**Additionner,** coefficient par coefficient :
+- sur $|0\rangle$ : $-i+1=1-i$ ;
+- sur $|1\rangle$ : $-\frac{\sqrt3}2i-a=-\big(a+\frac{\sqrt3}2i\big)$.
+**Les modules au carré.** $|1-i|^2=1+1=2$. Pour l’autre, on note $m=\big|a+\frac{\sqrt3}2i\big|^2$, qu’on cherche.
+**Écrire la condition.** $P(0)=\dfrac2{2+m}=\dfrac13$. On fait le produit en croix : $6=2+m$, donc $m=4$.
+**Résoudre.** $\big|a+\frac{\sqrt3}2i\big|^2=4$, donc $\big|a-\big(-\frac{\sqrt3}2i\big)\big|=2$. C’est la distance entre $a$ et le point $-\frac{\sqrt3}2i$ qui vaut 2. Les solutions forment un **cercle** de centre $-\frac{\sqrt3}2i$ et de rayon 2 :
+$$a=-\frac{\sqrt3}2i+2e^{i\theta},\qquad\theta\in\mathbb R$$
+> Un exemple : $\theta=0$ donne $a=2-\frac{\sqrt3}2i$. On vérifie : $a+\frac{\sqrt3}2i=2$, de module au carré 4. C’est bon.
+! $|2i|^2=4$, mais $(2i)^2=-4$. Une probabilité ne peut pas être négative : c’est toujours le module.
+@q3.1
+# 1. Les vecteurs orthogonaux à u
+**Le produit scalaire complexe.** On conjugue les coefficients du vecteur de **gauche** : on change le signe de la partie en $i$.
+$u=(3i-4,\;2i)$, donc $\overline u=(-3i-4,\;-2i)$. On cherche $v=(v_1,v_2)$ avec
+$$(-4-3i)\,v_1-2i\,v_2=0$$
+**Une astuce pour trouver une solution.** Pour $\alpha v_1+\beta v_2=0$, on prend $v=(-\beta,\alpha)$. Ici $\alpha=-4-3i$ et $\beta=-2i$, donc
+$$v=\begin{pmatrix}2i\\-4-3i\end{pmatrix}$$
+**Normer.** $\|v\|^2=|2i|^2+|-4-3i|^2=4+(16+9)=29$. On divise par $\sqrt{29}$.
+**Tous les vecteurs.** Les solutions sont les multiples de $v$. Pour garder la norme 1, on ne peut multiplier que par un nombre de module 1, c’est-à-dire $e^{i\theta}$ :
+$$\frac{e^{i\theta}}{\sqrt{29}}\begin{pmatrix}2i\\-4-3i\end{pmatrix},\qquad\theta\in\mathbb R$$
+> Avec des réels, il n’y aurait que deux solutions, $+$ et $-$. Avec des complexes, il y en a une infinité.
+# 2. Le produit tensoriel
+**On simplifie** $|\psi\rangle$. Pour enlever un complexe du dénominateur, on multiplie en haut et en bas par son conjugué.
+$$\frac1{1+i}=\frac{1-i}{(1+i)(1-i)}=\frac{1-i}2$$
+$$\frac i{i-1}=\frac{i(-i-1)}{(i-1)(-i-1)}=\frac{1-i}2$$
+> Au bas de la deuxième : $|i-1|^2=2$. En haut : $i\times(-i)=1$ et $i\times(-1)=-i$.
+Les deux coefficients sont les mêmes : $|\psi\rangle=\frac{1-i}2\big(|0\rangle+|1\rangle\big)$.
+**On distribue.** Chaque coefficient de $|\varphi\rangle$ multiplie chaque coefficient de $|\psi\rangle$ :
+- $(1-i)\cdot\frac{1-i}2=\frac{(1-i)^2}2=\frac{1-2i-1}2=-i$, pour $|00\rangle$ et pour $|01\rangle$ ;
+- $(1+i)\cdot\frac{1-i}2=\frac{1+1}2=1$, pour $|10\rangle$ et pour $|11\rangle$.
+$$|\varphi\rangle\otimes|\psi\rangle=-i|00\rangle-i|01\rangle+|10\rangle+|11\rangle$$
+> Dans $|01\rangle$, le premier chiffre vient de $\varphi$, le second de $\psi$.
+! Dans $\langle u|v\rangle$, seul celui de gauche est conjugué. Oublier la barre donne un vecteur qui n’est pas orthogonal.
+@q3.2
+# 1. L’état est intriqué
+**Le principe** : on suppose que c’est un produit, et on cherche une contradiction.
+Un produit $(a|0\rangle+b|1\rangle)\otimes(c|0\rangle+d|1\rangle)$ donne $ac|00\rangle+ad|01\rangle+bc|10\rangle+bd|11\rangle$. On compare avec $\frac1{\sqrt2}|01\rangle-\frac1{\sqrt2}|10\rangle$ :
+$$ac=0,\quad ad=\frac1{\sqrt2},\quad bc=-\frac1{\sqrt2},\quad bd=0$$
+On calcule $abcd$ de deux façons :
+- $(ac)(bd)=0\times0=0$ ;
+- $(ad)(bc)=\frac1{\sqrt2}\times\big(-\frac1{\sqrt2}\big)=-\frac12$.
+$0=-\frac12$ : impossible. L’état n’est pas un produit, il est **intriqué**.
+> Le raccourci : pour les coefficients $(p,q,r,s)$ de $|00\rangle,|01\rangle,|10\rangle,|11\rangle$, on calcule $ps-qr$. Ici $0+\frac12\neq0$ : intriqué. Si on trouve 0, c’est un produit.
+# 2. Celui-ci ne l’est pas
+Le test : $\frac{\sqrt6}4\cdot\frac{\sqrt2}4-\frac{\sqrt6}4\cdot\frac{\sqrt2}4=0$. C’est un produit. Il faut le montrer en factorisant.
+On remarque que $|0\rangle+|1\rangle$ apparaît dans les deux morceaux, pour le deuxième qubit :
+$$\frac{\sqrt6}4|0\rangle\otimes\big(|0\rangle+|1\rangle\big)+\frac{\sqrt2}4|1\rangle\otimes\big(|0\rangle+|1\rangle\big)=\Big(\frac{\sqrt6}4|0\rangle+\frac{\sqrt2}4|1\rangle\Big)\otimes\big(|0\rangle+|1\rangle\big)$$
+Pour avoir deux états normés, on déplace un facteur $\sqrt2$ : $\frac{\sqrt6}4\sqrt2=\frac{\sqrt{12}}4=\frac{\sqrt3}2$ et $\frac{\sqrt2}4\sqrt2=\frac12$.
+$$=\Big(\frac{\sqrt3}2|0\rangle+\frac12|1\rangle\Big)\otimes\frac1{\sqrt2}\big(|0\rangle+|1\rangle\big)$$
+C’est un produit : pas intriqué.
+# 3. Les matrices hermitiennes
+Hermitienne veut dire : si on transpose et qu’on conjugue, on retrouve la même matrice. En pratique, deux tests.
+- **La diagonale est réelle.**
+- **Les coefficients symétriques sont conjugués** l’un de l’autre.
+$A_1$ : diagonale 0, 0. Et $-i$ en face de $i$, qui est bien son conjugué. **Oui.**
+$A_2$ : la diagonale contient $1-i$ et $-5i$, qui ne sont pas réels. **Non**, pas besoin d’aller plus loin.
+$A_3$ : diagonale 2, 2, 0. $1-i$ en face de $1+i$ ; 5 en face de 5 ; $i$ en face de $-i$. **Oui.**
+! Symétrique et hermitienne, ce n’est pas pareil avec des complexes. Il faut $i$ en face de $-i$, pas $i$ en face de $i$.
+@q3.3
+# 1. Les matrices de Pauli
+**Les valeurs propres.** Pour une matrice 2×2 : $\lambda^2-(\text{trace})\lambda+\det=0$. Les trois ont une trace nulle et un déterminant $-1$. Par exemple $\det\sigma_y=0-(-i)(i)=i^2=-1$. Donc $\lambda^2=1$ : $\lambda=1$ ou $-1$.
+**Les vecteurs propres de** $\sigma_x$. $\sigma_x\binom xy=\binom yx$.
+- $\lambda=1$ : $y=x$. On prend $\binom11$, de norme $\sqrt2$, donc $\frac1{\sqrt2}\binom11$.
+- $\lambda=-1$ : $y=-x$, donc $\frac1{\sqrt2}\binom1{-1}$.
+**De** $\sigma_y$. $\sigma_y\binom xy=\binom{-iy}{ix}$.
+- $\lambda=1$ : $ix=y$. Avec $x=1$, $y=i$ : $\frac1{\sqrt2}\binom1i$.
+- $\lambda=-1$ : $ix=-y$, donc $y=-i$ : $\frac1{\sqrt2}\binom1{-i}$.
+**De** $\sigma_z$. Elle est déjà diagonale : $\binom10$ pour $1$, et $\binom01$ pour $-1$.
+**Les puissances.** Si $Av=\lambda v$, alors $A^2v=A(\lambda v)=\lambda^2v$, et ainsi de suite.
+- $\sigma_x^2$ : les valeurs propres sont $1^2=1$ et $(-1)^2=1$. C’est la matrice identité, donc tout vecteur non nul est propre, en particulier les deux du dessus.
+- $\sigma_x^3=\sigma_x^2\,\sigma_x=\sigma_x$ : rien ne change.
+# 2. La matrice B
+Trace : $1+1=2$. Déterminant : $1\times1-(i)(-i)=1-1=0$, car $i\times(-i)=1$. Donc $\lambda^2-2\lambda=\lambda(\lambda-2)=0$ : $\lambda=0$ ou $\lambda=2$.
+- $\lambda=0$ : $Bv=0$, première ligne $x+iy=0$. Avec $x=1$ : $iy=-1$, donc $y=\frac{-1}i=i$. On norme : $\frac1{\sqrt2}\binom1i$.
+- $\lambda=2$ : $(B-2I)v=0$, première ligne $-x+iy=0$. Avec $x=1$ : $y=\frac1i=-i$. On norme : $\frac1{\sqrt2}\binom1{-i}$.
+$B^2$ a les mêmes vecteurs propres, et les valeurs propres au carré : $0$ et $4$.
+> Remarque : $B=I-\sigma_y$. C’est pour ça que ses vecteurs propres sont ceux de $\sigma_y$.
+# 3. L’exponentielle de σₓ
+Par définition, $e^A=I+A+\frac{A^2}{2!}+\frac{A^3}{3!}+\dots$ Le point clé : $\sigma_x^2=I$. Donc
+- puissances paires : $\sigma_x^0=\sigma_x^2=\sigma_x^4=\dots=I$ ;
+- puissances impaires : $\sigma_x=\sigma_x^3=\sigma_x^5=\dots=\sigma_x$.
+On regroupe :
+$$e^{\sigma_x}=\Big(1+\frac1{2!}+\frac1{4!}+\dots\Big)I+\Big(1+\frac1{3!}+\frac1{5!}+\dots\Big)\sigma_x$$
+Les parenthèses sont les séries de $\cosh$ et $\sinh$ prises en 1 :
+$$e^{\sigma_x}=\cosh(1)\,I+\sinh(1)\,\sigma_x=\begin{pmatrix}\cosh1&\sinh1\\\sinh1&\cosh1\end{pmatrix}$$
+! On ne calcule **pas** l’exponentielle case par case. $e^{\sigma_x}$ n’est pas la matrice des $e^0$ et $e^1$.

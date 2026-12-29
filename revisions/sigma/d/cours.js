@@ -330,7 +330,7 @@ s:[
 &lt;T0 commit&gt;
 &lt;T1 start&gt;
 &lt;T1, C, 700, 600&gt;</pre>
-<p>Crash ici : <b>redo(T0)</b>, donc A = 950 et B = 2050. Puis <b>undo(T1)</b>, donc C = 700, et on écrit <code>&lt;T1, C, 700&gt;</code> puis <code>&lt;T1, abort&gt;</code>.</p>
+<p>Crash ici : <b>redo(T0)</b>, donc A = 950 et B = 2050. Puis <b>undo(T1)</b>, donc C = 700, et on écrit <code>&lt;T1, C, 700&gt;</code> puis <code>&lt;T1 abort&gt;</code>.</p>
 <ul><li>Une transaction est validée quand son <code>commit</code> est <b>écrit sur stockage stable</b>, même si les données sont encore en mémoire.</li>
 <li><b>Undo écrit dans le journal</b> (enregistrements de compensation), redo n’écrit rien.</li></ul>`],
 ['L’algorithme en deux phases',R`<ol><li><b>Redo</b>, du dernier checkpoint vers la fin : on refait <b>tout</b>, même les transactions annulées (on répète l’histoire). La liste à annuler part de la liste $L$ du checkpoint : on ajoute à chaque <code>start</code>, on retire à chaque <code>commit</code> ou <code>abort</code>.</li>
@@ -381,7 +381,7 @@ s:[
 <li><b>Poisson</b> : $\varepsilon_y=-\nu\,\varepsilon_x$ (en s’allongeant, la pièce s’amincit).</li></ul>
 <p><b>Courbe de traction</b> : zone élastique (la pente est $E$), limite $R_e$ (ou $R_{e0,2}$, pour 0,2 % de déformation restante), zone plastique, maximum $R_m$, striction, rupture.</p>`],
 ['Dimensionner',R`$$\sigma\le\sigma_{adm}=\frac{\sigma_e}C,\qquad\tau\le\tau_{adm}=\frac{\tau_e}C,\qquad C>1$$
-<p><b>Exemple</b> : si $\sigma=49{,}6$ MPa et que le coefficient vaut 4, il faut $\sigma_e\ge4\times49{,}6=198{,}4$ MPa.</p>`],
+<p><b>Exemple</b> : si $\sigma=49{,}7$ MPa et que le coefficient vaut 4, il faut $\sigma_e\ge4\times49{,}7\approx199$ MPa.</p>`],
 ['Cisaillement',R`<p>$\tau=\dfrac TS$, où $S$ est l’aire <b>totale</b> cisaillée : l’aire du rivet multipliée par le nombre de plans de cisaillement.</p>`],
 ['Torsion d’un arbre',R`<ul><li>$\tau=G\theta r$, nulle au centre et maximale au bord : $\tau_{max}=\dfrac{M_t\,R}{I_0}$.</li>
 <li>Cercle plein : $I_0=\dfrac{\pi d^4}{32}$. Tube : $\dfrac{\pi(D^4-d^4)}{32}$.</li><li>Angle total : $\varphi=\dfrac{M_t\,L}{G\,I_0}$, en radians.</li>
@@ -789,7 +789,7 @@ df.groupby("groupe")["note"].agg(["mean", "max", "count"])
 df["groupe"].value_counts()
 df["note"].plot(kind="hist")</pre><p>Histogramme pour une répartition, courbe pour une évolution, barres pour comparer des groupes, nuage de points pour relier deux variables.</p>`]],
 pi:[R`Entre deux conditions : <code>&amp;</code> et <code>|</code> avec des <b>parenthèses</b>, pas <code>and</code> ni <code>or</code>.`,R`<code>axis=0</code> donne un résultat par <b>colonne</b>.`,R`<code>size</code> compte toutes les lignes, <code>count</code> ignore les valeurs manquantes.`,R`Fichier français : séparateur <code>;</code> et virgule décimale à préciser.`],
-ex:R`TP5 (NumPy), TP6 (pandas) et TD7 (JSON, données covid). Savoir charger, filtrer, regrouper et tracer sans aide.`,
+ex:R`TP5 (NumPy), TP6 (JSON et scraping) et TD7 (pandas, données covid). Savoir charger, filtrer, regrouper et tracer sans aide.`,
 src:'Cours pandas',pdf:['cours-pandas-analyse-donnees-fr.pdf']});
 
 /* quelle séance utilise quel cours : voir map.js */

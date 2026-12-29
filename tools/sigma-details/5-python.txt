@@ -1,0 +1,848 @@
+@y1.0
+# 1. La vitesse
+~~~
+temps, distance = 6.892, 19.7
+vitesse = distance / temps
+print(vitesse)          # 2.8583865351131746
+print(f"{vitesse:.2f}") # 2.86
+~~~
+- La première ligne remplit deux variables d’un coup, dans l’ordre.
+- Le `f` devant les guillemets permet de mettre une variable entre accolades.
+- `:.2f` veut dire : 2 chiffres après la virgule. C’est seulement l’affichage qui change, `vitesse` garde toutes ses décimales.
+> En Python, la virgule des nombres est un point. `6,892` serait un couple de deux entiers.
+# 2. Le maximum
+On prend `a = 3` et `b = 8` pour suivre.
+**Avec if / else.** Deux chemins, un seul est pris. `3 > 8` est faux, donc on va dans `else` et `m = 8`.
+**Avec un seul if.** On parie sur `a`, puis on corrige si on s’est trompé. `m = 3`, puis `8 > 3` est vrai, donc `m = 8`.
+**Avec un ternaire.** `m = a if a > b else b` se lit comme une phrase : « a si a est plus grand que b, sinon b ».
+> La deuxième façon est la plus utile : c’est la même idée que pour chercher le maximum d’une liste.
+# 3. Pair ou impair
+~~~
+x = int(input())
+print("pair" if x % 2 == 0 else "impair")
+~~~
+- `input()` donne toujours du texte. `int(...)` le transforme en entier. Sans ça, `"4" % 2` plante.
+- `x % 2` est le reste de la division par 2 : 0 pour un pair, 1 pour un impair.
+**Et −5 ?** En Python, le quotient est arrondi vers le bas : `-5 // 2` vaut −3. Le reste est donc $-5-2\times(-3)=1$. On affiche « impair », c’est juste.
+! `==` compare, `=` range une valeur. `if x % 2 = 0` est une erreur de syntaxe.
+@y1.1
+# Comment lire une fonction inconnue
+On cherche d’abord ce que fait la ligne la plus au centre, puis ce que font les boucles autour.
+# 1. La ligne du centre
+`if arr[j] > arr[j+1]` compare deux voisins. S’ils sont dans le mauvais ordre, `arr[j], arr[j+1] = arr[j+1], arr[j]` les échange.
+> Python calcule d’abord toute la partie droite, puis range. Pas besoin de variable temporaire.
+# 2. La boucle en j
+Elle passe sur tous les voisins, de gauche à droite. Le plus grand élément est poussé jusqu’au bout, comme une bulle qui monte.
+# 3. La boucle en i
+Elle recommence. Après chaque passage, un élément de plus est bien placé à la fin. C’est pour ça que `j` s’arrête à `n-i-1` : la fin est déjà triée.
+# 4. Dérouler sur [3, 1, 2]
+Ici `n = 3`.
+| i | j | On compare | Liste après
+| 0 | 0 | 3 et 1 : échange | [1, 3, 2]
+| 0 | 1 | 3 et 2 : échange | [1, 2, 3]
+| 1 | 0 | 1 et 2 : rien | [1, 2, 3]
+Pour `i = 2`, `range(0, 0)` est vide : rien à faire. La liste est triée.
+# 5. Ce qu’elle renvoie
+Il n’y a pas de `return`, donc la fonction renvoie `None`. Mais la liste a bien changé : on a modifié la liste elle-même, pas une copie.
+~~~
+l = [3, 1, 2]
+mafonction(l)
+print(l)      # [1, 2, 3]
+~~~
+! N’écris pas `l = mafonction(l)` : `l` deviendrait `None` et tu perdrais ta liste.
+@y1.2
+# 1. Le compte à rebours
+~~~
+for i in range(start, 0, -1):
+    print(i, end=" ")
+print("GO!")
+~~~
+`range(début, fin, pas)` ne donne jamais la fin. Avec `range(3, 0, -1)`, on a 3, 2, 1 : le 0 est exclu.
+`end=" "` remplace le retour à la ligne par une espace. Tout reste donc sur la même ligne.
+> Le dernier `print` n’est pas décalé : il est après la boucle, donc il ne s’exécute qu’une fois.
+# 2. Les tranches
+Une tranche s’écrit `l[début:fin:pas]`. Tout est facultatif, et la fin est exclue.
+- `my_list[::-1]` : toute la liste, avec un pas de −1, donc à l’envers. Puis `+` colle les deux listes.
+- `my_list[:3]` : du début à l’indice 3 exclu, donc `[0, 1, 2]`. Puis `* 3` répète la liste 3 fois.
+- `my_list[::3]` : un élément sur 3 en partant de l’indice 0. Les indices 0 et 3, donc `[0, 3]`.
+! `[0, 1, 2] * 3` ne multiplie pas les nombres, il répète la liste. Pour multiplier chaque nombre, il faut un tableau NumPy ou `[3*x for x in l]`.
+@y1.3
+# 1. Créer le dictionnaire
+Un dictionnaire associe une **clé** à une **valeur**, avec deux-points entre les deux. Les valeurs peuvent être de n’importe quel type, même une liste.
+~~~
+my_dict = {"pi": 3.14, "mot": "mot",
+           "nombre": 42, "liste": [1, 2, 3]}
+~~~
+# 2. Chercher une clé
+~~~
+mot = input()
+if mot in my_dict:
+    v = my_dict[mot]
+    print(f"{mot} vaut {v} dans my_dict")
+else:
+    print(f"{mot} n'est pas une cle de my_dict")
+~~~
+`in` regarde dans les **clés**, pas dans les valeurs. On teste d’abord, car `my_dict["absent"]` plante avec une `KeyError`.
+# 3. Modifier
+- `my_dict["hello"] = "world"` : la clé n’existe pas, elle est ajoutée.
+- `my_dict["nombre"] = "0"` : la clé existe, sa valeur est remplacée. L’énoncé écrit "0" avec des guillemets : c’est du texte.
+- `del my_dict["pi"]` : la clé et sa valeur disparaissent.
+# 4. Les ensembles
+Un ensemble ne garde qu’une fois chaque élément.
+- `s1 = {1, 2, 3}` : des accolades, sans deux-points.
+- `set("Hello World")` prend les lettres une par une. Il y a 11 caractères, mais `l` apparaît 3 fois et `o` 2 fois : il en reste $11-2-1=8$. L’espace compte, et `H` majuscule aussi.
+- `set([10, 20, 30, 40, 10, 2, 40])` : 7 valeurs, mais 10 et 40 sont en double. Il en reste 5.
+- `set(range(5, 16))` : de 5 à 15, soit 11 valeurs.
+! `{}` crée un dictionnaire vide, pas un ensemble. L’ensemble vide s’écrit `set()`.
+@y2.0
+# 1. volBoite
+**L’idée** : on donne la valeur `None` par défaut à chaque paramètre. `None` veut dire « on ne m’a rien donné ». Ensuite on teste dans l’ordre.
+~~~
+def volBoite(x1=None, x2=None, x3=None):
+    if x1 is None:
+        return -1
+    if x2 is None:
+        return x1 ** 3
+    if x3 is None:
+        return x1 ** 2 * x2
+    return x1 * x2 * x3
+~~~
+On suit `volBoite(5.2, 3)` : `x1` vaut 5.2, `x2` vaut 3, `x3` vaut `None`. Les deux premiers tests sont faux, le troisième est vrai : $5{,}2^2\times3=81{,}12$.
+- `volBoite()` donne −1.
+- `volBoite(5.2)` donne $5{,}2^3=140{,}608$.
+- `volBoite(5.2, 3, 7.4)` donne $5{,}2\times3\times7{,}4=115{,}44$.
+> Pas besoin de `else` : `return` fait sortir de la fonction tout de suite.
+> Pourquoi `is None` et pas `if not x1` ? Parce que 0 serait pris pour « rien donné ».
+# 2. eleMax
+~~~
+def eleMax(liste, debut=0, fin=None):
+    if fin is None:
+        fin = len(liste)
+    m = liste[debut]
+    for x in liste[debut:fin]:
+        if x > m:
+            m = x
+    return m
+~~~
+- `debut` vaut 0 par défaut : on commence au début.
+- `fin` devrait valoir la longueur de la liste. On ne peut pas l’écrire dans la ligne `def`, car `liste` n’existe pas encore à ce moment. On met `None`, et on corrige à l’intérieur.
+- On part du premier élément permis, puis on garde le plus grand rencontré.
+On suit `eleMax(serie, 2, 5)` : la tranche est `[6, 1, 7]`. `m` vaut 6, puis reste à 6, puis passe à 7. Résultat : 7.
+Dans `eleMax(serie, fin=3, debut=1)`, on donne les noms, donc l’ordre ne compte pas. La tranche est `[3, 6]`, résultat 6.
+! Ne commence pas avec `m = 0`. Avec une liste de nombres négatifs, tu répondrais 0, qui n’est même pas dans la liste.
+@y2.1
+# 1. Alterner deux listes
+~~~
+def alterne(t1, t2):
+    t3 = []
+    for jours, mois in zip(t1, t2):
+        t3.extend([mois, jours])
+    return t3
+~~~
+`zip(t1, t2)` avance dans les deux listes en même temps. Au premier tour, `jours` vaut 31 et `mois` vaut `'Janvier'`. Au deuxième, 28 et `'Février'`.
+`extend` ajoute **chaque** élément de la petite liste. Avec `append`, on ajouterait la petite liste entière, et on aurait `[['Janvier', 31], ...]`.
+> On met `mois` avant `jours`, car le résultat demandé commence par le nom.
+# 2. Inverser une chaîne
+**Avec une boucle.** On prend les lettres une par une, et on met chaque nouvelle lettre **devant**.
+~~~
+def inverse(s):
+    res = ""
+    for c in s:
+        res = c + res
+    return res
+~~~
+On suit avec "zor" : `res` vaut "z", puis "oz", puis "roz".
+**Avec une tranche** : `s[::-1]`, toute la chaîne avec un pas de −1.
+# 3. Le palindrome
+Un mot est un palindrome s’il est égal à son inverse. Il suffit de comparer `mot == mot[::-1]`.
+~~~
+mot = input()
+if mot == mot[::-1]:
+    print(mot, "is palindrome")
+else:
+    print(mot, "is not palindrome")
+~~~
+> Avec une virgule, `print` met une espace entre les deux tout seul.
+> « Kayak » avec une majuscule ne marche pas, car `K` et `k` sont différents. On peut utiliser `mot.lower()`.
+! `res = res + c` recopie la chaîne à l’endroit. C’est la place de `c` qui fait tout.
+@y2.2
+# 1. L’acronyme
+~~~
+mots = phrase.split()
+acronyme = "".join(m[0].upper() for m in mots)
+~~~
+Trois étapes, avec "Train grande vitesse" :
+- `split()` coupe aux espaces : `['Train', 'grande', 'vitesse']` ;
+- `m[0].upper()` prend la première lettre en majuscule : T, G, V ;
+- `"".join(...)` recolle tout avec rien entre : "TGV".
+> Ce qui est devant `.join` est le séparateur. `"-".join(...)` donnerait "T-G-V".
+# 2. Compter un caractère
+~~~
+nb = 0
+for x in chaine:
+    if x == c:
+        nb += 1
+~~~
+C’est le modèle du comptage : un compteur à 0 **avant** la boucle, +1 quand la condition est vraie. `chaine.count(c)` fait la même chose, mais sache écrire la boucle.
+**L’affichage.** L’énoncé veut des guillemets autour du texte. Dans une chaîne entre guillemets, on écrit `\"` pour en afficher un.
+~~~
+print(f"'{c}' apparaît {nb} fois dans \"{chaine}\"")
+~~~
+# 3. Compter les voyelles
+~~~
+def vowel_count(s):
+    n = 0
+    for x in s.lower():
+        if x in "aeiouy":
+            n += 1
+    return n
+~~~
+C’est le même modèle, avec un autre test. `s.lower()` met tout en minuscules, donc « A » et « a » comptent pareil. `x in "aeiouy"` évite d’écrire six tests avec `or`.
+**La version courte** : `sum(x in "aeiouy" for x in s.lower())`. Elle marche parce que `True` compte pour 1 et `False` pour 0.
+! `if x == "a" or "e"` est toujours vrai ! Python lit `(x == "a") or "e"`, et une chaîne non vide compte comme vrai.
+@y5.0
+# 1. La forme et les trous
+- `df.shape` donne (lignes, colonnes) : 5 étudiants, 4 colonnes, donc `(5, 4)`. Sans parenthèses : ce n’est pas une fonction.
+- `df["ma"].isna()` met `True` là où il manque une valeur. `.sum()` compte les `True` : ici 1, Chloé.
+# 2. La moyenne
+pandas saute les valeurs manquantes. Il additionne 4 notes et divise par **4**, pas par 5 : $\frac{11+13+8+16}4=\frac{48}4=12$.
+# 3. loc et iloc
+- `df.loc[1:3]` utilise les **étiquettes**, et la fin est **comprise** : lignes 1, 2, 3.
+- `df.iloc[1:3]` utilise les **positions**, comme une liste, et la fin est **exclue** : lignes 1, 2.
+> Pour retenir : le i de `iloc` est le i de « indice ».
+# 4. Filtrer
+~~~
+ok = (df["py"] >= 10) & (df["ma"] >= 10)
+df.loc[ok, "nom"]
+~~~
+On regarde ligne par ligne :
+| nom | py ≥ 10 | ma ≥ 10 | ok
+| Ana | oui | oui | **oui**
+| Bob | non | oui | non
+| Chloé | oui | non (manquant) | non
+| Dan | oui | non | non
+| Eva | non | oui | non
+Puis `df.loc[ok, "nom"]` : avant la virgule les lignes, après la virgule la colonne. Il reste Ana.
+! Avec pandas, c’est `&` et `|`, pas `and` et `or`. Et il faut des parenthèses autour de chaque condition, car `&` passe avant `>=`.
+@y5.1
+# 1. Remplir le trou
+~~~
+df["ma"] = df["ma"].fillna(df["ma"].mean())
+~~~
+On calcule la moyenne (12) et on la met dans la case vide. Chloé a maintenant 12 en maths.
+> `fillna` ne change pas `df`, elle renvoie une nouvelle colonne. Il faut donc la ranger avec `df["ma"] =`.
+# 2. La moyenne par étudiant
+~~~
+df["moy"] = df[["py", "ma"]].mean(axis=1)
+~~~
+- Les doubles crochets donnent une liste de colonnes. On garde un petit tableau avec `py` et `ma`.
+- `axis=1` fait la moyenne en allant vers la droite, donc une par ligne. Sans ça, on aurait une moyenne par colonne.
+# 3. Admis ou refusé
+~~~
+df["res"] = np.where(df["moy"] >= 10, "admis", "refusé")
+~~~
+`np.where(condition, si vrai, si faux)` fait le choix pour toutes les lignes d’un coup, sans boucle.
+# 4. Trier
+~~~
+df = df.sort_values("moy", ascending=False)
+print(df[["nom", "moy"]])
+~~~
+`ascending=False` veut dire « pas croissant », donc du plus grand au plus petit.
+| nom | py | ma | moy
+| Ana | 15 | 11 | 13
+| Chloé | 12 | 12 | 12
+| Eva | 7 | 16 | 11,5
+| Bob | 9 | 13 | 11
+| Dan | 14 | 8 | 11
+> Bob et Dan ont la même moyenne : leur ordre n’a pas d’importance.
+! `if df["moy"] >= 10:` plante : pandas ne sait pas si toute la colonne doit être vraie, ou une seule ligne. Utilise `np.where` ou un filtre.
+@y5.2
+# L’idée de groupby
+Trois étapes : on **sépare** les lignes par groupe, on **calcule** sur chaque paquet, on **rassemble** les résultats. Ici, groupe A : Ana, Chloé, Eva. Groupe B : Bob, Dan.
+# 1. La moyenne par groupe
+~~~
+df.groupby("grp")["py"].mean()
+~~~
+Ça se lit de gauche à droite : regroupe par `grp`, prends la colonne `py`, fais la moyenne.
+- A : $\frac{15+12+7}3=11{,}33$.
+- B : $\frac{9+14}2=11{,}5$.
+# 2. size et count
+`size()` compte les **lignes**. `count()` compte les **valeurs présentes**. Dans le groupe A, il manque la note de maths de Chloé : 3 lignes, mais 2 notes. Dans le groupe B, rien ne manque : 2 et 2.
+# 3. Deux calculs d’un coup
+~~~
+df.groupby("grp").agg(best=("py", "max"),
+                      nb=("nom", "size"))
+~~~
+Dans `agg`, on écrit : nom de la nouvelle colonne = (colonne utilisée, calcul). On obtient A : 15 et 3, B : 14 et 2.
+# 4. Le graphique
+~~~
+df.groupby("grp")["py"].mean().plot.bar()
+~~~
+Le résultat du groupby est une petite série, dont l’index est le groupe. `plot.bar()` met l’index en bas et les valeurs en hauteur. Dans un script, ajoute `plt.show()`.
+! Pars du `df` de départ. Si tu as déjà fait `fillna`, il n’y a plus de trou, et `size` et `count` donnent la même chose.
+@y6a.0
+# 1. arange ou linspace
+- `np.arange(0, 1, 0.25)` : tu choisis le **pas**. On avance de 0,25 et on s’arrête **avant** 1 : 0, 0.25, 0.5, 0.75.
+- `np.linspace(0, 1, 5)` : tu choisis le **nombre** de points. 5 points de 0 à 1, les deux bouts **compris** : 0, 0.25, 0.5, 0.75, 1.
+> Avec 5 points, il y a 4 intervalles. Le pas vaut donc $\frac14$, et pas $\frac15$.
+# 2. Tracer avec 10 échantillons
+« 10 échantillons » est un nombre de points : c’est `linspace`.
+~~~
+x = np.linspace(0, 2*np.pi, 10)
+y = np.sin(x)
+plt.plot(x, y, 'ro-')
+plt.show()
+~~~
+- `np.sin(x)` calcule le sinus des 10 valeurs d’un coup.
+- `'ro-'` : r pour rouge, o pour des ronds, - pour les relier.
+# 3. Avec un pas de 0,2
+On connaît le pas : c’est `arange`. On change seulement la première ligne.
+~~~
+x = np.arange(0, 2*np.pi, 0.2)
+~~~
+Combien de points ? $\frac{2\pi}{0{,}2}=31{,}4$, donc les valeurs vont de $0\times0{,}2$ à $31\times0{,}2$ : 32 points. La courbe est plus lisse.
+! C’est `np.sin`, pas `math.sin`. Celui de `math` ne prend qu’un seul nombre et plante sur un tableau.
+@y6a.1
+# Le but
+On a des points à 3 coordonnées. On veut les dessiner sur une feuille, en 2 dimensions, en perdant le moins possible. C’est l’ACP.
+# 1. Charger et regarder
+~~~
+data = np.genfromtxt("TP4_2.data")
+print(data.shape)               # (n, 3)
+data.mean(axis=0), data.std(axis=0)
+~~~
+`axis=0` veut dire : on descend le long des lignes. On obtient un résultat **par colonne**, donc 3 nombres.
+> Si tu vois une seule colonne ou des `nan`, le séparateur n’est pas le bon : ajoute `delimiter=","`.
+# 2. Normaliser
+On veut des colonnes comparables. On enlève la moyenne, puis on divise par l’écart-type.
+~~~
+def normalisation(data):
+    m, s = data.mean(axis=0), data.std(axis=0)
+    return (data - m) / s
+~~~
+`data` a la forme (n, 3) et `m` a la forme (3,). NumPy retire `m` à **chaque** ligne, sans boucle. Après, chaque colonne a une moyenne de 0 et un écart-type de 1.
+# 3. La covariance
+La formule est $C=\dfrac1nX^TX$. On vérifie les tailles : (3, n) fois (n, 3) donne bien (3, 3).
+~~~
+covariance = datanorm.T @ datanorm / n
+covariance2 = np.cov(datanorm, rowvar=False, bias=True)
+~~~
+- `rowvar=False` : chez nous, les variables sont les colonnes. Par défaut, NumPy croit que ce sont les lignes.
+- `bias=True` : on divise par $n$. Par défaut, il divise par $n-1$.
+> Contrôle : la diagonale doit valoir 1 partout.
+# 4. Valeurs et vecteurs propres
+~~~
+valp, vecp = np.linalg.eig(covariance)
+ordre = np.argsort(valp)[::-1]
+valp, vecp = valp[ordre], vecp[:, ordre]
+~~~
+- Un vecteur propre est une direction. Sa valeur propre dit combien les données s’étalent dans cette direction.
+- `argsort` donne les **indices** du tri croissant. `[::-1]` les retourne pour avoir le plus grand d’abord.
+- Les vecteurs sont rangés en **colonnes**, donc on trie les colonnes : `vecp[:, ordre]`.
+# 5. Projeter et tracer
+~~~
+pca = vecp[:, :2]                  # (3, 2)
+projecteddata = datanorm @ pca     # (n, 2)
+plt.scatter(projecteddata[:, 0], projecteddata[:, 1])
+plt.show()
+~~~
+On garde les 2 meilleures directions. Les tailles : (n, 3) fois (3, 2) donne (n, 2). Chaque point a maintenant 2 coordonnées, on peut le dessiner.
+! `vecp[ordre]` trierait les lignes : pas d’erreur affichée, mais un résultat faux. Et `*` n’est pas `@` : `*` multiplie case par case.
+@y3.0
+# 1. Afficher le dictionnaire
+~~~
+for m, n in mois.items():
+    print(f"{m} : {n} jours")
+~~~
+`items()` donne la clé et la valeur ensemble. On les range dans deux variables, `m` et `n`. Avec `for m in mois`, on n’aurait que les clés.
+# 2. L’année bissextile
+~~~
+def est_bissextile(annee):
+    return (annee % 4 == 0 and annee % 100 != 0) or annee % 400 == 0
+~~~
+« Divisible par 4 » s’écrit `annee % 4 == 0` : le reste est nul. On teste les trois années :
+| Année | par 4 | par 100 | par 400 | Résultat
+| 1900 | oui | oui | non | non
+| 2000 | oui | oui | oui | **oui**
+| 2024 | oui | non | non | **oui**
+> La fonction renvoie directement le résultat du test. Pas besoin d’écrire `if ... return True else return False`.
+# 3. Le nombre de jours
+On met février à 29 si besoin, puis `sum(mois.values())` additionne toutes les valeurs. En 2024 : 366.
+# 4. Les semestres
+**Construire.** On part d’un dictionnaire vide et on copie les mois voulus :
+~~~
+Semestre1 = {}
+for m in ["septembre", "octobre", "novembre", "décembre", "janvier"]:
+    Semestre1[m] = mois[m]
+~~~
+La version courte est `{m: mois[m] for m in [...]}`. Elle fait la même chose.
+**Fusionner.** La différence compte :
+- `Semestre1 | Semestre2` crée un **nouveau** dictionnaire. Les deux autres ne bougent pas.
+- `Semestre1.update(Semestre2)` **modifie** `Semestre1` et ne renvoie rien.
+**La clé commune.** « janvier » est dans les deux. Une clé n’existe qu’une fois : c’est la valeur du **second** qui gagne. On a donc $5+6-1=10$ mois.
+! `x = d1.update(d2)` met `None` dans `x`. C’est la même règle que pour `l.sort()` : ce qui modifie sur place ne renvoie rien.
+@y3.1
+# 1. Traduire les mots en opérations
+- « au moins une » : l’un **ou** l’autre, `|`.
+- « les trois » : l’un **et** l’autre **et** le dernier, `&`.
+- « Python mais pas Web » : on enlève, `-`.
+- « exactement une des deux » : l’un ou l’autre mais pas les deux, `^`.
+On calcule :
+- `python | web | data` : Alice, Bob, Chloé, David, Emma, Farid, Gaëlle, Hugo. 8 personnes.
+- `python & web` donne Bob et Emma. Avec `data`, il ne reste qu’Emma.
+- `python - web` : on enlève Bob et Emma de Python. Reste Alice, Chloé, David.
+- `python ^ web` : les trois d’avant, plus ceux de Web qui ne font pas Python, Farid et Gaëlle.
+- `{"Bob", "Emma"} <= web` : tous les éléments de gauche sont à droite, donc `True`.
+> L’ordre compte pour `-` : `web - python` donne Farid et Gaëlle.
+# 2. Pourquoi une liste ne va pas dans un ensemble
+Pour ranger un élément, Python calcule un numéro à partir de son contenu : le hash. Une liste peut changer. Son numéro ne serait plus bon, et Python ne la retrouverait pas. Il refuse donc : `TypeError: unhashable type: 'list'`.
+Un tuple ne peut pas changer, donc il est accepté. `(3,)` avec une virgule est un tuple à un élément. `(3)` est juste le nombre 3.
+# 3. Le pangramme
+~~~
+def est_pangramme(phrase):
+    return set("abcdefghijklmnopqrstuvwxyz") <= set(phrase.lower())
+~~~
+À gauche, les 26 lettres. À droite, tous les caractères de la phrase, en minuscules et sans doublon. On demande si les 26 lettres sont toutes dedans. Les espaces en plus à droite ne gênent pas.
+! Avec `==` au lieu de `<=`, le résultat serait faux dès qu’il y a une espace ou un accent dans la phrase.
+@y3.2
+# 1. Lire, trier, écrire
+**Lire.**
+~~~
+with open("tableau.dat", encoding="utf-8") as f:
+    l = [int(x) for x in f.read().split()]
+~~~
+- `with` ferme le fichier tout seul à la fin, même s’il y a une erreur.
+- `f.read()` donne tout le texte. `split()` le coupe aux espaces et aux retours à la ligne.
+- `int(x)` transforme chaque morceau en entier. Un fichier ne contient que du texte.
+**Calculer.** Une fois la liste triée, le minimum est au début et le maximum à la fin.
+~~~
+l.sort()
+print(l[0], l[-1], sum(l) / len(l))
+print(len(set(l)))
+~~~
+`set(l)` enlève les doublons, donc sa longueur est le nombre de valeurs distinctes.
+**Écrire.** Le mode `"w"` crée le fichier, ou l’efface s’il existe. On ajoute `\n` à chaque valeur, car `write` ne va pas à la ligne tout seul.
+~~~
+with open("tableau_trie.dat", "w", encoding="utf-8") as f:
+    for x in l:
+        f.write(f"{x}\n")
+~~~
+# 2. Gérer les lignes bizarres
+Pour chaque ligne, trois cas : vide, invalide, ou bonne.
+~~~
+for ligne in f:
+    ligne = ligne.strip()
+    if not ligne:
+        continue
+    try:
+        v = float(ligne)
+    except ValueError:
+        print("Ligne invalide :", ligne)
+        continue
+    g.write(f"{round(v)}\n")
+~~~
+- `strip()` enlève le retour à la ligne et les espaces du bord.
+- `if not ligne` : une chaîne vide compte comme faux. `continue` passe à la ligne suivante.
+- `float("abc")` provoque une `ValueError`. On l’attrape, on prévient, et on continue avec la suite.
+> On met le moins de code possible dans `try` : seulement ce qui peut rater.
+# 3. round
+`round(2.5)` donne 2 et `round(3.5)` donne 4. Quand on est pile au milieu, Python choisit l’entier **pair**. Sur beaucoup de valeurs, ça évite de toujours arrondir vers le haut.
+! `except:` tout seul attrape toutes les erreurs, même tes fautes de frappe. Écris toujours laquelle : `except ValueError:`.
+@y4.0
+# 1. Reconnaître les morceaux
+- **Le constructeur** : `__init__`. Il est appelé quand on écrit `CompteBancaire(...)`.
+- **Les variables d’instance** : celles avec `self.` devant, soit `nomClient`, `solde`, `iban`. Chaque compte a les siennes.
+- **La variable de classe** : `cb_count`, écrite hors des méthodes. Il n’y en a qu’une pour tous les comptes.
+# 2. Les valeurs
+- `c1 == c2` appelle `__eq__`, qui compare seulement les IBAN. `FR20029999` et `FR20020123` sont différents : `False`.
+- `c2 == c3` : même IBAN, donc `True`. Le solde est de 100 pour l’un et 0 pour l’autre, mais `__eq__` ne le regarde pas.
+- `c1.cb_count` : le constructeur a été appelé 3 fois, donc 3.
+# 3. Après c1.cb_count = 10
+Quand on **lit** `c1.cb_count`, Python cherche dans l’objet, puis dans la classe. Quand on **écrit** `c1.cb_count = 10`, il crée une variable dans l’objet. Il ne touche jamais à la classe.
+- `c1.cb_count` : trouvée dans l’objet, 10.
+- `c2.cb_count` : rien dans l’objet, on prend celle de la classe, 3.
+- `CompteBancaire.cb_count` : 3.
+> C’est pour ça que le constructeur écrit `CompteBancaire.cb_count += 1`, et pas `self.cb_count += 1`.
+# 4. Comparer avec 42
+Python lance `__eq__` avec `autrecompte = 42`, puis cherche `42.iban`. Un entier n’a pas d’iban : `AttributeError`. On vérifie donc le type avant :
+~~~
+def __eq__(self, autrecompte):
+    if not isinstance(autrecompte, CompteBancaire):
+        return NotImplemented
+    return self.iban == autrecompte.iban
+~~~
+`NotImplemented` veut dire « je ne sais pas comparer ça ». Python répond alors `False`, sans planter.
+# 5. Déposer et retirer
+~~~
+def deposer(self, montant):
+    self.solde += montant
+def retirer(self, montant):
+    if montant > self.solde:
+        raise ValueError("solde insuffisant")
+    self.solde -= montant
+~~~
+On teste **avant** de retirer. `raise` arrête la méthode : si le solde est trop petit, la dernière ligne n’est pas exécutée, et le solde ne change pas.
+! N’oublie pas `self` : c’est `self.solde`, pas `solde`. Et `self` est toujours le premier paramètre d’une méthode.
+@y4.1
+# 1. La méthode : traduire chaque ligne
+Chaque symbole appelle une méthode spéciale. On lit le code de l’énoncé et on fait la liste.
+| Écriture | Méthode | Renvoie
+| print(u) | __repr__ | une chaîne
+| u + v, v - u | __add__, __sub__ | un Point3D
+| u * 2 | __mul__ | un Point3D
+| 2 * u | __rmul__ | un Point3D
+| u @ v | __matmul__ | un nombre
+| u ^ v | __xor__ | un Point3D
+| abs(u) | __abs__ | un nombre
+| u == v | __eq__ | vrai ou faux
+| u[0] | __getitem__ | un nombre
+| u[0] = 10 | __setitem__ | rien
+# 2. Le départ
+~~~
+import math
+class Point3D:
+    def __init__(self, x, y, z):
+        self.x, self.y, self.z = x, y, z
+    def __repr__(self):
+        return f"Point3D({self.x}, {self.y}, {self.z})"
+    def __add__(self, o):
+        return Point3D(self.x + o.x, self.y + o.y, self.z + o.z)
+~~~
+Dans `u + v`, `self` est `u` (à gauche) et `o` est `v` (à droite). On crée un **nouveau** point : `u` et `v` ne changent pas.
+> `__repr__` doit **renvoyer** une chaîne, pas l’afficher.
+# 3. Les produits
+~~~
+    def __sub__(self, o):
+        return Point3D(self.x - o.x, self.y - o.y, self.z - o.z)
+    def __mul__(self, k):
+        return Point3D(k * self.x, k * self.y, k * self.z)
+    __rmul__ = __mul__
+    def __matmul__(self, o):
+        return self.x * o.x + self.y * o.y + self.z * o.z
+    def __xor__(self, o):
+        return Point3D(self.y * o.z - self.z * o.y,
+                       self.z * o.x - self.x * o.z,
+                       self.x * o.y - self.y * o.x)
+~~~
+- `@` est le produit scalaire : $1\times4+2\times5+3\times6=32$.
+- `^` est le produit vectoriel. Pour chaque ligne, on prend les deux **autres** coordonnées, en tournant : x avec (y, z), y avec (z, x), z avec (x, y).
+On vérifie : $2\times6-3\times5=-3$ ; $3\times4-1\times6=6$ ; $1\times5-2\times4=-3$. C’est bien ce que veut l’énoncé.
+# 4. La norme et l’égalité
+~~~
+    def __abs__(self):
+        return math.sqrt(self @ self)
+    def __eq__(self, o):
+        if not isinstance(o, Point3D):
+            return NotImplemented
+        return (math.isclose(self.x, o.x) and math.isclose(self.y, o.y)
+                and math.isclose(self.z, o.z))
+~~~
+La norme utilise le produit scalaire déjà écrit : $\sqrt{9+16+0}=5$. `math.isclose` évite les surprises des nombres à virgule : `0.1 + 0.2 == 0.3` est faux en Python.
+# 5. L’accès par indice
+~~~
+    def __getitem__(self, i):
+        if not 0 <= i <= 2:
+            raise IndexError("indice entre 0 et 2")
+        return (self.x, self.y, self.z)[i]
+    def __setitem__(self, i, val):
+        if not 0 <= i <= 2:
+            raise IndexError("indice entre 0 et 2")
+        setattr(self, "xyz"[i], val)
+~~~
+Pour lire, on met les trois valeurs dans un tuple et on prend la bonne. Pour écrire, `"xyz"[i]` donne le nom de la variable, et `setattr` la change. Tu peux aussi écrire `if i == 0: self.x = val`, puis deux `elif` : c’est aussi bien.
+# 6. Pourquoi __rmul__
+Dans `2 * u`, l’objet de gauche est l’entier 2. Python lui demande d’abord, et il ne sait pas faire. Alors Python demande à celui de droite, avec `u.__rmul__(2)`. Le r veut dire « right », à droite. Sans cette méthode, on a une `TypeError`.
+# 7. L’ordre des opérations
+`+` passe avant `^`. Donc `u ^ v + u` se lit `u ^ (v + u)`. Avec u = (1, 2, 3) et v = (4, 5, 6) :
+- $v+u=(5,7,9)$ ;
+- $u\wedge(5,7,9)=(2\times9-3\times7,\;3\times5-1\times9,\;1\times7-2\times5)=(-3,6,-3)$.
+> C’est égal à `u ^ v`, car $u\wedge u=0$. Mais `(u ^ v) + u` donne (−2, 8, 0).
+! À l’examen, mets toujours des parenthèses autour d’un `^`. Et `@` renvoie un nombre, `^` un point : ne les confonds pas.
+@y4.2
+# 1. Hériter
+Une masse est un point, avec une information en plus. `class Mass3D(Point3D)` récupère toutes les méthodes de `Point3D`. On n’écrit que ce qui change.
+~~~
+class Mass3D(Point3D):
+    def __init__(self, x, y, z, m):
+        super().__init__(x, y, z)
+        if m <= 0:
+            raise ValueError("la masse doit être > 0")
+        self.m = m
+~~~
+`super().__init__(x, y, z)` lance le constructeur de `Point3D`, qui range x, y et z. Sans cette ligne, `self.x` n’existerait pas.
+~~~
+    def __repr__(self):
+        return f"Mass3D({self.x}, {self.y}, {self.z}, m={self.m})"
+~~~
+On réécrit `__repr__` : pour une masse, c’est cette version qui est utilisée.
+# 2. La force
+La formule est $F=\dfrac{G\,m_1m_2}{d^2}$. La distance entre deux points est la norme de leur différence :
+~~~
+    def force(self, autre):
+        G = 6.674e-11
+        d = abs(self - autre)
+        return G * self.m * autre.m / d ** 2
+~~~
+`self - autre` utilise `__sub__` et `abs` utilise `__abs__`. Les deux viennent de `Point3D`.
+> `6.674e-11` veut dire $6{,}674\times10^{-11}$.
+# 3. Le centre de masse
+C’est la moyenne des positions, chacune comptée avec sa masse : $\dfrac{\sum m_i\,P_i}{\sum m_i}$.
+~~~
+def centre_de_masse(masses):
+    total = sum(a.m for a in masses)
+    s = Point3D(0, 0, 0)
+    for a in masses:
+        s = s + a * a.m
+    return s * (1 / total)
+~~~
+On suit l’exemple. Total : $2+6=8$. Somme : $2\times(0,0,0)+6\times(4,0,0)=(24,0,0)$. On divise par 8 : $(3,0,0)$. Le centre est plus près de la masse la plus lourde, c’est logique.
+> C’est une fonction, pas une méthode : elle est écrite hors de la classe, sans `self`.
+> On multiplie par `1 / total` parce qu’on n’a pas écrit la division, `__truediv__`.
+! `sum(masses)` ne marche pas : `sum` commence par `0 + masse`, et 0 ne sait pas s’ajouter à un point. D’où la boucle, qui part de `Point3D(0, 0, 0)`.
+@y4.3
+# 1. Deux reines s’attaquent-elles ?
+Il y a trois façons de s’attaquer. Une reine est `[colonne, ligne]`.
+- Même colonne : `p1[0] == p2[0]`.
+- Même ligne : `p1[1] == p2[1]`.
+- Même diagonale : on se décale autant sur les colonnes que sur les lignes. $|c_1-c_2|=|l_1-l_2|$.
+~~~
+def conflict(p1, p2):
+    return (p1[0] == p2[0] or p1[1] == p2[1]
+            or abs(p1[0] - p2[0]) == abs(p1[1] - p2[1]))
+~~~
+Pour `[0, 1]` et `[1, 2]` : l’écart est de 1 sur les colonnes et de 1 sur les lignes. Même diagonale, donc `True`.
+> La valeur absolue permet de traiter les deux sens de diagonale d’un coup.
+# 2. Compter les conflits
+Il faut comparer chaque reine avec toutes les autres, mais chaque paire **une seule fois**. L’astuce : `j` commence juste après `i`.
+~~~
+def fitness(val):
+    n = 0
+    for i in range(len(val)):
+        for j in range(i + 1, len(val)):
+            if conflict([i, val[i]], [j, val[j]]):
+                n += 1
+    return n
+~~~
+La reine de la colonne `i` est sur la ligne `val[i]`. Sa position est donc `[i, val[i]]`.
+**Deux tests :**
+- `[0, 4, 7, 5, 2, 6, 1, 3]` donne 0 : aucune reine n’en attaque une autre, c’est une solution.
+- `[0] * 8` met tout sur la même ligne : toutes les paires sont en conflit. Il y en a $\frac{8\times7}2=28$.
+! Si `j` commence à 0, chaque paire est comptée deux fois, et chaque reine est comparée avec elle-même.
+@y6b.0
+# 1. Charger
+~~~
+import json
+with open("meteo.json", encoding="utf-8") as f:
+    data = json.load(f)
+print(type(data))      # <class 'dict'>
+~~~
+`json.load` lit le fichier et le transforme en objets Python : un objet JSON devient un dictionnaire. Pour l’explorer, on affiche d’abord les clés : `print(list(data)[:8])`. Tout afficher d’un coup serait illisible.
+# 2. Enlever ce qui n’est pas une date
+~~~
+for k in ["request_state", "request_key", "message", "model_run", "source"]:
+    print(k, ":", data[k])
+    del data[k]
+~~~
+Ces 5 clés parlent de la requête, pas de la météo. On les enlève pour qu’il ne reste que des dates. Après, on pourra faire une boucle sur tout le dictionnaire.
+# 3. Descendre dans les données
+Un dictionnaire peut contenir d’autres dictionnaires. On ouvre une boîte après l’autre :
+~~~
+mesure = data["2026-11-26 19:00:00"]
+t2m = mesure["temperature"]["2m"]      # 279.3
+tsol = mesure["temperature"]["sol"]    # 279.8
+hum = mesure["humidite"]["2m"]         # 80
+~~~
+- `data[date]` donne toutes les mesures de cette heure.
+- `["temperature"]` donne un petit dictionnaire, avec une clé par hauteur.
+- `["2m"]` donne enfin le nombre.
+> Les températures sont en kelvins : $279{,}3-273{,}15\approx6{,}2$ °C.
+> Quand tu ne connais pas la structure, affiche `.keys()` à chaque étape.
+! `load` lit un fichier, `loads` lit une chaîne de texte. Si tu les confonds, tu as une erreur.
+@y6b.1
+# 1. Le modèle d’une compréhension
+`[ce que je veux for élément in où je cherche]`. Ici, on boucle sur les clés pour les dates, et sur les valeurs pour les mesures.
+# 2. Les dates
+~~~
+lesDates = [datetime.strptime(k, "%Y-%m-%d %H:%M:%S") for k in data]
+~~~
+Les clés sont du texte. Pour un bon axe du temps, il faut de vraies dates. `strptime` lit le texte en suivant un modèle : `%Y` l’année sur 4 chiffres, `%m` le mois, `%d` le jour, `%H` l’heure, `%M` les minutes, `%S` les secondes. Les tirets, l’espace et les deux-points doivent être au même endroit que dans le texte.
+> `for k in data` parcourt les clés. Dans `strptime`, le p veut dire « parse », lire. Dans `strftime`, le f veut dire « format », écrire.
+# 3. Les mesures
+~~~
+lesTempA2m = [v["temperature"]["2m"] - 273.15 for v in data.values()]
+lesTempAuSol = [v["temperature"]["sol"] - 273.15 for v in data.values()]
+lesHumiditesA2m = [v["humidite"]["2m"] for v in data.values()]
+~~~
+`data.values()` donne le contenu de chaque date. On enlève 273,15 pour passer en °C. L’humidité est déjà en %, on n’y touche pas.
+> Les clés et les valeurs sont parcourues dans le même ordre. La première température va donc avec la première date.
+# 4. Tracer
+~~~
+plt.plot(lesDates, lesTempA2m, label="Air, 2 m (°C)")
+plt.plot(lesDates, lesTempAuSol, label="Sol (°C)")
+plt.plot(lesDates, lesHumiditesA2m, label="Humidité (%)")
+plt.legend()
+plt.show()
+~~~
+Trois `plot` avant un seul `show` : les trois courbes sont sur le même dessin. `label` donne un nom à chaque courbe, et `legend()` les affiche.
+! `%m` est le mois et `%M` les minutes. Si tu les inverses, tu as une erreur ou des dates fausses.
+@y6b.2
+# 1. Ouvrir la page
+~~~
+from bs4 import BeautifulSoup
+with open("livres.html", encoding="utf-8") as f:
+    html = f.read()
+soup = BeautifulSoup(html, "html.parser")
+~~~
+`html` est un long texte. `BeautifulSoup` le découpe en balises qu’on peut chercher. `soup.title.text` donne le titre de la page.
+> Avec internet, la première partie serait `html = requests.get(url).text`.
+# 2. Trouver les livres
+~~~
+books = soup.find_all("article", class_="product_pod")
+book = books[0]
+~~~
+`find_all` donne une liste, `find` donne seulement la première balise. On écrit `class_` avec un tiret bas, car `class` est un mot réservé en Python.
+Pour compter des balises : `len(soup.find_all("h3"))`.
+# 3. Les quatre informations
+**Le titre.** Le texte du lien est coupé avec des points de suspension. Le titre complet est dans l’**attribut** `title` du lien. Un attribut se lit entre crochets.
+~~~
+titre = book.find("h3").find("a")["title"]
+~~~
+**Le prix.** Le texte est du genre « £12.40 ». On enlève le symbole, puis on transforme en nombre.
+~~~
+prix = float(book.find("p", class_="price_color").get_text().replace("£", ""))
+~~~
+**La disponibilité.** Il y a des espaces et des retours à la ligne autour du texte. `strip=True` les enlève.
+~~~
+dispo = book.find("p", class_="instock availability").get_text(strip=True)
+~~~
+**La note.** Elle n’est écrite nulle part : elle est dans le nom de la classe, `class="star-rating Three"`. `get("class")` donne `["star-rating", "Three"]`, et on prend le deuxième.
+~~~
+note = book.find("p").get("class")[1]
+~~~
+> `book.find("p")` donne le premier `p` du livre. C’est justement celui des étoiles.
+! On cherche dans `book`, pas dans `soup`. Avec `soup.find`, tu aurais toujours le premier livre de la page.
+@y6b.3
+# 1. Une fonction qui lit une page
+On répète ce qu’on a fait pour un livre, dans une boucle. On prépare quatre listes vides **avant**, et on ajoute dans chacune.
+~~~
+def extract_books_from_page(nom):
+    with open(nom, encoding="utf-8") as f:
+        soup = BeautifulSoup(f.read(), "html.parser")
+    titres, prix, dispos, notes = [], [], [], []
+    for book in soup.find_all("article", class_="product_pod"):
+        titres.append(book.find("h3").find("a")["title"])
+        prix.append(float(book.find("p", class_="price_color").get_text().replace("£", "")))
+        dispos.append(book.find("p", class_="instock availability").get_text(strip=True))
+        notes.append(book.find("p").get("class")[1])
+    return pd.DataFrame({"Title": titres, "Price": prix,
+                         "Availability": dispos, "Rating": notes})
+~~~
+Pour créer le tableau, on donne un dictionnaire : la clé est le nom de la colonne, la valeur est la liste. Les quatre listes doivent avoir la même longueur.
+> En faire une fonction sert tout de suite : on la réutilise pour la page 2.
+# 2. Analyser les prix
+- `df["Price"].describe()` : nombre, moyenne, écart-type, minimum, quartiles, maximum.
+- `df["Price"].idxmax()` donne le **numéro de ligne** du plus cher. On l’utilise ensuite pour lire le titre :
+~~~
+print(df.loc[df["Price"].idxmax(), "Title"])
+~~~
+# 3. Par note
+- `df["Rating"].value_counts()` : combien de livres pour chaque note.
+- `df.groupby("Rating")["Price"].mean()` : on regroupe par note, on prend les prix, on fait la moyenne.
+> Les notes sont des mots (One, Two…). Elles sont donc rangées par ordre alphabétique, pas de 1 à 5.
+# 4. L’histogramme
+`df["Price"].hist()` range les prix dans des tranches et compte les livres dans chacune. Ajoute toujours un titre et un nom sur chaque axe.
+# 5. Plusieurs pages
+~~~
+pages = [extract_books_from_page(f"page-{n}.html") for n in range(1, 3)]
+grand = pd.concat(pages, ignore_index=True)
+~~~
+`range(1, 3)` donne 1 et 2. `concat` met les tableaux l’un sous l’autre. Sans `ignore_index=True`, chaque page garde ses numéros, et la ligne 0 existe deux fois.
+! Les listes vides se créent avant la boucle. Si tu les mets dedans, elles sont vidées à chaque tour, et il ne reste qu’un livre.
+@y6b.4
+# 1. Lire
+~~~
+df = pd.read_json("meteo.json", orient="index")
+~~~
+Le fichier est un grand dictionnaire. `orient="index"` dit : chaque clé devient une **ligne**. Les dates sont donc en lignes, et `temperature`, `humidite`… en colonnes.
+# 2. Nettoyer
+~~~
+df = df.drop(["request_state", "request_key", "message",
+              "model_run", "source"], axis=0)
+~~~
+Les 5 clés inutiles sont aussi devenues des lignes. `axis=0` veut dire qu’on enlève des lignes. Avec `axis=1`, on enlèverait des colonnes.
+# 3. Aplatir
+Dans une case de `temperature`, il y a encore un petit dictionnaire. `json_normalize` l’ouvre et fait une colonne par information.
+~~~
+index = pd.to_datetime(df.index)
+propre = pd.json_normalize(df.to_dict("records"))
+propre.index = index
+~~~
+- `to_dict("records")` transforme le tableau en liste de dictionnaires, un par ligne. C’est ce que veut `json_normalize`.
+- Les noms sont collés avec un point : `temperature.2m`, `temperature.sol`.
+- `json_normalize` oublie les dates et numérote de 0 à n. On les garde donc avant, et on les remet après.
+# 4. Tracer
+~~~
+(propre["temperature.2m"] - 273.15).plot()
+~~~
+La soustraction se fait sur toute la colonne. L’index est fait de dates, donc pandas les met tout seul en bas.
+> Compare avec la version sans pandas : plus de boucle, plus de compréhension.
+! `df.drop(...)` ne change pas `df`. Il faut écrire `df = df.drop(...)`.
+@y7.0
+# 1. Charger avec de vraies dates
+~~~
+df = pd.read_csv("covid.csv", sep=";", parse_dates=["date"])
+~~~
+- `sep=";"` : dans ce fichier, les colonnes sont séparées par des points-virgules.
+- `parse_dates` transforme le texte en dates. Sans ça, on ne pourrait pas demander l’année ni bien tracer.
+# 2. Trier
+~~~
+df = df.sort_values(["region", "date"])
+~~~
+On va comparer chaque ligne à celle du dessus. Il faut donc que les jours d’une même région se suivent, dans l’ordre.
+# 3. Les cas du jour
+Le fichier donne le total depuis le début. Les cas d’un jour = total du jour − total de la veille. C’est ce que fait `diff()`.
+~~~
+df["nouveaux"] = df.groupby("region")["total_cas"].diff()
+~~~
+Pour le Nord : 100, 130, 190, 260… donne rien, 30, 60, 70… Le premier jour n’a pas de veille : il vaut `NaN`.
+`groupby("region")` empêche de mélanger les régions. Sans lui, le premier jour du Sud (40) serait comparé au dernier du Nord (500) : −460 cas.
+# 4. La moyenne glissante
+~~~
+df["moy3"] = df.groupby("region")["nouveaux"].transform(lambda s: s.rolling(3).mean())
+~~~
+- `rolling(3).mean()` : la moyenne du jour et des deux jours d’avant.
+- `transform` applique ce calcul à chaque région, et renvoie une valeur **par ligne**. On peut donc le ranger dans une colonne.
+Pour le Nord, la première moyenne possible est le 4ᵉ jour : $\frac{30+60+70}3\approx53{,}3$. Avant, il manque des valeurs, donc `NaN`.
+> `lambda s: ...` est une petite fonction sans nom. Ici, `s` est la colonne d’une région.
+! Un nombre de cas négatif est toujours un signal : soit tu as oublié `groupby`, soit tu n’as pas trié.
+@y7.1
+# 1. Le total de chaque région
+~~~
+dernier = df.groupby("region")["total_cas"].max().reset_index()
+~~~
+Le total ne fait que monter, donc le plus haut est le dernier : 500 pour le Nord, 210 pour le Sud. `reset_index()` remet `region` en colonne normale. On en a besoin pour la suite.
+# 2. Joindre les habitants
+~~~
+res = dernier.merge(pop, on="region")
+~~~
+`merge` cherche la même région dans les deux tableaux et colle les colonnes côte à côte.
+~~~
+res["taux"] = res["total_cas"] / res["habitants"] * 1000
+~~~
+| region | total_cas | habitants | taux
+| Nord | 500 | 2000 | 250
+| Sud | 210 | 1500 | 140
+> Pourquoi un taux ? Une région plus peuplée a souvent plus de cas. Pour comparer, on ramène à 1000 habitants.
+# 3. Le tableau croisé
+~~~
+croise = df.pivot(index="date", columns="region", values="total_cas")
+~~~
+Au départ, il y a une ligne par date **et** par région. On veut une ligne par date, et une colonne par région. On dit à `pivot` ce qui va en lignes, en colonnes, et dans les cases.
+# 4. Tracer
+~~~
+croise.plot()
+plt.ylabel("Total des cas")
+plt.show()
+~~~
+pandas trace une courbe par colonne : Nord et Sud. Les dates vont en bas toutes seules, et la légende aussi.
+! Avec `merge`, une région écrite « Nord » d’un côté et « nord » de l’autre disparaît sans message. Vérifie toujours le nombre de lignes après.

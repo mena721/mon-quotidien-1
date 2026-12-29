@@ -1,0 +1,344 @@
+@b1.0
+# La méthode
+On prend les données **une par une**. Pour chacune, on écrit seulement les opérations qui la touchent, dans l’ordre. Puis on regarde les paires : transactions différentes, et au moins une écriture. La flèche part de celle qui passe **en premier**.
+# 1. R1(A) W2(A) R2(B) W1(B)
+- **Donnée A** : R1, puis W2. Une lecture et une écriture, deux transactions : conflit. T1 passe avant : $T_1\to T_2$.
+- **Donnée B** : R2, puis W1. Conflit. T2 passe avant : $T_2\to T_1$.
+On peut faire le tour : $T_1\to T_2\to T_1$. C’est un **cycle**, donc ce n’est pas sérialisable.
+> En mots : sur A, il faudrait que T1 passe avant T2. Sur B, il faudrait l’inverse. Aucun ordre ne convient.
+# 2. R1(A) R2(B) W1(A) R3(A) W2(C) W3(B) R1(C)
+**Donnée A** : R1, W1, R3.
+- R1 et W1 : même transaction, pas de conflit.
+- R1 et R3 : deux lectures, pas de conflit.
+- W1 et R3 : conflit, $T_1\to T_3$.
+**Donnée B** : R2, W3. Conflit, $T_2\to T_3$.
+**Donnée C** : W2, R1. Conflit, $T_2\to T_1$.
+Les flèches : $T_2\to T_1$, $T_1\to T_3$, $T_2\to T_3$. En partant de n’importe où, on ne revient jamais au départ : pas de cycle, c’est **sérialisable**.
+**L’ordre série.** On prend d’abord celle qui ne reçoit aucune flèche : $T_2$. On l’enlève. Ensuite, $T_1$ n’en reçoit plus. Reste $T_3$. L’ordre est $T_2,T_1,T_3$. À chaque étape il n’y avait qu’un seul choix, donc c’est le seul ordre possible.
+# 3. On ajoute W2(A) à la fin
+Sur A, on a maintenant R1, W1, R3, **W2**. W2 est en conflit avec tout ce qui précède :
+- R1 et W1 avant W2 : $T_1\to T_2$ ;
+- R3 avant W2 : $T_3\to T_2$.
+On avait déjà $T_2\to T_1$ avec C. Donc $T_1\to T_2\to T_1$ : un cycle. Ce n’est plus sérialisable.
+! La flèche suit l’ordre du temps, pas le type d’opération. Et deux opérations de la même transaction ne sont jamais en conflit.
+@b1.1
+# La méthode
+Trois questions, toujours dans cet ordre :
+- **Base** : y a-t-il un LOCK après le premier UNLOCK ? Si oui, on s’arrête : aucun type.
+- **Strict** : les verrous X (écriture) sont-ils tous rendus après le COMMIT ?
+- **Rigoureux** : et les verrous S (lecture) aussi ?
+# 1. LS(A) R(A) LX(B) W(B) U(A) U(B) COMMIT
+- Premier UNLOCK : U(A). Après, plus aucun LOCK. C’est bien du 2PL.
+- Le verrou X est sur B. U(B) arrive **avant** le COMMIT : pas strict.
+Réponse : 2PL de base seulement.
+# 2. LS(A) R(A) LX(B) W(B) U(A) COMMIT U(B)
+- Pas de LOCK après U(A) : 2PL.
+- X sur B rendu après le COMMIT : **strict**.
+- S sur A rendu avant le COMMIT : pas rigoureux.
+Réponse : strict, mais pas rigoureux.
+# 3. LS(A) R(A) U(A) LX(B) W(B) COMMIT U(B)
+- Premier UNLOCK : U(A). Juste après, il y a LX(B). La règle est violée.
+Réponse : aucun. On ne regarde même pas la suite.
+# 4. LS(A) R(A) LX(B) W(B) COMMIT U(A) U(B)
+- Tous les UNLOCK sont après le COMMIT.
+Réponse : rigoureux. Et donc aussi strict, et aussi de base.
+> Pourquoi le strict existe : si une autre transaction lit B avant ton COMMIT, et que tu es annulée, elle doit être annulée aussi. C’est l’annulation en cascade. En gardant X jusqu’au COMMIT, on l’évite.
+! Au cas 3, le verrou X est gardé jusqu’au COMMIT. C’est fait exprès pour te faire répondre « strict ». Vérifie toujours la première question d’abord.
+@b1.2
+# 1. Sans prévention
+On garde un petit tableau de qui tient quoi, et on avance étape par étape.
+| Étape | Demande | Qui tient déjà | Résultat
+| 1 | T1 : S(A) | personne | accordée
+| 2 | T2 : X(B) | personne | accordée
+| 3 | T3 : S(A) | T1 a S(A) | accordée, S et S vont ensemble
+| 4 | T1 : S(B) | T2 a X(B) | T1 attend T2
+| 5 | T3 : X(C) | personne | accordée
+| 6 | T2 : X(A) | T1 et T3 ont S(A) | T2 attend T1 et T3
+**Le graphe d’attente** : une flèche de celle qui attend vers celle qui bloque. $T_1\to T_2$, $T_2\to T_1$, $T_2\to T_3$.
+Il y a un cycle entre T1 et T2 : chacune attend l’autre, donc personne n’avance. C’est un **interblocage**.
+# 2. En sortir
+Il faut casser le cycle. T1 et T2 sont dedans : on annule l’une des deux, celle qui coûte le moins cher à refaire.
+Annuler T3 ne sert à rien. T2 n’attendrait plus T3, mais elle attendrait toujours T1, et T1 attendrait toujours T2.
+# 3. Wait-die
+**La règle** : la plus ancienne a le droit d’attendre, la plus jeune meurt. L’ancienne, c’est la plus petite estampille : T1, puis T2, puis T3.
+- **Étape 4** : T1 demande B à T2. T1 est plus ancienne : elle **attend**.
+- **Étape 6** : T2 demande A à T1 et T3. T1 est plus ancienne que T2 : T2 **meurt**. Elle est annulée et rend B.
+- T1 obtient enfin S(B) et continue. T2 repart plus tard, toujours avec l’estampille 2.
+# 4. Wound-wait
+**La règle** : la plus ancienne blesse la plus jeune, la plus jeune attend.
+- **Étape 4** : T1 demande B à T2. T1 est plus ancienne : elle **fait annuler T2** tout de suite, et prend B sans attendre.
+- **Étape 6** : elle n’a pas lieu, car T2 est déjà annulée.
+> Dans les deux cas, c’est la plus jeune qui est annulée. La différence : avec wait-die elle meurt quand **elle** demande, avec wound-wait elle meurt quand **on lui** demande.
+> Pourquoi garder la même estampille ? Avec le temps, elle devient la plus ancienne et finit par passer. Avec une nouvelle, elle pourrait être annulée sans fin.
+! Le premier mot parle de la plus ancienne, le second de la plus jeune : **wait**-die, l’ancienne attend ; **wound**-wait, l’ancienne blesse.
+@b1.3
+# 1. Dérouler
+On garde quatre nombres : la plus grande estampille qui a lu (L_ST) et écrit (E_ST) chaque donnée. Tout commence à 0.
+**Pour lire** : il faut être au moins aussi grand que la dernière **écriture**.
+**Pour écrire** : il faut être au moins aussi grand que la dernière **lecture** et la dernière **écriture**.
+- **R2(A)** : 20 ≥ E_ST(A) = 0. Accepté. L_ST(A) passe à 20.
+- **R1(B)** : 10 ≥ E_ST(B) = 0. Accepté. L_ST(B) passe à 10.
+- **R3(B)** : 30 ≥ 0. Accepté. L_ST(B) passe à 30.
+- **W1(A)** : 10 contre L_ST(A) = 20. Trop petit : T2, plus jeune, a déjà lu A. **T1 est annulée.** Rien ne change dans le tableau.
+- **W3(A)** : 30 ≥ 20 et 30 ≥ 0. Accepté. E_ST(A) passe à 30.
+- **R2(A)** : 20 contre E_ST(A) = 30. Trop petit : T3, plus jeune, a déjà écrit A. **T2 est annulée.**
+- **W3(B)** : 30 ≥ L_ST(B) = 30 et 30 ≥ 0. Accepté, l’égalité suffit. E_ST(B) passe à 30.
+Seule T3 va au bout.
+> L’idée derrière : tout doit se passer comme si les transactions s’exécutaient dans l’ordre des estampilles. Une opération qui arrive trop tard casserait cet ordre, donc on annule.
+# 2. T1 revient avec 40
+On repart avec le tableau à jour : L_ST(A) = 20, E_ST(A) = 30, L_ST(B) = 30, E_ST(B) = 30.
+- **R1(B)** : 40 ≥ 30. Accepté. L_ST(B) = 40.
+- **W1(A)** : 40 ≥ 20 et 40 ≥ 30. Accepté. E_ST(A) = 40.
+Cette fois T1 passe. C’est pour ça qu’on lui donne une **nouvelle** estampille : avec 10, elle serait refusée pour toujours.
+# 3. Et l’interblocage ?
+Impossible. Pour qu’il y ait un interblocage, il faut des transactions qui s’attendent. Ici personne n’attend : c’est oui, ou c’est l’annulation. En échange, une transaction peut être annulée plusieurs fois.
+! Quand une transaction est annulée, ne mets pas les estampilles à jour. Et ses opérations d’après n’existent plus.
+@b4.0
+# La règle
+On regarde le journal au moment du crash. Pour chaque transaction :
+- elle a un `start` et un `commit` (ou un `abort`) : on la **refait** (redo) ;
+- elle a un `start` et rien d’autre : on l’**annule** (undo).
+Refaire, c’est remettre la nouvelle valeur, à droite. Annuler, c’est remettre l’ancienne, à gauche.
+# Cas (a) : crash après la ligne 2
+Le journal contient `<T1 start>` et `<T1, X, 100, 90>`. T1 n’a pas de commit : on l’annule.
+- X revient à 100.
+- On écrit ⟨T1, X, 100⟩, la trace de cette annulation, puis ⟨T1 abort⟩.
+- T2 n’a pas commencé : rien à faire.
+Résultat : X = 100, Y = 200, Z = 300, comme au départ.
+# Cas (b) : crash après la ligne 6
+T1 a son commit : on la refait. X = 90, Y = 210. T2 a un start et une écriture, sans commit : on l’annule. Z revient à 300. On écrit ⟨T2, Z, 300⟩ puis ⟨T2 abort⟩.
+Résultat : X = 90, Y = 210, Z = 300.
+# Cas (c) : crash après la ligne 7
+T1 et T2 ont leur commit. On refait les deux : X = 90, Y = 210, Z = 250. Le redo n’écrit rien dans le journal.
+> Pourquoi refaire une transaction validée ? Après le commit, les nouvelles valeurs peuvent être encore en mémoire, pas sur le disque. Le crash les a peut-être effacées.
+# Question 3 : un deuxième crash
+Au moment du deuxième crash, ⟨T2, Z, 300⟩ est écrit, mais pas ⟨T2 abort⟩. Pour le système, T2 n’est donc **pas finie**. On recommence tout depuis le début :
+- redo : on refait tout dans l’ordre, X = 90, Y = 210, Z = 250, puis la compensation Z = 300 ;
+- undo : T2 est toujours dans la liste. On remonte jusqu’à la ligne 6, on remet Z à 300, on écrit ⟨T2, Z, 300⟩ une deuxième fois, puis ⟨T2 abort⟩.
+Remettre 300 deux fois donne toujours 300. On peut donc planter autant de fois qu’on veut pendant la récupération.
+! Une transaction avec un `abort` dans le journal est **refaite**, pas annulée. Son annulation est déjà notée, on la rejoue.
+@b4.1
+# 1. Trier les transactions
+Le checkpoint est à la ligne 8, avec la liste {T2, T3}. Tout ce qui précède est déjà copié sur le disque.
+- **T1** : commit ligne 3, avant le checkpoint. Ses valeurs sont sur le disque. **Ignorée.**
+- **T2** : active au checkpoint, commit ligne 10. **Refaite.**
+- **T3** : active au checkpoint, jamais finie. **Annulée.**
+- **T4** : start ligne 11, jamais finie. **Annulée.**
+- **T5** : start ligne 14, commit ligne 16. **Refaite.**
+# 2. Le redo
+On part du checkpoint et on descend. La liste à annuler commence avec {T2, T3}. À chaque ligne, une seule chose à faire :
+- une mise à jour : mettre la nouvelle valeur, **même si la transaction sera annulée** ;
+- un start : ajouter à la liste ;
+- un commit ou un abort : retirer de la liste.
+| Ligne | Ce qu’on fait | Liste
+| 9 | B = 26 | T2, T3
+| 10 | T2 finie, on la retire | T3
+| 11 | T4 commence, on l’ajoute | T3, T4
+| 12 | D = 45 | T3, T4
+| 13 | C = 36 | T3, T4
+| 14 | T5 commence | T3, T4, T5
+| 15 | E = 55 | T3, T4, T5
+| 16 | T5 finie | T3, T4
+À la fin du redo, on est exactement comme au moment du crash. Il reste {T3, T4} à annuler.
+# 3. L’undo
+On remonte depuis la ligne 16. On ne regarde que les lignes de T3 et T4. Pour chaque mise à jour, on remet la valeur de **gauche**.
+- **Ligne 13** (T3) : C repasse de 36 à 35. On écrit ⟨T3, C, 35⟩.
+- **Ligne 12** (T4) : D repasse à 40. On écrit ⟨T4, D, 40⟩.
+- **Ligne 11** : c’est le start de T4. Fini pour elle, on écrit ⟨T4 abort⟩.
+- Lignes 10, 9 : T2, on saute.
+- **Ligne 7** (T3) : C repasse à 30. On écrit ⟨T3, C, 30⟩.
+- **Ligne 6** : le start de T3. On écrit ⟨T3 abort⟩. La liste est vide : on s’arrête.
+**Valeurs finales** : A = 11 (T1), B = 26 (T2), C = 30 (T3 annulée), D = 40 (T4 annulée), E = 55 (T5).
+# 4. Ce qu’on pouvait effacer
+Il faut garder tout ce qui peut servir à un undo. Au checkpoint, les actives sont T2 et T3. La plus ancienne a commencé ligne 4. On pouvait donc effacer les lignes 1 à 3.
+! L’undo ne s’arrête pas au checkpoint. Il remonte jusqu’au start de chaque transaction à annuler, ici ligne 6.
+@b4.2
+# 1. Écrire les lignes 10 à 13
+**T0 s’annule.** Elle a deux mises à jour : ligne 2 (B : 200 → 210) et ligne 9 (B : 210 → 230). On les défait en commençant par la **dernière** :
+- ligne 9 : B revient à 210. On écrit `10 <T0, B, 210>` ;
+- ligne 2 : B revient à 200. On écrit `11 <T0, B, 200>` ;
+- c’est fini : `12 <T0 abort>`.
+Puis T2 modifie D : `13 <T2, D, 400, 380>`.
+> Une ligne avec une seule valeur est une compensation. Une ligne avec deux valeurs est une vraie mise à jour.
+# 2. Le redo
+On part de la ligne 4, avec la liste {T0, T1}.
+| Ligne | Ce qu’on fait | Liste
+| 5 | C = 320 | T0, T1
+| 6 | commit de T1 | T0
+| 7 | start de T2 | T0, T2
+| 8 | A = 90 | T0, T2
+| 9 | B = 230 | T0, T2
+| 10 | B = 210 (compensation) | T0, T2
+| 11 | B = 200 (compensation) | T0, T2
+| 12 | abort de T0 | T2
+| 13 | D = 380 | T2
+On a rejoué toute l’histoire, y compris l’annulation de T0. À la fin : A = 90, B = 200, C = 320, D = 380. Il ne reste que T2 à annuler.
+# 3. L’undo
+On remonte, en ne regardant que T2 :
+- **ligne 13** : D repasse à 400. On écrit ⟨T2, D, 400⟩ ;
+- **ligne 8** : A repasse à 100. On écrit ⟨T2, A, 100⟩ ;
+- **ligne 7** : start de T2. On écrit ⟨T2 abort⟩. La liste est vide, on s’arrête.
+# 4. Le bilan
+| Donnée | Valeur | Pourquoi
+| A | 100 | T2 est annulée
+| B | 200 | T0 s’était annulée avant le crash
+| C | 320 | T1 est validée
+| D | 400 | T2 est annulée
+T0 : déjà annulée, on a rejoué son annulation. T1 : validée. T2 : annulée par la récupération.
+! Ne mets pas T0 dans l’undo. Elle a son abort, donc elle est sortie de la liste à la ligne 12. L’annuler une deuxième fois serait faux.
+@s1a.0
+# 1. Préparer
+**L’appui.** Un encastrement bloque tout : deux forces et un moment. Trois inconnues : $R_{Ax}$, $R_{Ay}$, $M_A$. On a trois équations, donc c’est résoluble.
+**La force inclinée.** On la coupe en deux. À 45°, le cosinus et le sinus sont égaux : $2\times0{,}7071=1{,}414$ kN.
+- Vers la gauche : $-1{,}414$ kN sur $x$.
+- Vers le bas : $-1{,}414$ kN sur $y$.
+**Les distances depuis** $A$ : $B$ est à $0{,}4$ m, $C$ est à $0{,}4+0{,}6=1$ m.
+# 2. Équilibre horizontal
+La seule force horizontale est celle de $C$. $R_{Ax}-1{,}414=0$, donc $R_{Ax}=1{,}41$ kN, vers la droite.
+# 3. Équilibre vertical
+On compte + vers le haut : $R_{Ay}-5-1{,}414=0$, donc $R_{Ay}=6{,}41$ kN, vers le haut.
+# 4. Équilibre des moments
+On prend les moments en $A$ : les réactions $R_{Ax}$ et $R_{Ay}$ passent par $A$, donc elles disparaissent. Un moment, c’est force × distance.
+- La force de 5 kN fait tourner vers le bas : $5\times0{,}4=2$ kN·m.
+- La partie verticale en $C$ aussi : $1{,}414\times1=1{,}414$ kN·m.
+- La partie horizontale en $C$ passe par $A$ : distance 0, moment 0.
+$$M_A=2+1{,}414=3{,}41\ \text{kN·m}$$
+> $M_A$ tourne dans l’autre sens que les forces : il retient la poutre pour qu’elle ne tombe pas.
+! Il y a **trois** réactions pour un encastrement. Oublier $M_A$ est l’erreur la plus courante.
+@s1a.1
+# 1. Préparer
+**Les appuis.** En $A$ une articulation, en $E$ un appui simple : $R_{Ax}$, $R_A$ et $R_E$. Trois inconnues.
+**La charge répartie.** 4 kN/m sur 1 m, entre $D$ et $E$. On la remplace par une seule force : $4\times1=4$ kN, placée au **milieu** de $DE$. $D$ est à 3 m et $E$ à 4 m, donc elle est à $3{,}5$ m de $A$.
+On a maintenant trois forces vers le bas : 2 kN à 1 m, 5 kN à 2 m, 4 kN à 3,5 m.
+# 2. Équilibre horizontal
+Aucune force horizontale : $R_{Ax}=0$.
+# 3. Les moments en A
+On choisit $A$ pour faire disparaître $R_A$. Les forces font tourner dans un sens, $R_E$ dans l’autre, à 4 m :
+$$4\,R_E=2\times1+5\times2+4\times3{,}5=2+10+14=26$$
+Donc $R_E=\dfrac{26}4=6{,}5$ kN.
+# 4. Équilibre vertical
+Tout ce qui monte = tout ce qui descend : $R_A+R_E=2+5+4=11$. Donc $R_A=11-6{,}5=4{,}5$ kN.
+# 5. Vérifier
+On refait les moments, mais en $E$. Les distances se comptent depuis $E$ : 3 m, 2 m et 0,5 m.
+$$4\,R_A=2\times3+5\times2+4\times0{,}5=6+10+2=18\;\Rightarrow\;R_A=4{,}5$$
+C’est pareil. Cette vérification prend 20 secondes et évite de tout fausser ensuite.
+! La force équivalente se place au milieu **de la charge**, pas au milieu de la poutre.
+@s1a.2
+# 1. Les unités
+On met tout en N et en mm : le résultat sort directement en MPa.
+- $F=2000$ kN $=2\,000\,000$ N
+- $E=200$ GPa $=200\,000$ MPa
+- $L_0=5$ m $=5000$ mm
+# 2. La section
+C’est un anneau : le grand disque moins le trou.
+$$S=\frac\pi4(D^2-d^2)=\frac\pi4(122\,500-90\,000)=\frac\pi4\times32\,500=25\,525\ \text{mm}^2$$
+# 3. La contrainte
+C’est la force répartie sur la surface :
+$$\sigma=\frac FS=\frac{2\,000\,000}{25\,525}=78{,}4\ \text{MPa}$$
+C’est une **compression**. Avec la convention du cours, on écrit $\sigma=-78{,}4$ MPa.
+# 4. Le raccourcissement
+La loi de Hooke donne la déformation, puis on multiplie par la longueur :
+$$\varepsilon=\frac\sigma E=\frac{78{,}4}{200\,000}=0{,}000392,\qquad\Delta L=\varepsilon\,L_0=0{,}000392\times5000=1{,}96\ \text{mm}$$
+> 2 mm sur 5 m : c’est normal, l’acier se déforme très peu. Si tu trouves 2 cm ou 2 m, il y a une erreur d’unité.
+! $D^2-d^2$ n’est pas $(D-d)^2$. Ici $32\,500$ contre $2\,500$ : 13 fois trop petit.
+@s1a.3
+# 1. L’effort dans chaque tronçon
+Les forces changent en deux endroits : à 0,3 m et à 0,6 m. Il y a donc **trois** tronçons. Pour chacun, on coupe la barre et on additionne les forces qui sont **à droite** de la coupe. + si elles tirent vers la droite, − sinon.
+- **De 0,6 à 1 m** : à droite, il n’y a que 130 kN. $N_3=+130$ kN, traction.
+- **De 0,3 à 0,6 m** : on ajoute les 200 kN vers la gauche. $N_2=130-200=-70$ kN, compression.
+- **De 0 à 0,3 m** : on ajoute les 330 kN vers la droite. $N_1=-70+330=260$ kN, traction.
+> Pourquoi à droite ? Parce que ce côté est libre : on n’a pas besoin de la réaction de l’encastrement. Elle vaut d’ailleurs 260 kN.
+# 2. Les sections
+$$S_D=\frac{\pi\times27{,}64^2}4=600\ \text{mm}^2,\qquad S_d=\frac{\pi\times15{,}96^2}4=200\ \text{mm}^2$$
+Les deux premiers tronçons ont la grosse section, le troisième la petite.
+# 3. L’allongement de chacun
+$\Delta L=\dfrac{N\,L}{E\,S}$, en N, mm et MPa :
+| Tronçon | N (N) | L (mm) | S (mm²) | ΔL (mm)
+| 1 | 260 000 | 300 | 600 | +0,65
+| 2 | −70 000 | 300 | 600 | −0,175
+| 3 | 130 000 | 400 | 200 | +1,30
+Par exemple, le premier : $\dfrac{260\,000\times300}{200\,000\times600}=\dfrac{78\,000\,000}{120\,000\,000}=0{,}65$.
+# 4. Le total
+On additionne **avec les signes** : $0{,}65-0{,}175+1{,}30=1{,}775$ mm. C’est positif : la barre s’allonge.
+! Le changement de force à 0,3 m crée un tronçon, même si le diamètre ne change pas. Avec seulement deux tronçons, le résultat est faux.
+@s1a.4
+# 1. Loin du trou
+La section est un rectangle plein : $S_1=20\times6=120$ mm². Donc $\sigma_1=\dfrac{1200}{120}=10$ MPa.
+# 2. Au niveau du trou
+Le trou enlève de la matière : la largeur passe de 20 à $20-6=14$ mm.
+$$S_2=14\times6=84\ \text{mm}^2,\qquad\sigma_2=\frac{1200}{84}=14{,}3\ \text{MPa}$$
+C’est la contrainte **nominale** : une moyenne sur la section réduite.
+# 3. Au bord du trou
+En vrai, la contrainte n’est pas la même partout. Les efforts doivent contourner le trou, et ils se serrent au bord. On multiplie par un coefficient $K_t$, lu sur l’abaque.
+- On calcule le rapport : $\dfrac dh=\dfrac6{20}=0{,}3$.
+- On lit : $K_t\approx2{,}35$.
+$$\sigma_{max}=K_t\times\sigma_2=2{,}35\times14{,}3=33{,}6\ \text{MPa}$$
+> C’est 3 fois plus que loin du trou. C’est pour ça que les fissures partent toujours des trous.
+! $K_t$ multiplie $\sigma_2$, la contrainte dans la section **réduite**. Avec $\sigma_1$, on trouverait 23,5 MPa : trop petit, donc dangereux.
+@s2a.0
+# 1. Remplacer les charges réparties
+Une charge répartie devient une force : charge × longueur, au milieu.
+- De $A$ à $C$ : $5\times3=15$ kN, à $1{,}5$ m de $A$.
+- De $C$ à $D$ : $15\times3=45$ kN. Le milieu est à $3+1{,}5=4{,}5$ m de $A$.
+La force de 20 kN et le moment de 18 kN·m sont en $E$, à 9 m de $A$.
+# 2. Les forces
+- Horizontal : aucune force, donc $R_{Ax}=0$.
+- Vertical : $R_{Ay}=15+45+20=80$ kN. Le moment de 18 kN·m n’est pas une force, il ne compte pas ici.
+# 3. Le moment en A
+Toutes les forces descendent : elles font tourner dans le sens horaire. Le couple de 18 kN·m est horaire aussi. Tout s’additionne :
+- $15\times1{,}5=22{,}5$
+- $45\times4{,}5=202{,}5$
+- $20\times9=180$
+- le couple : $18$, sans distance.
+$$M_A=22{,}5+202{,}5+180+18=423\ \text{kN·m}$$
+L’encastrement répond avec un moment de 423 kN·m dans l’autre sens, antihoraire.
+> Si le couple avait été antihoraire, on aurait retiré 18 au lieu de l’ajouter.
+! Un couple s’ajoute tel quel. Ne le multiplie pas par 9 m : il est déjà en kN·m.
+@s2a.1
+# 1. Les réactions
+Charge répartie : $10\times2=20$ kN, au milieu de $DB$, donc à $2+1=3$ m de $A$.
+Moments en $A$ : $4R_B=5\times1+20\times3=65$, donc $R_B=16{,}25$ kN. Vertical : $R_A=25-16{,}25=8{,}75$ kN.
+# 2. Les coupures
+La charge change en $C$ (1 m) et en $D$ (2 m) : il faut **trois** coupures. On garde toujours la partie gauche.
+Deux règles :
+- $T$ = ce qui descend − ce qui monte, à gauche de la coupe ;
+- $M_f$ = chaque force × sa distance à la coupe, + si elle monte, − si elle descend.
+**De 0 à 1 m.** À gauche, il n’y a que $R_A$. $T=-8{,}75$ et $M_f=8{,}75x$.
+**De 1 à 2 m.** On ajoute les 5 kN, à la distance $x-1$ :
+$$T=5-8{,}75=-3{,}75,\qquad M_f=8{,}75x-5(x-1)=3{,}75x+5$$
+**De 2 à 4 m.** On ajoute la charge déjà passée : longueur $x-2$, force $10(x-2)$, à la distance $\frac{x-2}2$ de la coupe.
+$$T=-3{,}75+10(x-2)=10x-23{,}75$$
+$$M_f=3{,}75x+5-10(x-2)\cdot\frac{x-2}2=3{,}75x+5-5(x^2-4x+4)=-5x^2+23{,}75x-15$$
+**Trois vérifications rapides :**
+- $T=-M_f'$ : la dérivée de $-5x^2+23{,}75x-15$ est $-10x+23{,}75$, l’opposé est bien $T$ ;
+- en $x=2$ : $3{,}75\times2+5=12{,}5$ et $-20+47{,}5-15=12{,}5$. Ça se raccorde ;
+- en $x=4$ : $-80+95-15=0$. Normal sur un appui simple au bout.
+# 3. Les diagrammes
+- $T$ : $-8{,}75$ constant, saut de 5 en $C$, $-3{,}75$ constant, puis une droite qui monte jusqu’à $16{,}25$.
+- $M_f$ : une droite de 0 à $8{,}75$, une droite moins raide jusqu’à $12{,}5$, puis une parabole qui monte jusqu’au maximum et redescend à 0.
+# 4. La section critique
+$M_f$ est maximal là où $T$ s’annule. $10x-23{,}75=0$ donne $x=2{,}375$ m. Là :
+$$M_{f,max}=-5\times2{,}375^2+23{,}75\times2{,}375-15=-28{,}20+56{,}41-15=13{,}20\ \text{kN·m}$$
+# 5. Le moment quadratique
+On prend le grand rectangle plein, 10 × 10, et on enlève les deux vides de chaque côté de l’âme. Chaque vide fait $\frac{10-2}2=4$ cm de large et 6 cm de haut.
+$$I_{Gz}=\frac{10\times10^3}{12}-2\times\frac{4\times6^3}{12}=833{,}33-144=689{,}33\ \text{cm}^4$$
+> On peut soustraire directement parce que tous les rectangles sont centrés sur le même axe. Sinon, il faudrait la formule de Huygens.
+# 6. La contrainte
+On convertit : $13{,}203$ kN·m $=13{,}203\cdot10^6$ N·mm, $689{,}33$ cm⁴ $=689{,}33\cdot10^4$ mm⁴, et $y_{max}$ est la demi-hauteur, 50 mm.
+$$\sigma_{max}=\frac{13{,}203\cdot10^6\times50}{689{,}33\cdot10^4}=95{,}8\ \text{MPa}$$
+! Dans la troisième coupure, on ne compte que la charge **déjà passée**, $10(x-2)$, et pas les 20 kN en entier.
+@s2a.2
+# 1. Le type
+La force tire dans l’axe de la vis : c’est de la **traction**.
+# 2. La contrainte
+La section est un disque de 16 mm de diamètre, donc
+$$S=\frac{\pi D^2}4=\frac{\pi\times256}4=201{,}1\ \text{mm}^2$$
+$$\sigma=\frac FS=\frac{10\,000}{201{,}1}=49{,}7\ \text{MPa}$$
+# 3. L’allongement
+$$\Delta L=\frac{\sigma L}E=\frac{49{,}7\times150}{200\,000}=0{,}037\ \text{mm}$$
+> 37 millièmes de millimètre : invisible à l’œil, mais normal pour de l’acier.
+# 4. La limite d’élasticité
+Un coefficient de sécurité de 4 veut dire : la pièce doit pouvoir supporter 4 fois plus que ce qu’on lui demande. La règle est $\sigma\le\dfrac{\sigma_e}s$, donc
+$$\sigma_e\ge s\times\sigma=4\times49{,}7\approx199\ \text{MPa}$$
+> Le corrigé officiel multiplie par 2 et trouve 99,2 MPa, alors que l’énoncé dit 4. Avec l’énoncé, c’est 199 MPa. Demande à ton prof si tu veux être sûr.
+! On **multiplie** la contrainte par le coefficient. Si tu divises, tu choisis un acier trop faible.

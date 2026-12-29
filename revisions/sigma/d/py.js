@@ -2,7 +2,7 @@
    Rien n'est envoyé : le code tourne sur l'appareil, dans un « worker » qu'on peut arrêter (boucle infinie). Le code écrit est gardé ici.
    Chargé par vacances.js, qui pose un <div class="pyb" data-py="séance.numéro"> à la fin de chaque énoncé de Python. */
 (function(){
-const DIR=new URL('../../py/',document.currentScript.src).href,K='rev-py:',E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const DIR=new URL('../../py/',document.currentScript.src).href,LIB=new URL('../../pylib/',document.currentScript.src).href,K='rev-py:',E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 /* d : code de départ, t : vérifications [expression, valeur attendue], f : fichiers fournis, i : valeurs pour input() */
 const SETS='python = {"Alice", "Bob", "Chloé", "David", "Emma"}\nweb = {"Bob", "Emma", "Farid", "Gaëlle"}\ndata = {"Alice", "Emma", "Gaëlle", "Hugo"}\n\n';
 const DF='import pandas as pd, numpy as np\ndf = pd.DataFrame({\n    "nom": ["Ana", "Bob", "Chloé", "Dan", "Eva"],\n    "grp": ["A", "B", "A", "B", "A"],\n    "py":  [15, 9, 12, 14, 7],\n    "ma":  [11, 13, np.nan, 8, 16]})\n\n';
@@ -53,6 +53,7 @@ const X={
 /* côté Python : exécute, garde ce qui est affiché, explique l'erreur en français, puis vérifie */
 const PY=`
 import sys, io, json, traceback, os, math
+import warnings; warnings.filterwarnings("ignore", message=".*non-interactive.*")
 AIDE = {
  "SyntaxError": "Python n'arrive pas à lire cette ligne : regarde les deux-points, les parenthèses et les guillemets.",
  "IndentationError": "Le décalage de la ligne n'est pas bon : après un « : », la ligne suivante est décalée de 4 espaces.",
@@ -120,7 +121,10 @@ def _lance(code, entrees, tests, fichiers):
             import base64
             plt = sys.modules["matplotlib.pyplot"]
             for i in plt.get_fignums():
-                b = io.BytesIO(); plt.figure(i).savefig(b, format="png", dpi=110, bbox_inches="tight"); r["im"].append(base64.b64encode(b.getvalue()).decode())
+                b = io.BytesIO()
+                import warnings
+                with warnings.catch_warnings(): warnings.simplefilter("ignore"); plt.figure(i).savefig(b, format="png", dpi=110, bbox_inches="tight")
+                r["im"].append(base64.b64encode(b.getvalue()).decode())
             plt.close("all")
         if not r["e"]:
             ns["_sortie"] = " ".join(out.t.split()); ns["_leve"] = _leve
@@ -188,8 +192,8 @@ def _pas(code, entrees, fichiers, maxi=500):
     return json.dumps(r)
 `;
 const WK=`import {loadPyodide} from ${JSON.stringify(DIR+'pyodide.mjs')};
-let p=null;const pret=(async()=>{p=await loadPyodide({indexURL:${JSON.stringify(DIR)},env:{MPLBACKEND:'AGG',HOME:'/home/pyodide'}});p.globals.set('js_sortie',s=>postMessage({k:'o',s}));p.runPython(${JSON.stringify(PY)});postMessage({k:'pret'})})().catch(e=>postMessage({k:'ko',m:String(e&&e.message||e)}));
-onmessage=async e=>{await pret;if(!p)return;const d=e.data;try{if(/\\b(numpy|pandas|matplotlib)\\b/.test(d.code)){postMessage({k:'lib'});await p.loadPackagesFromImports(d.code,{messageCallback(){}});for(const m of ['numpy','pandas','matplotlib'])if(new RegExp('^\\\\s*(import|from)[^\\\\n]*\\\\b'+m,'m').test(d.code)&&!p.loadedPackages[m]){postMessage({k:'fin',r:{e:{n:'Internet',m:m+' doit être téléchargé une première fois',l:null,a:'Vérifie ta connexion, puis relance.'},t:[],im:[]}});return}}
+let p=null;const pret=(async()=>{p=await loadPyodide({indexURL:${JSON.stringify(DIR)},packageBaseUrl:${JSON.stringify(LIB)},env:{MPLBACKEND:'AGG',HOME:'/home/pyodide'}});p.globals.set('js_sortie',s=>postMessage({k:'o',s}));p.runPython(${JSON.stringify(PY)});postMessage({k:'pret'})})().catch(e=>postMessage({k:'ko',m:String(e&&e.message||e)}));
+onmessage=async e=>{await pret;if(!p)return;const d=e.data;try{if(/\\b(numpy|pandas|matplotlib|bs4)\\b/.test(d.code)){postMessage({k:'lib'});await p.loadPackagesFromImports(d.code,{messageCallback(){}});if(/\\bpandas\\b/.test(d.code)&&/\\.(plot|hist|boxplot)\\b/.test(d.code))await p.loadPackage(['matplotlib'],{messageCallback(){}});for(const [m,q] of [['numpy','numpy'],['pandas','pandas'],['matplotlib','matplotlib'],['bs4','beautifulsoup4']])if(new RegExp('^\\\\s*(import|from)[^\\\\n]*\\\\b'+m,'m').test(d.code)&&!p.loadedPackages[q]){postMessage({k:'fin',r:{e:{n:'Internet',m:m+' doit être téléchargé une première fois',l:null,a:'Vérifie ta connexion, puis relance.'},t:[],im:[]}});return}}
 postMessage({k:'go'});const f=p.globals.get(d.p?'_pas':'_lance');const r=d.p?f(d.code,d.i,d.f):f(d.code,d.i,d.t,d.f);f.destroy?.();postMessage({k:'fin',r:JSON.parse(r)})}catch(x){postMessage({k:'fin',r:{e:{n:'Erreur',m:String(x&&x.message||x).slice(-300),l:null,a:''},t:[],im:[]}})}};`;
 let W=null,ready=false,job=null;const OUT=new Map();
 function worker(){if(W)return;ready=false;const u=URL.createObjectURL(new Blob([WK],{type:'text/javascript'}));W=new Worker(u,{type:'module'});
@@ -269,5 +273,7 @@ function pose(b){const id=b.dataset.py,x=X[id];b.dataset.on=1;if(!x){b.remove();
 const scan=()=>document.querySelectorAll('.pyb:not([data-on])').forEach(pose);
 let q=0;const go=()=>{scan();new MutationObserver(()=>{if(!q){q=1;queueMicrotask(()=>{q=0;scan()})}}).observe(document.body,{childList:true,subtree:true})};
 document.body?go():document.addEventListener('DOMContentLoaded',go);
-window.REVPY={X,lance,stop};
+Object.assign(X,window.PY6||{});/* rangés d'avance sur l'appareil par paysage.js : Python marche alors sans internet, même à la première utilisation */
+const fichiers=[...['pyodide.mjs','pyodide.asm.mjs','pyodide.asm.wasm','pyodide-lock.json','python_stdlib.zip'].map(f=>'../py/'+f),...['beautifulsoup4-4.14.3-py3-none-any.whl','contourpy-1.3.3-cp314-cp314-pyemscripten_2026_0_wasm32.whl','cycler-0.12.1-py3-none-any.whl','fonttools-4.62.1-py3-none-any.whl','kiwisolver-1.5.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl','matplotlib-3.10.8-cp314-cp314-pyemscripten_2026_0_wasm32.whl','numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl','packaging-26.1-py3-none-any.whl','pandas-3.0.2-cp314-cp314-pyemscripten_2026_0_wasm32.whl','pillow-12.2.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl','pyparsing-3.3.2-py3-none-any.whl','python_dateutil-2.9.0.post0-py2.py3-none-any.whl','pytz-2026.1.post1-py2.py3-none-any.whl','six-1.17.0-py2.py3-none-any.whl','soupsieve-2.8.3-py3-none-any.whl','typing_extensions-4.15.0-py3-none-any.whl'].map(f=>'../pylib/'+f)];
+window.REVPY={X,lance,stop,fichiers};
 })();
