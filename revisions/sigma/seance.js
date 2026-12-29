@@ -69,7 +69,7 @@ const temps=()=>{if(S&&S.s>=30)P.set('tm:'+S.x.id,{s:S.av+S.s,d:auj()})};
 FIN.push(()=>{if(S){const f=S.R[S.i].fin||fait(S.x);if(S.i||f)ecrit('rev-s-cur',f?null:{id:S.x.id,i:S.i,n:S.R.length,d:auj()});temps();clearInterval(tic);clearTimeout(S.tm);clearTimeout(S.tmd);clearTimeout(S.av1);S=null;perime();RV.mini()}});
 Object.assign(A,{prec(){aller(S.i-1)},suiv(){aller(S.i+1)},et(b){aller(+b.dataset.i)},pause(b){S.p=!S.p;b.classList.toggle('p',!!S.p);chrono()},
 cote(b){regle({cote:!UI.cote});b.setAttribute('aria-pressed',!!UI.cote);const i=S.i,p=$('#pag');if(UI.cote)$('.mco').insertAdjacentHTML('afterbegin',aside());else $('#cote_')?.remove();p.scrollLeft=i*p.clientWidth;ajuste($('.mco'))},
-fini(b){RV.fete(b,1);coche(S.x,true);vibre([10,40,16]);const z=$$('#pag>section').at(-1);z.innerHTML=finH();$('#chr').style.visibility='hidden';RV.carteA(z,40,.9);monte([...$('.finr',z).children].slice(1),520,70,26);RV.compteur?.()}});
+fini(b){S.p=1;temps();RV.fete(b,1);coche(S.x,true);vibre([10,40,16]);const z=$$('#pag>section').at(-1);z.innerHTML=finH();$('#chr').style.visibility='hidden';RV.carteA(z,40,.9);monte([...$('.finr',z).children].slice(1),520,70,26);RV.compteur?.()}});
 TOUCHE.push((k,e)=>{if(!S||modal.hidden||e.target.closest?.('input,textarea,.pyb'))return false;if(S.dep){if(k==='Enter'||k==='ArrowRight'){if(e.target.closest?.('button'))return false;A.lance();return true}return false}if(k==='ArrowRight'){A.suiv();return true}if(k==='ArrowLeft'){A.prec();return true}return false});
 RV.seance=()=>S;
 /* une ligne après la séance : ce qui coince. Elle revient en tête de la séance suivante de la matière */

@@ -95,6 +95,7 @@ function load(){let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s|
 let S=load();
 function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.REVSYNC?.dirty?.()}
 addEventListener('revsync:updated',e=>{if(e.detail?.keys?.includes(KEY)){S=load();dispatchEvent(new Event('sport:changed'))}});
+addEventListener('storage',e=>{if(e.key===KEY){S=load();dispatchEvent(new Event('sport:changed'))}});
 const lv=id=>S.lv[id]?.l??1;
 function setLv(id,d){const l=Math.max(0,Math.min(EX[id].v.length-1,lv(id)+d));S.lv[id]={l,u:Date.now()}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);

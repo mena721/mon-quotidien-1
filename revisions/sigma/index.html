@@ -12,13 +12,12 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="logo-180.png">
 <link rel="icon" href="logo-192.png">
-<link rel="preload" as="image" href="ossau.webp">
 <script src="version.js"></script>
 <script src="soins.js"></script>
 <script>
 /* réglages de sigma, à elle seule (rev-ui-s) */
-{let u={};try{u=JSON.parse(localStorage.getItem('rev-ui-s')||localStorage.getItem('rev-ui-o'))||{}}catch(e){}/* 0.6 : tout le monde repart sur « comme l'appareil », une seule fois */if(!u.ap){u.ap=1;u.th='';try{localStorage.setItem('rev-ui-s',JSON.stringify(u))}catch(e){}}window.UI=u;const h=document.documentElement;if(navigator.standalone)h.classList.add('ios');h.dataset.th=u.th||(matchMedia('(prefers-color-scheme:dark)').matches?'n':'j');h.dataset.tx=u.tx||'';
-if(u.calme||matchMedia('(prefers-reduced-motion:reduce)').matches)h.classList.add('calme');let vu=0;try{vu=sessionStorage.getItem('s-intro');sessionStorage.removeItem('s-intro')}catch(e){}u.intro??='logo';if(!vu&&u.intro!=='non'&&!h.classList.contains('calme'))h.classList.add('intro')}
+{let u={};try{u=JSON.parse(localStorage.getItem('rev-ui-s')||localStorage.getItem('rev-ui-o'))||{}}catch(e){}/* 0.6 : tout le monde repart sur « comme l'appareil », une seule fois */if(!u.ap){u.ap=1;u.th='';try{localStorage.setItem('rev-ui-s',JSON.stringify(u))}catch(e){}}/* 0.30 : plus d'intro, une seule fois ; elle reste au choix dans les réglages */if(!u.i0){u.i0=1;u.intro='non';try{localStorage.setItem('rev-ui-s',JSON.stringify(u))}catch(e){}}window.UI=u;const h=document.documentElement;if(navigator.standalone)h.classList.add('ios');h.dataset.th=u.th||(matchMedia('(prefers-color-scheme:dark)').matches?'n':'j');h.dataset.tx=u.tx||'';
+if(u.calme||matchMedia('(prefers-reduced-motion:reduce)').matches)h.classList.add('calme');let vu=0;try{vu=sessionStorage.getItem('s-intro');sessionStorage.removeItem('s-intro')}catch(e){}u.intro??='non';if(!vu&&u.intro!=='non'&&!h.classList.contains('calme'))h.classList.add('intro')}
 </script>
 <link rel="stylesheet" href="../lib/katex/katex.min.css">
 <link rel="preload" href="f/instrument.woff2" as="font" type="font/woff2" crossorigin>
