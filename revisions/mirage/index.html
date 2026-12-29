@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Révisions Mirage</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mirage">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0c1b30">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="logo-180.png">
+<link rel="icon" href="logo-192.png">
+<script src="version.js"></script>
+<script>
+/* la toute première fois, Mirage reprend les réglages de Sigma si elle est sur cet appareil. Elle les copie, puis chacune garde les siens */
+try{if(!localStorage.getItem('rev-m-ne')){for(const k of Object.keys(localStorage))if((/^rev-s-/.test(k)&&!/^rev-s-(ial|abime|foc)/.test(k))||k==='rev-ui-s'){const n=k.replace(/^rev-s-/,'rev-m-').replace('rev-ui-s','rev-ui-m');if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k))}localStorage.setItem('rev-m-ne','1')}}catch(e){}
+</script>
+<script src="soins.js"></script>
+<script>
+/* réglages de mirage, à elle seule (rev-ui-m) */
+{let u={};try{u=JSON.parse(localStorage.getItem('rev-ui-m')||localStorage.getItem('rev-ui-o'))||{}}catch(e){}/* 0.6 : tout le monde repart sur « comme l'appareil », une seule fois */if(!u.ap){u.ap=1;u.th='';try{localStorage.setItem('rev-ui-m',JSON.stringify(u))}catch(e){}}/* 0.30 : plus d'intro, une seule fois ; elle reste au choix dans les réglages */if(!u.i0){u.i0=1;u.intro='non';try{localStorage.setItem('rev-ui-m',JSON.stringify(u))}catch(e){}}window.UI=u;const h=document.documentElement;if(navigator.standalone)h.classList.add('ios');h.dataset.th=u.th||(matchMedia('(prefers-color-scheme:dark)').matches?'n':'j');h.dataset.tx=u.tx||'';
+if(u.calme||matchMedia('(prefers-reduced-motion:reduce)').matches)h.classList.add('calme');let vu=0;try{vu=sessionStorage.getItem('s-intro');sessionStorage.removeItem('s-intro')}catch(e){}u.intro??='non';if(!vu&&u.intro!=='non'&&!h.classList.contains('calme'))h.classList.add('intro')}
+</script>
+<link rel="stylesheet" href="../lib/katex/katex.min.css">
+<link rel="preload" href="f/instrument.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ciel.css">
+<link rel="stylesheet" href="mirage.css">
+<link rel="stylesheet" href="focus.css">
+</head>
+<body>
+<div id="app"><aside id="cote"></aside><main id="scene"></main><div id="mini" hidden></div><nav id="onglets" aria-label="Pages"></nav></div>
+<div id="ombre" hidden></div>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mt1" hidden></div>
+<dialog id="feuille"></dialog>
+<aside id="aide" aria-label="Assistant" hidden></aside>
+<div id="ile" role="status" aria-live="polite"></div>
+<div id="bonjour" aria-hidden="true"><svg class="bj" viewBox="0 0 640 260"><defs><linearGradient id="bj" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="620" y2="0"><stop stop-color="#0a84ff"/><stop offset=".35" stop-color="#7d5cff"/><stop offset=".65" stop-color="#ff3d8b"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient></defs><g stroke="url(#bj)">
+<path pathLength="1" d="M22 158C52 138 92 84 92 46C92 24 74 22 66 46C56 78 54 118 56 144C58 170 88 176 104 156C118 138 116 112 98 110C96 128 124 134 148 118C166 102 190 104 196 124C202 148 184 168 166 166C146 164 140 138 154 120C164 106 184 106 198 118C212 128 226 120 236 108C240 126 236 150 234 166C240 134 256 108 274 108C296 108 284 146 288 158C294 176 322 158 338 108C336 146 334 186 324 212C314 238 288 234 294 212C302 188 344 170 366 142C374 118 396 102 414 110C434 120 432 154 412 164C390 172 370 150 382 126C392 108 414 106 430 114C442 120 454 116 462 108C456 130 452 164 474 166C494 166 510 134 514 108C510 134 508 166 526 166C546 164 556 128 562 100C566 114 584 114 598 110C590 128 586 166 604 166C612 166 620 160 626 152"/><path class="pj_" pathLength="1" d="M342 70L342.500 70"/></g></svg><div class="lgi"><div class="osd"><svg viewBox="0 0 320 250" aria-hidden="true"><circle class="lso" cx="116.8" cy="54.4" r="57.0"/></svg><img src="ossau.webp" alt="" width="720" height="562"><svg viewBox="0 0 320 250" aria-hidden="true"><path class="ltr" pathLength="1" d="M14.2 249.2L28.4 244.6L44.8 234.0L49.8 228.3L54.8 228.6L66.1 214.4L71.8 213.0L79.6 217.6L90.3 210.1L98.8 196.6L101.7 188.4L106.0 186.3L108.8 180.3L113.1 176.4L118.0 164.3L119.5 165.3L126.6 141.2L132.3 101.7L137.2 89.6L139.4 87.1L142.9 86.8L155.7 103.1L163.6 95.3L166.4 83.9L173.5 71.1L179.9 70.8L184.2 67.6L188.4 76.4L197.0 83.6L217.6 92.1L233.2 101.0L240.4 112.4L243.2 113.1L253.2 131.6L263.1 144.0L266.0 153.2L268.8 153.2L271.6 163.6L275.2 165.0L276.6 168.5L278.8 168.5L280.9 174.9L283.7 176.4L290.8 209.8L307.2 220.4L319.6 225.8"/></svg></div><b>Révisions</b></div></div>
+<script src="d/data.js"></script>
+<script src="d/plan.js"></script>
+<script src="d/exos.js"></script>
+<script src="d/jours.js"></script>
+<script src="d/vacances.js"></script>
+<script src="d/map.js"></script>
+<script src="d/cours.js"></script>
+<script src="d/fiches.js"></script>
+<script src="d/mat.js"></script>
+<script src="d/anglais.js"></script>
+<script src="d/anglais-cours.js"></script>
+<script src="d/calcul.js"></script>
+<script src="d/ia.js"></script>
+<script src="d/aliments.js"></script>
+<script src="d/store.js"></script>
+<script src="d/obj.js"></script>
+<script src="d/sport.js"></script>
+<script src="d/sync-config.js"></script>
+<script src="d/sync.js"></script>
+<script src="../lib/katex/katex.min.js"></script>
+<script src="d/gen.js"></script>
+<script src="d/defis.js"></script>
+<script src="d/qcm.js"></script>
+<script src="d/labo.js"></script>
+<script src="icones.js"></script>
+<script src="teintes.js"></script>
+<script src="cartes.js"></script>
+<script src="ressort.js"></script>
+<script src="base.js"></script>
+<script src="vues.js"></script>
+<script src="seance.js"></script>
+<script src="exos.js"></script>
+<script src="anglais.js"></script>
+<script src="paysage.js"></script>
+<script src="atouts.js"></script>
+<script src="local.js"></script>
+<script src="sucre.js"></script>
+<script src="scan.js"></script>
+<script src="d/metro.js"></script>
+<script src="metro.js"></script>
+<script src="vitesse.js"></script>
+<script src="plus.js"></script>
+</body>
+</html>
