@@ -11,6 +11,7 @@ Images calculées d'avance avec Blender (Cycles), à partir du vrai relief.
 - `nu2.py` : nuages en volume. `piq.py` : netteté rendue à la taille finale, après réduction.
 - **Sigma 0.17** : `pano6.sh` (6 500 points, 16 tranches, sept lumières) avec `rendu6.py`, sans débruiteur : c'est lui qui étalait la roche comme de la peinture. `ROC=1` : blocs et fissures à quatre échelles. `sapins6.py` : neige ridée par le vent. `couches6.py` : développement, ombres creusées. `nu7.py` et `nuages7.py <largeur> <moment>` : cumulus aux bords francs. `suite6.sh` enchaîne le tout, un seul gros calcul à la fois (4 Go chacun). `eclat6.py <dossier mo>` : neige de midi plus éclatante, à passer une seule fois à la fin.
 - **Sigma 0.26** : `sapins8.py` (branches modelées aiguille par aiguille, neige posée dessus, huit arbres, bosquets sous les sommets), `suite8.sh` (les sept lumières, environ 20 min chacune, reprend où il s'est arrêté), `dev8.sh <moment>` avec `couches8.py` (développement en `sap4.webp`, 8 400 points), `vois8.py` (aperçus).
+- **Sigma 0.31 et Mirage 0.3** : `couches9.py`, `dev9.py` et `suite9.sh` (roche et branches lisibles la nuit, grain nettoyé dans l'ombre), images `mont5` et `sap5`. Dans l'appli, `finesse.js` réduit lui-même les images aux pixels exacts de l'écran.
 - `soleil.py` : position du soleil aux sept moments. `cieux.py` : ciels seuls.
 - `rendu.py`, `scene1.py` : première version, à 2,5 m (sert encore aux ombres lointaines).
 - `arbre.py`, `sapins2.py` : sapins enneigés et premier plan.

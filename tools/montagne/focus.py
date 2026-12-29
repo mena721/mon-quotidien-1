@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Les deux ambiances du mode focus : mo/fa (nuit étoilée, d'après mo/nuit) et mo/fb (dernière lumière, d'après mo/soir).
-  python3 -B tools/montagne/focus.py fa|fb ciel|nu3|mont3|mont4|sap4|vig ...
+  python3 -B tools/montagne/focus.py fa|fb ciel|nu3|mont5|sap5|vig ...
 Les couches gardent la taille et le nom de celles d'origine. Une image refaite doit changer de nom (cache des appareils)."""
-import sys, pathlib
+import os, sys, pathlib
 import numpy as np
 from scipy.ndimage import zoom, gaussian_filter
 from PIL import Image
-M = pathlib.Path(__file__).resolve().parents[2] / 'revisions/sigma/mo'
+M = pathlib.Path(__file__).resolve().parents[2] / 'revisions' / os.environ.get('VERSION', 'sigma') / 'mo'
 LUM = np.array([.3, .59, .11], 'f4')
 def bruit(r, o, s0, W, H, ax=1):
     t = np.zeros((H, W), 'f4'); a = 1.
@@ -53,11 +53,11 @@ def vignette(k):
     def met(im, w, h, X, Y, m=1): im = im.resize((round(w * q), round(h * q)), Image.LANCZOS); o.paste(im, (round(X), round(Y)), im if m else None)
     met(Image.open(M / k / 'ciel3.webp').convert('RGB'), 104, 50, -x, ys - 39.2 * q, 0)
     if k == 'fb': met(Image.open(M / k / 'nu3.webp'), 104, 36, -x, ys - 29.2 * q)
-    met(Image.open(M / k / 'mont4.webp'), 104, 48, -x, ys - 15.2 * q); return o
+    met(Image.open(M / k / 'mont5.webp'), 104, 48, -x, ys - 15.2 * q); return o
 if __name__ == '__main__':
     k = sys.argv[1]; (M / k).mkdir(exist_ok=True)
     for n in sys.argv[2:]:
         if n == 'ciel': ciel(k).save(M / k / 'ciel3.webp', quality=93, method=4)
         elif n == 'vig': vignette(k).save(M / k / 'vig.webp', quality=88, method=6)
-        else: couche(k, n).save(M / k / f'{n}.webp', quality=86, method=4, alpha_quality=95)
+        else: couche(k, n).save(M / k / f'{n}.webp', quality=91, method=4, alpha_quality=95)
         print(k, n, flush=True)
