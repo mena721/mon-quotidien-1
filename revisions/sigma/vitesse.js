@@ -33,10 +33,15 @@ function plan(w,h){if(PL&&PL.w===w&&PL.h===h)return PL;SEM=20261229;const H2=h/2
 /* une plaque d'étoiles, peinte une fois. e : longueur d'un trait par rapport à sa distance au centre */
 function plaque(w,h,n,e,g){const c=document.createElement('canvas'),d=Math.min(devicePixelRatio||1,w>=900?1.6:2.6),x=c.getContext('2d'),D=Math.hypot(w,h)/2;c.width=Math.round(w*d);c.height=Math.round(h*d);x.scale(d,d);x.translate(w/2,h/2);x.lineCap='round';
   for(let i=0;i<n;i++){const a=has()*6.2832;let r=g?D*(.02+.25*has()):D*(.09+.95*Math.sqrt(has())),l_=1+e*(.6+.8*has()),R=r*l_+.6;const o=.35+.65*has(),C=Math.cos(a),S=Math.sin(a),B=Math.min(w/2/Math.abs(C),h/2/Math.abs(S))*(.55+.44*has());/* jamais coupé net au bord de la plaque */if(!g&&R>B){R=B;r=R/l_}let s=`rgba(${has()<.3?'205,226,255':'255,255,255'},${o})`;if(e>.1){const l=x.createLinearGradient(C*r,S*r,C*R,S*R);l.addColorStop(0,'rgba(214,231,255,0)');l.addColorStop(1,s);s=l}x.strokeStyle=s;x.lineWidth=(g?.5:.7)+has()*(g?1.15:.8);x.beginPath();x.moveTo(C*r,S*r);x.lineTo(C*R,S*R);x.stroke()}return c}
-function ciel(z){const w=innerWidth,h=innerHeight,p=plan(w,h),o={duration:FINI*1000,fill:'both',easing:'linear'},f=document.createDocumentFragment(),J=[];
-  const v=document.createElement('div');v.className='fvo';for(const x of p.V){const c=plaque(w,h,w<900?130:210,x.e);v.append(c);J.push([c,x.k])}
-  const e=document.createElement('div');e.className='fet';for(const x of p.E_){const i=document.createElement('i');i.style.cssText=`height:${(x.ep+2).toFixed(1)}px;margin-top:${(-x.ep/2-1).toFixed(2)}px`;e.append(i);J.push([i,x.k])}
-  for(const k of p.G){const c=plaque(w,h,w<900?430:620,7,1);v.append(c);J.push([c,k])}const l=document.createElement('div');l.className='flu';J.push([l,p.L],[$('.fnuit',z),p.N]);f.append(l,v,e);$('.fnuit',z).after(f);for(const [x,k] of J)x.animate(k,o)}
+/* le décompte part tout de suite ; le ciel, encore invisible, se construit derrière par petits morceaux. Chaque morceau rejoint le même départ (T0) : rien ne se décale */
+function ciel(z){const w=innerWidth,h=innerHeight,T0=document.timeline.currentTime,o={duration:FINI*1000,fill:'both',easing:'linear'},F=Z.F=[],d=c=>{const e=document.createElement('div');e.className=c;return e},l=d('flu'),v=d('fvo'),e=d('fet');let p;
+  const joue=(x,k)=>{x.animate(k,o).startTime=T0};$('.fnuit',z).after(l,v,e);
+  F.push(()=>{p=plan(w,h);joue($('.fnuit',z),p.N);joue(l,p.L)});
+  for(let n=0;n<5;n++)F.push(()=>{const f=document.createDocumentFragment(),L=p.E_.slice(Math.ceil(p.E_.length*n/5),Math.ceil(p.E_.length*(n+1)/5)).map(x=>{const i=document.createElement('i');i.style.cssText=`height:${(x.ep+2).toFixed(1)}px;margin-top:${(-x.ep/2-1).toFixed(2)}px`;f.append(i);return[i,x.k]});e.append(f);for(const [i,k] of L)joue(i,k)});
+  for(let n=0;n<15;n++)F.push(()=>{const x=p.V[n];if(!x)return;const c=plaque(w,h,w<900?130:210,x.e);v.append(c);joue(c,x.k)});
+  for(let n=0;n<2;n++)F.push(()=>{const c=plaque(w,h,w<900?430:620,7,1);v.append(c);joue(c,p.G[n])});
+  const pas=()=>{if(!Z||Z.z!==z||!F.length)return;F.shift()();setTimeout(pas,70)};requestAnimationFrame(()=>setTimeout(pas,30))}
+const tout=()=>{while(Z?.F?.length)Z.F.shift()()};
 /* après le saut : quelques étoiles calmes, qui dérivent un peu puis s'arrêtent */
 function calmes(z){const c=plaque(innerWidth,innerHeight,90,.001,0);c.className='fca';$('.fnuit',z).after(c);if(!calme())c.animate([{opacity:0,transform:'scale(1)'},{opacity:.7,transform:'scale(1.05)',offset:.3},{opacity:.7,transform:'scale(1.12)'}],{duration:9000,easing:'cubic-bezier(.2,.6,.3,1)',fill:'both'})}
 
@@ -45,14 +50,14 @@ let Z=null;
 const reste=()=>seances(auj()).find(x=>!fait(x)),mn=t=>Math.floor((Date.now()-t)/6e4);
 const SVG=(()=>{let d='';for(let i=0;i<15;i++){const a=i*2.399,r=5+i%4*2.6,l=3.5+i%3*3.2;d+=`M${(20+Math.cos(a)*r).toFixed(1)} ${(20+Math.sin(a)*r).toFixed(1)}L${(20+Math.cos(a)*(r+l)).toFixed(1)} ${(20+Math.sin(a)*(r+l)).toFixed(1)}`}return`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`})();
 RV.focIc=`<span class="tu foct">${SVG}</span>`;
-function ouvre(pose_){if(Z)return;carteFin();const z=document.createElement('div');z.id='foc';z.setAttribute('role','dialog');z.setAttribute('aria-modal','true');z.setAttribute('aria-label','Mode focus');z.tabIndex=-1;
+function ouvre(pose_){if(Z)return;carteFin(1);const z=document.createElement('div');z.id='foc';z.setAttribute('role','dialog');z.setAttribute('aria-modal','true');z.setAttribute('aria-label','Mode focus');z.tabIndex=-1;
   z.innerHTML='<div class="fnuit"></div><div class="fco"></div>';document.body.append(z);app.inert=true;const av=document.activeElement;av?.blur?.();z.focus({preventScroll:true});Z={z,co:$('.fco',z),ph:'',H:[]};
   if(pose_){$('.fnuit',z).style.opacity=1;arrive();if(!calme())fondu(z,0,420)}else{app.classList.add('vfoc');/* la montagne reste seule derrière : on remonte jusqu'à elle */const e=haut()?.el;if(e?.scrollTop)e.scrollTo({top:0,behavior:calme()?'auto':'smooth'});compteur()}}
 /* t : seconde où l'on prend le voyage en route (0, sauf dans les essais) */
 function compteur(){Z.ph='cpt';const z=Z.z;Z.co.innerHTML=`<p class="fdi">${large()?'Pose ton tel dans une autre pièce':'Va poser ton tel dans une autre pièce'}</p><div class="fnb" aria-hidden="true">${Array.from({length:DUR},(_,i)=>`<b>${DUR-i}</b>`).join('')}</div><button class="fan" data-a="focx">Annuler</button>`;vibre(12);const B=$('.fnb',z).children;
   if(calme()){[...B].forEach((b,i)=>b.animate([{opacity:1},{opacity:1}],{delay:i*1000,duration:1000}));$('.fnuit',z).animate([{opacity:0},{opacity:1}],{duration:DUR*1000,fill:'both'})}
   else{ciel(z);monte([$('.fdi',z)],180,0,18);fondu($('.fan',z),600,500);
-    [...B].forEach((b,i)=>b.animate([{opacity:0,transform:'scale(.6)',easing:'cubic-bezier(.2,.9,.3,1.25)'},{opacity:1,transform:'scale(1)',offset:.2,easing:'linear'},{opacity:1,transform:'scale(1.03)',offset:.82,easing:'cubic-bezier(.5,0,.9,.5)'},{opacity:0,transform:'scale(1.7)'}],{delay:i*1000,duration:1220}));
+    [...B].forEach((b,i)=>b.animate([{opacity:0,transform:'scale(.6)',easing:'cubic-bezier(.2,.9,.3,1.25)'},{opacity:1,transform:'scale(1)',offset:.22,easing:'linear'},{opacity:1,transform:'scale(1.03)',offset:.86,easing:'cubic-bezier(.3,.2,.6,1)'},{opacity:0,transform:'scale(1.5)'}],{delay:i*1000,duration:1030,fill:'both'}));
     for(const e of [$('.fdi',z),$('.fan',z)])e.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translate3d(0,${e.matches('p')?-60:60}px,0) scale(1.2)`}],{delay:DUR*1000,duration:300,easing:'ease-in',fill:'forwards'})}
   horaire(0)}
 function horaire(t){Z.H.forEach(clearTimeout);const a=(s,f)=>{if(s>=t)Z.H.push(setTimeout(f,(s-t)*1000))};a(DUR-3,()=>vibre(10));a(DUR-2,()=>vibre(10));a(DUR-1,()=>vibre(10));a(DUR,()=>vibre([30,40,60]));Z.H.push(setTimeout(arrive,Math.max(0,((calme()?DUR:DUR+1.2)-t)*1000)))}
@@ -80,5 +85,5 @@ let part=0;const reprend=()=>{if(depart()){if(Z){if(Z.ph==='pose'&&mn(depart())!
 RV.focus_=()=>{if(!reprend())setTimeout(carte,RV.H.classList.contains('intro')?3600:1800)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){part=Date.now();return}if(!reprend()&&Date.now()-part>12e5)setTimeout(carte,900)});
 setInterval(()=>{if(Z?.ph==='pose'&&!document.hidden)reprend()},15e3);
-RV.focT={Z:()=>Z,carte,depart,plan,/* essais : se placer à la seconde t, à l'arrêt ou en marche */va(t,stop){for(const a of Z.z.getAnimations({subtree:true})){a.currentTime=t*1000;if(stop)a.pause()}stop?Z.H.forEach(clearTimeout):horaire(t)}};
+RV.focT={tout,Z:()=>Z,carte,depart,plan,/* essais : se placer à la seconde t, à l'arrêt ou en marche */va(t,stop){tout();for(const a of Z.z.getAnimations({subtree:true})){a.currentTime=t*1000;if(stop)a.pause()}stop?Z.H.forEach(clearTimeout):horaire(t)}};
 })();

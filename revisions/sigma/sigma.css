@@ -261,5 +261,5 @@ input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90de
 @media(min-width:900px){#foca{left:auto;right:28px;bottom:28px;margin:0;width:400px}.fdi{font-size:28px}}
 @media(max-height:480px){.fco{padding-top:calc(var(--st) + 22px);padding-bottom:calc(var(--sb) + 16px)}.fdi{max-width:none}.fpo h2{font-size:52px;margin-bottom:10px}}
 @media(prefers-reduced-transparency:reduce){#foca{background:var(--cr)}}
-.accueil :is(.nav,.nb,.co,.suite,.soms),#onglets,#cote,#foca{transition:opacity .5s}.vfoc .accueil :is(.nav,.nb,.co,.suite,.soms),.vfoc #onglets,.vfoc #cote{opacity:0}
+.accueil :is(.nav,.nb,.co,.suite,.soms),#onglets,#cote{transition:opacity .32s}.vfoc .accueil :is(.nav,.nb,.co,.suite,.soms),.vfoc #onglets,.vfoc #cote{opacity:0}
 .li .foct{background:none!important;color:light-dark(#1f5fa8,#9cc7f5)!important}.li .foct svg{width:100%;height:100%;stroke-width:2.4}.li .foct path{stroke-width:2.4}
