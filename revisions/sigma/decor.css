@@ -29,5 +29,5 @@ input.asr{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:
 .tu.pla_{object-fit:contain;background:var(--ca2);padding:2px}
 @media(max-width:899px) and (max-height:740px){.asp h1{font-size:32px;margin-top:2px}.asi{width:min(calc(100% + var(--px)*2),46svh)}.asq b{font-size:52px}.asr{margin:8px 0 2px}}
 @media(max-width:899px) and (max-height:480px){.asi{width:100%;max-height:47svh}.asp h1{font-size:24px;margin-top:-34px;padding-left:64px}}
-/* paysage large : le bas du ciel s'efface dans la neige, sans ligne d'horizon droite */
-@media(min-aspect-ratio:1/1){.pay[data-m] .l_ciel .ciel{-webkit-mask-image:linear-gradient(#000 72%,transparent 98%);mask-image:linear-gradient(#000 72%,transparent 98%)}}
+/* le bas du ciel s’efface dans la brume, sans ligne d’horizon droite */
+.pay[data-m] .l_ciel .ciel{-webkit-mask-image:linear-gradient(#000 72%,transparent 98%);mask-image:linear-gradient(#000 72%,transparent 98%)}
