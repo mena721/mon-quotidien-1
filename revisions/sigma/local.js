@@ -2,7 +2,7 @@
    Rien ne sort du téléphone. Le modèle (environ 110 Mo) se télécharge une seule fois, à la demande, et reste dans sa propre réserve. */
 (function(){
 'use strict';
-const NOM='revs-ia',CLE='rev-s-ial',ia=l=>l.map(f=>'ia/'+f),LOURD=ia([0,1,2,3,4].map(i=>`sig-${i}.bin`)),LEGER=ia(['oeil4.js','tete2.bin','passe.bin','ort.wasm.min.mjs','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm','mots2.bin','mots2.json']),TOTAL=96186442+14848852+900000,
+const NOM='revs-ia',CLE='rev-s-ial',ia=l=>l.map(f=>'ia/'+f),LOURD=ia([0,1,2,3,4].map(i=>`sig-${i}.bin`)),LEGER=ia(['oeil4.js','tete2.bin','passe.bin','ort.wasm.min.mjs','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm','mots2.bin','mots2.json']),TOTAL=111873960,
   /* celle d'avant la 0.30 : gardée sur l'appareil, elle sert jusqu'à ce que la nouvelle soit arrivée */
   AVANT={lourd:ia(['clip-0.bin','clip-1.bin','clip-2.bin','clip-3.bin']),reste:ia(['oeil3.js','tete1.bin','mots.bin','mots.json'])};
 let av=0,pose=0,cours=null,w=null,pr=null,rep=null,n=0,fin=0,dit=()=>{};
@@ -70,7 +70,7 @@ const Q=[
 [/\b(idee|quoi|propose|recette|menu|prepare|cuisine)\b.*\b(repa|manger|mange|diner|dejeuner|midi|soir)\b|\b(repa|manger|mange|diner|dejeuner|midi|soir)\b.*\b(idee|quoi|propose|recette)\b|\bque (je )?mange/,'Une protéine, un féculent, un légume. Par exemple : poulet, riz et haricots verts. Ou pâtes, thon et tomates. Ou omelette, pain et salade. Et un fruit ou un yaourt nature pour finir.'],
 [/\b(faim|dalle|creu)\b/,'Alors mange, c’est normal. À l’heure du repas : un vrai plat, avec du pain, du riz ou des pâtes. Entre deux : une banane et des amandes, du pain et du fromage, ou deux œufs durs.'],
 [/\b(cine|cinema|train|avion|voyage|route|bibliotheque|bu|fac|campu|ecole)\b/,'Emporte de quoi tenir : une gourde d’eau, un fruit, une poignée d’amandes. Au ciné, le pop-corn salé n’a pas de sucre ajouté. Dans un distributeur, prends l’eau et les fruits secs salés.'],
-[/\b(noel|nouvel an|reveillon|paque|vacance|famille|parent|mamie|grand mere)\b/,'Choisis une seule chose que tu aimes vraiment, prends-en une part, savoure-la et note-la. Pour le reste : le plat salé, de l’eau, un fruit. Et si on insiste, « non merci, j’ai trop bien mangé » marche toujours.'],
+[/\b(noel|nouvel an|reveillon|paque|vacance|(chez|avec) (ma |mes |mon |la )?(famille|parent|mamie|papi|grand mere|grand parent)|repa de famille)\b/,'Choisis une seule chose que tu aimes vraiment, prends-en une part, savoure-la et note-la. Pour le reste : le plat salé, de l’eau, un fruit. Et si on insiste, « non merci, j’ai trop bien mangé » marche toujours.'],
 [/\b(pourquoi|bienfait|interet|avantage|a quoi ca sert|a quoi bon)\b/,'Tes dents y gagnent, et c’est plus facile de garder un poids stable : c’est pour ça que l’OMS conseille d’en manger moins. Et comme les produits très sucrés calent mal, tu manges mieux sans y penser.',1],
 [/\b(motiv|marre|abandon|arrive pa|y arrive|dur|difficile|comment (faire|reduire|arreter|commencer)|par ou)\b/,'Vise seulement aujourd’hui. Commence par ce qui pèse le plus : les boissons sucrées. Remplace-les par de l’eau, pétillante si tu veux. Le petit-déj et le goûter viendront après.'],
 [/^ (bonjour|salut|hello|coucou|bonsoir|hey|yo|cc) /,'Salut ! Écris ce que tu manges ou bois, et je compte le sucre ajouté. Tu peux aussi me dire « j’ai une envie » ou « j’ai faim ».'],
