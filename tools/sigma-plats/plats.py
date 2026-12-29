@@ -228,9 +228,9 @@ def paella(n):
     h=lambda x,y,r=.9:float(T.h[(T.X-x)**2+(T.Y-y)**2<r*r].max());m=mat('poivron',.25,sss=.3,ray=(1,.2,.05),coat=.7,cr=.08)
     for i in range([3,4,6,8,10,12][n]):
         a=i*2.4+.5;r=R*(.30+.42*((i*.618)%1));x,y=r*math.cos(a),r*math.sin(a);L=rg.uniform(2.4,3.4);u=np.linspace(-.5,.5,30)[:,None];v=np.linspace(-1,1,7)[None];cu=rg.uniform(.6,1.3);z=h(x,y,1.0);b=mesh(np.stack([np.sin(u*cu)*L/cu+0*v,v*.30*(1-.7*np.abs(u*2)**6),(np.cos(u*cu)-1)*L/cu*.35+.07*(1-v*v)+.05*np.sin(u*7)],-1),gf(30,7),m,(.62,.035,.012,.24));b.modifiers.new('e','SOLIDIFY').thickness=.13;b.modifiers.new('s','SUBSURF').render_levels=1;b.location=(x,y,z+.02);b.rotation_euler=(rg.normal(0,.12),rg.normal(0,.1),rg.uniform(0,6.28))
-    C_=[(-.36,-.42,2.6),(.44,-.30,.2),(.02,.46,4.0),(-.62,.18,1.4),(.60,.34,5.3),(.12,-.78,3.2)];M_=[(.05,-.02,.4),(-.10,-.80,2.0),(.78,.02,5.6),(-.52,.62,3.6),(.38,.78,4.8),(-.86,-.16,1.2)]
+    C_=[(-.36,-.42,2.6),(.44,-.30,.2),(.02,.46,4.0),(-.62,.18,1.4),(.60,.34,5.3),(.12,-.78,3.2)];M_=[(.05,-.02,.4),(-.10,-.80,2.0),(.78,.02,5.6),(-.40,.50,3.6),(.33,.62,4.8),(-.86,-.16,1.2)]
     for i in range([1,2,3,4,5,6][n]):x,y,a=C_[i];x*=R;y*=R;crevette(x,y,h(x,y,1.5)+.36,a,.98)
-    for i in range([1,2,2,3,4,5][n]):x,y,a=M_[i];x*=R;y*=R;moule(x,y,h(x,y,1.2)+.42,a,.92,-.15)
+    for i in range([1,2,2,3,4,5][n]):x,y,a=M_[i];x*=R;y*=R;moule(x,y,h(x,y,1.0)+.30,a,.92,-.15)
     a=-.62;x,y=10.4*math.cos(a),10.4*math.sin(a)
     if n<5:citron(7.9,-6.0,fond(9.9)+.25,-.7,2.0)
 def raclette(n):
