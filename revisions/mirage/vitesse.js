@@ -69,7 +69,7 @@ function quitte(f){if(!Z)return;const z=Z;Z=null;z.H.forEach(clearTimeout);app.i
 const AMB=[['a','Nuit étoilée'],['b','Dernière lumière']],choisie=()=>UI.fo==='b'?'b':'a';
 RV.foc=()=>depart()?choisie():'';
 /* les images de l'ambiance arrivent sur l'appareil pendant le compte à rebours */
-const chauffe=()=>{const k=choisie();for(const n of ['ciel3','mont5','sap6',...(k==='b'?['nu4']:[])])fetch(`mo/f${k}/${n}.webp`).catch(()=>{})};
+const chauffe=()=>{const k=choisie();for(const n of ['ciel4','mont5','sap6',...(k==='b'?['nu4']:[])])fetch(`mo/f${k}/${n}.webp`).catch(()=>{})};
 RV.focN=()=>{const m=mn(depart());return`<div class="nb fnn" data-m="${m}">${m<1?`<b class="mo_">C’est parti</b><span>${large()?'Ton tel est loin\u00a0? À toi de jouer':'Verrouille ton tel et laisse-le<br>dans une autre pièce'}</span>`:`<b>${m<60?m+'<small>min</small>':hm(m)}</b><span>sans ton tel</span>`}</div>`};
 /* passe d'une ambiance à l'autre en fondu */
 function change(){if(calme()||!document.startViewTransition||document.hidden)return REVUI.apply();H.classList.add('fvt');const v=document.startViewTransition(()=>REVUI.apply());v.ready.catch(()=>{});v.finished.catch(()=>{}).then(()=>H.classList.remove('fvt'))}

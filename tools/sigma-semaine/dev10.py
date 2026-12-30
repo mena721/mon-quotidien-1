@@ -3,10 +3,10 @@ import sys,os,json,math,heapq,time
 ARG=sys.argv[1:];sys.argv=['x'];M=os.path.dirname(os.path.abspath(__file__));V3=os.path.join(M,'../v3');os.chdir(V3);sys.path.insert(0,V3)
 from dev9 import *
 import couches as c6,OpenEXR
-os.chdir(M);n=ARG[0];MO=ARG[1:] or ['aube','matin','midi','gouter','soir','veille','nuit'];SO=os.environ.get('SO','../s10/'+n);os.makedirs(SO,exist_ok=True)
-C=json.load(open(f'dw/{n}/cadre.json'));Q=json.load(open('regl10.json')).get(n,{})
+DW=os.environ.get('DW','dw');os.chdir(M);n=ARG[0];MO=ARG[1:] or ['aube','matin','midi','gouter','soir','veille','nuit'];SO=os.environ.get('SO','../s10/'+n);os.makedirs(SO,exist_ok=True)
+C=json.load(open(f'{DW}/{n}/cadre.json'));Q=json.load(open('regl10.json')).get(n,{})
 def lis(f):
-    c,z,_=c6.lit(f'dw/{n}/{f}');return c,z
+    c,z,_=c6.lit(f'{DW}/{n}/{f}');return c,z
 S0,z=lis('p8_s0');S1=lis('p8_s1')[0];S2=lis('p8_s2')[0];CI=lis('p8_c')[0];H,W=z.shape;ciel=z>50000
 I_=[0,.02,.05,.10,.18,.30,.45,1.];YM=dict(nuit=[0,.07,.13,.19,.26,.35,.48,1.],veille=[0,.048,.098,.155,.23,.33,.465,1.],soir=[0,.024,.056,.106,.184,.302,.45,1.],aube=[0,.03,.066,.118,.195,.31,.455,1.])
 # quel soleil, hauteur (degrés) pour sa force et sa couleur, part du soleil, part du ciel
@@ -67,4 +67,4 @@ q=[(sx,sy)];y,x=sy,sx
 while P[y,x]>=0: y,x=divmod(int(P[y,x]),w);q.append((x,y))
 q=np.array(q[::-1],float);l=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))];a=np.stack([gf(np.interp(np.linspace(0,l[-1],200),l,q[:,i]),2.6,mode='nearest') for i in(0,1)],1);a=a[np.linspace(0,199,30).round().astype(int)];a[-1]=(sx,sy-.5)
 zd=C['zc']+float(zz[by,bx])*math.sin(math.radians(C['e1']-(by+.5)/h*(C['e1']-C['e0'])))
-json.dump({'r':round(H/W,4),'sx':round((sx+.5)/w,4),'sy':round((sy-.5)/h,4),'b':round(zd/10)*10,'ch':[[round((x+.5)/w,4),round((y+.5)/h,4)] for x,y in a]},open(f'dw/{n}/ch.json','w'));print('chemin',(sx/w,sy/h),'depart',zd,flush=True)
+json.dump({'r':round(H/W,4),'sx':round((sx+.5)/w,4),'sy':round((sy-.5)/h,4),'b':round(zd/10)*10,'ch':[[round((x+.5)/w,4),round((y+.5)/h,4)] for x,y in a]},open(f'{DW}/{n}/ch.json','w'));print('chemin',(sx/w,sy/h),'depart',zd,flush=True)

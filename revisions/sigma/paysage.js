@@ -17,7 +17,7 @@ RV.jours_=()=>{const t=auj(),d=P.days.find(x=>seances(x.d).length)?.d||t,a=[t,[d
 function cap(d){const x=exd(),a=large()?134:139,t=[auj(),x[0]].sort()[0];if(!x.length||d<=t)return a;let p=t,v=a;for(const e of x){const w=SOM[nom(e)][0];if(d<=e)return v+(w-v)*ecart(p,d)/Math.max(1,ecart(p,e));p=e;v=w}return v}
 const flocon=(_,i)=>`<i style="left:${(i*61.8)%100}%;--t:${(13+i%7*2.6).toFixed(1)}s;--q:-${(i*2.37).toFixed(1)}s;--z:${[2,3,2,5,3,2,8][i%7]}px;--x:${-30-i%5*28}px;--o:${[.8,.7,.6,.5,.8,.6,.28][i%7]}"></i>`;
 /* la montagne fait 5200 points de large, les sapins 8400. Les images restent sur l'appareil : une image refaite change de nom */
-const fic=q=>q+({sap:6,mont:5,nu:4}[q]||3);
+const fic=q=>q+({sap:6,mont:5}[q]||4);
 /* l'image des sapins s'arrête au-dessus du plus grand : 58 % des 48 degrés, le reste était vide */
 const SH=1949/3360*48;
 /* m : la montagne de la semaine (sinon le massif du Mont-Blanc). v : ce que la météo change */
@@ -44,7 +44,7 @@ RV.pose_=(el,jour)=>{const p=$('#pay',el);if(!p)return;
   const mes=()=>{W=p.clientWidth;Hh=p.clientHeight;const l=large();q=l?Math.max(W/78,Hh/34):Math.max(Hh/35,W/(W>Hh?58:30));ys=l?Hh*.40:Hh*.50;mx=(A1-A0)*q-W;
     const pose=(e,w,h)=>{e.style.width=r(w)+'px';e.style.height=r(h)+'px'};if(ci)pose(ci,(A1-A0)*q,50*q);if(nu)pose(nu,(A1-A0)*q,36*q);S7?cad7(l):pose(mo,(A1-A0)*q,48*q);pose(sa,120*q,SH*q)};
   /* la montagne de la semaine : son sommet sous le titre, aux trois cinquièmes de l'écran */
-  let m7={x:0,y:0};const cad7=l=>{const w=r(Math.max(Hh*(l?1.02:1.10)/S7.r,W*(l?1.5:1.02))),h=r(w*S7.r),x=r(Math.max(W-w,Math.min(0,W*(l?.63:.60)-S7.sx*w))),y=r(Math.max(Hh*1.02-h,(l?Hh*.24:Hh<360?Hh*.30:Hh*(el.classList.contains('jj_')?.445:.36))-S7.sy*h));m7={x,y};mo.style.width=w+'px';mo.style.height=h+'px';RV.chemin(chm,S7,w,h)};
+  let m7={x:0,y:0};const cad7=l=>{const w=r(Math.max(Hh*(l?1.02:1.10)/S7.r,W*(l?1.1:1.02))),h=r(w*S7.r),x=r(Math.max(W-w,Math.min(0,W*(l?.63:.60)-S7.sx*w))),y=r(Math.max(Hh*1.02-h,(l?Hh*.24:Hh<360?Hh*.30:Hh*(el.classList.contains('jj_')?.445:.36))-S7.sy*h));m7={x,y};mo.style.width=w+'px';mo.style.height=h+'px';RV.chemin(chm,S7,w,h)};
   const pan=a=>Math.max(0,Math.min(mx,(a-A0)*q-W*(large()?.60:.40)));
   /* place tout pour le regard az ; doux : en glissant depuis la place actuelle, même en plein mouvement */
   const lire=e=>{const m=/matrix\(([^)]+)\)/.exec(getComputedStyle(e).transform);return m?m[1].split(',').slice(4).map(Number):[0,0]};

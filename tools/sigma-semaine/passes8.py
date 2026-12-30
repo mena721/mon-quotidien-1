@@ -9,7 +9,7 @@ w=bpy.data.worlds.new('c');sc.world=w;w.use_nodes=True;bg=w.node_tree.nodes['Bac
 s=bpy.data.lights.new('s','SUN');s.angle=math.radians(.6);so_=bpy.data.objects.new('s',s);sc.collection.objects.link(so_)
 def soleil(a,h):
     a,h=math.radians(a),math.radians(h);d=mathutils.Vector((math.sin(a)*math.cos(h),math.cos(a)*math.cos(h),math.sin(h)));so_.rotation_euler=d.to_track_quat('Z','Y').to_euler()
-Q=json.loads(os.environ.get('SO','null')) or [[112,11],[104,33],[-112,15]]
+Q=json.loads(os.environ.get('SO','null')) or [[126,14],[142,36],[-128,18]]
 for k,(da,h) in enumerate(Q):
     f=f'p8_s{k}.exr'
     if os.path.exists(f):continue
