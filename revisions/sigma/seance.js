@@ -38,13 +38,15 @@ A.brouD=()=>{A.lance();setTimeout(()=>S&&A.brou(),420)};
 /* ================= SÉANCE ================= */
 let S=null,tic;
 const cor=(h,n='Voir le corrigé')=>`<details class="cor"><summary>${n}</summary><div>${h}</div></details>`;
-const qcm=l=>l.map(([q,o,w],i)=>`<div class="qc"><p><b>${i+1}.</b> ${T(q)}</p>${o.map(([t])=>`<label><input type="checkbox"><span>${T(t)}</span></label>`).join('')}${cor(`<p>À cocher :</p><ul>${o.filter(x=>x[1]).map(x=>`<li>${T(x[0])}</li>`).join('')}</ul><p>${T(w)}</p>`)}</div>`).join('');
+/* « questions 6 à 15 » : on garde les numéros du sujet */
+const q0=e=>{const m=e.n.match(/questions? (\d+) à (\d+)/);return m&&m[2]-m[1]+1===e.qcm.length?+m[1]:1};
+const qcm=(l,d=1)=>l.map(([q,o,w],i)=>`<div class="qc"><p><b>${i+d}.</b> ${T(q)}</p>${o.map(([t])=>`<label><input type="checkbox"><span>${T(t)}</span></label>`).join('')}${cor(`<p>À cocher :</p><ul>${o.filter(x=>x[1]).map(x=>`<li>${T(x[0])}</li>`).join('')}</ul><p>${T(w)}</p>`)}</div>`).join('');
 function etapes(x){const j=window.JOURS_S?.[x.id],X=window.EXOS?.[x.id],R=[],c=COURS.of(x.id).filter(Boolean);
   const imp=RV.feuille_(x.id)?`<button class="li imp_ t" data-a="imp" data-id="${x.id}">${ic('imprime')}<span class="lt"><b>Feuille à imprimer</b><small>Les exercices, et le corrigé à part</small></span>${ic('d','chv')}</button>`:'';
   const sav={n:'À savoir',no:1,h:()=>`<h1>À savoir</h1><p class="mu">${E(esp(x.t))}</p>${j.sans?'':imp}${T(j.no)}<p class="src">${T(j.src)}</p>`};
   /* « sans aide » : le cours vient après les exercices */
   if(j){R.push(j.sans?{n:'La séance',h:()=>`<h1>${E(esp(x.t))}</h1><p class="intro">Feuille, stylo, cours fermé. Cherche d’abord : le corrigé est sous chaque exercice, il ne bougera pas.</p>${imp}<p class="src">${T(j.src)}</p>`}:sav);
-    j.ex.forEach((e,i)=>R.push({n:'Exercice '+(i+1),er:e.n,raw:()=>e.qcm?JSON.stringify(e.qcm):'ÉNONCÉ\n'+e.e+'\nCORRIGÉ\n'+e.c,h:()=>`<p class="su">Exercice ${i+1} sur ${j.ex.length}, ${e.min} min${i&&x.cond?', en plus si tu as le temps':''}</p><h1>${T(e.n)}</h1>${e.qcm?qcm(e.qcm):T(e.e)+RV.corrige2(e.d||x.id+'.'+i,e.c,cor)}`}));if(j.sans)R.push(sav);
+    j.ex.forEach((e,i)=>R.push({n:'Exercice '+(i+1),er:e.n,raw:()=>e.qcm?JSON.stringify(e.qcm):'ÉNONCÉ\n'+e.e+'\nCORRIGÉ\n'+e.c,h:()=>`<p class="su">Exercice ${i+1} sur ${j.ex.length}, ${e.min} min${i&&x.cond?', en plus si tu as le temps':''}</p><h1>${T(e.n)}</h1>${e.qcm?qcm(e.qcm,q0(e)):T(e.e)+RV.corrige2(e.d||x.id+'.'+i,e.c,cor)}`}));if(j.sans)R.push(sav);
     /* les cours et les formules restent là, repliés dans une seule étape */
     if(j.plus)R.push({n:'Le cours',h:()=>`<h1>Le cours</h1><p class="mu">Si tu as besoin d’y revenir.</p>${c.map((k,i)=>`<details class="cor" data-ck="${i}"><summary>${E(k.n)}, ${k.min} min</summary><div></div></details>`).join('')}<details class="cor" data-ck="f"><summary>Formules</summary><div></div></details>`})}
   else if(X){R.push({n:'À savoir',no:1,h:()=>`<h1>À savoir</h1><p class="mu">${E(X.t)}</p>${T(X.no)}`});
