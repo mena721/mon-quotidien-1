@@ -32,7 +32,7 @@ M3.scenes.poutre={e0:-2,e1:60,tour:-46,flou:.0036,
    poi:f(G.tour([[0,-1],[.86,-1],[.86,-1],[.93,-.985],[.97,-.94],[.97,-.94],[.97,-.55],[.97,-.55],[.925,-.51],[.925,-.51],[.925,.5],[.925,.5],[.97,.54],[.97,.54],[.97,.90],[.95,.96],[.88,1],[.88,1],[.34,1.0],[.22,1.06],[.15,1.16],[.13,1.26],[0,1.28]],96)),ann:f(G.anneau(.3,.075,48,16)),dal:f(G.boite(1,1,1,.02))}},
  vit(s,dt){const v=s.v,c=cas(v);if(s.cs!==c){if(s.cs!=null&&s.r?.P)s.r.P.x=0;s.cs=c;s.k0=null}let b=ress(s,'P',v.P,dt);b=ress(s,'a',v.a/100*v.L,dt,.02,1)||b;b=ress(s,'L',v.L,dt,.016,1)||b;const k=loupe(v.L,c);b=ress(s,'k',k,dt,.013,1)||b;return b},
  e(s){const r=s.r||{},c=cas(s.v),L=r.L?.x??s.v.L;return{c,L,a:lim(r.a?.x??s.v.a/100*L,.02*L,L*(c===2?1:.98)),P:r.P?.x??s.v.P,k:r.k?.x??loupe(L,c)}},
- cadre(s,r){const L=s.r?.L?.x??s.v.L,e=s.v.s==='e',a=e?36:-38,l=L*.5*Math.cos(a*PI/180)+.62;return{a,e:13,x:e?-.34:-.12,y:0,z:-.80,d:recul(l*(e?1.16:1.06),1.36,r)}},
+ cadre(s,r){const L=s.r?.L?.x??s.v.L,e=s.v.s==='e',a=e?36:-38,l=L*.5*Math.cos(a*PI/180)+.62;return{a,e:13,x:e?-.34:-.12,y:0,z:-.80,d:recul(l*(e?1.16:1.06),1.62,r)}},
  bornes(s){const L=s.r?.L?.x??s.v.L;return[0,0,-.8,L*.5+1]},
  objets(s){const g=s.g,q=this.e(s),{c,L,a,P,k}=q,kf=P*1e3*k/(IP.E*IP.I),A=[L,a,kf,c],B=[P*1e3/(IP.I*KS*IP.Re),HB,0,0],y=x=>-kf*fle(x,L,a,c),X=x=>x-L/2,O=[],G0=pose([-L/2,0,0]),fo=[.34,.36,.38,7],be=[.52,.505,.48,2.4],ac=[.56,.57,.59,.30],no=[.055,.058,.065,9];s.y=y;
   O.push({f:g.sol,m:9,om:0,g:pose([0,0,SOLP-.001],[L*2.2,L*2.2,1]),u:{A:[0,0,L*.95+1.4,0]}});
@@ -103,7 +103,7 @@ M3.scenes.chaleur={e0:4,e1:76,tour:-40,flou:.0034,
  formes(){const f=M3.forme;return{bl:f(G.bloc(420,200)),sol:f(G.sol()),dal:f(G.boite(1,1,1,.02)),px:M3.progs('NAPPE',CHX),pf:M3.progs('NAPPE',CHF)}},
  vit(s,dt){let b=0;if(s.v.joue){s.v.t=Math.min(TMX,s.v.t+dt/5200);if(s.v.t>=TMX)s.v.joue=0;s.dit();b=1}b=ress(s,'t',s.v.t,dt,.02,1)||b;b=ress(s,'l',s.v.l,dt,.012,1)||b;return b},
  q(s){const t=Math.max(.012,s.r?.t?.x??s.v.t),D=t*PRO;return{t,l:s.r?.l?.x??s.v.l,D,y:-D/2,av:-PRO/2+PRO-D}},
- cadre(s,r){return{a:32,e:24,x:0,y:0,z:.12,d:recul(2.2,1.42,r)}},bornes:()=>[0,0,.2,2.5],
+ cadre(s,r){return{a:32,e:24,x:0,y:0,z:.08,d:recul(2.2,1.62,r)}},bornes:()=>[0,0,.2,2.5],
  objets(s){const {t,l,D}=this.q(s),f=s.v.g==='f',g=s.g,z=f?.40:.98,b=f?-.55:0,yc=PRO/2-D/2;s.yf=PRO/2-D;return[{f:g.sol,m:9,om:0,g:pose([0,0,-.302],[6,6,1]),u:{A:[0,0,3.2,0]}},{f:g.dal,m:2,t:[.30,.31,.33,1],g:pose([0,0,-.265],[LAR+.22,PRO+.22,.07])},{f:g.bl,m:5,p:f?g.pf:g.px,g:pose([0,yc,0]),u:{A:f?[-13,13,t,0]:[-4,4,t,0],B:[(-.23)/z,0,f?2:1,0],C:[LAR,D,z,l]},t:[.1,0,0,0]}]},
  mots(s){const f=()=>s.v.g==='f',z=()=>-.16;return[{c:'cax',p:()=>[LAR/2+.2,s.yf??0,z()],t:()=>f()?'ξ':'x'},{c:'cax',p:()=>[-LAR/2+.1,PRO/2,.34],t:()=>'t = 0'},{p:()=>{const q=this.q(s),h=f()?2*.40:.98*erf(1/Math.sqrt(4*q.l*q.t));return[0,s.yf??0,h+.2]},t:()=>`t = ${nf(s.v.t)}`}]},
  /* la tranche de devant est l'instant présent : on la tire vers soi */

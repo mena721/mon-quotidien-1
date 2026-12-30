@@ -72,7 +72,7 @@ void main(){vec3 Vw=normalize(O-w),N=normalize(m);float al=1.;vec3 c=T.rgb;
   vec3 q=mix(he,ro,smoothstep(.20,.46,pe+(g-.45)*.6));q=mix(sa,q,smoothstep(.02,.12,d+(g-.45)*.10));q=mix(q,q*vec3(.42,.50,.48),smoothstep(.03,-.02,d));q=mix(q,vec3(.10,.23,.24),smoothstep(0.,-.8,d)*.75);
   if(face>.5){float st=fb(vec3(w.xy*3.,w.z*46.));q=mix(vec3(.30,.24,.185),vec3(.50,.43,.35),st);q=mix(vec3(.24,.21,.18),q,smoothstep(.0,.5,g*1.4));}
   vec2 fx=abs(l.xy)/max(fwidth(l.xy),vec2(1e-5));if(face<.5&&T.x>.5)q=mix(q,vec3(1.),.5*(1.-smoothstep(.5,1.5,min(fx.x,fx.y))));
-  if(face<.5&&T.y>.5){float k=abs(l.x+l.y-T.y)/max(fwidth(l.x+l.y),1e-5);q=mix(q,vec3(.55,.012,.006),.96*(1.-smoothstep(2.2,3.6,k)));}
+  float fk=max(fwidth(l.x+l.y),1e-5);if(face<.5&&T.y>.5){float k=abs(l.x+l.y-T.y)/fk;q=mix(q,vec3(.55,.012,.006),.96*(1.-smoothstep(2.2,3.6,k)));}
   float bd=abs(h-B.y)/max(fwidth(h),1e-5);if(face<.5)q=mix(q,vec3(1.,.98,.94),.85*(1.-smoothstep(1.,2.4,bd)));
   N=bosse(N,w*70.,.20*(1.-face*.5),.4);c=matiere(q,0.,.84,N,Vw,sh,1.);
 #endif
@@ -108,7 +108,7 @@ const G={
   for(const [f,nx,ny,e] of [[t=>[t,0],0,-1,n],[t=>[t,1],0,1,n],[t=>[0,t],-1,0,q],[t=>[1,t],1,0,q]]){const o=p.length/3;for(let a=0;a<=e;a++)for(const z of [0,1]){p.push(...f(a/e),z);k.push(nx,ny,0)}for(let a=0;a<e;a++){const u=o+a*2;i.push(u,u+2,u+1,u+1,u+2,u+3)}}return{p,k,i}}
 };
 
-let cv,gl,perdu=0,om,fbo,TO=2048,PR=new Map(),S=null,raf=0,t0=0,ech=1,lent=0;
+let cv,gl,tv=0,perdu=0,om,fbo,TO=2048,PR=new Map(),S=null,raf=0,t0=0,ech=1,lent=0;
 const prog=(v,f)=>{const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));gl.attachShader(p,x)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a]=gl.getUniformLocation(p,a)}return{p,u}};
 /* d : '', 'POUTRE' ou 'NAPPE' ; f : les fonctions de la scène */
 const progs=(d,f)=>{const k=d+f;if(!PR.has(k)){const q=d?'#define '+d:'';PR.set(k,{c:prog(VS(q,f),FS(q,f)),o:prog(VS(q,f),FO)})}return PR.get(k)};
@@ -140,7 +140,7 @@ function dessine(t){raf=0;const s=S;if(!s||!s.el.isConnected||perdu||document.hi
   /* les mots posés dans la scène */
   for(const m of s.eti){const q=m.p();if(!q){if(m.a!==0){m.a=0;m.e.style.opacity=0}continue}const r=projette(s,q);m.e.style.transform=`translate3d(${r[0].toFixed(1)}px,${r[1].toFixed(1)}px,0)`;const a=s.vo<1?0:q[3]??1;if(m.a!==a){m.a=a;m.e.style.opacity=a}if(m.t){const x=m.t();if(x!==m.x){m.x=x;m.e.firstChild.innerHTML=x}}}
   if(bouge&&dt<50){lent=lent*.94+dt*.06;if(lent>21&&ech>.67){ech=Math.max(.66,ech-.12);lent=12}}
-  if(bouge||s.tenu||s.sc.vivant&&!calme())enc()}
+  if(bouge||s.tenu)enc();else if(s.sc.vivant&&!calme()){clearTimeout(tv);tv=setTimeout(enc,30)}}
 const projette=(s,q)=>{const M=s.M,k=[0,1,3].map(i=>M[i]*q[0]+M[4+i]*q[1]+M[8+i]*q[2]+M[12+i]);return[(k[0]/k[2]*.5+.5)*s.w,(.5-k[1]/k[2]*.5)*s.h,k[2]]};
 /* le rayon qui part de l'œil et passe sous le doigt */
 const rayon=(s,x,y)=>{const t=Math.tan(s.fo/2),a=(x/s.w*2-1)*t*s.w/s.h,b=(1-y/s.h*2)*t,{f,r,u}=s.re;return N3([0,1,2].map(i=>f[i]+r[i]*a+u[i]*b))};
