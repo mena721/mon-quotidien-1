@@ -321,3 +321,8 @@ input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90de
 @media(min-width:760px){.lbg{grid-template-columns:repeat(4,1fr);gap:14px}}
 @media(min-width:560px){.cng{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px}}
 @media(min-width:1240px){.cng{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ---------- feuilles à imprimer ---------- */
+.pt_ button{display:inline-flex;align-items:center;gap:7px;background:var(--pn);color:var(--pnt);border-radius:99px;padding:8px 15px 8px 12px;font-size:14.5px;font-weight:500;transition:scale .45s var(--res)}.pt_ button .ic{width:18px;height:18px}.pt_ button:active{scale:.94}
+.imp_{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--cr);border:0!important;border-radius:22px;padding:12px 16px;margin:4px 0 22px;color:inherit}.imp_>.ic:first-child{color:var(--c)}
+.li[data-a=feu]>.ic:first-child,.li[data-a=imp]>.ic:first-child{color:var(--c);width:26px;height:26px;flex:none}.li[data-a=feu][aria-busy]{opacity:.5}
+#feuille .mu+.ca{margin-top:14px}

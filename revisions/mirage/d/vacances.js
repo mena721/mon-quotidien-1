@@ -7,12 +7,16 @@ const py=s=>'<pre tabindex="0">'+s.replace(/^\n+|\s+$/g,'').replace(/&/g,'&amp;'
 const poutre=(L,o)=>{const X=x=>24+x/L*250,y=84;let g='';
   const fl=(x,h)=>`<path d="M${X(x)} ${y-h}V${y-3}m-4 -7l4 7l4 -7" fill="none" stroke="var(--c,currentColor)" stroke-width="1.8"/>`;
   for(const[a,b,t]of o.Q||[]){const n=Math.max(3,Math.round((b-a)/L*14));g+=`<path d="M${X(a)} ${y-24}H${X(b)}" stroke="var(--c,currentColor)" stroke-width="1.8"/>`;for(let i=0;i<=n;i++)g+=fl(a+(b-a)*i/n,24);g+=`<text x="${(X(a)+X(b))/2}" y="${y-31}">${t}</text>`}
+  /* charge en triangle, nulle en a et maximale en b ; J = force inclinée vers le bas et la droite */
+  for(const[a,b,t]of o.TR||[]){g+=`<path d="M${X(a)} ${y-3}L${X(b)} ${y-34}" stroke="var(--c,currentColor)" stroke-width="1.8"/>`;for(let i=3;i<=12;i++)g+=fl(a+(b-a)*i/12,34*i/12);g+=`<text x="${X(b)}" y="${y-41}">${t}</text>`}
+  for(const[x,t]of o.J||[])g+=`<path d="M${X(x)-26} ${y-40}L${X(x)-2} ${y-5}m1 -9l-1 9l-8 -4" fill="none" stroke="var(--c,currentColor)" stroke-width="1.8"/><text x="${X(x)-26}" y="${y-46}">${t}</text>`;
   for(const[x,t]of o.P||[])g+=fl(x,46)+`<text x="${X(x)}" y="${y-52}">${t}</text>`;
   for(const[x,t]of o.I||[])g+=`<path d="M${X(x)+36} ${y-39}L${X(x)+3} ${y-6}m1 -9l-1 9l9 -1" fill="none" stroke="var(--c,currentColor)" stroke-width="1.8"/><text x="${X(x)+34}" y="${y-46}">${t}</text>`;
   for(const[x,t]of o.M||[])g+=`<path d="M${X(x)+2} ${y-18}a18 18 0 0 1 0 36m7 -7l-7 7l8 3" fill="none" stroke="var(--c,currentColor)" stroke-width="1.8"/><text x="${X(x)+24}" y="${y+34}">${t}</text>`;
-  g+=o.enc?`<path d="M${X(0)} ${y-24}V${y+24}M${X(0)} ${y-16}l-9 9m9 5l-9 9m9 5l-9 9" stroke="currentColor" stroke-width="1.6"/>`:[0,L].map(x=>`<path d="M${X(x)} ${y+3}l-8 13h16z" fill="none" stroke="currentColor" stroke-width="1.6"/>`).join('');
+  g+=o.enc?`<path d="M${X(0)} ${y-24}V${y+24}M${X(0)} ${y-16}l-9 9m9 5l-9 9m9 5l-9 9" stroke="currentColor" stroke-width="1.6"/>`:(o.ap||[0,L]).map(x=>`<path d="M${X(x)} ${y+3}l-8 13h16z" fill="none" stroke="currentColor" stroke-width="1.6"/>`).join('');
   o.pts.forEach(([x,n],i)=>{g+=`<text x="${X(x)}" y="${y+48}" font-weight="700">${n}</text>`;if(i)g+=`<text x="${(X(x)+X(o.pts[i-1][0]))/2}" y="${y+48}" opacity=".7">${String(+(x-o.pts[i-1][0]).toFixed(2)).replace('.',',')} m</text>`});
   return`<svg viewBox="0 0 ${o.I?340:300} 140" role="img" aria-label="Schéma de la poutre"><path d="M${X(0)} ${y}H${X(L)}" stroke="currentColor" stroke-width="4"/><g fill="currentColor" font-size="11.5" text-anchor="middle" stroke="none">${g}</g></svg>`};
+window.POUTRE=poutre;
 /* diagrammes T et Mf de l'examen 2026, exercice 4 */
 const DIAG=(()=>{const X=x=>30+x*62,T=v=>58-v*2.6,M=v=>126+v*5;let p='';for(let x=2;x<=4.001;x+=.1)p+=`L${X(x).toFixed(1)} ${M(-5*x*x+23.75*x-15).toFixed(1)}`;
   return`<svg viewBox="0 0 300 206" role="img" aria-label="Diagrammes de l’effort tranchant et du moment fléchissant"><g stroke="currentColor" opacity=".45"><path d="M30 58H284M30 126H284"/></g>

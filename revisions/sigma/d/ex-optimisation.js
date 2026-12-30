@@ -20,7 +20,7 @@ const no=R`<ul>
 </ul>`;
 const TP=TR([[8,6,10,9],[9,12,13,7],[14,9,16,5]]),D25=R`$$\max\,16x+12y+15z\quad\text{s.c.}\begin{cases}2x+4y+3z\le400\\3x+2y+3z\le300\\3x+y+2z\le200\\x,y,z\ge0\end{cases}$$`;
 
-S.o2={id:'o2',plus:1,src:'Examen de janvier 2025, sujet complet, d’après le corrigé officiel. Le corrigé officiel a trois erreurs de calcul ou de frappe, vérifiées par ordinateur : elles sont signalées dans le corrigé ci-dessous.',no:no+R`<ul><li><b>Transport</b> : une solution de base a $n+p-1$ cases remplies. On pose $U_1=0$, puis $c_{ij}=U_i+V_j$ sur les cases remplies. Pour les autres, $CM_{ij}=U_i+V_j-c_{ij}$ : si tous sont $\le0$, c’est optimal.</li></ul>`,
+S.o2={id:'o2',plus:1,src:'Examen de janvier 2025, sujet complet, d’après le corrigé officiel. Le corrigé officiel a trois erreurs de calcul ou de frappe, vérifiées par ordinateur : elles sont signalées dans le corrigé.',no:no+R`<ul><li><b>Transport</b> : une solution de base a $n+p-1$ cases remplies. On pose $U_1=0$, puis $c_{ij}=U_i+V_j$ sur les cases remplies. Pour les autres, $CM_{ij}=U_i+V_j-c_{ij}$ : si tous sont $\le0$, c’est optimal.</li></ul>`,
 ex:[
 {n:'Exercice 1 : problème de transport',min:30,
 e:R`<p>Trois entrepôts livrent quatre magasins. Demandes : M1 : 450, M2 : 200, M3 : 300, M4 : 300. Capacités : E1 : 350, E2 : 500, E3 : 400.</p><p>Coûts unitaires :</p>`+TP+`<p>Programme de transport proposé :</p>`+TR([[250,100,'',''],[200,'',300,''],['',100,'',300]])+R`<ol><li>Le problème est-il bien posé pour utiliser les méthodes du cours ?</li><li>Vérifier que la proposition est une solution de base. Donner son coût.</li><li>Trouver la solution optimale et son coût.</li><li>Est-elle unique ? Sinon, donner une autre solution de base optimale.</li></ol>`,
