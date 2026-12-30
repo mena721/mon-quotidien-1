@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Les deux ambiances du mode focus : mo/fa (nuit étoilée, d'après mo/nuit) et mo/fb (dernière lumière, d'après mo/soir).
-  python3 -B tools/montagne/focus.py fa|fb ciel|nu3|mont5|sap5|vig ...
+  python3 -B tools/montagne/focus.py fa|fb ciel|nu4|mont5|sap6|vig ...
 Les couches gardent la taille et le nom de celles d'origine. Une image refaite doit changer de nom (cache des appareils)."""
 import os, sys, pathlib
 import numpy as np
@@ -43,7 +43,7 @@ def couche(k, n):
         g, sa = (.80, .60) if n[:4] == 'mont' else (.66, .55); c = (l + (c - l) * sa) * g; c = c * (1 + .35 * (c @ LUM)[..., None])
     else:
         t = np.array
-        if n == 'nu3': q = np.clip(l, 0, 1)**1.3; e = t([.30, .15, .16]) * (1 - q) + t([1., .60, .36]) * q; c = c * .1 + e * .9
+        if n[:2] == 'nu': q = np.clip(l, 0, 1)**1.3; e = t([.30, .15, .16]) * (1 - q) + t([1., .60, .36]) * q; c = c * .1 + e * .9
         elif n[:4] == 'mont': q = np.clip((l - .06) / .80, 0, 1); e = t([.040, .028, .034]) * (1 - q) + t([.70, .45, .34]) * q; h = q * q * (3 - 2 * q); c = (e * (.35 + .65 * h)) * .82 + c * t([.62, .44, .38]) * .18
         else: q = np.clip(l, 0, 1); c = t([.030, .021, .022]) + q * t([.50, .36, .31]) * .72
     return Image.fromarray(np.dstack([np.clip(c * 255 + .5, 0, 255).astype('uint8'), a[..., 3]]), 'RGBA')
@@ -52,7 +52,7 @@ def vignette(k):
     q = 26; W, H = 720, 480; x = int((134 - 78) * q - W * .42); ys = 250; o = Image.new('RGB', (W, H))
     def met(im, w, h, X, Y, m=1): im = im.resize((round(w * q), round(h * q)), Image.LANCZOS); o.paste(im, (round(X), round(Y)), im if m else None)
     met(Image.open(M / k / 'ciel3.webp').convert('RGB'), 104, 50, -x, ys - 39.2 * q, 0)
-    if k == 'fb': met(Image.open(M / k / 'nu3.webp'), 104, 36, -x, ys - 29.2 * q)
+    if k == 'fb': met(Image.open(M / k / 'nu4.webp'), 104, 36, -x, ys - 29.2 * q)
     met(Image.open(M / k / 'mont5.webp'), 104, 48, -x, ys - 15.2 * q); return o
 if __name__ == '__main__':
     k = sys.argv[1]; (M / k).mkdir(exist_ok=True)

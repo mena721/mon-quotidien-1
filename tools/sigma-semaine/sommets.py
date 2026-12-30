@@ -6,7 +6,7 @@ L=[('anglais','Pic du Midi d’Ossau','le Pic du Midi d’Ossau',2884),('python'
 K='aube matin midi gouter soir veille nuit fa fb'.split();S=[]
 for i,n,v,a in L:
     f=M/i/'ch.json'
-    if not f.exists() or not all((R/f'decor/sommets/{i}/{k}.webp').exists() for k in K): print('pas encore',i);continue
+    if not f.exists() or not all((R/f'decor/sommets/{i}/{k}2.webp').exists() for k in K): print('pas encore',i);continue
     c=json.loads(f.read_text());assert c['b']<a,(i,c['b'],a);S.append(dict(id=i,n=n,v=v,a=a,**{k:c[k] for k in('b','r','sx','sy','ch')}))
 for x in('sigma','mirage'): (R/x/'sommets.js').write_text('/* Écrit par tools/sigma-semaine/sommets.py */\nwindow.SEM='+json.dumps(S,ensure_ascii=False,separators=(',',':'))+';\n')
 print(len(S),'montagnes')
