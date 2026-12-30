@@ -11,7 +11,7 @@ t0=time.time();DW=os.environ.get('DW','dw');q=json.load(open('choix.json'))[k_];
 f=lambda lo,la:(lambda x,y:((x-x0)/P,(y1-y)/P))(*map(float,geo.l93(lo,la)))
 def haut(i,j,R): w=Z[j-R:j+R,i-R:i+R];b,a=np.unravel_index(w.argmax(),w.shape);return i-R+a,j-R+b
 si,sj=haut(*map(int,f(*(q.get('s') or L[k_][1]))),60);vi,vj=haut(*map(int,f(*q['v'])),max(1,int(q['r']/P)));zc=float(Z[vj,vi])+12+q['pl']
-az=math.degrees(math.atan2(si-vi,vj-sj))%360;d=math.hypot(si-vi,vj-sj)*P;el=math.degrees(math.atan2(Z[sj,si]-zc,d));c0_=q['ch'];LG=float(os.environ.get('LG','1.55'));ch=c0_*LG;sp=c0_*.74;e1=el+sp*q.get('ci',.27);e0=e1-sp;a0,a1=az-ch/2,az+ch/2
+az=math.degrees(math.atan2(si-vi,vj-sj))%360;d=math.hypot(si-vi,vj-sj)*P;el=math.degrees(math.atan2(Z[sj,si]-zc,d));c0_=q['ch'];FI=float(os.environ.get('FI','1'));LG=float(os.environ.get('LG','1.55'));ch=c0_*LG;sp=c0_*.74;e1=el+sp*q.get('ci',.27);e0=e1-sp;a0,a1=az-ch/2,az+ch/2
 cx,cy=x0+(vi+.5)*P,y1-(vj+.5)*P   # l'œil, en Lambert 93
 json.dump(dict(a0=a0,a1=a1,e0=e0,e1=e1,zc=zc,d=d,nom=L[k_][0],alt=float(Z[sj,si])),open(f'{DW}/{k_}/cadre.json','w'))
 G_['cam']=np.array([cx,cy,zc]);G_['cx']=G_['cy']=0
@@ -34,7 +34,7 @@ R=dict(v=[],N=[],c=[],f=[],n=0);B=100;m=60;px=math.radians(ch)/W
 J=[(a,b) for b in range(N//B) for a in range(N//B) if V[b*B:b*B+B,a*B:a*B+B].sum()>=8]
 CAL=dict(granite=(1,1,1,.0),brun=(1.12,.98,.82,.0),calcaire=(1.75,1.72,1.66,.75),sombre=(.82,.78,.76,.3))[q['ro']]
 def lot(ab):
-    a,b=ab;X0=x0+a*500.;Y1=y1-b*500.;r=max(60.,math.hypot(X0+250-cx,Y1-250-cy)-300);p=r*px;h=.5 if p<.8 else 1. if p<2.4 else 2.;n=int(round((500+2*m)/h));bb=(X0-m,Y1-500-m,X0+500+m,Y1+m);nt=248
+    a,b=ab;X0=x0+a*500.;Y1=y1-b*500.;r=max(60.,math.hypot(X0+250-cx,Y1-250-cy)-300);p=r*px;h=.5 if p<.8*FI else 1. if p<2.4*FI else 2.;n=int(round((500+2*m)/h));bb=(X0-m,Y1-500-m,X0+500+m,Y1+m);nt=248
     S=une(MNS,*bb,n,n,'image/x-bil;bits=32');T=une(MNT,*bb,nt,nt,'image/x-bil;bits=32');O=une(ORT,*bb,n,n,'image/jpeg');return a,b,h,S,T,O
 print(k_,L[k_][0],'carreaux',len(J),'az',round(a0),round(a1),'el',round(e0,1),round(e1,1),flush=True)
 with cf.ThreadPoolExecutor(6) as ex:

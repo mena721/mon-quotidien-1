@@ -48,7 +48,7 @@ if 'v' not in ARG:
 g=max(1,W//650);zz=z[::g,::g];cc=CI.mean(-1)[::g,::g];h,w=zz.shape;sk=zz>50000
 def som():
     if 'so' in Q: return round(Q['so'][1]*h),round(Q['so'][0]*w)
-    pr=(~sk)&(zz<C['d']*1.6);y=np.where(pr.any(1))[0][0];return y+1,int(np.median(np.where(pr[y])[0]))
+    pr=(~sk)&(zz<C['d']*1.6);pr[:,:int(w*.22)]=False;pr[:,int(w*.78):]=False;y=np.where(pr.any(1))[0][0];return y+1,int(np.median(np.where(pr[y])[0]))
 sy,sx=som();by,bx=Q.get('dep',[None,None])[::-1] if 'dep' in Q else (sy/h+.35,sx/w-.10);by,bx=round(by*h),round(bx*w)
 while sk[by,max(0,bx-9)]: bx+=1
 nz=gf(np.random.default_rng(5).random((h,w)),6);nz=(nz-nz.min())/np.ptp(nz);lc=np.log(np.maximum(gf(cc,1),1e-3));ne=np.clip((lc-np.percentile(lc[~sk],15))/(np.percentile(lc[~sk],85)-np.percentile(lc[~sk],15)),0,1)

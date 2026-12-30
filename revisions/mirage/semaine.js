@@ -19,7 +19,7 @@ RV.monte=()=>{const t=auj(),k=P.tasks.filter(fait).length,r=P.tasks.filter(x=>x.
   if(m.u>u&&k>=(m.k||0))u=m.u;if(m.u!==u||m.k!==k)ecrit(CLE,{...m,u,k});return{k,n,r,u,vu:Math.min(m.vu??0,u)}};
 const vue=u=>ecrit(CLE,{...lit(CLE,{}),vu:u}),but=()=>EXAMS.find(e=>e.d>=auj())?.d||EXAMS.at(-1)?.d;
 RV.semAlt=(m,u)=>Math.round((m.b+(m.a-m.b)*u)/5)*5;
-const mot=a=>!a.k?`${a.n} séance${s(a.n)} jusqu’au sommet`:!a.r?'Au sommet':`${a.k} séance${s(a.k)} sur ${a.n}`;
+const mot=a=>!a.n?'Plus rien à réviser':!a.k?`${a.n} séance${s(a.n)} jusqu’au sommet`:!a.r?'Au sommet':`${a.k} séance${s(a.k)} sur ${a.n}`;
 RV.semH=()=>{const m=RV.sem();if(!m)return'';const a=RV.monte();return`<button class="somn" data-a="som7" aria-label="${E(m.n)}, ${mot(a)}. Voir en 3D"><b>${E(m.n)}</b><small>${mot(a)}</small></button>`};
 /* ---------- le chemin, posé sur la montagne ---------- */
 const NS='http://www.w3.org/2000/svg';
@@ -37,7 +37,7 @@ RV.semFin=()=>{const m=RV.sem();if(!m)return'';const a=RV.monte();return`<p clas
 /* ---------- en vrai 3D ---------- */
 A.som7=()=>{RV.semDe=null;RV.va('sommet')};A.som7f=()=>{RV.va('sommet')};
 MO.sommet=()=>{const m=RV.sem()||SEM[rang(auj())],a=RV.monte(),R3=RV.r3,mt=R3.MT.find(x=>x.id===m.id),j=but(),sv=SEM[rang(plus(auj(),7))],de=RV.semDe;RV.semDe=null;
-  const e=R3.grand3(mt,mt.n,{h:`<p>${RV.semAlt(m,a.u).toLocaleString('fr-FR')} m sur ${m.a.toLocaleString('fr-FR')}</p><h1>${E(m.n)}</h1><p>${!a.r&&a.k?'Tu es au sommet. Il n’y a plus qu’à montrer ce que tu sais.':!a.k?`${a.n} séances jusqu’au sommet, ${E(dt(j,{weekday:'long',day:'numeric',month:'long'}))}. La première compte le plus.`:`${maj(mot(a))}. Encore ${a.r} pour le sommet, ${E(dt(j,{weekday:'long',day:'numeric',month:'long'}))}.`} Un jour sans travail ne te fait jamais redescendre.</p>${sv.id===m.id?'':`<p class="sv7">La semaine prochaine : ${E(sv.n)}</p>`}`});
+  const e=R3.grand3(mt,mt.n,{h:`<p>${RV.semAlt(m,a.u).toLocaleString('fr-FR')} m sur ${m.a.toLocaleString('fr-FR')}</p><h1>${E(m.n)}</h1><p>${!a.r&&a.k?'Tu es au sommet. Il n’y a plus qu’à montrer ce que tu sais.':!a.n?'Plus rien à réviser pour l’instant.':!a.k?`${a.n} séances jusqu’au sommet, ${E(dt(j,{weekday:'long',day:'numeric',month:'long'}))}. La première compte le plus.`:`${maj(mot(a))}. Encore ${a.r} pour le sommet, ${E(dt(j,{weekday:'long',day:'numeric',month:'long'}))}.`} Un jour sans travail ne te fait jamais redescendre.</p>${sv.id===m.id?'':`<p class="sv7">La semaine prochaine : ${E(sv.n)}</p>`}`});
   R3.pose3(e,{plein:1,dy:-.16,re:1.1,n:1,k:a.u,de:de!=null&&de<a.u?de:null,haut:a.u>.86?'':`<b>${E(maj(dt(j,{weekday:'long',day:'numeric'})))}<small>${m.a.toLocaleString('fr-FR')} m</small></b>`,ici:`<b>${!a.k?'Départ':!a.r?'Au sommet':'Tu es là'}</b>`})};
 /* réglage : la montagne de la semaine, ou le Mont-Blanc comme avant */
 RV.semR=rg=>window.SEM?.length?rg('exam','','','Montagne',RV.choix('mt7',UI.mt==='mb'?'mb':'',[['','Chaque semaine'],['mb','Mont-Blanc']],'aria-label="Montagne de l’accueil"')):'';
