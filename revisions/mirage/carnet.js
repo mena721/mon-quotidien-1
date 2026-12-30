@@ -1,0 +1,28 @@
+/* Révisions Mirage : le carnet de sommets. Chaque semaine où une séance a été finie garde sa montagne : les dates, le temps, jusqu'où, et la vue en 3D.
+   Rien n'est stocké en plus : tout vient de la date et de l'heure où chaque séance a été cochée, donc le carnet suit la synchronisation. Une semaine vide n'apparaît pas.
+   Photos : ../decor/sommets/<id>/c-<heure>2.webp, un carré découpé par tools/sigma-semaine/carnet.py ; CA donne sa place dans la grande image. */
+(function(){
+'use strict';
+const {P,E,iso,auj,ecart,plus,s,hm,dt,maj,fait,st,ic,tuile,nomM,MO}=RV,K0='2026-12-28',LX=.3769,LY=.7894;
+const CA={anglais:[.3037,0],python:[.2508,.0741],fourier:[.3006,.0193],methodes:[.3008,0],marches:[.3077,.116],structures:[.3037,0],eco:[.1392,.0548],bdd:[.2977,.1128],sport:[.2883,0]};
+const nl=a=>a.toLocaleString('fr-FR')+'\u00a0m',mt=w=>SEM[((w%SEM.length)+SEM.length)%SEM.length],lundi=w=>plus(K0,w*7);
+const heure=h=>h<6.7||h>=21?'nuit':h<8.9?'aube':h<11.5?'matin':h<14.7?'midi':h<16.3?'gouter':h<17.9?'soir':'veille';
+/* du 28 décembre au 3 janvier ; du 4 au 10 janvier */
+const jm=d=>dt(d,{day:'numeric',month:'long'}).replace(/^1 /,'1er '),dates=w=>{const a=lundi(w),b=plus(a,6);return a.slice(0,7)===b.slice(0,7)?`Du ${jm(a).split(' ')[0]} au ${jm(b)}`:`Du ${jm(a)} au ${jm(b)}`};
+/* les semaines grimpées. u0 et u : où en était l'ascension au début et à la fin de cette semaine-là */
+function lire(){const S=st(),W={},n=RV.monte();for(const x of P.tasks){if(!fait(x))continue;const r=S['p2:'+x.id],t=r?.u?new Date(r.u):new Date(x.date+'T14:00'),j=iso(t),w=Math.max(0,Math.floor(ecart(K0,j)/7)),c=S['tm:'+x.id]?.v,q=c?.s>=300?Math.round(c.s/60):x.min;(W[w]??=[]).push({x,j,t,m:q})}
+  let k=0;return Object.keys(W).map(Number).sort((a,b)=>a-b).map(w=>{const l=W[w].sort((a,b)=>a.t-b.t),d=l.at(-1),u0=n.n?k/n.n:0;k+=l.length;const N={};for(const q of l)N[q.x.sid]=(N[q.x.sid]||0)+1;return{w,m:mt(w),l,d,h:heure(d.t.getHours()+d.t.getMinutes()/60),min:l.reduce((a,q)=>a+q.m,0),j:new Set(l.map(q=>q.j)).size,u0,u:n.n?Math.min(1,k/n.n):0,sid:Object.entries(N).sort((a,b)=>b[1]-a[1]).map(q=>q[0])}})}
+RV.carnet=lire;
+const img=(m,h)=>`../decor/sommets/${m.id}/c-${h}2.webp`;
+/* le chemin sur la photo : tout en pointillés, le morceau de cette semaine en plein */
+function tracé(c){const m=c.m,[x0,y0]=CA[m.id],L=m.ch.map(([x,y])=>[(x-x0)/LX*1000,(y-y0)/LY*1000]),S=[0];for(let i=1;i<L.length;i++)S.push(S[i-1]+Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]));const T=S.at(-1),a=u=>{const d=u*T;let i=1;while(i<L.length-1&&S[i]<d)i++;const k=(d-S[i-1])/(S[i]-S[i-1]||1);return[L[i-1][0]+(L[i][0]-L[i-1][0])*k,L[i-1][1]+(L[i][1]-L[i-1][1])*k]},f=p=>p.map(v=>v.toFixed(1)).join(' '),mo=(u,v)=>`M${f(a(u))}L${L.filter((_,i)=>S[i]>u*T&&S[i]<v*T).concat([a(v)]).map(f).join('L')}`,[x,y]=a(c.u),[sx,sy]=L.at(-1);
+  return`<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path class="k0" d="M${L.map(f).join('L')}"/><path class="k1" d="${mo(c.u0,c.u)}"/><path class="k2" d="${mo(c.u0,c.u)}"/>${c.u<.96?`<g class="k3" transform="translate(${f([sx,sy])})"><path d="M0 2V-52"/><path d="M2-52C12-59 22-46 37-52V-28C22-22 12-35 2-28Z"/></g>`:''}<g class="k4" transform="translate(${f([x,y])})"><circle r="17"/><circle r="10.5"/></g></svg>`}
+const page=c=>{const m=c.m,n=c.l.length,en=c.w===Math.floor(ecart(K0,auj())/7);return`<a class="cno" href="#cime/${c.w}"><figure>${`<img src="${img(m,c.h)}" alt="" loading="lazy" decoding="async" draggable="false">`}${tracé(c)}<figcaption><b>${E(m.n)}</b><small>${en?'Cette semaine':dates(c.w)}</small></figcaption><span class="r t" aria-hidden="true">${ic('grand')}</span></figure><div class="cnt"><p><b>${hm(c.min)}</b><small>de travail</small></p><p><b>${n}</b><small>séance${s(n)}</small></p><p><b>${nl(RV.semAlt(m,c.u))}</b><small>${c.u>=1?'le sommet':'sur '+nl(m.a)}</small></p></div><div class="cns">${c.sid.map(k=>tuile(k)).join('')}<span>${n>1?'Dernière':'Faite'} ${E(dt(c.d.j,{weekday:'long'}))} à ${c.d.t.getHours()}h${String(c.d.t.getMinutes()).padStart(2,'0')}</span></div></a>`};
+RV.carnetP=()=>{const L=lire(),w=Math.max(0,Math.floor(ecart(K0,auj())/7)),ici=L.some(c=>c.w===w),m=mt(w),sv=mt(w+1),q=L.reduce((a,c)=>a+c.min,0),n=L.reduce((a,c)=>a+c.l.length,0),reste=RV.monte().r;
+  const att=ici||!reste?'':`<a class="cno cna" href="#jour"><figure><img src="${img(m,heure(new Date().getHours()+new Date().getMinutes()/60))}" alt="" decoding="async" draggable="false"><figcaption><b>${E(m.n)}</b><small>Cette semaine</small></figcaption></figure><p>${L.length?'Une séance, et elle entre dans ton carnet.':'Ta première montagne t’attend. Une seule séance, et elle entre dans ton carnet.'}</p></a>`;
+  return{t:'Carnet de sommets',c:'cnp',h:`${L.length?`<p class="intro">${L.length>1?`${L.length} montagnes, `:''}${hm(q)} de travail, ${n} séance${s(n)}.</p>`:''}<div class="cng">${att}${L.reverse().map(page).join('')}</div>${reste&&sv.id!==m.id?`<p class="intro cnv">Lundi prochain : ${E(sv.n)}, ${nl(sv.a)}.</p>`:''}`}};
+/* une montagne du carnet, en 3D : on revoit la montée de cette semaine-là */
+MO.cime=w=>{const c=lire().find(x=>x.w===+w)||null;if(!c)return RV.remplace('o/carnet');const m=c.m,R3=RV.r3,q=R3.MT.find(x=>x.id===m.id),n=c.l.length,J=c.j;
+  const e=R3.grand3(q,q.n,{h:`<p>${dates(c.w)}</p><h1>${E(m.n)}</h1><p>${hm(c.min)} de travail en ${J>1?J+' jours':'un jour'}, ${n} séance${s(n)} : ${E(c.sid.map(nomM).join(', ').replace(/, ([^,]*)$/,' et $1'))}.</p><p class="sv7">${c.u>=1?'Au sommet':`Altitude atteinte : ${nl(RV.semAlt(m,c.u))}`}.</p>`});
+  R3.pose3(e,{plein:1,dy:-.16,re:1.1,n:1,k:c.u,de:c.u0,haut:c.u>.86?'':`<b>Sommet<small>${nl(m.a)}</small></b>`,ici:`<b>${c.u>=1?'Au sommet':nl(RV.semAlt(m,c.u))}</b>`})};
+})();
