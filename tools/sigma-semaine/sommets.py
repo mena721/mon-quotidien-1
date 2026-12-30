@@ -4,7 +4,7 @@ R=pathlib.Path(__file__).resolve().parents[2]/'revisions';M=pathlib.Path(sys.arg
 # ordre des semaines : la première est celle du lundi 28 décembre 2026
 L=[('anglais','Pic du Midi d’Ossau','le Pic du Midi d’Ossau',2884),('python','Mont Aiguille','le Mont Aiguille',2087),('fourier','Aiguilles d’Arves','les Aiguilles d’Arves',3514),('methodes','La Meije','la Meije',3983),('marches','Cirque de Gavarnie','le cirque de Gavarnie',3200),('structures','Barre des Écrins','la Barre des Écrins',4102),('eco','Dent de Crolles','la Dent de Crolles',2062),('bdd','Vignemale','le Vignemale',3298),('sport','Grande Casse','la Grande Casse',3855)]
 # longues falaises : sur ordinateur, le sommet est posé plus bas pour ne pas passer sous le texte de gauche (part de la hauteur du décor)
-YL=dict(marches=.42,eco=.4)
+YL=dict(methodes=.35,marches=.42,eco=.4)
 K='aube matin midi gouter soir veille nuit fa fb'.split();S=[]
 for i,n,v,a in L:
     f=M/i/'ch.json'

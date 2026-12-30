@@ -33,3 +33,5 @@ input.asr{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:
 .pay[data-m] .l_ciel .ciel{-webkit-mask-image:linear-gradient(#000 72%,transparent 98%);mask-image:linear-gradient(#000 72%,transparent 98%)}
 /* une matière au nom long ne passe plus sous la coche */
 @media (min-width:1000px){.k{container-type:inline-size}.kl{font-size:clamp(14.5px,8.8cqi,18.5px)}.kl small{margin-right:-8px}}
+/* Mac : une nappe de brume derrière le grand titre, pour qu'il ne se perde jamais dans les sapins */
+@media (min-width:900px){.accueil .ti{position:relative;isolation:isolate}.accueil .ti::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-96px -90px -10px calc(var(--px)*-1 - 60px);background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--sol) 90%,transparent) 0,color-mix(in srgb,var(--sol) 84%,transparent) 32%,color-mix(in srgb,var(--sol) 60%,transparent) 54%,color-mix(in srgb,var(--sol) 26%,transparent) 75%,color-mix(in srgb,var(--sol) 7%,transparent) 90%,transparent)}}

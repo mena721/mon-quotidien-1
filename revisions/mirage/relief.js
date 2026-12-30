@@ -82,7 +82,12 @@ function dessine(t){raf=0;const s=S;if(!s||!s.el.isConnected||perdu)return;if(do
   if(bouge||s.tenu)enc();else if(!calme())s.at=setTimeout(enc,34)}
 const enc=()=>{if(S)clearTimeout(S.at);if(!raf)raf=requestAnimationFrame(dessine)};
 /* le cadrage de départ : face au chemin, le sommet au tiers haut */
-function cadre(s){const w=s.el.clientWidth,h=s.el.clientHeight,p=pt(.55),q=pt(1),a=Math.atan2(p[0],p[1])*180/PI,l=w/h;return{a:RELIEFS[id].v??a+18,e:s.plein?20:19,d:(l<.75?3.9:l<1.05?3.45:3.1)*(RELIEFS[id].k||1)*(s.re||1),x:q[0]*.35,y:q[1]*.35,z:H*(l<.75?.42:.46)}}
+/* ce point est-il à l'écran, et pas caché par la roche ? */
+function net_(s,c,q){const o=oeil(c),w=s.el.clientWidth,h=s.el.clientHeight;if(Math.abs(o[0])<1&&Math.abs(o[1])<1)o[2]=Math.max(o[2],zed(o[0],o[1])*H+.05);const f=N3([c.x-o[0],c.y-o[1],c.z-o[2]]),r=N3(X3(f,[0,0,1])),u=X3(r,f),t=Math.tan((w/h>1.05?27:31)*PI/360),v=[q[0]-o[0],q[1]-o[1],q[2]-o[2]],z=D3(v,f),x=D3(v,r)/(z*t*w/h),y=D3(v,u)/(z*t)-(s.dy||0);
+  if(z<=0||Math.abs(x)>.80||y>.80||y<-.30)return 0;for(let i=1;i<60;i++){const k=.012+i*i*.0011,a=q[0]-v[0]*k,b=q[1]-v[1]*k;if(k>1||Math.abs(a)>.99||Math.abs(b)>.99)break;if(zed(a,b)*H>q[2]-v[2]*k+.006)return 0}return 2+y}
+/* l'angle le plus proche du cadrage habituel d'où l'on voit à la fois où j'en suis et, plus haut, le sommet */
+function cadre(s){const b=cadre0(s);if(!s.re)return b;const p=pt(s.but||0),q=pt(1);const bas=.16*(1-(s.but||0));for(const m of [bas,-9])for(const k of [1,1.12,1.25])for(let i=0;i<=30;i++)for(const g of i?[1,-1]:[1]){const c={...b,a:b.a+g*i*6,d:b.d*k};const y=net_(s,c,p),z=y&&net_(s,c,q);if(z&&z-y>=m)return c}return b}
+function cadre0(s){const w=s.el.clientWidth,h=s.el.clientHeight,p=pt(.55),q=pt(1),a=Math.atan2(p[0],p[1])*180/PI,l=w/h;return{a:RELIEFS[id].v??a+18,e:s.plein?20:19,d:(l<.75?3.9:l<1.05?3.45:3.1)*(RELIEFS[id].k||1)*(s.re||1),x:q[0]*.35,y:q[1]*.35,z:H*(l<.75?.42:.46)}}
 const trajet=(s,b,d,o={})=>{s.va=s.ve=0;if(calme()){Object.assign(s.c,b);o.fin?.();enc();return}s.tr={a:{...s.c},b,t:performance.now(),d,f:o.f||(x=>1-Math.pow(1-x,3.2)),...o};if(!o.f)delete s.tr.f,s.tr.f=x=>1-Math.pow(1-x,3.2);enc()};
 function gestes(s){const e=s.el,P=new Map();let d0=0,z0=0,tap=0;e.style.touchAction=s.plein?'none':'pan-y';
   e.addEventListener('pointerdown',v=>{if(v.target.closest('button'))return;P.set(v.pointerId,[v.clientX,v.clientY,v.timeStamp]);try{e.setPointerCapture(v.pointerId)}catch(_){}s.tenu=1;s.tr=null;s.va=s.ve=0;if(P.size===2){const [a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);z0=s.c.d}enc()});
@@ -95,7 +100,7 @@ function gestes(s){const e=s.el,P=new Map();let d0=0,z0=0,tap=0;e.style.touchAct
 async function pose(el,o){if(!window.RELIEFS?.[o.id]||typeof DecompressionStream==='undefined'||!init())return false;
   const s={el,plein:!!o.plein,re:o.re,c:null,va:0,ve:0,vo:0,u:0,tra:1,eti:[],vu:1,e0:5,dr:o.plein?20:17,dy:o.dy||0,echec:o.echec};
   try{await chargeM(o.id)}catch(e){return false}if(!el.isConnected)return false;
-  S?.io?.disconnect();clearTimeout(S?.at);S=s;el.prepend(cv);const b=cadre(s);s.d0=b.d;s.c={...b};const but=o.n?lim(o.k/o.n,0,1):0,de=o.de!=null?lim(o.de/o.n,0,1):but;s.u=de;s.tra=1;
+  S?.io?.disconnect();clearTimeout(S?.at);S=s;el.prepend(cv);s.but=o.n?lim(o.k/o.n,0,1):0;const b=cadre(s);s.d0=b.d;s.c={...b};const but=o.n?lim(o.k/o.n,0,1):0,de=o.de!=null?lim(o.de/o.n,0,1):but;s.u=de;s.tra=1;
   const eti=(h,u,t,c)=>{const e=document.createElement('div');e.className='r3e '+(c||'');e.innerHTML=h;e.style.opacity=0;el.append(e);s.eti.push({e,u,t,p:u==='d'?null:pt(u)})};
   for(let i=0;i<o.n;i++)eti('<i></i>',i/o.n,0,i/o.n<=but?'f':'');if(o.haut)eti(o.haut,1,1,'h');if(o.ici)eti(o.ici,'d',1,'ic_');
   gestes(s);s.io=new IntersectionObserver(l=>{s.vu=l.at(-1).isIntersecting;if(s.vu)enc()});s.io.observe(el);s.ro=new ResizeObserver(()=>enc());s.ro.observe(el);
