@@ -46,5 +46,5 @@ A.mt7=b=>{RV.regle({mt:b.dataset.v});ko=0;$$('button',b.parentNode).forEach(x=>x
 setTimeout(async()=>{if(!choisie()||!navigator.serviceWorker?.controller||!navigator.onLine||navigator.connection?.saveData)return;const M=[...new Set([SEM[rang(auj())],SEM[rang(plus(auj(),7))]])];
   for(const u of M.flatMap(m=>[...['matin','midi','gouter','soir','veille','nuit','aube','fa','fb'].map(k=>RV.semSrc(m,k)),`mo/r/${m.id}.bin`,`mo/r/${m.id}.webp`])){try{if(!await caches.match(u)){await(await fetch(u)).arrayBuffer();await new Promise(r=>setTimeout(r,500))}}catch(e){return}}
   /* les montagnes des semaines passées s'en vont */
-  try{const c=await caches.open('revsm-decor-1');for(const q of await c.keys()){const x=/\/decor\/sommets\/([a-z]+)\//.exec(q.url);if(x&&!M.some(m=>m.id===x[1]))await c.delete(q)}}catch(e){}},9000);
+  try{const c=await caches.open('revsm-decor-1');for(const q of await c.keys()){const x=/\/decor\/sommets\/([a-z]+)\//.exec(q.url);if(x&&(!/2\.webp$/.test(q.url)||!M.some(m=>m.id===x[1])))await c.delete(q)}}catch(e){}},9000);
 })();

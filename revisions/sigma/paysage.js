@@ -79,5 +79,5 @@ RV.altitude=()=>{const n=P.tasks.length,k=P.tasks.filter(fait).length;return Mat
 /* les autres moments se rangent sur l'appareil quand rien ne presse : le paysage marche alors sans internet, à toute heure */
 setTimeout(async()=>{if(!navigator.serviceWorker?.controller||!navigator.onLine||navigator.connection?.saveData)return;const l=[...Object.keys(CIEL).sort((a,b)=>(b==='f'+(UI.fo||'a'))-(a==='f'+(UI.fo||'a'))).flatMap(k=>['ciel',...(k==='fa'?[]:['nu']),'mont','sap'].map(n=>`mo/${k}/${fic(n)}.webp`)),'mo/fa/vig.webp','mo/fb/vig.webp',...Object.keys(SOMMET).flatMap(i=>[`mo/s/${i}7.webp`,`mo/c/${i}.webp`]),'mo/plan/maplibre-5.24.2.js',...(window.REVPY?.fichiers||[])];for(const u of l){try{if(!await caches.match(u)){await(await fetch(u)).arrayBuffer();await new Promise(r=>setTimeout(r,700))}}catch(e){return}}
   /* tout est rangé : on jette les anciennes images */
-  try{const c=await caches.open('revs-paysage-1');for(const q of await c.keys())if(/\/sigma\/mo\/([a-z]+\/(ciel|nu|mont[234]?|sap[34]?)|s\/[a-z]+)\.webp$/.test(new URL(q.url).pathname))await c.delete(q)}catch(e){}},12000);
+  try{const c=await caches.open('revs-paysage-1');for(const q of await c.keys())if(/\/sigma\/mo\/([a-z]+\/(ciel3?|nu3?|mont[234]?|sap[345]?)|s\/[a-z]+)\.webp$/.test(new URL(q.url).pathname))await c.delete(q)}catch(e){}},12000);
 })();

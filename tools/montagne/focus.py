@@ -51,13 +51,13 @@ def vignette(k):
     """ce qu'on voit dans les réglages : la même vue, en petit"""
     q = 26; W, H = 720, 480; x = int((134 - 78) * q - W * .42); ys = 250; o = Image.new('RGB', (W, H))
     def met(im, w, h, X, Y, m=1): im = im.resize((round(w * q), round(h * q)), Image.LANCZOS); o.paste(im, (round(X), round(Y)), im if m else None)
-    met(Image.open(M / k / 'ciel3.webp').convert('RGB'), 104, 50, -x, ys - 39.2 * q, 0)
+    met(Image.open(M / k / 'ciel4.webp').convert('RGB'), 104, 50, -x, ys - 39.2 * q, 0)
     if k == 'fb': met(Image.open(M / k / 'nu4.webp'), 104, 36, -x, ys - 29.2 * q)
     met(Image.open(M / k / 'mont5.webp'), 104, 48, -x, ys - 15.2 * q); return o
 if __name__ == '__main__':
     k = sys.argv[1]; (M / k).mkdir(exist_ok=True)
     for n in sys.argv[2:]:
-        if n == 'ciel': ciel(k).save(M / k / 'ciel3.webp', quality=93, method=4)
+        if n == 'ciel': ciel(k).save(M / k / 'ciel4.webp', quality=93, method=4)
         elif n == 'vig': vignette(k).save(M / k / 'vig.webp', quality=88, method=6)
         else: couche(k, n).save(M / k / f'{n}.webp', quality=91, method=4, alpha_quality=95)
         print(k, n, flush=True)
