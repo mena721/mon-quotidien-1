@@ -1,1 +1,1 @@
-{"anglais":{"k":{"midi":0.84,"matin":0.95},"sa":0.9},"python":{"k":{"midi":0.8},"da":1.15}}
+{"anglais": {"k": {"midi": 0.84, "matin": 0.95}, "sa": 0.9}, "python": {"k": {"midi": 0.8}, "da": 1.15}, "fourier": {"k": {"midi": 0.8, "soir": 1.08}}, "methodes": {"k": {"midi": 0.84}}}

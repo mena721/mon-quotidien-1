@@ -1,6 +1,6 @@
 /* Révisions Σ : la montagne de la semaine et l'ascension, la vraie météo, l'assiette en 3D */
 /* ---------- le chemin, posé sur la montagne ---------- */
-.chm{position:absolute;left:0;top:0;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.chm .c0{stroke:#fff;opacity:.95}.chm .c1{stroke:#fff}.chm .c2{stroke:#ff7a35}.chm .dr path:first-child{stroke:#fff;stroke-width:2}.chm .dr path:last-child{fill:#ff7a35}.chm .ici circle:first-child{fill:#fff}.chm .ici circle:last-child{fill:#ff7a35}
+.chm{position:absolute;left:0;top:0;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.chm .c00{stroke:#0b1c38;opacity:.42}.chm .c0{stroke:#fff}.chm .c1{stroke:#fff}.chm .c2{stroke:#ff7a35}.chm .dr path:first-child{stroke:#fff;stroke-width:2}.chm .dr path:last-child{fill:#ff7a35}.chm .ici circle:first-child{fill:#fff}.chm .ici circle:last-child{fill:#ff7a35}
 :root[data-th=n] .chm .c0{opacity:.8}
 @supports(animation-timeline:scroll()){.l_ch{--dy:192px}}
 /* le nom, en face du compte à rebours */
