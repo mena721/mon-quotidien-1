@@ -1,0 +1,36 @@
+/* La feuille imprimée : l'allure d'une vraie feuille de TD, en noir sur blanc */
+@font-face{font-family:LM;src:url(LMDIR/lmroman10-regular.ttf)}
+@font-face{font-family:LM;font-weight:700;src:url(LMDIR/lmroman10-bold.ttf)}
+@font-face{font-family:LM;font-style:italic;src:url(LMDIR/lmroman10-italic.ttf)}
+@font-face{font-family:LM;font-weight:700;font-style:italic;src:url(LMDIR/lmroman10-bolditalic.ttf)}
+@font-face{font-family:LMC;src:url(LMDIR/lmromancaps10-regular.ttf)}
+@font-face{font-family:LMG;src:url(LMDIR/lmroman17-regular.ttf)}
+@font-face{font-family:LMM;src:url(LMDIR/lmmonolt10-regular.ttf)}
+@font-face{font-family:LMM;font-weight:700;src:url(LMDIR/lmmonolt10-bold.ttf)}
+@page{size:A4;margin:17mm 18mm 17mm}
+@page{@bottom-left{content:var(--pied);font:9pt LM;color:#333}@bottom-right{content:counter(page) " / " counter(pages);font:9pt LM;color:#333}}
+*{box-sizing:border-box}html{--c:#000;-webkit-print-color-adjust:exact}
+body{margin:0;font:calc(11pt*var(--e,1))/1.42 LM;color:#000;font-variant-ligatures:common-ligatures;hyphens:auto;overflow-wrap:break-word}
+.tete{display:flex;justify-content:space-between;font:10.5pt LMC;padding-bottom:2.2mm;border-bottom:.5pt solid #000}
+.tete span:last-child{text-align:right}
+h1{font:400 19pt/1.2 LMG;text-align:center;margin:8mm 6mm 2mm;text-wrap:balance}
+.cons{text-align:center;margin:0 10mm 7mm;font-size:10.5pt;text-wrap:balance}
+h2{font:700 1.09em/1.3 LM;margin:calc(7mm*var(--e,1)) 0 2mm;break-after:avoid;display:flex;align-items:baseline;gap:2mm;text-align:left;hyphens:manual}
+h2 .t{flex:1}h2 .d{font-weight:400;font-size:10pt;white-space:nowrap}
+h2+*{break-before:avoid}
+h3{font:700 1em LM;margin:4mm 0 1mm;break-after:avoid}h4{font:700 1em LM;margin:4mm 0 1mm;break-after:avoid}
+p{margin:0 0 2mm;orphans:2;widows:2;text-align:left}
+ul,ol{margin:1mm 0 2.5mm;padding-left:6.5mm}li{margin:0 0 1.4mm;break-inside:avoid-page}ul{list-style:"–  "}
+.katex{font-size:1.02em}.katex-display{margin:2.2mm 0;break-inside:avoid}
+code{font:.97em LMM;hyphens:none}pre{font:.873em/1.36 LMM;margin:2mm 0 3mm;padding:2mm 0 2mm 3.5mm;border-left:.6pt solid #000;white-space:pre-wrap;hyphens:none;break-inside:avoid}pre.long{break-inside:auto}pre code{font-size:1em}
+table{border-collapse:collapse;margin:2.5mm auto 3.5mm;font-size:.927em;break-inside:avoid;hyphens:none}td,th{border:.4pt solid #000;padding:1mm 2.2mm;text-align:left;vertical-align:top}th{font-weight:700}
+body svg:not(.katex svg){display:block;width:calc(96mm*var(--e,1));max-width:100%;margin:2.5mm auto;break-inside:avoid;overflow:visible}svg:not(.katex svg) text{font-family:LM}.xm{text-align:center;font-size:9.5pt}
+svg .g{stroke:#bbb;stroke-width:.7;fill:none}svg .l{stroke:#000;stroke-width:2.2;fill:none}
+.qc{break-inside:avoid;margin:0 0 5mm}.qc>p{margin-bottom:1.2mm}.ch{display:flex;gap:2.6mm;margin:0 0 1.1mm 5mm}.ch i{flex:none;width:3.4mm;height:3.4mm;border:.5pt solid #000;margin-top:.75mm;position:relative}
+.ch i.v:after{content:"";position:absolute;inset:.55mm;background:#000}
+.lig{margin:1.5mm 0 0}.lig i{display:block;height:8mm;border-bottom:.35pt solid #999}
+.note{font-size:9.5pt;margin-top:7mm;padding-top:2mm;border-top:.4pt solid #000;break-inside:avoid}
+.rap{break-before:page}.rap h1{margin-top:0}.rap h4:first-of-type{margin-top:0}
+.rap .cor2{font-size:10.4pt}
+.pq{font-style:italic}.tw{overflow:visible}
+.rac{break-inside:avoid;margin-top:9mm;padding-top:1mm;border-top:.4pt solid #000;font-size:.95em}
