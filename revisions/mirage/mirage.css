@@ -369,3 +369,5 @@ input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90de
 .prx{margin-top:26px}
 @media(min-width:900px){.prg{display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,1.35fr);gap:0 28px;align-items:start}.prg>div:first-child{position:sticky;top:112px}.prh{margin-top:4px}.prn{padding:26px}.prn h2{font-size:36px}}
 .mc .pr_{font-style:normal}.su>.gr{margin:0 0 14px}
+/* la photo s'arrête 2 px avant le bord de son cadre : plus de trait fin sous le fondu quand la hauteur tombe entre deux pixels */
+.ph_>img{height:calc(100% - 2px)}.zsu .ph_>img{height:100%}
